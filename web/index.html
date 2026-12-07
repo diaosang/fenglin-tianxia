@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>凤临天下</title>
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<div id="stage-wrap">
+  <div id="stage">
+    <!-- 标题 -->
+    <section id="screen-title" class="screen"></section>
+    <!-- 捏脸登基 -->
+    <section id="screen-create" class="screen"></section>
+    <!-- 选秀 -->
+    <section id="screen-select" class="screen"></section>
+    <!-- 主游戏 -->
+    <section id="screen-game" class="screen">
+      <header id="hud"></header>
+      <nav id="nav"></nav>
+      <div id="views">
+        <div id="view-court" class="view"></div>
+        <div id="view-map" class="view"></div>
+        <div id="view-palace" class="view"></div>
+        <div id="view-city" class="view"></div>
+        <div id="view-roster" class="view"></div>
+      </div>
+      <aside id="goals"></aside>
+    </section>
+    <div id="modal-root"></div>
+    <div id="toast-root"></div>
+    <div id="tooltip"></div>
+  </div>
+</div>
+
+<!-- 数据（由 tools/build_data.py 从 Data/*.json 生成） -->
+<script src="data/bundle.js"></script>
+<!-- 逻辑层：与 Unity C# 模块一一对应 -->
+<script src="js/core/Core.js"></script>
+<script src="js/core/Rules.js"></script>
+<script src="js/systems/NationSystem.js"></script>
+<script src="js/systems/MapSystem.js"></script>
+<script src="js/systems/MilitarySystem.js"></script>
+<script src="js/systems/DiplomacySystem.js"></script>
+<script src="js/systems/FactionSystem.js"></script>
+<script src="js/systems/NpcSystem.js"></script>
+<script src="js/systems/EventSystem.js"></script>
+<script src="js/systems/DialogueSystem.js"></script>
+<script src="js/systems/DynastySystem.js"></script>
+<script src="js/systems/PortraitSystem.js"></script>
+<script src="js/systems/LifeSystem.js"></script>
+<script src="js/systems/OutingSystem.js"></script>
+<script src="js/systems/TurnManager.js"></script>
+<!-- 表现层 -->
+<script src="js/ui/UIKit.js"></script>
+<script src="js/ui/Modals.js"></script>
+<script src="js/ui/Screens.js"></script>
+<script src="js/ui/HUD.js"></script>
+<script src="js/ui/CourtView.js"></script>
+<script src="js/ui/OfficePanels.js"></script>
+<script src="js/ui/MapView.js"></script>
+<script src="js/ui/PalaceView.js"></script>
+<script src="js/ui/RosterView.js"></script>
+<script src="js/ui/CityView.js"></script>
+<script src="js/ui/App.js"></script>
+</body>
+</html>

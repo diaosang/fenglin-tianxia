@@ -1,0 +1,15 @@
+[
+  { "id": "cui", "surname": "崔", "faction": "shijia", "prestige": 90, "seat": "jingji", "trait": "门阀", "background": "累世公卿，门生故吏遍天下", "flavors": ["嫡出长房，自幼被当作家主栽培", "庶出旁支，在嫡兄的阴影下长大", "被家族寄予联姻厚望"] },
+  { "id": "pei", "surname": "裴", "faction": "shijia", "prestige": 75, "seat": "hedong", "trait": "门阀", "background": "河东望族，铁冶起家，家资巨万", "flavors": ["掌管家中冶铁生意多年", "自幼体弱，被家人娇养", "不愿经商，只想读书入仕"] },
+  { "id": "ye", "surname": "叶", "faction": "waiqi", "prestige": 40, "seat": "huaiyang", "trait": null, "background": "淮扬盐商，叶氏商号放贷于朝廷", "flavors": ["商贾之子，最恨被人轻看出身", "精于算计，账目过目不忘", "被父亲逼着讨好权贵"] },
+  { "id": "shen", "surname": "沈", "faction": "qingliu", "prestige": 62, "seat": "jiangdong", "trait": null, "background": "书香门第，三代翰林", "flavors": ["少年中举，诗名满江东", "因直言被座师逐出门墙", "家规森严，从未踏出书斋一步"] },
+  { "id": "lu", "surname": "陆", "faction": "qingliu", "prestige": 48, "seat": "jiangdong", "trait": "寒门", "background": "江东寒门新贵，靠科举翻身", "flavors": ["父亲是落第秀才，把一生指望寄于他", "做过县衙小吏，熟知民间疾苦", "靠卖字画供自己读书"] },
+  { "id": "wen", "surname": "温", "faction": "qingliu", "prestige": 35, "seat": "yuzhou", "trait": "寒门", "background": "豫州耕读人家", "flavors": ["家中田地曾被豪强侵占", "种过地、挑过担，不惧吃苦", "乡里公推的孝廉"] },
+  { "id": "huo", "surname": "霍", "faction": "jiangmen", "prestige": 82, "seat": "yanzhou", "trait": "将种", "background": "世镇北疆，满门忠烈", "flavors": ["父兄皆战死云州", "十四岁随军出塞", "军中长大，不通诗书礼数"] },
+  { "id": "qin", "surname": "秦", "faction": "jiangmen", "prestige": 55, "seat": "longxi", "trait": "将种", "background": "陇西军户，以战功封侯", "flavors": ["祖上是马贼，被招安后从军", "家中兄弟七人皆在军中", "想证明秦家不只会打仗"] },
+  { "id": "murong", "surname": "慕容", "faction": "jiangmen", "prestige": 50, "seat": "liangzhou", "trait": "将种", "background": "河西降将之后，胡汉混血", "flavors": ["母亲是朔漠贵女，自幼遭人白眼", "通晓胡语，熟悉草原地形", "一心想洗去降将之后的名声"] },
+  { "id": "xie", "surname": "谢", "faction": "waiqi", "prestige": 72, "seat": "jingji", "trait": null, "background": "太后母族，先帝时一门三侯", "flavors": ["仗着太后恩宠，京中横行", "被家族推出来争宠固位", "厌倦家族的钻营，却身不由己"] },
+  { "id": "jiang", "surname": "姜", "faction": "zongshi", "prestige": 95, "seat": "jingji", "trait": null, "background": "大昭皇族", "flavors": ["宗室旁支，爵位已降至县公", "晋王府中长大", "自幼伴读于东宫"] },
+  { "id": "su", "surname": "苏", "faction": null, "prestige": 30, "seat": "jingji", "trait": null, "background": "宫中女官世家", "flavors": ["三代侍奉宫闱", "幼年入宫，见惯宫中沉浮"] },
+  { "id": "tang", "surname": "唐", "faction": null, "prestige": 10, "seat": "jingzhou", "trait": "寒门", "background": "荆州佃农", "flavors": ["饥荒中失去全家", "曾是乡塾先生的女儿"] }
+]

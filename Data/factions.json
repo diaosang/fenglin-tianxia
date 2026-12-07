@@ -1,0 +1,7 @@
+[
+  { "id": "shijia", "name": "世家", "color": "#8e44ad", "favor": 50, "leader": "cui_yan", "rival": "qingliu", "desc": "累世公卿的门阀大族，掌握田产与选官之路。喜九品荐举，恶均田与科举。" },
+  { "id": "qingliu", "name": "清流", "color": "#2e86c1", "favor": 55, "leader": "shen_qinghe", "rival": "shijia", "desc": "以科举进身的士大夫，重名节、讲廉政。喜轻徭、科举与整饬吏治。" },
+  { "id": "jiangmen", "name": "将门", "color": "#c0392b", "favor": 50, "leader": "huo_changying", "rival": "waiqi", "desc": "世代从军的勋贵之家，主张收复失地，喜军费与征伐。" },
+  { "id": "waiqi", "name": "外戚", "color": "#d68910", "favor": 52, "leader": "xie_chong", "rival": "jiangmen", "desc": "后宫与先帝妃嫔的母族，靠恩宠立足，喜恩荫与后宫隆宠。" },
+  { "id": "zongshi", "name": "宗室", "color": "#b7950b", "favor": 45, "leader": "jiang_chengrui", "rival": null, "hidden": false, "desc": "姜姓皇族，晋王为首，觊觎大位者不乏其人。" }
+]

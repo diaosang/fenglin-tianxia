@@ -1,0 +1,9 @@
+[
+  { "id": "g_granary", "title": "查清官仓亏空", "hint": "上朝时处理户部的奏报，下令彻查。", "done": [{ "flag": "granary_closed" }], "reward": [{ "do": "stat", "key": "prestige", "add": 3 }], "order": 1 },
+  { "id": "g_rebels", "title": "平定荆湘义军", "hint": "打开天下地图，选中荆州/湘州：兵力够就『镇压』，威望够就『招安』。", "done": [{ "q": "count.rebelProvinces", "op": "==", "v": 0 }], "reward": [{ "do": "stat", "key": "prestige", "add": 8 }, { "do": "stat", "key": "stability", "add": 6 }], "order": 2 },
+  { "id": "g_debt", "title": "还清叶氏欠款", "hint": "攒银两后在户部『偿还欠款』，或在朝堂另想办法。", "done": [{ "q": "nation.debt", "op": "<=", "v": 0 }], "reward": [{ "do": "stat", "key": "prestige", "add": 4 }], "order": 3 },
+  { "id": "g_grain", "title": "官仓存粮过一百二十万石", "hint": "秋收是关键；兴修农田、推行劝课农桑，或在户部平籴买粮。", "done": [{ "q": "nation.grain", "op": ">=", "v": 120 }], "reward": [{ "do": "stat", "key": "stability", "add": 4 }], "order": 4 },
+  { "id": "g_yunzhou", "title": "收复云州", "hint": "从燕州或京畿调集重兵，派良将出征云州。", "done": [{ "q": "province.yunzhou.owner", "op": "==", "v": "empire" }], "reward": [{ "do": "stat", "key": "prestige", "add": 12 }, { "do": "faction", "id": "jiangmen", "add": 15 }], "order": 5 },
+  { "id": "g_heir", "title": "册立储君", "hint": "在后宫与君侍培养感情、诞下皇嗣，再到子嗣页册立。", "done": [{ "q": "dynasty.heir", "op": "!=", "v": null }], "reward": [{ "do": "stat", "key": "stability", "add": 8 }], "order": 6 },
+  { "id": "g_prestige", "title": "威加四海（威望达到80）", "hint": "打胜仗、平叛乱、祭天祀祖都能提升威望。", "done": [{ "q": "nation.prestige", "op": ">=", "v": 80 }], "reward": [], "order": 7 }
+]

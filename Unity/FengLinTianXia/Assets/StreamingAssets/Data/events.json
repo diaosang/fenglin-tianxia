@@ -1,0 +1,605 @@
+{
+  "_doc": "事件表。auto=true 的事件每回合按 trigger 与 weight 随机进入朝议；auto=false 的由系统或NPC行为排队触发。条件/效果语法见 docs/数据配置说明.md。",
+  "events": [
+    {
+      "id": "open_granary", "title": "官仓亏空", "art": "evt_court", "auto": true, "once": true, "priority": 100,
+      "trigger": { "cond": [{ "q": "turn", "op": "==", "v": 1 }] },
+      "bind": { "actor": { "type": "npc", "office": "hu_bu" } },
+      "presenter": "actor",
+      "text": "陛下，臣清点京仓，账上记着存粮五十万石，仓里实数不到三十万。亏空的二十多万石，不是老鼠能吃完的。",
+      "options": [
+        { "text": "彻查到底，交刑部去办", "effects": [{ "do": "flag", "set": "granary_probe" }, { "do": "queue", "event": "granary_result", "delay": 1 }], "result": "刑部尚书温叙领了旨，当天就封了京仓。" },
+        { "text": "先拿内帑补上，别惊动朝野", "cond": [{ "q": "nation.treasury", "op": ">=", "v": 15 }], "effects": [{ "do": "stat", "key": "treasury", "add": -15 }, { "do": "stat", "key": "grain", "add": 10 }, { "do": "faction", "id": "qingliu", "add": -6 }, { "do": "queue", "event": "granary_resurface", "delay": 4 }], "result": "窟窿暂时堵上了，可经手的人还在原位上。" },
+        { "text": "此事暂且按下", "effects": [{ "do": "stat", "key": "prestige", "add": -2 }, { "do": "queue", "event": "granary_resurface", "delay": 3 }], "result": "裴元礼欲言又止，捧着账册退下了。" }
+      ]
+    },
+    {
+      "id": "granary_result", "title": "京仓案告破", "art": "evt_intrigue", "auto": false,
+      "bind": { "actor": { "type": "npc", "office": "xing_bu" }, "target": { "type": "npc", "secret": "granary" } },
+      "presenter": "actor",
+      "text": "臣顺着仓吏的账往上查，查到了{target.title}{target.name}的庄子上。人证物证俱在，前后盗卖官粮二十二万石。",
+      "options": [
+        { "text": "依律严办，抄没家产", "effects": [{ "do": "reveal", "who": "target" }, { "do": "confiscate", "who": "target", "mul": 1 }, { "do": "removeOffice", "who": "target" }, { "do": "npcStatus", "who": "target", "status": "jailed" }, { "do": "stat", "key": "grain", "add": 8 }, { "do": "faction", "id": "waiqi", "add": -25 }, { "do": "faction", "id": "qingliu", "add": 15 }, { "do": "stat", "key": "prestige", "add": 6 }, { "do": "flag", "set": "granary_closed" }], "result": "国舅下狱的消息一出，满朝震动。清流交口称颂，外戚一系人人自危。" },
+        { "text": "责令退赔，革职了事", "effects": [{ "do": "reveal", "who": "target" }, { "do": "removeOffice", "who": "target" }, { "do": "stat", "key": "treasury", "add": 20 }, { "do": "stat", "key": "grain", "add": 10 }, { "do": "faction", "id": "waiqi", "add": -10 }, { "do": "faction", "id": "qingliu", "add": 5 }, { "do": "npc", "who": "target", "key": "loyalty", "add": -20 }, { "do": "flag", "set": "granary_closed" }], "result": "{target.name}吐出了赃银，灰溜溜回了府。" },
+        { "text": "念在亲眷，罚俸了事", "effects": [{ "do": "reveal", "who": "target" }, { "do": "stat", "key": "treasury", "add": 8 }, { "do": "faction", "id": "qingliu", "add": -12 }, { "do": "stat", "key": "prestige", "add": -4 }, { "do": "npc", "who": "target", "key": "loyalty", "add": 10 }, { "do": "flag", "set": "granary_closed" }], "result": "{target.name}连连叩头谢恩。御史台那边，已经有人在磨墨了。" }
+      ]
+    },
+    {
+      "id": "granary_resurface", "title": "官仓旧事", "art": "evt_court", "auto": false,
+      "bind": {}, "presenter": "npc:su_wan",
+      "text": "陛下，京城里都在传官仓的事，说朝廷连自家粮仓都看不住。清流那边已经有人在写折子了。",
+      "options": [
+        { "text": "那就查，交刑部", "effects": [{ "do": "flag", "set": "granary_probe" }, { "do": "queue", "event": "granary_result", "delay": 1 }], "result": "温叙接了旨，说三天之内给陛下一个交代。" },
+        { "text": "压下去，不许再议", "effects": [{ "do": "faction", "id": "qingliu", "add": -10 }, { "do": "stat", "key": "prestige", "add": -3 }, { "do": "flag", "set": "granary_buried" }], "result": "风声是压住了，可人心压不住。" }
+      ]
+    },
+    {
+      "id": "open_yunzhou", "title": "大将军请战", "art": "evt_war", "auto": true, "once": true, "priority": 90,
+      "trigger": { "cond": [{ "q": "turn", "op": "==", "v": 2 }, { "q": "province.yunzhou.owner", "op": "!=", "v": "empire" }] },
+      "bind": { "actor": { "type": "npc", "office": "dajiangjun" } },
+      "presenter": "actor",
+      "text": "云州丢了三年了，末将每晚都梦见那边的烽火。陛下，给末将三万精兵、半年粮草，我把云州给您拿回来。",
+      "options": [
+        { "text": "准你整军备战", "cond": [{ "q": "nation.treasury", "op": ">=", "v": 10 }], "effects": [{ "do": "stat", "key": "treasury", "add": -10 }, { "do": "flag", "set": "army_drilled" }, { "do": "npc", "who": "actor", "key": "affinity", "add": 8 }, { "do": "faction", "id": "jiangmen", "add": 8 }], "result": "{actor.name}叩首谢恩，当日就去了北大营。（下次出征战力 +20%）" },
+        { "text": "国库空虚，暂缓", "effects": [{ "do": "npc", "who": "actor", "key": "loyalty", "add": -5 }, { "do": "npc", "who": "actor", "key": "affinity", "add": -3 }, { "do": "faction", "id": "jiangmen", "add": -5 }], "result": "{actor.name}沉默了很久，只说了一句“末将遵旨”。" }
+      ]
+    },
+    {
+      "id": "ye_visit", "title": "叶氏递帖", "art": "evt_merchant", "auto": true, "once": true, "priority": 80,
+      "trigger": { "cond": [{ "q": "turn", "op": "==", "v": 3 }, { "q": "nation.debt", "op": ">", "v": 0 }] },
+      "bind": { "actor": { "type": "npc", "office": "hu_bu" }, "target": { "type": "npc", "id": "ye_huaijin" } },
+      "presenter": "actor",
+      "text": "叶怀瑾递了帖子进宫，话说得很客气：一百二十万两的借款，后年开春到期。他还说，若朝廷一时手紧，他也有别的法子。",
+      "options": [
+        { "text": "让他说说是什么法子", "effects": [{ "do": "queue", "event": "ye_offer", "delay": 0 }] },
+        { "text": "到期归还，不必多言", "effects": [{ "do": "npc", "who": "target", "key": "affinity", "add": -5 }, { "do": "stat", "key": "prestige", "add": 1 }], "result": "帖子原样退了回去。" }
+      ]
+    },
+    {
+      "id": "ye_offer", "title": "以债易利", "art": "evt_merchant", "auto": false,
+      "bind": { "actor": { "type": "npc", "id": "ye_huaijin" } },
+      "presenter": "actor",
+      "text": "草民斗胆：朝廷若把淮扬三年的盐引交给叶家，欠款便免去四十万两；或者赏草民一个户部员外郎的官身，免三十万两。",
+      "options": [
+        { "text": "盐引给你", "effects": [{ "do": "stat", "key": "debt", "add": -40 }, { "do": "province", "who": "huaiyang", "key": "market", "add": -1 }, { "do": "faction", "id": "shijia", "add": -6 }, { "do": "npc", "who": "actor", "key": "affinity", "add": 10 }], "result": "叶怀瑾笑得眼睛都眯成了缝。淮扬的盐利，三年内要少一截了。" },
+        { "text": "赏你个官身", "effects": [{ "do": "stat", "key": "debt", "add": -30 }, { "do": "joinCourt", "who": "actor", "faction": "waiqi" }, { "do": "faction", "id": "qingliu", "add": -10 }, { "do": "npc", "who": "actor", "key": "affinity", "add": 15 }], "result": "商贾入朝，清流哗然。叶怀瑾却换上了青色官袍，逢人便作揖。" },
+        { "text": "都不行", "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": -10 }], "result": "叶怀瑾躬身告退，袖子里的手攥得很紧。" }
+      ]
+    },
+    {
+      "id": "debt_due", "title": "欠款到期", "art": "evt_merchant", "auto": true, "cooldown": 4, "priority": 85,
+      "trigger": { "cond": [{ "q": "turn", "op": ">=", "v": "$nation.debtDue" }, { "q": "nation.debt", "op": ">", "v": 0 }] },
+      "bind": { "actor": { "type": "npc", "office": "hu_bu" } },
+      "vars": { "debt": "nation.debt" },
+      "presenter": "actor",
+      "text": "叶氏商号的借款今天到期了，连本带利{debt}万两。叶怀瑾就在宫门外候着。",
+      "options": [
+        { "text": "如数奉还", "cond": [{ "q": "nation.treasury", "op": ">=", "v": "$nation.debt" }], "effects": [{ "do": "payDebt" }, { "do": "stat", "key": "prestige", "add": 3 }], "result": "一箱箱官银抬出了户部。从今往后，朝廷不欠叶家一文钱。" },
+        { "text": "请他宽限一年，利息照付", "effects": [{ "do": "stat", "key": "debt", "mul": 1.15 }, { "do": "stat", "key": "debtDue", "add": 4 }, { "do": "stat", "key": "prestige", "add": -3 }], "result": "叶怀瑾答应得很痛快，账上又多了一成五的利。" },
+        { "text": "朝廷不认这笔账", "effects": [{ "do": "stat", "key": "debt", "set": 0 }, { "do": "stat", "key": "prestige", "add": -12 }, { "do": "faction", "id": "shijia", "add": -10 }, { "do": "faction", "id": "waiqi", "add": -8 }, { "do": "npc", "who": "ye_huaijin", "key": "loyalty", "add": -50 }, { "do": "npc", "who": "ye_huaijin", "key": "affinity", "add": -40 }, { "do": "rebels", "who": "all", "mul": 1.25 }, { "do": "flag", "set": "ye_hostile" }], "result": "赖账的消息传遍天下，商贾们连夜把银子往外搬。荆湘义军的粮车却忽然多了起来。" }
+      ]
+    },
+    {
+      "id": "rebel_envoy", "title": "义军来使", "art": "evt_rebel", "auto": true, "once": true, "weight": 30,
+      "trigger": { "cond": [{ "q": "turn", "op": ">=", "v": 4 }, { "q": "count.rebelProvinces", "op": ">", "v": 0 }, { "q": "npc.tang_xiu.status", "op": "==", "v": "active" }], "chance": 0.6 },
+      "bind": { "actor": { "type": "npc", "office": "chancellor" }, "target": { "type": "npc", "id": "tang_xiu" } },
+      "presenter": "actor",
+      "text": "荆湘义军派了个人来，说只要朝廷推行均田、免荆湘三年赋税，{target.name}愿意罢兵归顺。依老臣看——该斩了来使，以儆效尤。",
+      "options": [
+        { "text": "答应均田免赋，招安义军", "cond": [{ "q": "nation.prestige", "op": ">=", "v": 35 }], "effects": [{ "do": "policy", "add": "equal_field" }, { "do": "rebelsReturn", "support": 45 }, { "do": "joinCourt", "who": "target", "role": "general", "faction": "qingliu" }, { "do": "stat", "key": "treasury", "add": -10 }, { "do": "stat", "key": "prestige", "add": 4 }, { "do": "npc", "who": "actor", "key": "loyalty", "add": -8 }], "result": "{target.name}带着三千亲兵入城受封，荆湘之地兵不血刃而定。崔相拂袖而去。" },
+        { "text": "斩使示威", "effects": [{ "do": "stat", "key": "prestige", "add": 4 }, { "do": "rebels", "who": "all", "mul": 1.2 }, { "do": "faction", "id": "shijia", "add": 5 }, { "do": "faction", "id": "qingliu", "add": -5 }, { "do": "npc", "who": "target", "key": "affinity", "add": -30 }], "result": "来使的首级挂上了城门。义军那边，从此再没人提招安二字。" },
+        { "text": "不予理会", "effects": [], "result": "来使在驿馆等了半个月，悻悻而归。" }
+      ]
+    },
+    {
+      "id": "flood", "title": "河堤决口", "art": "evt_flood", "auto": true, "cooldown": 8, "weight": 10,
+      "trigger": { "season": [2, 3], "chance": 0.22 },
+      "bind": { "target": { "type": "province", "owner": "empire", "where": [{ "q": "self.terrain", "op": "in", "v": ["river", "lake", "plain", "terrace"] }], "pick": "random" }, "actor": { "type": "npc", "office": "gong_bu" } },
+      "presenter": "actor",
+      "text": "{target.name}连下了半个月的雨，河堤决了两处，淹了好几个县。灾民都往高处跑，房子田地全泡在水里。",
+      "options": [
+        { "text": "拨银十五万两，赈灾修堤", "cond": [{ "q": "nation.treasury", "op": ">=", "v": 15 }], "effects": [{ "do": "stat", "key": "treasury", "add": -15 }, { "do": "province", "who": "target", "key": "support", "add": 8 }, { "do": "province", "who": "target", "key": "pop", "mul": 0.98 }], "result": "银子到了，堤也修上了。灾民们说，朝廷没忘了他们。" },
+        { "text": "开仓放粮十二万石", "cond": [{ "q": "nation.grain", "op": ">=", "v": 12 }], "effects": [{ "do": "stat", "key": "grain", "add": -12 }, { "do": "province", "who": "target", "key": "support", "add": 10 }, { "do": "province", "who": "target", "key": "pop", "mul": 0.99 }], "result": "粥棚连搭了十里，没饿死一个人。" },
+        { "text": "令地方自行处置", "effects": [{ "do": "province", "who": "target", "key": "support", "add": -15 }, { "do": "province", "who": "target", "key": "pop", "mul": 0.94 }, { "do": "disaster", "who": "target", "type": "flood", "turns": 2 }], "result": "地方官两手一摊。流民开始往邻州涌去。" }
+      ]
+    },
+    {
+      "id": "drought", "title": "久旱无雨", "art": "evt_drought", "auto": true, "cooldown": 8, "weight": 10,
+      "trigger": { "season": [1, 2], "chance": 0.18 },
+      "bind": { "target": { "type": "province", "owner": "empire", "pick": "random" }, "actor": { "type": "npc", "office": "hu_bu" } },
+      "presenter": "actor",
+      "text": "{target.name}三个月没下一滴雨，地都裂了口子，今年的夏粮怕是要绝收。",
+      "options": [
+        { "text": "减免当地赋税", "effects": [{ "do": "province", "who": "target", "key": "taxLevel", "set": 0 }, { "do": "province", "who": "target", "key": "support", "add": 8 }, { "do": "disaster", "who": "target", "type": "drought", "turns": 2 }], "result": "{target.name}改为轻赋。百姓总算能喘口气。（之后可在地图上调回）" },
+        { "text": "调粮十万石救济", "cond": [{ "q": "nation.grain", "op": ">=", "v": 10 }], "effects": [{ "do": "stat", "key": "grain", "add": -10 }, { "do": "province", "who": "target", "key": "support", "add": 10 }, { "do": "disaster", "who": "target", "type": "drought", "turns": 1 }], "result": "粮车一进城，百姓跪了一路。" },
+        { "text": "设坛祈雨", "effects": [{ "do": "stat", "key": "prestige", "add": 1 }, { "do": "province", "who": "target", "key": "support", "add": -6 }, { "do": "disaster", "who": "target", "type": "drought", "turns": 2 }], "result": "法事做了七天，天上一丝云也没有。" }
+      ]
+    },
+    {
+      "id": "locust", "title": "飞蝗蔽日", "art": "evt_drought", "auto": true, "cooldown": 8, "weight": 8,
+      "trigger": { "season": [3], "chance": 0.14 },
+      "bind": { "target": { "type": "province", "owner": "empire", "where": [{ "q": "self.buildings.farm", "op": ">=", "v": 2 }], "pick": "random" }, "actor": { "type": "npc", "office": "hu_bu" } },
+      "presenter": "actor",
+      "text": "{target.name}闹蝗灾了。飞蝗过境，遮天蔽日，地里的庄稼一夜之间只剩了秆子。",
+      "options": [
+        { "text": "发动百姓捕蝗，官府按斤收购", "cond": [{ "q": "nation.treasury", "op": ">=", "v": 8 }], "effects": [{ "do": "stat", "key": "treasury", "add": -8 }, { "do": "province", "who": "target", "key": "support", "add": 3 }], "result": "满山遍野都是扑蝗的人，秋粮保住了大半。" },
+        { "text": "听天由命", "effects": [{ "do": "disaster", "who": "target", "type": "locust", "turns": 1 }, { "do": "province", "who": "target", "key": "support", "add": -8 }], "result": "{target.name}今年的秋收没了。" }
+      ]
+    },
+    {
+      "id": "plague", "title": "疫病流行", "art": "evt_plague", "auto": true, "cooldown": 12, "weight": 6,
+      "trigger": { "chance": 0.08, "cond": [{ "q": "turn", "op": ">=", "v": 4 }] },
+      "bind": { "target": { "type": "province", "owner": "empire", "pick": "max:pop" }, "actor": { "type": "npc", "office": "chancellor" } },
+      "presenter": "actor",
+      "text": "{target.name}起了瘟疫，一个村一个村地倒下，郎中都不够用了。",
+      "options": [
+        { "text": "遣太医署携药赴疫区", "cond": [{ "q": "nation.treasury", "op": ">=", "v": 10 }], "effects": [{ "do": "stat", "key": "treasury", "add": -10 }, { "do": "province", "who": "target", "key": "pop", "mul": 0.98 }, { "do": "province", "who": "target", "key": "support", "add": 5 }], "result": "太医们熬药熬得眼睛通红，疫情总算控制住了。" },
+        { "text": "封锁州界，防止蔓延", "effects": [{ "do": "province", "who": "target", "key": "pop", "mul": 0.96 }, { "do": "province", "who": "target", "key": "support", "add": -8 }], "result": "疫病没有传出去，可城里的人恨透了朝廷。" },
+        { "text": "设坛祈福", "effects": [{ "do": "stat", "key": "prestige", "add": 2 }, { "do": "province", "who": "target", "key": "pop", "mul": 0.92 }, { "do": "province", "who": "target", "key": "support", "add": -4 }], "result": "香火很旺，死的人也很多。" }
+      ]
+    },
+    {
+      "id": "harvest", "title": "秋收大熟", "art": "evt_harvest", "auto": true, "cooldown": 4, "weight": 8,
+      "trigger": { "season": [3], "chance": 0.35, "cond": [{ "q": "derived.support", "op": ">=", "v": 48 }] },
+      "bind": { "actor": { "type": "npc", "office": "hu_bu" } },
+      "presenter": "actor",
+      "text": "今年秋收是个好年景，各州报上来的收成都比往年多出两成。",
+      "options": [
+        { "text": "拨银十万两，平价收粮入仓", "cond": [{ "q": "nation.treasury", "op": ">=", "v": 10 }], "effects": [{ "do": "stat", "key": "treasury", "add": -10 }, { "do": "stat", "key": "grain", "add": 25 }], "result": "粮价稳住了，官仓也满了一截。" },
+        { "text": "借丰年减赋，与民同乐", "effects": [{ "do": "province", "who": "all", "key": "support", "add": 5 }], "result": "各州百姓杀猪宰羊，说是遇上了好皇帝。" },
+        { "text": "祭告太庙", "effects": [{ "do": "stat", "key": "treasury", "add": -3 }, { "do": "stat", "key": "prestige", "add": 4 }], "result": "钟鼓齐鸣，百官随驾，好不隆重。" }
+      ]
+    },
+    {
+      "id": "comet", "title": "彗星示警", "art": "evt_omen", "auto": true, "cooldown": 16, "weight": 5,
+      "trigger": { "chance": 0.08 },
+      "bind": { "actor": { "type": "npc", "office": "li_bu2" }, "target": { "type": "npc", "office": "chancellor" } },
+      "presenter": "actor",
+      "text": "钦天监报，昨夜彗星出于东方，尾长数丈。坊间已经有人说，这是上天在示警。",
+      "options": [
+        { "text": "下罪己诏，减膳撤乐", "effects": [{ "do": "stat", "key": "prestige", "add": -3 }, { "do": "stat", "key": "stability", "add": 6 }, { "do": "province", "who": "all", "key": "support", "add": 3 }], "result": "诏书一下，流言反倒平息了。" },
+        { "text": "归咎丞相失职", "effects": [{ "do": "npc", "who": "target", "key": "loyalty", "add": -15 }, { "do": "faction", "id": "$target", "add": -8 }, { "do": "stat", "key": "prestige", "add": 2 }], "result": "{target.name}上表请罪，脸色铁青。" },
+        { "text": "斥为妖言，禁止传播", "effects": [{ "do": "stat", "key": "stability", "add": -4 }, { "do": "faction", "id": "qingliu", "add": -6 }], "result": "街头巷尾不敢说了，私底下说得更凶。" }
+      ]
+    },
+    {
+      "id": "auspicious", "title": "白鹿献瑞", "art": "evt_festival", "auto": true, "cooldown": 16, "weight": 5,
+      "trigger": { "chance": 0.08, "cond": [{ "q": "nation.stability", "op": ">=", "v": 45 }] },
+      "bind": { "target": { "type": "province", "owner": "empire", "pick": "random" }, "actor": { "type": "npc", "office": "li_bu2" } },
+      "presenter": "actor",
+      "text": "{target.name}献上一头白鹿，说是自己从山里走到猎户门前的。百官都说，这是祥瑞。",
+      "options": [
+        { "text": "告祭太庙，昭告天下", "effects": [{ "do": "stat", "key": "treasury", "add": -5 }, { "do": "stat", "key": "prestige", "add": 6 }], "result": "天下皆知大昭有祥瑞降临。" },
+        { "text": "大赦天下", "effects": [{ "do": "province", "who": "all", "key": "support", "add": 4 }, { "do": "stat", "key": "stability", "add": -3 }], "result": "牢门大开，百姓称颂，也放出了几个不该放的人。" },
+        { "text": "放归山林", "effects": [{ "do": "faction", "id": "qingliu", "add": 5 }, { "do": "stat", "key": "prestige", "add": 1 }], "result": "沈清和说，陛下不尚虚名，才是真祥瑞。" }
+      ]
+    },
+    {
+      "id": "lantern", "title": "上元灯会", "art": "evt_festival", "auto": true, "cooldown": 4, "weight": 6,
+      "trigger": { "season": [1], "chance": 0.35, "cond": [{ "q": "turn", "op": ">=", "v": 4 }] },
+      "bind": {}, "presenter": "npc:su_wan",
+      "text": "上元节快到了，京城百姓都盼着宫里办灯会。往年都是陛下登上城楼，与民同乐。",
+      "options": [
+        { "text": "大办灯会", "cond": [{ "q": "nation.treasury", "op": ">=", "v": 8 }], "effects": [{ "do": "stat", "key": "treasury", "add": -8 }, { "do": "province", "who": "jingji", "key": "support", "add": 8 }, { "do": "stat", "key": "prestige", "add": 2 }, { "do": "npc", "who": "consorts", "key": "affinity", "add": 3 }], "result": "那一夜，京城亮如白昼。" },
+        { "text": "宫中自办家宴", "effects": [{ "do": "stat", "key": "treasury", "add": -3 }, { "do": "npc", "who": "consorts", "key": "affinity", "add": 6 }], "result": "后宫里难得热闹了一回。" },
+        { "text": "从简，不必铺张", "effects": [{ "do": "faction", "id": "qingliu", "add": 2 }], "result": "苏婉应了声是，转身时轻轻叹了口气。" }
+      ]
+    },
+    {
+      "id": "impeach", "title": "弹章", "art": "evt_court", "auto": false,
+      "presenter": "actor",
+      "text": "臣{actor.name}弹劾{target.title}{target.name}：{charge}。请陛下圣裁。",
+      "options": [
+        { "text": "准奏，革去{target.name}官职", "effects": [{ "do": "removeOffice", "who": "target" }, { "do": "faction", "id": "$actor", "add": 5 }, { "do": "faction", "id": "$target", "add": -8 }, { "do": "npc", "who": "target", "key": "loyalty", "add": -20 }, { "do": "if", "cond": [{ "q": "target.corruption", "op": ">", "v": 15 }], "then": [{ "do": "confiscate", "who": "target", "mul": 0.5 }] }], "result": "{target.name}摘下官帽，退出了大殿。" },
+        { "text": "交刑部查实再说", "effects": [{ "do": "if", "cond": [{ "q": "target.corruption", "op": ">", "v": 15 }], "then": [{ "do": "confiscate", "who": "target", "mul": 0.6 }, { "do": "removeOffice", "who": "target" }, { "do": "npc", "who": "actor", "key": "loyalty", "add": 5 }, { "do": "log", "text": "刑部查实{target.name}确有劣迹，已革职追赃。" }], "else": [{ "do": "npc", "who": "actor", "key": "affinity", "add": -5 }, { "do": "npc", "who": "target", "key": "loyalty", "add": 5 }, { "do": "log", "text": "刑部查无实据，{actor.name}的弹章被驳回。" }] }], "result": "刑部的结论很快报了上来。（结果见记事）" },
+        { "text": "驳回", "effects": [{ "do": "npc", "who": "actor", "key": "loyalty", "add": -5 }, { "do": "npc", "who": "target", "key": "loyalty", "add": 5 }, { "do": "npc", "who": "target", "key": "affinity", "add": 3 }], "result": "{actor.name}捧着奏章退下，{target.name}暗暗松了口气。" }
+      ]
+    },
+    {
+      "id": "corruption_found", "title": "御史揭弊", "art": "evt_intrigue", "auto": false,
+      "presenter": "office:yushi",
+      "text": "御史台查实，{target.title}{target.name}在任上贪墨{amount}万两，账册都在这里了。",
+      "options": [
+        { "text": "抄家问罪", "effects": [{ "do": "confiscate", "who": "target", "mul": 1 }, { "do": "removeOffice", "who": "target" }, { "do": "npcStatus", "who": "target", "status": "jailed" }, { "do": "faction", "id": "$target", "add": -10 }, { "do": "faction", "id": "qingliu", "add": 6 }, { "do": "stat", "key": "prestige", "add": 3 }], "result": "抄出来的银子堆满了半个院子。" },
+        { "text": "罚俸追赃，留任察看", "effects": [{ "do": "stat", "key": "treasury", "addVar": "amount", "mul": 0.6 }, { "do": "npc", "who": "target", "key": "corruption", "set": 0 }, { "do": "npc", "who": "target", "key": "loyalty", "add": -6 }], "result": "{target.name}把赃银交了大半，从此老实了些。" },
+        { "text": "念其旧劳，免于追究", "effects": [{ "do": "faction", "id": "qingliu", "add": -8 }, { "do": "npc", "who": "target", "key": "loyalty", "add": 8 }], "result": "御史台的人面面相觑。" }
+      ]
+    },
+    {
+      "id": "faction_petition", "title": "联名上书", "art": "evt_court", "auto": true, "cooldown": 6, "weight": 12,
+      "trigger": { "cond": [{ "q": "turn", "op": ">=", "v": 3 }] },
+      "bind": { "faction": { "type": "faction", "where": [{ "q": "self.favor", "op": "<", "v": 28 }], "pick": "min:favor" }, "actor": { "type": "npc", "leaderOf": "faction" } },
+      "presenter": "actor",
+      "text": "以{actor.name}为首，{faction.name}一系二十余位大臣联名上书，说朝廷近来处事不公，冷了众人的心，请陛下体察。",
+      "options": [
+        { "text": "召见安抚，赐以金帛", "cond": [{ "q": "nation.treasury", "op": ">=", "v": 12 }], "effects": [{ "do": "stat", "key": "treasury", "add": -12 }, { "do": "faction", "id": "$faction", "add": 15 }], "result": "金帛送到各府，怨气消了大半。" },
+        { "text": "单独召见{actor.name}，许以重用", "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": 10 }, { "do": "npc", "who": "actor", "key": "loyalty", "add": 8 }, { "do": "faction", "id": "$faction", "add": 8 }], "result": "{actor.name}出宫时满面春风。" },
+        { "text": "不予理会", "effects": [{ "do": "faction", "id": "$faction", "add": -5 }, { "do": "stat", "key": "stability", "add": -6 }], "result": "奏章被留中不发，殿上的气氛越来越僵。" }
+      ]
+    },
+    {
+      "id": "strike", "title": "百官罢朝", "art": "evt_court", "auto": true, "cooldown": 8, "weight": 15,
+      "trigger": { "cond": [{ "q": "turn", "op": ">=", "v": 4 }] },
+      "bind": { "faction": { "type": "faction", "where": [{ "q": "self.favor", "op": "<", "v": 15 }, { "q": "self.power", "op": ">=", "v": 20 }], "pick": "min:favor" } },
+      "presenter": "npc:su_wan",
+      "text": "今日早朝，{faction.name}一系的官员全告了病假，殿上空了一半。各部的公文都压着没人批。",
+      "options": [
+        { "text": "让步，允其所请", "effects": [{ "do": "faction", "id": "$faction", "add": 20 }, { "do": "stat", "key": "prestige", "add": -5 }], "result": "第二天，告病的人全都“病愈”了。" },
+        { "text": "强硬，缺朝者一律罚俸", "effects": [{ "do": "faction", "id": "$faction", "add": -10 }, { "do": "stat", "key": "stability", "add": -5 }, { "do": "stat", "key": "prestige", "add": 3 }], "result": "罚俸的旨意一下，有人回来了，也有人辞了官。" },
+        { "text": "私下许以升迁，分化瓦解", "cond": [{ "q": "nation.treasury", "op": ">=", "v": 8 }], "effects": [{ "do": "stat", "key": "treasury", "add": -8 }, { "do": "faction", "id": "$faction", "add": 10 }], "result": "铁板一块的人，也有自己的算盘。" }
+      ]
+    },
+    {
+      "id": "exam", "title": "秋闱放榜", "art": "evt_scholar", "auto": true, "cooldown": 3, "weight": 30,
+      "trigger": { "season": [3], "cond": [{ "q": "policy.exam", "op": "==", "v": 1 }] },
+      "bind": { "actor": { "type": "npc", "office": "li_bu2" } },
+      "presenter": "actor",
+      "text": "今秋科举放榜，礼部选出了几篇好文章，请陛下亲临殿试，钦点三甲。",
+      "options": [
+        { "text": "亲临殿试", "effects": [{ "do": "spawnTalent", "count": 2, "faction": "qingliu" }, { "do": "stat", "key": "prestige", "add": 2 }], "result": "两位新科进士谢恩入朝，可在吏部任用。" },
+        { "text": "交礼部按例录用", "effects": [{ "do": "spawnTalent", "count": 1, "faction": "qingliu" }], "result": "一位新科进士入朝候补。" }
+      ]
+    },
+    {
+      "id": "recommend_talent", "title": "世家举荐", "art": "evt_court", "auto": true, "cooldown": 4, "weight": 20,
+      "trigger": { "season": [1], "cond": [{ "q": "policy.recommend", "op": "==", "v": 1 }] },
+      "bind": { "actor": { "type": "npc", "office": "chancellor" } },
+      "presenter": "actor",
+      "text": "按九品之制，各家又举荐了几位子弟，都是名门之后，请陛下过目。",
+      "options": [
+        { "text": "一并录用", "effects": [{ "do": "spawnTalent", "count": 2, "faction": "shijia" }, { "do": "faction", "id": "shijia", "add": 4 }], "result": "世家子弟又多了两个候补官缺的。" },
+        { "text": "择优录用一人", "effects": [{ "do": "spawnTalent", "count": 1, "faction": "shijia" }], "result": "落选的几家脸上不太好看。" },
+        { "text": "婉拒", "effects": [{ "do": "faction", "id": "shijia", "add": -6 }], "result": "{actor.name}捋着胡子，没说话。" }
+      ]
+    },
+    {
+      "id": "minister_retire", "title": "老臣乞骸骨", "art": "evt_court", "auto": true, "cooldown": 6, "weight": 6,
+      "trigger": { "chance": 0.25 },
+      "bind": { "actor": { "type": "npc", "hasOffice": true, "where": [{ "q": "self.age", "op": ">=", "v": 64 }], "pick": "max:age" } },
+      "presenter": "actor",
+      "text": "老臣今年{actor.age}了，眼也花了，耳也背了，再占着这个位子，怕误了陛下的大事。求陛下准老臣告老还乡。",
+      "options": [
+        { "text": "恩准致仕，赐金还乡", "effects": [{ "do": "stat", "key": "treasury", "add": -3 }, { "do": "removeOffice", "who": "actor" }, { "do": "npcStatus", "who": "actor", "status": "retired" }, { "do": "faction", "id": "$actor", "add": 3 }], "result": "{actor.name}三拜九叩，蹒跚着出了宫门。官位空出来了，记得去吏部补人。" },
+        { "text": "国事离不开您，再留几年", "effects": [{ "do": "npc", "who": "actor", "key": "loyalty", "add": 8 }, { "do": "npc", "who": "actor", "key": "health", "add": -5 }], "result": "{actor.name}老泪纵横，说要为陛下鞠躬尽瘁。" }
+      ]
+    },
+    {
+      "id": "funeral", "title": "重臣病逝", "art": "evt_funeral", "auto": false,
+      "presenter": "npc:su_wan",
+      "text": "{actor.title}{actor.name}昨夜病逝了。家里人哭得厉害，按例该怎么抚恤，请陛下示下。",
+      "options": [
+        { "text": "追赠官爵，厚恤家属", "effects": [{ "do": "stat", "key": "treasury", "add": -4 }, { "do": "faction", "id": "$actor", "add": 6 }], "result": "{actor.name}的家人在灵前对着皇宫方向磕了三个头。" },
+        { "text": "依例办理", "effects": [], "result": "丧事办得规规矩矩。" }
+      ]
+    },
+    {
+      "id": "prince_suspicious", "title": "晋王府异动", "art": "evt_intrigue", "auto": true, "once": true, "weight": 25,
+      "trigger": { "cond": [{ "q": "npc.jiang_chengrui.conspiracy", "op": ">=", "v": 35 }, { "q": "npc.jiang_chengrui.status", "op": "==", "v": "active" }], "chance": 0.6 },
+      "bind": { "actor": { "type": "npc", "id": "jiang_chengrui" } },
+      "presenter": "npc:su_wan",
+      "text": "宫外的人传话进来，说晋王府这几个月夜里常有车马进出，来的都是边军的将官。",
+      "options": [
+        { "text": "命刑部暗中查访", "effects": [{ "do": "investigate", "who": "actor", "add": 45 }], "result": "温叙派了几个生面孔，在晋王府对面开了家茶铺。" },
+        { "text": "召晋王入京，留在眼皮底下", "effects": [{ "do": "flag", "set": "prince_in_capital" }, { "do": "npc", "who": "actor", "key": "loyalty", "add": -10 }, { "do": "npc", "who": "actor", "key": "conspiracy", "add": -25 }, { "do": "faction", "id": "zongshi", "add": -6 }], "result": "晋王进京那天，笑着给陛下磕了头，眼睛却一直盯着宫墙。" },
+        { "text": "皇叔素来忠心，不必多疑", "effects": [{ "do": "npc", "who": "actor", "key": "conspiracy", "add": 10 }], "result": "苏婉张了张嘴，终究没再说什么。" }
+      ]
+    },
+    {
+      "id": "prince_revolt", "title": "晋王起兵", "art": "evt_rebel", "auto": true, "once": true, "priority": 200,
+      "trigger": { "cond": [{ "q": "npc.jiang_chengrui.conspiracy", "op": ">=", "v": 100 }, { "q": "npc.jiang_chengrui.status", "op": "==", "v": "active" }] },
+      "bind": { "actor": { "type": "npc", "id": "jiang_chengrui" } },
+      "presenter": "npc:su_wan",
+      "text": "出大事了！晋王在封地起兵，打出“清君侧”的旗号，说要诛杀陛下身边的奸臣，叛军已有三万！",
+      "options": [
+        { "text": "调集大军，平定叛乱", "effects": [{ "do": "princeRevolt", "who": "actor" }, { "do": "stat", "key": "prestige", "add": -5 }], "result": "晋王的封地已插满叛旗。打开地图，调兵镇压吧。" },
+        { "text": "先稳住京城，加征禁军", "cond": [{ "q": "nation.treasury", "op": ">=", "v": 10 }], "effects": [{ "do": "princeRevolt", "who": "actor" }, { "do": "stat", "key": "treasury", "add": -10 }, { "do": "garrison", "who": "jingji", "add": 10000 }], "result": "京城九门紧闭，禁军增至四万。" }
+      ]
+    },
+    {
+      "id": "assassin", "title": "宫中夜刺", "art": "evt_intrigue", "auto": true, "cooldown": 12, "weight": 8,
+      "trigger": { "cond": [{ "q": "nation.stability", "op": "<", "v": 30 }], "chance": 0.12 },
+      "bind": { "target": { "type": "npc", "role": ["official", "royal", "general"], "where": [{ "q": "self.ambition", "op": ">=", "v": 60 }], "pick": "max:ambition" } },
+      "presenter": "npc:su_wan",
+      "text": "昨夜有刺客摸进了内宫，被侍卫拦在长廊上。刺客当场服了毒，什么也没问出来。陛下，宫里不太平了。",
+      "options": [
+        { "text": "全城大索，揪出幕后之人", "effects": [{ "do": "stat", "key": "treasury", "add": -3 }, { "do": "investigate", "who": "target", "add": 40 }, { "do": "stat", "key": "stability", "add": 3 }], "result": "刑部的线索，隐隐指向{target.name}府上。" },
+        { "text": "加强宫禁", "effects": [{ "do": "stat", "key": "treasury", "add": -5 }, { "do": "stat", "key": "stability", "add": 2 }], "result": "宫门换了三班侍卫，日夜轮值。" },
+        { "text": "不必声张", "effects": [{ "do": "health", "add": -5 }], "result": "陛下一夜没睡好。" }
+      ]
+    },
+    {
+      "id": "raid", "title": "边境告急", "art": "evt_war", "auto": true, "cooldown": 3, "weight": 12,
+      "trigger": { "chance": 0.3 },
+      "bind": { "nation": { "type": "nation", "where": [{ "q": "self.attitude", "op": "<", "v": -15 }, { "q": "self.borders", "op": "==", "v": true }, { "q": "self.treaty", "op": "!=", "v": "tributary" }], "pick": "min:attitude" }, "target": { "type": "province", "owner": "empire", "adjacentTo": "nation", "pick": "random" }, "actor": { "type": "npc", "office": "bing_bu" } },
+      "presenter": "actor",
+      "text": "{nation.name}的游骑越过边境，在{target.name}烧了几个村子，抢走牛羊人口无数。当地守军不敢出城。",
+      "options": [
+        { "text": "出兵追击", "effects": [{ "do": "random", "branches": [{ "w": 0.6, "effects": [{ "do": "garrison", "who": "target", "mul": 0.96 }, { "do": "nation", "who": "nation", "key": "attitude", "add": -5 }, { "do": "stat", "key": "prestige", "add": 3 }], "result": "追兵斩首数百，夺回了大半牛羊。" }, { "w": 0.4, "effects": [{ "do": "garrison", "who": "target", "mul": 0.9 }, { "do": "stat", "key": "prestige", "add": -2 }], "result": "追兵中了埋伏，折损不小。" }] }] },
+        { "text": "坚壁清野", "effects": [{ "do": "province", "who": "target", "key": "support", "add": -6 }, { "do": "province", "who": "target", "key": "pop", "mul": 0.99 }], "result": "敌骑抢不到东西，自己退了。百姓却又苦了一回。" },
+        { "text": "遣使责问", "effects": [{ "do": "stat", "key": "treasury", "add": -3 }, { "do": "nation", "who": "nation", "key": "attitude", "add": 5 }], "result": "对方回话说是“部落私自行事”。" }
+      ]
+    },
+    {
+      "id": "marriage_in", "title": "邻邦献亲", "art": "evt_envoy", "auto": true, "cooldown": 16, "weight": 6,
+      "trigger": { "chance": 0.12, "cond": [{ "q": "turn", "op": ">=", "v": 5 }, { "q": "ruler.age", "op": ">=", "v": 16 }] },
+      "bind": { "nation": { "type": "nation", "where": [{ "q": "self.attitude", "op": ">=", "v": 15 }, { "q": "self.treaty", "op": "!=", "v": "war" }], "pick": "random" }, "actor": { "type": "npc", "office": "li_bu2" } },
+      "presenter": "actor",
+      "text": "{nation.name}的使臣求见，说{nation.ruler}愿将宗室子弟送入大昭，侍奉陛下左右，永结秦晋之好。",
+      "options": [
+        { "text": "纳入后宫", "effects": [{ "do": "spawnForeignConsort", "who": "nation" }, { "do": "nation", "who": "nation", "key": "attitude", "add": 30 }, { "do": "treaty", "who": "nation", "value": "alliance" }, { "do": "faction", "id": "waiqi", "add": -5 }], "result": "异国的车驾进了宫门，后宫里又多了一位新人。" },
+        { "text": "婉言谢绝", "effects": [{ "do": "nation", "who": "nation", "key": "attitude", "add": -8 }], "result": "使臣讪讪而退。" }
+      ]
+    },
+    {
+      "id": "marriage_out", "title": "邻邦求亲", "art": "evt_envoy", "auto": true, "cooldown": 16, "weight": 8,
+      "trigger": { "chance": 0.15 },
+      "bind": { "nation": { "type": "nation", "where": [{ "q": "self.attitude", "op": ">=", "v": 0 }, { "q": "self.treaty", "op": "!=", "v": "war" }], "pick": "random" }, "target": { "type": "npc", "role": ["royal"], "where": [{ "q": "self.isRulerChild", "op": "==", "v": true }, { "q": "self.age", "op": ">=", "v": 16 }, { "q": "self.spouse", "op": "==", "v": null }, { "q": "self.isHeir", "op": "==", "v": false }], "pick": "random" } },
+      "presenter": "office:li_bu2",
+      "text": "{nation.name}遣使求亲，指名要迎娶{target.name}，许以世代修好。",
+      "options": [
+        { "text": "允婚，以结邦交", "effects": [{ "do": "npcStatus", "who": "target", "status": "abroad" }, { "do": "nation", "who": "nation", "key": "attitude", "add": 40 }, { "do": "treaty", "who": "nation", "value": "alliance" }], "result": "送亲的队伍出了城门，{target.name}回头望了很久。" },
+        { "text": "舍不得，拒绝", "effects": [{ "do": "nation", "who": "nation", "key": "attitude", "add": -10 }, { "do": "npc", "who": "target", "key": "affinity", "add": 10 }], "result": "{target.name}偷偷来谢了恩。" }
+      ]
+    },
+    {
+      "id": "tribute_offer", "title": "遣使称臣", "art": "evt_envoy", "auto": true, "cooldown": 12, "weight": 6,
+      "trigger": { "chance": 0.12, "cond": [{ "q": "nation.prestige", "op": ">=", "v": 55 }] },
+      "bind": { "nation": { "type": "nation", "where": [{ "q": "self.attitude", "op": ">=", "v": 35 }, { "q": "self.treaty", "op": "in", "v": ["peace", "alliance"] }], "pick": "random" } },
+      "presenter": "office:li_bu2",
+      "text": "{nation.name}遣使来朝，愿向大昭称臣纳贡，岁献方物。",
+      "options": [
+        { "text": "受其朝贡", "effects": [{ "do": "treaty", "who": "nation", "value": "tributary" }, { "do": "stat", "key": "prestige", "add": 5 }], "result": "{nation.name}成了大昭的藩属，每季都有贡物入京。" },
+        { "text": "厚赐回礼，以示怀柔", "cond": [{ "q": "nation.treasury", "op": ">=", "v": 8 }], "effects": [{ "do": "stat", "key": "treasury", "add": -8 }, { "do": "nation", "who": "nation", "key": "attitude", "add": 20 }, { "do": "stat", "key": "prestige", "add": 3 }], "result": "使臣满载而归，逢人便夸大昭天子仁厚。" }
+      ]
+    },
+    {
+      "id": "war_declared", "title": "敌国宣战", "art": "evt_war", "auto": false,
+      "presenter": "office:bing_bu",
+      "text": "边关八百里加急：{nation.name}撕毁盟约，正式宣战！敌军正在{target.name}一带集结。",
+      "options": [
+        { "text": "全国备战", "cond": [{ "q": "nation.treasury", "op": ">=", "v": 6 }], "effects": [{ "do": "stat", "key": "treasury", "add": -6 }, { "do": "garrison", "who": "target", "add": 4000 }, { "do": "stat", "key": "prestige", "add": 2 }], "result": "{target.name}增兵四千，城头连夜加固。" },
+        { "text": "遣使求和", "effects": [{ "do": "stat", "key": "treasury", "add": -10 }, { "do": "random", "branches": [{ "w": 0.4, "effects": [{ "do": "treaty", "who": "nation", "value": "truce" }], "result": "对方收了银子，答应暂且休兵。" }, { "w": 0.6, "effects": [{ "do": "stat", "key": "prestige", "add": -3 }], "result": "使臣被赶了回来，银子却没退。" }] }] }
+      ]
+    },
+    {
+      "id": "peace_offer", "title": "敌国请和", "art": "evt_envoy", "auto": false,
+      "presenter": "office:li_bu2",
+      "text": "{nation.name}打不下去了，派人来求和，愿献上{amount}万两作为赔偿。",
+      "options": [
+        { "text": "准和", "effects": [{ "do": "treaty", "who": "nation", "value": "truce" }, { "do": "stat", "key": "treasury", "addVar": "amount" }, { "do": "stat", "key": "prestige", "add": 4 }], "result": "两国罢兵。" },
+        { "text": "不准，打到底", "effects": [{ "do": "stat", "key": "prestige", "add": 1 }, { "do": "nation", "who": "nation", "key": "attitude", "add": -10 }], "result": "使臣被轰了出去。" }
+      ]
+    },
+    {
+      "id": "nomad_demand", "title": "朔漠索币", "art": "evt_envoy", "auto": true, "cooldown": 10, "weight": 8,
+      "trigger": { "chance": 0.18, "cond": [{ "q": "nationRel.shuomo.treaty", "op": "==", "v": "war" }, { "q": "turn", "op": ">=", "v": 3 }] },
+      "bind": { "actor": { "type": "npc", "office": "chancellor" }, "nation": { "type": "nation", "id": "shuomo" } },
+      "presenter": "actor",
+      "text": "朔漠派人传话：只要大昭每季送银五万两，他们便罢兵议和，云州的事以后再说。",
+      "options": [
+        { "text": "忍辱应下", "effects": [{ "do": "treaty", "who": "nation", "value": "payTribute" }, { "do": "stat", "key": "prestige", "add": -8 }, { "do": "faction", "id": "jiangmen", "add": -15 }], "result": "边关安静了，霍长缨却三天没上朝。" },
+        { "text": "斩使拒之", "effects": [{ "do": "stat", "key": "prestige", "add": 3 }, { "do": "nation", "who": "nation", "key": "attitude", "add": -10 }, { "do": "faction", "id": "jiangmen", "add": 5 }], "result": "将门一系拍手称快。" },
+        { "text": "讨价还价", "effects": [{ "do": "random", "branches": [{ "w": 0.5, "effects": [{ "do": "treaty", "who": "nation", "value": "truce" }, { "do": "stat", "key": "treasury", "add": -12 }], "result": "一次给了十二万两，换来两年休战。" }, { "w": 0.5, "effects": [{ "do": "nation", "who": "nation", "key": "attitude", "add": -5 }], "result": "谈崩了。" }] }] }
+      ]
+    },
+    {
+      "id": "haidong_trade", "title": "海东商船", "art": "evt_merchant", "auto": true, "once": true, "weight": 10,
+      "trigger": { "chance": 0.3, "cond": [{ "q": "turn", "op": ">=", "v": 5 }, { "q": "nationRel.haidong.attitude", "op": ">=", "v": 15 }] },
+      "bind": { "nation": { "type": "nation", "id": "haidong" } },
+      "presenter": "office:li_bu2",
+      "text": "海东国的商船到了闽州港口，满载硫磺、铜料和名刀，想求开互市。",
+      "options": [
+        { "text": "准开互市", "effects": [{ "do": "trade", "who": "nation", "on": true }, { "do": "nation", "who": "nation", "key": "attitude", "add": 10 }], "result": "闽州港口一下子热闹起来。（每季互市收入）" },
+        { "text": "只许朝贡贸易", "effects": [{ "do": "stat", "key": "prestige", "add": 2 }, { "do": "nation", "who": "nation", "key": "attitude", "add": 3 }], "result": "海东使臣恭恭敬敬地递上了贡单。" },
+        { "text": "闭港", "effects": [{ "do": "nation", "who": "nation", "key": "attitude", "add": -10 }], "result": "商船调头走了。" }
+      ]
+    },
+    {
+      "id": "jealousy", "title": "后宫争宠", "art": "evt_romance", "auto": false,
+      "presenter": "npc:su_wan",
+      "text": "御花园里，{actor.name}和{target.name}为了陛下赏的一盆绿萼梅吵了起来，两边的宫人都快动手了。",
+      "options": [
+        { "text": "偏向{actor.name}", "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": 6 }, { "do": "npc", "who": "target", "key": "affinity", "add": -8 }, { "do": "relation", "a": "actor", "b": "target", "add": -10 }], "result": "{target.name}回宫后摔了一套茶盏。" },
+        { "text": "偏向{target.name}", "effects": [{ "do": "npc", "who": "target", "key": "affinity", "add": 6 }, { "do": "npc", "who": "actor", "key": "affinity", "add": -8 }, { "do": "relation", "a": "actor", "b": "target", "add": -10 }], "result": "{actor.name}把那盆梅花踢翻了。" },
+        { "text": "各罚抄经三日", "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": -3 }, { "do": "npc", "who": "target", "key": "affinity", "add": -3 }, { "do": "relation", "a": "actor", "b": "target", "add": 6 }], "result": "两人在佛堂里抄了三天经，出来时居然说上了话。" }
+      ]
+    },
+    {
+      "id": "frame", "title": "巫蛊之疑", "art": "evt_intrigue", "auto": false,
+      "presenter": "npc:su_wan",
+      "text": "{actor.name}来告状，说在{target.name}房里搜出了写着陛下生辰的布偶。宫里人心惶惶。",
+      "options": [
+        { "text": "彻查此事", "effects": [{ "do": "random", "branches": [{ "w": 0.8, "effects": [{ "do": "consortRank", "who": "actor", "add": 1 }, { "do": "npc", "who": "actor", "key": "affinity", "add": -15 }, { "do": "npc", "who": "target", "key": "affinity", "add": 10 }], "result": "查明布偶是{actor.name}的宫人偷偷放进去的。{actor.name}被降了位份。" }, { "w": 0.2, "effects": [{ "do": "stat", "key": "stability", "add": -2 }], "result": "查来查去，线索断了。两人从此势同水火。" }] }] },
+        { "text": "降{target.name}的位份", "effects": [{ "do": "consortRank", "who": "target", "add": 1 }, { "do": "npc", "who": "target", "key": "affinity", "add": -20 }, { "do": "npc", "who": "actor", "key": "affinity", "add": 5 }], "result": "{target.name}哭着喊冤，没人理会。" },
+        { "text": "不予理会", "effects": [{ "do": "stat", "key": "stability", "add": -2 }], "result": "布偶被烧了，流言却没停。" }
+      ]
+    },
+    {
+      "id": "letter", "title": "花笺相邀", "art": "evt_romance", "auto": false, "category": "palace",
+      "presenter": "actor",
+      "text": "{actor.name}托人送来一张花笺，上面写着：今夜{place}月色正好，可否请陛下移步？",
+      "options": [
+        { "text": "赴约", "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": 10 }, { "do": "npc", "who": "actor", "key": "met", "add": 1 }, { "do": "tryConceive", "who": "actor" }], "result": "那一夜说了很多话，比在殿上一年说的都多。" },
+        { "text": "回一首诗", "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": 4 }], "result": "{actor.name}把诗笺收进了贴身的荷包里。" },
+        { "text": "婉拒", "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": -4 }], "result": "那盏灯一直亮到了天明。" }
+      ]
+    },
+    {
+      "id": "scandal", "title": "宫闱流言", "art": "evt_romance", "auto": false,
+      "presenter": "npc:su_wan",
+      "text": "宫里有些闲话，说{actor.name}和{target.name}走得太近了。有人看见他们在藏书阁里说了半个时辰的话。",
+      "options": [
+        { "text": "严查", "effects": [{ "do": "reveal", "who": "actor" }, { "do": "consortRank", "who": "actor", "add": 1 }, { "do": "npc", "who": "actor", "key": "affinity", "add": -15 }, { "do": "removeOffice", "who": "target" }, { "do": "relation", "a": "actor", "b": "target", "add": -40 }], "result": "私情坐实。{actor.name}被降位禁足，{target.name}被逐出京城。" },
+        { "text": "敲打一下", "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": -5 }, { "do": "relation", "a": "actor", "b": "target", "add": -30 }], "result": "两人从此避着走。" },
+        { "text": "只是闲话罢了", "effects": [], "result": "流言过了一阵也就散了——至少表面上是。" }
+      ]
+    },
+    {
+      "id": "wedding_request", "title": "请旨赐婚", "art": "evt_romance", "auto": false,
+      "presenter": "actor",
+      "text": "臣{actor.name}与{target.name}情投意合，斗胆请陛下赐婚。",
+      "options": [
+        { "text": "准了，朕来主婚", "effects": [{ "do": "marry", "a": "actor", "b": "target" }, { "do": "npc", "who": "actor", "key": "affinity", "add": 10 }, { "do": "npc", "who": "target", "key": "affinity", "add": 10 }, { "do": "npc", "who": "actor", "key": "loyalty", "add": 5 }, { "do": "npc", "who": "target", "key": "loyalty", "add": 5 }], "result": "满京城都在说这门亲事。" },
+        { "text": "门不当户不对，不准", "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": -8 }, { "do": "npc", "who": "target", "key": "affinity", "add": -8 }], "result": "{actor.name}领旨退下，背影有些发颤。" }
+      ]
+    },
+    {
+      "id": "birth", "title": "皇嗣降生", "art": "evt_birth", "auto": false,
+      "presenter": "npc:su_wan",
+      "text": "恭喜陛下！{actor.name}平安降生，是位{gender}。太医说孩子哭声响亮，十分康健。",
+      "options": [
+        { "text": "大赦天下以庆", "effects": [{ "do": "province", "who": "all", "key": "support", "add": 3 }, { "do": "stat", "key": "stability", "add": -1 }], "result": "普天同庆。" },
+        { "text": "宴赏百官", "cond": [{ "q": "nation.treasury", "op": ">=", "v": 5 }], "effects": [{ "do": "stat", "key": "treasury", "add": -5 }, { "do": "faction", "id": "all", "add": 3 }], "result": "百官山呼万岁。" },
+        { "text": "从简", "effects": [{ "do": "faction", "id": "qingliu", "add": 2 }], "result": "宫里只挂了几盏红灯笼。" }
+      ]
+    },
+    {
+      "id": "child_talent", "title": "皇嗣启蒙", "art": "evt_scholar", "auto": true, "cooldown": 4, "weight": 8, "category": "palace",
+      "trigger": { "chance": 0.3 },
+      "bind": { "actor": { "type": "npc", "role": ["child"], "where": [{ "q": "self.age", "op": ">=", "v": 6 }, { "q": "self.age", "op": "<", "v": 16 }], "pick": "random" } },
+      "presenter": "npc:su_wan",
+      "text": "太傅来报，{actor.name}近来功课长进得快，问陛下想让孩子在哪方面多下功夫。",
+      "options": [
+        { "text": "经史文章", "effects": [{ "do": "npc", "who": "actor", "key": "wen", "add": 6 }], "result": "{actor.name}开始读《资治》了。" },
+        { "text": "弓马兵法", "effects": [{ "do": "npc", "who": "actor", "key": "wu", "add": 6 }], "result": "{actor.name}第一次射中了靶心。" },
+        { "text": "仁德修身", "effects": [{ "do": "npc", "who": "actor", "key": "de", "add": 6 }], "result": "{actor.name}把自己的点心分给了小宫女。" }
+      ]
+    },
+    {
+      "id": "selection_due", "title": "三年选秀", "art": "evt_festival", "auto": true, "cooldown": 12, "weight": 20,
+      "trigger": { "cond": [{ "q": "dynasty.turnsSinceSelection", "op": ">=", "v": 12 }, { "q": "ruler.age", "op": ">=", "v": 16 }] },
+      "bind": { "actor": { "type": "npc", "office": "li_bu2" } },
+      "presenter": "actor",
+      "text": "按祖制，三年一选秀。各州良家子的名册已经报上来了，请陛下示下。",
+      "options": [
+        { "text": "准奏，择日选秀", "effects": [{ "do": "selection" }], "result": "选秀之日定在下月初三。" },
+        { "text": "今年免选", "effects": [{ "do": "faction", "id": "qingliu", "add": 4 }, { "do": "faction", "id": "waiqi", "add": -4 }, { "do": "stat", "key": "selectionReset", "set": 1 }], "result": "各家白忙了一场。" }
+      ]
+    },
+    {
+      "id": "illness", "title": "陛下违和", "art": "evt_plague", "auto": true, "cooldown": 6, "weight": 15, "category": "palace",
+      "trigger": { "cond": [{ "q": "ruler.health", "op": "<", "v": 45 }], "chance": 0.35 },
+      "bind": {}, "presenter": "npc:su_wan",
+      "text": "陛下这几日咳得厉害，太医说是积劳成疾，务必静养。",
+      "options": [
+        { "text": "听太医的，静养些时日", "effects": [{ "do": "health", "add": 15 }, { "do": "ap", "add": -2 }], "result": "这一季的精力少了，身子却好了些。" },
+        { "text": "照常理政", "effects": [{ "do": "health", "add": -8 }, { "do": "stat", "key": "prestige", "add": 1 }], "result": "苏婉红着眼睛去煎药了。" }
+      ]
+    },
+    {
+      "id": "rebel_captured", "title": "生擒贼首", "art": "evt_rebel", "auto": false,
+      "presenter": "office:dajiangjun",
+      "text": "义军首领{actor.name}被我军生擒，现押在营中。她一句求饶的话也不说，只问朝廷什么时候均田。",
+      "options": [
+        { "text": "斩首示众", "effects": [{ "do": "npcStatus", "who": "actor", "status": "dead" }, { "do": "stat", "key": "prestige", "add": 5 }, { "do": "province", "who": "all", "key": "support", "add": -2 }], "result": "刑场上，围观的百姓没有一个叫好。" },
+        { "text": "招降为将", "effects": [{ "do": "joinCourt", "who": "actor", "role": "general", "faction": "qingliu" }, { "do": "faction", "id": "shijia", "add": -8 }, { "do": "npc", "who": "actor", "key": "loyalty", "add": 40 }], "result": "{actor.name}沉默了一夜，第二天换上了大昭的军服。" },
+        { "text": "暂且关押", "effects": [{ "do": "npcStatus", "who": "actor", "status": "jailed" }], "result": "她被押进了天牢。" }
+      ]
+    },
+    {
+      "id": "secret_embezzle", "title": "贪墨案发", "art": "evt_intrigue", "auto": false,
+      "presenter": "office:xing_bu",
+      "text": "查实了：{actor.title}{actor.name}任上侵吞公帑，单是查到的就有{amount}万两。",
+      "options": [
+        { "text": "抄家下狱", "effects": [{ "do": "confiscate", "who": "actor", "mul": 1 }, { "do": "removeOffice", "who": "actor" }, { "do": "npcStatus", "who": "actor", "status": "jailed" }, { "do": "faction", "id": "$actor", "add": -8 }, { "do": "stat", "key": "prestige", "add": 3 }], "result": "{actor.name}被锁进了天牢。" },
+        { "text": "追赃罚俸", "effects": [{ "do": "confiscate", "who": "actor", "mul": 0.5 }, { "do": "npc", "who": "actor", "key": "loyalty", "add": -8 }], "result": "{actor.name}补齐了一半赃款。" },
+        { "text": "留着当把柄", "effects": [{ "do": "npc", "who": "actor", "key": "loyalty", "add": 12 }, { "do": "npc", "who": "actor", "key": "ambition", "add": -15 }], "result": "{actor.name}从此对陛下言听计从。" }
+      ]
+    },
+    {
+      "id": "secret_granary", "title": "官仓真相", "art": "evt_intrigue", "auto": false,
+      "presenter": "office:xing_bu",
+      "text": "陛下，官仓的窟窿查清了：是{actor.title}{actor.name}勾结仓吏，盗卖官粮。",
+      "options": [
+        { "text": "依律严办", "effects": [{ "do": "confiscate", "who": "actor", "mul": 1 }, { "do": "removeOffice", "who": "actor" }, { "do": "npcStatus", "who": "actor", "status": "jailed" }, { "do": "faction", "id": "waiqi", "add": -20 }, { "do": "faction", "id": "qingliu", "add": 12 }, { "do": "flag", "set": "granary_closed" }], "result": "满朝震动。" },
+        { "text": "责令退赔", "effects": [{ "do": "stat", "key": "treasury", "add": 15 }, { "do": "stat", "key": "grain", "add": 8 }, { "do": "removeOffice", "who": "actor" }, { "do": "flag", "set": "granary_closed" }], "result": "赃粮退回了一部分。" }
+      ]
+    },
+    {
+      "id": "secret_salt", "title": "盐引之弊", "art": "evt_intrigue", "auto": false,
+      "presenter": "office:yushi",
+      "text": "查实丞相{actor.name}暗中把持淮扬盐引，二十年来分润不下百万两。盐商们的账本都在这里了。",
+      "options": [
+        { "text": "罢相查抄", "effects": [{ "do": "confiscate", "who": "actor", "mul": 1 }, { "do": "removeOffice", "who": "actor" }, { "do": "faction", "id": "shijia", "add": -25 }, { "do": "faction", "id": "qingliu", "add": 12 }, { "do": "stat", "key": "prestige", "add": 6 }], "result": "三朝元老一夜白头。崔氏门生故吏，人人噤声。" },
+        { "text": "收回盐引，既往不咎", "effects": [{ "do": "stat", "key": "treasury", "add": 15 }, { "do": "npc", "who": "actor", "key": "loyalty", "add": -15 }, { "do": "faction", "id": "shijia", "add": -6 }], "result": "崔衍交出了盐引，脸上看不出喜怒。" },
+        { "text": "留作把柄", "effects": [{ "do": "npc", "who": "actor", "key": "loyalty", "add": 15 }, { "do": "npc", "who": "actor", "key": "ambition", "add": -20 }], "result": "从那以后，崔相在朝堂上再没顶撞过陛下。" }
+      ]
+    },
+    {
+      "id": "secret_conspiracy", "title": "谋逆铁证", "art": "evt_intrigue", "auto": false,
+      "presenter": "office:xing_bu",
+      "text": "晋王{actor.name}与朔漠往来的密信截获了，私藏的甲胄也起出了三百副。谋逆之心，铁证如山。",
+      "options": [
+        { "text": "削爵圈禁", "effects": [{ "do": "removeOffice", "who": "actor" }, { "do": "npcStatus", "who": "actor", "status": "jailed" }, { "do": "npc", "who": "actor", "key": "conspiracy", "set": 0 }, { "do": "faction", "id": "zongshi", "add": -20 }, { "do": "stat", "key": "prestige", "add": 5 }], "result": "晋王被押进了宗人府的高墙之内。" },
+        { "text": "赐死", "effects": [{ "do": "npcStatus", "who": "actor", "status": "dead" }, { "do": "faction", "id": "zongshi", "add": -35 }, { "do": "stat", "key": "prestige", "add": 8 }, { "do": "stat", "key": "stability", "add": -5 }], "result": "一杯毒酒，了结了这场叔侄之争。" },
+        { "text": "隐忍不发", "effects": [{ "do": "npc", "who": "actor", "key": "conspiracy", "add": 10 }], "result": "证据被锁进了陛下的匣子里。" }
+      ]
+    },
+    {
+      "id": "secret_old_case", "title": "陈年旧案", "art": "evt_funeral", "auto": false,
+      "presenter": "actor",
+      "text": "说起当年的事，{actor.name}红了眼眶：{target.name}欠{actor.name}家一条人命。这些年不说，是因为没人会信。",
+      "options": [
+        { "text": "替你做主，彻查{target.name}", "effects": [{ "do": "investigate", "who": "target", "add": 50 }, { "do": "npc", "who": "actor", "key": "affinity", "add": 15 }, { "do": "npc", "who": "actor", "key": "loyalty", "add": 10 }, { "do": "npc", "who": "target", "key": "loyalty", "add": -10 }], "result": "{actor.name}重重磕了一个头。" },
+        { "text": "事过境迁，劝其放下", "effects": [{ "do": "npc", "who": "actor", "key": "loyalty", "add": -5 }], "result": "{actor.name}没再说话。" }
+      ]
+    },
+    {
+      "id": "secret_origin", "title": "胡母之子", "art": "evt_court", "auto": false,
+      "presenter": "actor",
+      "text": "{actor.name}跪在殿中，自己说了出来：他的母亲，是朔漠可汗的亲妹妹。",
+      "options": [
+        { "text": "用人不疑，信你如故", "effects": [{ "do": "npc", "who": "actor", "key": "loyalty", "add": 25 }, { "do": "npc", "who": "actor", "key": "affinity", "add": 15 }, { "do": "npc", "who": "actor", "key": "praised", "add": 3 }, { "do": "faction", "id": "jiangmen", "add": -3 }], "result": "{actor.name}抬起头时，眼圈是红的。" },
+        { "text": "调离边关", "effects": [{ "do": "removeOffice", "who": "actor" }, { "do": "npc", "who": "actor", "key": "loyalty", "add": -20 }], "result": "{actor.name}交出了兵符，一言不发。" },
+        { "text": "派你去朔漠议和", "effects": [{ "do": "nation", "who": "shuomo", "key": "attitude", "add": 25 }, { "do": "npc", "who": "actor", "key": "affinity", "add": 5 }], "result": "可汗见了外甥，态度软了不少。" }
+      ]
+    },
+    {
+      "id": "secret_planted", "title": "宫中耳目", "art": "evt_intrigue", "auto": false,
+      "presenter": "npc:su_wan",
+      "text": "{actor.name}招了：是{target.name}让他进宫打探消息的。他说，一开始是身不由己，后来……是真舍不得陛下。",
+      "options": [
+        { "text": "逐出宫去", "effects": [{ "do": "release", "who": "actor" }, { "do": "npc", "who": "target", "key": "loyalty", "add": -10 }, { "do": "faction", "id": "$target", "add": -8 }], "result": "{actor.name}出宫那天下着雨。" },
+        { "text": "将计就计，反为我用", "effects": [{ "do": "npc", "who": "actor", "key": "loyalty", "add": 15 }, { "do": "investigate", "who": "target", "add": 30 }], "result": "从此递出宫的消息，都是陛下想让人知道的。" },
+        { "text": "宽恕他", "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": 15 }, { "do": "npc", "who": "actor", "key": "loyalty", "add": 20 }], "result": "{actor.name}哭得说不出话。" }
+      ]
+    },
+    {
+      "id": "secret_fund_rebels", "title": "商号通贼", "art": "evt_merchant", "auto": false,
+      "presenter": "office:xing_bu",
+      "text": "查实叶怀瑾暗中资助荆湘义军，借乱世囤粮抬价。叶氏商号的暗账，一笔一笔都对得上。",
+      "options": [
+        { "text": "抄没叶氏商号", "effects": [{ "do": "confiscate", "who": "actor", "mul": 1 }, { "do": "stat", "key": "debt", "set": 0 }, { "do": "rebels", "who": "all", "mul": 0.7 }, { "do": "npcStatus", "who": "actor", "status": "jailed" }, { "do": "faction", "id": "waiqi", "add": -10 }, { "do": "stat", "key": "prestige", "add": 4 }], "result": "叶家的银库被贴上了封条，朝廷欠的账也一笔勾销。义军的粮道断了。" },
+        { "text": "拿这个逼他免债", "effects": [{ "do": "stat", "key": "debt", "mul": 0.4 }, { "do": "npc", "who": "actor", "key": "loyalty", "add": -20 }], "result": "叶怀瑾当场撕了六成借据。" }
+      ]
+    },
+    {
+      "id": "secret_affair", "title": "私情败露", "art": "evt_romance", "auto": false,
+      "presenter": "npc:su_wan",
+      "text": "查清了，{actor.name}与{target.name}确有私情，书信都搜出来了。",
+      "options": [
+        { "text": "严惩不贷", "effects": [{ "do": "consortRank", "who": "actor", "add": 1 }, { "do": "npc", "who": "actor", "key": "affinity", "add": -20 }, { "do": "removeOffice", "who": "target" }, { "do": "relation", "a": "actor", "b": "target", "add": -50 }], "result": "两人都受了重罚。" },
+        { "text": "成全他们", "effects": [{ "do": "release", "who": "actor" }, { "do": "marry", "a": "actor", "b": "target" }, { "do": "stat", "key": "prestige", "add": -3 }], "result": "满朝哗然，可那两个人是真的在笑。" }
+      ]
+    },
+    {
+      "id": "secret_debt", "title": "赌债缠身", "art": "evt_merchant", "auto": false,
+      "presenter": "office:xing_bu",
+      "text": "{actor.name}在城南赌坊欠下了八万两的赌债，债主拿着借据四处要挟。",
+      "options": [
+        { "text": "替他还了", "cond": [{ "q": "nation.treasury", "op": ">=", "v": 8 }], "effects": [{ "do": "stat", "key": "treasury", "add": -8 }, { "do": "npc", "who": "actor", "key": "loyalty", "add": 20 }, { "do": "npc", "who": "actor", "key": "affinity", "add": 10 }], "result": "{actor.name}发誓再也不进赌坊。" },
+        { "text": "严加训诫", "effects": [{ "do": "npc", "who": "actor", "key": "corruption", "set": 0 }, { "do": "npc", "who": "actor", "key": "loyalty", "add": -5 }], "result": "{actor.name}被骂得抬不起头。" },
+        { "text": "罢官了事", "effects": [{ "do": "removeOffice", "who": "actor" }], "result": "官帽没了，债还在。" }
+      ]
+    },
+    {
+      "id": "secret_illness", "title": "沉疴难掩", "art": "evt_plague", "auto": false,
+      "presenter": "npc:su_wan",
+      "text": "{actor.name}今天在廊下咳了血，瞒不住了。太医说是旧疾，拖了好几年。",
+      "options": [
+        { "text": "遣太医全力诊治", "cond": [{ "q": "nation.treasury", "op": ">=", "v": 3 }], "effects": [{ "do": "stat", "key": "treasury", "add": -3 }, { "do": "npc", "who": "actor", "key": "health", "add": 25 }, { "do": "npc", "who": "actor", "key": "affinity", "add": 10 }], "result": "{actor.name}的气色一天天好了起来。" },
+        { "text": "准其休养", "effects": [{ "do": "npc", "who": "actor", "key": "health", "add": 10 }], "result": "{actor.name}谢了恩，说一定早日回来当差。" }
+      ]
+    }
+  ]
+}

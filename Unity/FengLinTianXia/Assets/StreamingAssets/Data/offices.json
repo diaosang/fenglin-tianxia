@@ -1,0 +1,13 @@
+[
+  { "id": "chancellor", "name": "丞相", "dept": "中书", "rank": 1, "power": 20, "column": "left", "attr": "wen", "effect": { "key": "allEff", "scale": 0.0015 }, "desc": "百官之首，总理朝政。能力越高，各项收入越稳。" },
+  { "id": "li_bu", "name": "吏部尚书", "dept": "吏部", "rank": 2, "power": 10, "column": "left", "attr": "de", "effect": { "key": "loyaltyDrift", "scale": 0.04 }, "desc": "掌官员铨选考课，品德高者可使百官更忠。" },
+  { "id": "hu_bu", "name": "户部尚书", "dept": "户部", "rank": 2, "power": 10, "column": "left", "attr": "wen", "effect": { "key": "taxEff", "scale": 0.003 }, "desc": "掌天下钱粮户籍，才干影响税收。" },
+  { "id": "li_bu2", "name": "礼部尚书", "dept": "礼部", "rank": 2, "power": 10, "column": "left", "attr": "mei", "effect": { "key": "diplomacy", "scale": 0.006 }, "desc": "掌礼仪、外交、选秀与科举，魅力影响遣使效果。" },
+  { "id": "bing_bu", "name": "兵部尚书", "dept": "兵部", "rank": 2, "power": 10, "column": "right", "attr": "wen", "effect": { "key": "armyUpkeep", "scale": -0.002 }, "desc": "掌军籍粮饷，才干可降低军费。" },
+  { "id": "xing_bu", "name": "刑部尚书", "dept": "刑部", "rank": 2, "power": 10, "column": "right", "attr": "de", "effect": { "key": "investigate", "scale": 0.12 }, "desc": "掌刑狱查案，品德影响查证进度。" },
+  { "id": "gong_bu", "name": "工部尚书", "dept": "工部", "rank": 2, "power": 10, "column": "right", "attr": "wen", "effect": { "key": "buildCost", "scale": -0.003 }, "desc": "掌营造水利，才干可降低营建花费。" },
+  { "id": "yushi", "name": "御史大夫", "dept": "御史台", "rank": 2, "power": 12, "column": "left", "attr": "de", "effect": { "key": "detect", "scale": 0.004 }, "desc": "监察百官，品德越高越易揭发贪墨。" },
+  { "id": "dajiangjun", "name": "大将军", "dept": "大都督府", "rank": 1, "power": 15, "column": "right", "attr": "wu", "effect": { "key": "armyPower", "scale": 0.002 }, "desc": "统领天下兵马，武略提升全军战力。" },
+  { "id": "shanggong", "name": "尚宫", "dept": "内廷", "rank": 3, "power": 3, "column": "none", "attr": "de", "effect": { "key": "palace", "scale": 0 }, "desc": "掌宫中事务，替陛下传报要事。" },
+  { "id": "governor", "name": "刺史", "dept": "地方", "rank": 3, "power": 5, "column": "none", "attr": "wen", "perProvince": true, "desc": "一州之长，文才影响税收，品德影响民心与贪墨。" }
+]

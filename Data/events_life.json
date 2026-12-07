@@ -1,0 +1,2328 @@
+{
+  "_doc": "活人感与宫外事件。category=outing 的为微服出宫时在对应地点(locations)遇到的奇遇；spawn 表示遇到一位新的平民人物（之后常驻京城）。category=palace 的为人物主动求见/邀约，在下朝后弹出。",
+  "events": [
+    {
+      "id": "out_flower",
+      "title": "街角卖花女",
+      "art": "loc_market",
+      "auto": true,
+      "once": true,
+      "category": "outing",
+      "locations": [
+        "market"
+      ],
+      "weight": 14,
+      "spawn": {
+        "as": "actor",
+        "template": "flower_girl"
+      },
+      "text": "街角，几个泼皮围着一个卖花的姑娘要“保护钱”。花篮被踢翻了，花踩得稀烂。她咬着嘴唇，一声不吭地蹲下去捡。",
+      "options": [
+        {
+          "text": "上前喝退泼皮",
+          "effects": [
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 25
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "met",
+              "add": 2
+            },
+            {
+              "do": "bond",
+              "who": "actor",
+              "type": "helped"
+            },
+            {
+              "do": "mood",
+              "who": "actor",
+              "add": 30,
+              "reason": "被人出手相救"
+            },
+            {
+              "do": "province",
+              "who": "jingji",
+              "key": "support",
+              "add": 1
+            }
+          ],
+          "result": "泼皮们骂骂咧咧地散了。姑娘红着眼眶道谢：“民女{actor.name}，就在东市卖花。恩公……您贵姓？”"
+        },
+        {
+          "text": "让随从塞给她些银子",
+          "effects": [
+            {
+              "do": "stat",
+              "key": "treasury",
+              "add": -1
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 10
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "met",
+              "add": 1
+            }
+          ],
+          "result": "她攥着银子愣了半天，追了几步才想起道谢。后来你才知道，她叫{actor.name}。"
+        },
+        {
+          "text": "不惹麻烦，走开",
+          "effects": [],
+          "result": "身后传来花篮落地的声音。"
+        }
+      ]
+    },
+    {
+      "id": "out_storyteller",
+      "title": "醒木一拍",
+      "art": "loc_teahouse",
+      "auto": true,
+      "once": true,
+      "category": "outing",
+      "locations": [
+        "teahouse"
+      ],
+      "weight": 14,
+      "spawn": {
+        "as": "actor",
+        "template": "storyteller"
+      },
+      "text": "{tale}\n说书的是个须发花白的老先生，讲完一段，朝你这桌多看了一眼。",
+      "options": [
+        {
+          "text": "打赏一锭银子",
+          "effects": [
+            {
+              "do": "stat",
+              "key": "treasury",
+              "add": -1
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 14
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "met",
+              "add": 2
+            },
+            {
+              "do": "rumor",
+              "count": 1
+            }
+          ],
+          "result": "老先生凑过来，压低嗓子：“客官出手大方，小老儿{actor.name}送您一句——”"
+        },
+        {
+          "text": "鼓掌叫好",
+          "effects": [
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 4
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "met",
+              "add": 1
+            }
+          ],
+          "result": "老先生拱了拱手，又讲下一段去了。"
+        },
+        {
+          "text": "起身离开",
+          "effects": [],
+          "result": "楼下的喝彩声追了你半条街。"
+        }
+      ]
+    },
+    {
+      "id": "out_scholar",
+      "title": "银杏树下的狂生",
+      "art": "loc_academy",
+      "auto": true,
+      "once": true,
+      "category": "outing",
+      "locations": [
+        "academy"
+      ],
+      "weight": 14,
+      "spawn": {
+        "as": "actor",
+        "template": "scholar"
+      },
+      "text": "银杏树下，一个青衫书生正与人争辩，句句直指朝政：“考官收钱，寒门无路，这样的科举，考来何用！”旁人吓得直扯他袖子。",
+      "options": [
+        {
+          "text": "上前与他论辩",
+          "effects": [
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 15
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "met",
+              "add": 2
+            },
+            {
+              "do": "mood",
+              "who": "actor",
+              "add": 20,
+              "reason": "遇到了能说上话的人"
+            }
+          ],
+          "result": "他说得口干舌燥，才发现对面的人一直在笑：“在下{actor.name}，三试不第。阁下……不像读书人，倒像——算了，不说了。”"
+        },
+        {
+          "text": "记下名字，回宫授官",
+          "effects": [
+            {
+              "do": "recruit",
+              "who": "actor",
+              "role": "official",
+              "faction": "qingliu"
+            },
+            {
+              "do": "faction",
+              "id": "qingliu",
+              "add": 3
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 20
+            }
+          ],
+          "result": "第二天，吏部的人敲开了{actor.name}的门。他捧着告身站了一个时辰。（可在吏部授以实职）"
+        },
+        {
+          "text": "摇头离开",
+          "effects": [],
+          "result": "身后那书生的声音越来越高。"
+        }
+      ]
+    },
+    {
+      "id": "out_swordsman",
+      "title": "以一敌五",
+      "art": "loc_drill",
+      "auto": true,
+      "once": true,
+      "category": "outing",
+      "locations": [
+        "drill",
+        "lake"
+      ],
+      "weight": 14,
+      "spawn": {
+        "as": "actor",
+        "template": "swordsman"
+      },
+      "text": "人群围了一圈。一个布衣剑客以一敌五，剑光过处，禁军的枪杆断了一地。剑客收剑，抱拳：“承让。”",
+      "options": [
+        {
+          "text": "招揽入禁军",
+          "effects": [
+            {
+              "do": "recruit",
+              "who": "actor",
+              "role": "general",
+              "faction": "jiangmen"
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 12
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "met",
+              "add": 1
+            }
+          ],
+          "result": "剑客沉吟片刻：“我叫{actor.name}。您若真能让我上阵杀敌，这条命给您又何妨。”（现为可统兵的将领）"
+        },
+        {
+          "text": "请喝一杯酒",
+          "effects": [
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 14
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "met",
+              "add": 2
+            }
+          ],
+          "result": "三杯下肚，{actor.name}说起了北边的风沙，说到一半，又闭口不谈了。"
+        },
+        {
+          "text": "看完热闹就走",
+          "effects": [],
+          "result": ""
+        }
+      ]
+    },
+    {
+      "id": "out_doctor",
+      "title": "义诊棚",
+      "art": "loc_slum",
+      "auto": true,
+      "once": true,
+      "category": "outing",
+      "locations": [
+        "slum"
+      ],
+      "weight": 14,
+      "spawn": {
+        "as": "actor",
+        "template": "doctor"
+      },
+      "text": "城南坊的义诊棚下，一个女医正给病孩子扎针，额上全是汗。她身边的药箱已经见了底。",
+      "options": [
+        {
+          "text": "资助药材（3万两）",
+          "cond": [
+            {
+              "q": "nation.treasury",
+              "op": ">=",
+              "v": 3
+            }
+          ],
+          "effects": [
+            {
+              "do": "stat",
+              "key": "treasury",
+              "add": -3
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 18
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "met",
+              "add": 1
+            },
+            {
+              "do": "province",
+              "who": "jingji",
+              "key": "support",
+              "add": 3
+            },
+            {
+              "do": "stat",
+              "key": "prestige",
+              "add": 1
+            }
+          ],
+          "result": "女医擦了擦手：“我叫{actor.name}。药钱我记下了，等这些孩子好了，让他们给您磕头。”"
+        },
+        {
+          "text": "请她入宫做女医",
+          "effects": [
+            {
+              "do": "recruit",
+              "who": "actor",
+              "role": "palace"
+            },
+            {
+              "do": "health",
+              "add": 5
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "met",
+              "add": 1
+            }
+          ],
+          "result": "{actor.name}犹豫了很久：“宫里有太医，这里的人只有我。”最后还是收拾了药箱——条件是每月放她出宫义诊三日。"
+        },
+        {
+          "text": "默默离开",
+          "effects": [],
+          "result": ""
+        }
+      ]
+    },
+    {
+      "id": "out_qin",
+      "title": "后台琴声",
+      "art": "loc_theater",
+      "auto": true,
+      "once": true,
+      "category": "outing",
+      "locations": [
+        "theater"
+      ],
+      "weight": 14,
+      "spawn": {
+        "as": "actor",
+        "template": "qin_player"
+      },
+      "text": "曲终人散，后台却传来一段琴声，弹的是《广陵散》。弹琴的人一身旧衣，指法却极好，弹到最后一段，戛然而止。",
+      "options": [
+        {
+          "text": "进去赏他",
+          "effects": [
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 12
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "met",
+              "add": 2
+            },
+            {
+              "do": "mood",
+              "who": "actor",
+              "add": 15,
+              "reason": "有人听懂了他的琴"
+            }
+          ],
+          "result": "他抬头看了你一眼：“乐籍出身的{actor.name}，没什么好赏的。不过……谢谢你听到了最后。”"
+        },
+        {
+          "text": "召他入宫侍奉",
+          "cond": [
+            {
+              "q": "actor.gender",
+              "op": "!=",
+              "v": "$ruler.gender"
+            }
+          ],
+          "effects": [
+            {
+              "do": "consortAdd",
+              "who": "actor"
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "met",
+              "add": 1
+            }
+          ],
+          "result": "{actor.name}的指尖在琴弦上停了很久。“……好。”"
+        },
+        {
+          "text": "荐入宫中乐府",
+          "effects": [
+            {
+              "do": "recruit",
+              "who": "actor",
+              "role": "palace"
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 8
+            }
+          ],
+          "result": "乐府多了一位琴师。宫人说，夜里常能听见他在练那最后一段。"
+        }
+      ]
+    },
+    {
+      "id": "out_hu",
+      "title": "胡商的摊子",
+      "art": "loc_market",
+      "auto": true,
+      "once": true,
+      "category": "outing",
+      "locations": [
+        "market"
+      ],
+      "weight": 12,
+      "spawn": {
+        "as": "actor",
+        "template": "hu_trader"
+      },
+      "text": "一个胡商的摊子前围满了人：琉璃、香料、波斯毯子。摊主琥珀色的眼睛一转，就认出你不是寻常客人：“贵客，来看看沙洲来的好东西？”",
+      "options": [
+        {
+          "text": "买下琉璃盏（3万两）",
+          "cond": [
+            {
+              "q": "nation.treasury",
+              "op": ">=",
+              "v": 3
+            }
+          ],
+          "effects": [
+            {
+              "do": "stat",
+              "key": "treasury",
+              "add": -3
+            },
+            {
+              "do": "item",
+              "add": "exotic"
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 8
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "met",
+              "add": 1
+            }
+          ],
+          "result": "“贵客好眼光！我叫{actor.name}，下回来，给您留最好的。”（获得西域琉璃盏）"
+        },
+        {
+          "text": "聊聊西域",
+          "effects": [
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 8
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "met",
+              "add": 2
+            },
+            {
+              "do": "nation",
+              "who": "chisha",
+              "key": "attitude",
+              "add": 3
+            }
+          ],
+          "result": "{actor.name}说起赤沙国的女王和绿洲，说那边的人都盼着和大昭通商。"
+        },
+        {
+          "text": "走开",
+          "effects": [],
+          "result": ""
+        }
+      ]
+    },
+    {
+      "id": "out_monk",
+      "title": "小沙弥",
+      "art": "loc_temple",
+      "auto": true,
+      "once": true,
+      "category": "outing",
+      "locations": [
+        "temple"
+      ],
+      "weight": 12,
+      "spawn": {
+        "as": "actor",
+        "template": "little_monk"
+      },
+      "text": "一个小沙弥偷偷跟了你一路，终于忍不住凑上来，煞有介事地合十：“施主，您身上有紫气。”",
+      "options": [
+        {
+          "text": "逗他说下去",
+          "effects": [
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 10
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "met",
+              "add": 2
+            },
+            {
+              "do": "rumor",
+              "count": 1
+            }
+          ],
+          "result": "他掰着手指头：“紫气东来，贵不可言……还有，听来上香的人说——”说完自己先捂住了嘴。他法号{actor.name}。"
+        },
+        {
+          "text": "给他一包点心",
+          "effects": [
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 16
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "met",
+              "add": 1
+            }
+          ],
+          "result": "{actor.name}眼睛一亮，又装模作样念了句佛号，点心却揣得飞快。"
+        },
+        {
+          "text": "不理他",
+          "effects": [],
+          "result": ""
+        }
+      ]
+    },
+    {
+      "id": "out_escort",
+      "title": "女镖头",
+      "art": "loc_drill",
+      "auto": true,
+      "once": true,
+      "category": "outing",
+      "locations": [
+        "drill",
+        "market"
+      ],
+      "weight": 10,
+      "spawn": {
+        "as": "actor",
+        "template": "escort"
+      },
+      "text": "一队镖车停在路边，领头的竟是个女子。几个地痞想讹钱，被她一刀鞘拍翻在地：“镇远镖局的镖，也敢碰？”",
+      "options": [
+        {
+          "text": "上前喝彩",
+          "effects": [
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 10
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "met",
+              "add": 2
+            }
+          ],
+          "result": "女镖头大笑：“我叫{actor.name}！看您也是个爽快人，下回走镖路过，请您喝酒！”"
+        },
+        {
+          "text": "招揽为宫中侍卫",
+          "effects": [
+            {
+              "do": "recruit",
+              "who": "actor",
+              "role": "general",
+              "faction": "jiangmen"
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "met",
+              "add": 1
+            }
+          ],
+          "result": "{actor.name}想了想，把镖旗交给了副手：“走了半辈子镖，也该护一护大人物了。”"
+        },
+        {
+          "text": "走开",
+          "effects": [],
+          "result": ""
+        }
+      ]
+    },
+    {
+      "id": "out_rain",
+      "title": "檐下避雨",
+      "art": "loc_market",
+      "auto": true,
+      "cooldown": 6,
+      "category": "outing",
+      "locations": [
+        "market",
+        "teahouse",
+        "academy",
+        "temple",
+        "theater",
+        "slum"
+      ],
+      "weight": 8,
+      "trigger": {
+        "season": [
+          2,
+          3
+        ]
+      },
+      "spawn": {
+        "as": "actor",
+        "template": "random"
+      },
+      "text": "突然下起大雨，你躲到屋檐下。旁边也站着一个避雨的人——是个{actor.title}，正望着雨帘发呆。",
+      "options": [
+        {
+          "text": "把伞让给对方",
+          "effects": [
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 14
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "met",
+              "add": 1
+            }
+          ],
+          "result": "对方推辞了半天才接过伞，临走回头说：“我叫{actor.name}，常在这一带，您要找我，打听一声就是。”"
+        },
+        {
+          "text": "闲聊几句",
+          "effects": [
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 6
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "met",
+              "add": 1
+            }
+          ],
+          "result": "雨停的时候，你已经知道了{actor.name}家里几口人、最近为什么事发愁。"
+        },
+        {
+          "text": "雨小些就走",
+          "effects": [],
+          "result": ""
+        }
+      ]
+    },
+    {
+      "id": "out_bully",
+      "title": "恶奴纵马",
+      "art": "loc_market",
+      "auto": true,
+      "cooldown": 6,
+      "category": "outing",
+      "locations": [
+        "market",
+        "teahouse",
+        "slum"
+      ],
+      "weight": 10,
+      "bind": {
+        "target": {
+          "type": "npc",
+          "hasOffice": true,
+          "where": [
+            {
+              "q": "self.wealth",
+              "op": ">=",
+              "v": 15
+            }
+          ],
+          "pick": "random"
+        }
+      },
+      "text": "一个锦衣家奴当街纵马，撞翻了卖菜老汉的担子，还扬鞭要打：“瞎了你的狗眼！知道这是谁家的马吗？{target.title}府上的！”",
+      "options": [
+        {
+          "text": "当场惩治，记下这笔账",
+          "effects": [
+            {
+              "do": "investigate",
+              "who": "target",
+              "add": 30
+            },
+            {
+              "do": "npc",
+              "who": "target",
+              "key": "loyalty",
+              "add": -3
+            },
+            {
+              "do": "province",
+              "who": "jingji",
+              "key": "support",
+              "add": 2
+            }
+          ],
+          "result": "随从把家奴拖下马捆了，送去京兆府。你让人悄悄查查{target.name}府上平日的作为。"
+        },
+        {
+          "text": "亮明身份",
+          "effects": [
+            {
+              "do": "stat",
+              "key": "prestige",
+              "add": 3
+            },
+            {
+              "do": "npc",
+              "who": "target",
+              "key": "affinity",
+              "add": -10
+            },
+            {
+              "do": "faction",
+              "id": "$target",
+              "add": -4
+            },
+            {
+              "do": "province",
+              "who": "jingji",
+              "key": "support",
+              "add": 4
+            }
+          ],
+          "result": "家奴吓得滚下马来，满街百姓跪了一地。第二天一早，{target.name}就跪在宫门外请罪了。"
+        },
+        {
+          "text": "忍下",
+          "effects": [],
+          "result": "老汉蹲在地上，一棵一棵地捡菜。"
+        }
+      ]
+    },
+    {
+      "id": "out_case",
+      "title": "拦路喊冤",
+      "art": "loc_slum",
+      "auto": true,
+      "cooldown": 8,
+      "category": "outing",
+      "locations": [
+        "slum",
+        "market"
+      ],
+      "weight": 9,
+      "bind": {
+        "target": {
+          "type": "npc",
+          "hasOffice": true,
+          "pick": "max:corruption"
+        }
+      },
+      "text": "一个白发老妇拦住去路，扑通跪下：“青天大老爷！我儿子被{target.title}{target.name}家的管事打断了腿，状子递到京兆府，退了三回啊！”",
+      "options": [
+        {
+          "text": "交刑部严查",
+          "effects": [
+            {
+              "do": "investigate",
+              "who": "target",
+              "add": 45
+            },
+            {
+              "do": "province",
+              "who": "jingji",
+              "key": "support",
+              "add": 4
+            }
+          ],
+          "result": "老妇人不知道你是谁，只是一个劲地磕头。三天后，刑部的人进了{target.name}的府门。"
+        },
+        {
+          "text": "给她银子看病",
+          "effects": [
+            {
+              "do": "stat",
+              "key": "treasury",
+              "add": -1
+            },
+            {
+              "do": "province",
+              "who": "jingji",
+              "key": "support",
+              "add": 1
+            }
+          ],
+          "result": "老妇人攥着银子，哭得说不出话。"
+        },
+        {
+          "text": "叹气离开",
+          "effects": [
+            {
+              "do": "province",
+              "who": "jingji",
+              "key": "support",
+              "add": -1
+            }
+          ],
+          "result": ""
+        }
+      ]
+    },
+    {
+      "id": "out_couple",
+      "title": "柳堤上的两人",
+      "art": "loc_lake",
+      "auto": true,
+      "cooldown": 4,
+      "category": "outing",
+      "locations": [
+        "lake",
+        "theater",
+        "teahouse",
+        "temple"
+      ],
+      "weight": 14,
+      "bind": {
+        "actor": {
+          "type": "npc",
+          "where": [
+            {
+              "q": "self.lover",
+              "op": "!=",
+              "v": null
+            },
+            {
+              "q": "self.role",
+              "op": "!=",
+              "v": "consort"
+            }
+          ],
+          "pick": "random"
+        },
+        "target": {
+          "type": "npc",
+          "loverOf": "actor"
+        }
+      },
+      "text": "远远看见{actor.name}和{target.name}并肩走着，有说有笑，{actor.name}还伸手替对方拂去肩上的落花。两人一点没发觉你。",
+      "options": [
+        {
+          "text": "上前打个招呼",
+          "effects": [
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "met",
+              "add": 1
+            },
+            {
+              "do": "npc",
+              "who": "target",
+              "key": "met",
+              "add": 1
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 4
+            },
+            {
+              "do": "npc",
+              "who": "target",
+              "key": "affinity",
+              "add": 4
+            }
+          ],
+          "result": "两人吓了一跳，{actor.name}的耳朵一下红到了脖子根，{target.name}倒是落落大方地行了礼。"
+        },
+        {
+          "text": "悄悄走开，备一份贺礼",
+          "effects": [
+            {
+              "do": "relation",
+              "a": "actor",
+              "b": "target",
+              "add": 10
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 6
+            },
+            {
+              "do": "npc",
+              "who": "target",
+              "key": "affinity",
+              "add": 6
+            }
+          ],
+          "result": "几天后，两人各自收到一份没有署名的贺礼，却都猜到了是谁送的。"
+        },
+        {
+          "text": "回宫传他们问话",
+          "effects": [
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": -6
+            },
+            {
+              "do": "npc",
+              "who": "target",
+              "key": "affinity",
+              "add": -6
+            },
+            {
+              "do": "relation",
+              "a": "actor",
+              "b": "target",
+              "add": -10
+            }
+          ],
+          "result": "两人在殿上跪了半个时辰，谁也不敢抬头看谁。"
+        }
+      ]
+    },
+    {
+      "id": "out_drunk",
+      "title": "雅间里的牢骚",
+      "art": "loc_teahouse",
+      "auto": true,
+      "cooldown": 4,
+      "category": "outing",
+      "locations": [
+        "teahouse",
+        "theater"
+      ],
+      "weight": 12,
+      "bind": {
+        "actor": {
+          "type": "npc",
+          "hasOffice": true,
+          "where": [
+            {
+              "q": "self.mood",
+              "op": "<",
+              "v": -5
+            }
+          ],
+          "pick": "min:mood"
+        }
+      },
+      "text": "隔壁雅间传来摔杯子的声音。{actor.title}{actor.name}喝得满脸通红，对着空酒壶发牢骚：“……这差事，谁爱干谁干！”",
+      "options": [
+        {
+          "text": "进去陪他喝一杯",
+          "effects": [
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 12
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "met",
+              "add": 2
+            },
+            {
+              "do": "mood",
+              "who": "actor",
+              "add": 20,
+              "reason": "有人陪着说了心里话"
+            },
+            {
+              "do": "investigate",
+              "who": "actor",
+              "add": 25
+            }
+          ],
+          "result": "他起初吓得酒醒了一半，后来竟絮絮叨叨把心里话全倒了出来——原来是因为{moodReason}。"
+        },
+        {
+          "text": "让人送他回府",
+          "effects": [
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 4
+            }
+          ],
+          "result": "第二天，{actor.name}在朝上一直不敢看你。"
+        },
+        {
+          "text": "记下他的醉话",
+          "effects": [
+            {
+              "do": "investigate",
+              "who": "actor",
+              "add": 35
+            }
+          ],
+          "result": "醉话里，有几句很值得玩味。"
+        }
+      ]
+    },
+    {
+      "id": "out_alms_npc",
+      "title": "粥棚后的人",
+      "art": "loc_slum",
+      "auto": true,
+      "cooldown": 6,
+      "category": "outing",
+      "locations": [
+        "slum"
+      ],
+      "weight": 12,
+      "bind": {
+        "actor": {
+          "type": "npc",
+          "role": [
+            "official",
+            "general",
+            "palace"
+          ],
+          "where": [
+            {
+              "q": "self.de",
+              "op": ">=",
+              "v": 75
+            }
+          ],
+          "pick": "random"
+        }
+      },
+      "text": "粥棚后头，一个穿粗布衣裳的人正挽着袖子给灾民盛粥，满头是汗——竟是{actor.title}{actor.name}。",
+      "options": [
+        {
+          "text": "上前和他一起盛粥",
+          "effects": [
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 10
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "praised",
+              "add": 1
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "met",
+              "add": 1
+            },
+            {
+              "do": "province",
+              "who": "jingji",
+              "key": "support",
+              "add": 2
+            },
+            {
+              "do": "bond",
+              "who": "actor",
+              "type": "outing",
+              "place": "城南坊"
+            }
+          ],
+          "result": "{actor.name}愣了好一会儿，才接过你手里的勺子：“这活儿烫手，您……还是我来吧。”"
+        },
+        {
+          "text": "悄悄离开，记在心里",
+          "effects": [
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "loyalty",
+              "add": 3
+            }
+          ],
+          "result": "他始终没发现你。回宫后，你在他的考课上批了一个“优”字。"
+        }
+      ]
+    },
+    {
+      "id": "out_opera_npc",
+      "title": "隔壁包厢",
+      "art": "loc_theater",
+      "auto": true,
+      "cooldown": 4,
+      "category": "outing",
+      "locations": [
+        "theater"
+      ],
+      "weight": 10,
+      "bind": {
+        "actor": {
+          "type": "npc",
+          "where": [
+            {
+              "q": "self.hobby",
+              "op": "in",
+              "v": [
+                "opera",
+                "music",
+                "wine"
+              ]
+            },
+            {
+              "q": "self.role",
+              "op": "!=",
+              "v": "consort"
+            }
+          ],
+          "pick": "random"
+        }
+      },
+      "text": "隔壁包厢里坐着{actor.name}，正跟着台上的唱腔轻轻打拍子，看得入了神。",
+      "options": [
+        {
+          "text": "请过来一起听",
+          "effects": [
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 10
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "met",
+              "add": 1
+            },
+            {
+              "do": "mood",
+              "who": "actor",
+              "add": 10,
+              "reason": "和陛下一起听了场好戏"
+            },
+            {
+              "do": "bond",
+              "who": "actor",
+              "type": "outing",
+              "place": "梨园"
+            }
+          ],
+          "result": "{actor.name}起初坐得笔直，到了精彩处，忍不住跟你讲起了这出戏的掌故。"
+        },
+        {
+          "text": "不去打扰",
+          "effects": [],
+          "result": ""
+        }
+      ]
+    },
+    {
+      "id": "out_thief",
+      "title": "钱袋没了",
+      "art": "loc_market",
+      "auto": true,
+      "cooldown": 8,
+      "category": "outing",
+      "locations": [
+        "market",
+        "theater"
+      ],
+      "weight": 7,
+      "text": "一个瘦小的身影撞了你一下，等回过神来，腰间的钱袋已经没了。",
+      "options": [
+        {
+          "text": "追上去",
+          "effects": [
+            {
+              "do": "random",
+              "branches": [
+                {
+                  "w": 0.6,
+                  "effects": [
+                    {
+                      "do": "province",
+                      "who": "jingji",
+                      "key": "support",
+                      "add": 1
+                    }
+                  ],
+                  "result": "追进巷子，是个饿得皮包骨的小乞儿。你把钱袋留给了他，又让人送他去城南坊的义学。"
+                },
+                {
+                  "w": 0.4,
+                  "effects": [
+                    {
+                      "do": "stat",
+                      "key": "treasury",
+                      "add": -1
+                    }
+                  ],
+                  "result": "人早没影了。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "text": "算了",
+          "effects": [
+            {
+              "do": "stat",
+              "key": "treasury",
+              "add": -1
+            }
+          ],
+          "result": ""
+        }
+      ]
+    },
+    {
+      "id": "out_recognized",
+      "title": "被人认出",
+      "art": "loc_market",
+      "auto": false,
+      "category": "outing",
+      "text": "人群里一个老秀才盯着你看了半天，忽然扑通跪下：“草民……草民叩见陛下！”整条街顿时乱了套。",
+      "options": [
+        {
+          "text": "扶他起来，与百姓说几句话",
+          "effects": [
+            {
+              "do": "province",
+              "who": "jingji",
+              "key": "support",
+              "add": 5
+            },
+            {
+              "do": "stat",
+              "key": "prestige",
+              "add": 2
+            }
+          ],
+          "result": "“陛下微服私访、体恤百姓”的话，当天就传遍了京城。"
+        },
+        {
+          "text": "匆匆离开",
+          "effects": [
+            {
+              "do": "stat",
+              "key": "prestige",
+              "add": -1
+            }
+          ],
+          "result": "身后议论纷纷。"
+        }
+      ]
+    },
+    {
+      "id": "out_assassin",
+      "title": "暗巷刀光",
+      "art": "evt_intrigue",
+      "auto": false,
+      "category": "outing",
+      "bind": {
+        "target": {
+          "type": "npc",
+          "role": [
+            "official",
+            "royal",
+            "general"
+          ],
+          "where": [
+            {
+              "q": "self.ambition",
+              "op": ">=",
+              "v": 60
+            }
+          ],
+          "pick": "max:ambition"
+        }
+      },
+      "text": "身份走漏了。拐进暗巷时，几个蒙面人窜出来，刀光直取你的咽喉！",
+      "options": [
+        {
+          "text": "随从护驾",
+          "effects": [
+            {
+              "do": "random",
+              "branches": [
+                {
+                  "w": 0.7,
+                  "effects": [
+                    {
+                      "do": "investigate",
+                      "who": "target",
+                      "add": 30
+                    }
+                  ],
+                  "result": "随从拼死挡住了刺客，活捉一人。审下来，线索隐隐指向{target.name}府上。"
+                },
+                {
+                  "w": 0.3,
+                  "effects": [
+                    {
+                      "do": "health",
+                      "add": -15
+                    }
+                  ],
+                  "result": "混战中你的手臂被划了一刀，血流不止。刺客全都跑了。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "text": "拼死突围",
+          "effects": [
+            {
+              "do": "health",
+              "add": -8
+            },
+            {
+              "do": "stat",
+              "key": "prestige",
+              "add": 2
+            }
+          ],
+          "result": "你夺过一把刀杀出了巷子。回宫后，太医看着伤口直摇头。"
+        }
+      ]
+    },
+    {
+      "id": "req_parent_ill",
+      "title": "求请御医",
+      "art": "evt_plague",
+      "auto": true,
+      "cooldown": 6,
+      "category": "palace",
+      "weight": 10,
+      "trigger": {
+        "chance": 0.35
+      },
+      "bind": {
+        "actor": {
+          "type": "npc",
+          "role": [
+            "official",
+            "general",
+            "palace"
+          ],
+          "where": [
+            {
+              "q": "self.stage",
+              "op": ">=",
+              "v": 1
+            },
+            {
+              "q": "self.age",
+              "op": "<",
+              "v": 55
+            }
+          ],
+          "pick": "random"
+        }
+      },
+      "presenter": "actor",
+      "text": "{actor.name}求见，一进门就跪下磕头：家母病重，京中大夫都说不中用了。臣斗胆，求陛下派一位御医去看一眼。",
+      "options": [
+        {
+          "text": "立刻派御医去",
+          "cond": [
+            {
+              "q": "nation.treasury",
+              "op": ">=",
+              "v": 2
+            }
+          ],
+          "effects": [
+            {
+              "do": "stat",
+              "key": "treasury",
+              "add": -2
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 15
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "loyalty",
+              "add": 8
+            },
+            {
+              "do": "bond",
+              "who": "actor",
+              "type": "saved"
+            },
+            {
+              "do": "lifeEvent",
+              "who": "actor",
+              "type": "parentIll"
+            },
+            {
+              "do": "mood",
+              "who": "actor",
+              "add": 10,
+              "reason": "母亲的病有了指望"
+            }
+          ],
+          "result": "三天后，{actor.name}托人送来一封信，说老母能下床喝粥了。信纸上有几处字被洇开了。"
+        },
+        {
+          "text": "赐些药材",
+          "effects": [
+            {
+              "do": "stat",
+              "key": "treasury",
+              "add": -1
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 6
+            },
+            {
+              "do": "lifeEvent",
+              "who": "actor",
+              "type": "parentIll"
+            }
+          ],
+          "result": "{actor.name}谢了恩，抱着药材匆匆出宫。"
+        },
+        {
+          "text": "宫规所限，婉拒",
+          "effects": [
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": -8
+            },
+            {
+              "do": "bond",
+              "who": "actor",
+              "type": "refused"
+            },
+            {
+              "do": "mood",
+              "who": "actor",
+              "add": -15,
+              "reason": "求医被拒，母亲病重"
+            },
+            {
+              "do": "lifeEvent",
+              "who": "actor",
+              "type": "parentIll"
+            }
+          ],
+          "result": "{actor.name}磕了个头，一言不发地退了出去。"
+        }
+      ]
+    },
+    {
+      "id": "req_birthday",
+      "title": "生辰家宴",
+      "art": "evt_festival",
+      "auto": true,
+      "cooldown": 4,
+      "category": "palace",
+      "weight": 8,
+      "bind": {
+        "actor": {
+          "type": "npc",
+          "role": [
+            "official",
+            "general",
+            "royal",
+            "merchant",
+            "commoner"
+          ],
+          "where": [
+            {
+              "q": "self.birthSeason",
+              "op": "==",
+              "v": "$season"
+            },
+            {
+              "q": "self.stage",
+              "op": ">=",
+              "v": 1
+            }
+          ],
+          "pick": "max:affinity"
+        }
+      },
+      "presenter": "actor",
+      "text": "今日是{actor.name}的生辰，府上摆了几桌家宴，托人来问——陛下肯不肯微服赏光。",
+      "options": [
+        {
+          "text": "微服赴宴（精力1）",
+          "cond": [
+            {
+              "q": "ap",
+              "op": ">=",
+              "v": 1
+            }
+          ],
+          "effects": [
+            {
+              "do": "ap",
+              "add": -1
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 14
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "met",
+              "add": 1
+            },
+            {
+              "do": "mood",
+              "who": "actor",
+              "add": 25,
+              "reason": "陛下亲临生辰宴"
+            },
+            {
+              "do": "bond",
+              "who": "actor",
+              "type": "visit"
+            },
+            {
+              "do": "lifeEvent",
+              "who": "actor",
+              "type": "birthday"
+            }
+          ],
+          "result": "陛下一到，满座皆惊。{actor.name}的家人轮番敬酒，孩子们躲在屏风后偷看，被发现了就咯咯笑着跑开。"
+        },
+        {
+          "text": "赐一份寿礼",
+          "cond": [
+            {
+              "q": "nation.treasury",
+              "op": ">=",
+              "v": 2
+            }
+          ],
+          "effects": [
+            {
+              "do": "stat",
+              "key": "treasury",
+              "add": -2
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 8
+            },
+            {
+              "do": "mood",
+              "who": "actor",
+              "add": 12,
+              "reason": "收到了陛下的寿礼"
+            },
+            {
+              "do": "lifeEvent",
+              "who": "actor",
+              "type": "birthday"
+            }
+          ],
+          "result": "寿礼送到时，{actor.name}正在给老母敬酒，当场就红了眼眶。"
+        },
+        {
+          "text": "不去了",
+          "effects": [
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": -2
+            },
+            {
+              "do": "lifeEvent",
+              "who": "actor",
+              "type": "birthday"
+            }
+          ],
+          "result": ""
+        }
+      ]
+    },
+    {
+      "id": "req_handmade",
+      "title": "亲手所制",
+      "art": "evt_romance",
+      "auto": true,
+      "cooldown": 5,
+      "category": "palace",
+      "weight": 10,
+      "trigger": {
+        "chance": 0.5
+      },
+      "bind": {
+        "actor": {
+          "type": "npc",
+          "where": [
+            {
+              "q": "self.stage",
+              "op": ">=",
+              "v": 2
+            },
+            {
+              "q": "self.affinity",
+              "op": ">=",
+              "v": 40
+            }
+          ],
+          "pick": "random"
+        }
+      },
+      "presenter": "actor",
+      "text": "{actor.name}托人送来一件亲手做的东西——{actor.handmade}。附了张字条，只写了四个字：聊表寸心。",
+      "options": [
+        {
+          "text": "收下，召来当面道谢",
+          "cond": [
+            {
+              "q": "ap",
+              "op": ">=",
+              "v": 1
+            }
+          ],
+          "effects": [
+            {
+              "do": "ap",
+              "add": -1
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 12
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "met",
+              "add": 1
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "praised",
+              "add": 1
+            },
+            {
+              "do": "mood",
+              "who": "actor",
+              "add": 20,
+              "reason": "送的东西陛下很喜欢"
+            }
+          ],
+          "result": "{actor.name}来的时候装作若无其事，听你夸了两句，嘴角就压不住了。"
+        },
+        {
+          "text": "回赠一首诗",
+          "effects": [
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 8
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "praised",
+              "add": 1
+            }
+          ],
+          "result": "据说{actor.name}把那首诗裱了起来，挂在了床头。"
+        },
+        {
+          "text": "收下",
+          "effects": [
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 2
+            }
+          ],
+          "result": ""
+        }
+      ]
+    },
+    {
+      "id": "req_kin",
+      "title": "为族人求差事",
+      "art": "evt_court",
+      "auto": true,
+      "cooldown": 8,
+      "category": "palace",
+      "weight": 8,
+      "trigger": {
+        "chance": 0.4
+      },
+      "bind": {
+        "actor": {
+          "type": "npc",
+          "role": [
+            "official",
+            "general",
+            "consort"
+          ],
+          "where": [
+            {
+              "q": "self.stage",
+              "op": ">=",
+              "v": 1
+            },
+            {
+              "q": "self.ambition",
+              "op": ">=",
+              "v": 40
+            },
+            {
+              "q": "self.family",
+              "op": "!=",
+              "v": ""
+            }
+          ],
+          "pick": "random"
+        }
+      },
+      "presenter": "actor",
+      "text": "{actor.name}吞吞吐吐了半天，才说出来意：族里有个侄儿读了几年书，人还算老实，想求个差事。",
+      "options": [
+        {
+          "text": "准了，让他来见吏部",
+          "effects": [
+            {
+              "do": "spawnKin",
+              "who": "actor"
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 10
+            },
+            {
+              "do": "faction",
+              "id": "$actor",
+              "add": 3
+            },
+            {
+              "do": "faction",
+              "id": "qingliu",
+              "add": -2
+            }
+          ],
+          "result": "{actor.name}千恩万谢。没几天，京城里就传开了：{actor.family}又出了个候补官。"
+        },
+        {
+          "text": "让他去考科举",
+          "effects": [
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": -3
+            },
+            {
+              "do": "faction",
+              "id": "qingliu",
+              "add": 2
+            }
+          ],
+          "result": "{actor.name}讪讪地应了声是。"
+        },
+        {
+          "text": "不准",
+          "effects": [
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": -6
+            },
+            {
+              "do": "bond",
+              "who": "actor",
+              "type": "refused"
+            },
+            {
+              "do": "mood",
+              "who": "actor",
+              "add": -10,
+              "reason": "替族人求情被驳回"
+            }
+          ],
+          "result": ""
+        }
+      ]
+    },
+    {
+      "id": "req_homesick",
+      "title": "思乡",
+      "art": "evt_romance",
+      "auto": true,
+      "cooldown": 6,
+      "category": "palace",
+      "weight": 10,
+      "trigger": {
+        "chance": 0.4
+      },
+      "bind": {
+        "actor": {
+          "type": "npc",
+          "role": [
+            "consort"
+          ],
+          "where": [
+            {
+              "q": "self.stage",
+              "op": ">=",
+              "v": 1
+            }
+          ],
+          "pick": "min:mood"
+        }
+      },
+      "presenter": "npc:su_wan",
+      "text": "{actor.name}这几日茶饭不思，宫人说，是想家了。前两天还看见他一个人对着宫墙外的方向站了很久。",
+      "options": [
+        {
+          "text": "准他回家省亲一日",
+          "effects": [
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 12
+            },
+            {
+              "do": "mood",
+              "who": "actor",
+              "add": 30,
+              "reason": "回家省亲"
+            }
+          ],
+          "result": "{actor.name}回来时带了一包家乡的点心，说是母亲亲手做的，一定要你尝尝。"
+        },
+        {
+          "text": "召他家人进宫一叙",
+          "effects": [
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 10
+            },
+            {
+              "do": "mood",
+              "who": "actor",
+              "add": 22,
+              "reason": "家人进宫探望"
+            },
+            {
+              "do": "faction",
+              "id": "$actor",
+              "add": 2
+            }
+          ],
+          "result": "母子相见，抱头哭了好一会儿。"
+        },
+        {
+          "text": "亲自去陪他说说话（精力1）",
+          "cond": [
+            {
+              "q": "ap",
+              "op": ">=",
+              "v": 1
+            }
+          ],
+          "effects": [
+            {
+              "do": "ap",
+              "add": -1
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 15
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "met",
+              "add": 1
+            },
+            {
+              "do": "mood",
+              "who": "actor",
+              "add": 25,
+              "reason": "陛下陪着说了一夜的话"
+            }
+          ],
+          "result": "那一夜他说了很多小时候的事，说着说着就靠在你肩上睡着了。"
+        }
+      ]
+    },
+    {
+      "id": "req_invite",
+      "title": "相约出游",
+      "art": "loc_lake",
+      "auto": true,
+      "cooldown": 6,
+      "category": "palace",
+      "weight": 10,
+      "trigger": {
+        "chance": 0.5
+      },
+      "bind": {
+        "actor": {
+          "type": "npc",
+          "where": [
+            {
+              "q": "self.stage",
+              "op": ">=",
+              "v": 2
+            },
+            {
+              "q": "self.role",
+              "op": "!=",
+              "v": "child"
+            },
+            {
+              "q": "self.role",
+              "op": "!=",
+              "v": "npc_child"
+            }
+          ],
+          "pick": "max:affinity"
+        }
+      },
+      "vars": {},
+      "presenter": "actor",
+      "text": "{actor.name}托人悄悄传话：听说曲江池那边{lakeScene}想请陛下……微服去走走。",
+      "options": [
+        {
+          "text": "应约出宫（精力1）",
+          "cond": [
+            {
+              "q": "ap",
+              "op": ">=",
+              "v": 1
+            }
+          ],
+          "effects": [
+            {
+              "do": "ap",
+              "add": -1
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 14
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "met",
+              "add": 1
+            },
+            {
+              "do": "mood",
+              "who": "actor",
+              "add": 25,
+              "reason": "和陛下去了曲江池"
+            },
+            {
+              "do": "bond",
+              "who": "actor",
+              "type": "outing",
+              "place": "曲江池"
+            },
+            {
+              "do": "tryConceive",
+              "who": "actor"
+            }
+          ],
+          "result": "那天在曲江池走了很远的路，回宫时{actor.name}的鞋都湿透了，却一直在笑。"
+        },
+        {
+          "text": "改日吧",
+          "effects": [
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": -2
+            }
+          ],
+          "result": ""
+        }
+      ]
+    },
+    {
+      "id": "req_confession",
+      "title": "夜深坦白",
+      "art": "evt_intrigue",
+      "auto": true,
+      "cooldown": 4,
+      "category": "palace",
+      "weight": 14,
+      "bind": {
+        "actor": {
+          "type": "npc",
+          "where": [
+            {
+              "q": "self.stage",
+              "op": ">=",
+              "v": 3
+            },
+            {
+              "q": "self.secret",
+              "op": "!=",
+              "v": null
+            },
+            {
+              "q": "self.secretRevealed",
+              "op": "==",
+              "v": false
+            }
+          ],
+          "pick": "random"
+        }
+      },
+      "presenter": "actor",
+      "text": "夜深了，{actor.name}却迟迟不肯告退，忽然跪了下来：有件事压在心里太久了，臣……不想再瞒着陛下。",
+      "options": [
+        {
+          "text": "你说吧",
+          "effects": [
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 10
+            },
+            {
+              "do": "mood",
+              "who": "actor",
+              "add": 15,
+              "reason": "终于说出了心事"
+            },
+            {
+              "do": "revealSecret",
+              "who": "actor"
+            }
+          ],
+          "result": "{actor.name}说完，长长地出了一口气，像卸下了千斤的担子。（详情将呈报）"
+        },
+        {
+          "text": "朕不想听",
+          "effects": [
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": -4
+            }
+          ],
+          "result": "{actor.name}怔了怔，默默起身。"
+        }
+      ]
+    },
+    {
+      "id": "npc_child_born",
+      "title": "满月酒",
+      "art": "evt_birth",
+      "auto": false,
+      "category": "palace",
+      "presenter": "actor",
+      "text": "{actor.name}家添了个{childGender}，取名{child}。满月酒的请帖，恭恭敬敬地递进了宫。",
+      "options": [
+        {
+          "text": "赐长命金锁",
+          "cond": [
+            {
+              "q": "nation.treasury",
+              "op": ">=",
+              "v": 1
+            }
+          ],
+          "effects": [
+            {
+              "do": "stat",
+              "key": "treasury",
+              "add": -1
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 10
+            },
+            {
+              "do": "bond",
+              "who": "actor",
+              "type": "child"
+            }
+          ],
+          "result": "金锁送到时，{actor.name}抱着孩子朝皇宫的方向拜了三拜。"
+        },
+        {
+          "text": "亲笔写一幅“长乐”",
+          "effects": [
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 12
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "praised",
+              "add": 1
+            },
+            {
+              "do": "bond",
+              "who": "actor",
+              "type": "child"
+            }
+          ],
+          "result": "那幅字被挂在了孩子的床头。{actor.name}说，等孩子长大了，要告诉他这是谁写的。"
+        },
+        {
+          "text": "知道了",
+          "effects": [],
+          "result": ""
+        }
+      ]
+    },
+    {
+      "id": "npc_mourning",
+      "title": "丁忧",
+      "art": "evt_funeral",
+      "auto": false,
+      "category": "palace",
+      "presenter": "actor",
+      "text": "{actor.title}{actor.name}的父亲在老家病故了。按例，{actor.name}要辞官回乡守孝。他跪在殿下，素服未换，眼睛肿得厉害。",
+      "options": [
+        {
+          "text": "准其守孝，赐祭银",
+          "effects": [
+            {
+              "do": "stat",
+              "key": "treasury",
+              "add": -2
+            },
+            {
+              "do": "removeOffice",
+              "who": "actor"
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 12
+            },
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "loyalty",
+              "add": 8
+            },
+            {
+              "do": "faction",
+              "id": "qingliu",
+              "add": 2
+            }
+          ],
+          "result": "{actor.name}叩首谢恩，当天就动身回乡了。官位空了出来。"
+        },
+        {
+          "text": "国事为重，夺情留任",
+          "effects": [
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": -6
+            },
+            {
+              "do": "faction",
+              "id": "qingliu",
+              "add": -4
+            },
+            {
+              "do": "mood",
+              "who": "actor",
+              "add": -15,
+              "reason": "没能回乡奔丧"
+            }
+          ],
+          "result": "{actor.name}领了旨，穿着素服上朝，一整天没说一句话。"
+        },
+        {
+          "text": "准假三月，官职保留",
+          "effects": [
+            {
+              "do": "npc",
+              "who": "actor",
+              "key": "affinity",
+              "add": 8
+            }
+          ],
+          "result": "{actor.name}再三叩谢，说三个月后一定准时回来。"
+        }
+      ]
+    }
+  ]
+}

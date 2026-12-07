@@ -1,0 +1,34 @@
+{
+  "_doc": "捏脸部件表。每个人物的外貌由 genes 记录各图层选项下标与配色下标；网页端由 PortraitSystem 以矢量绘制，Unity 端每个选项对应一张分层 Sprite（可用网页 tools/portrait_export.html 导出 PNG），按 order 叠放并按 tint 着色。",
+  "canvas": { "width": 200, "height": 240 },
+  "order": ["hairBack", "body", "neck", "ears", "face", "blush", "eyes", "brows", "nose", "mouth", "mark", "beard", "hairFront", "acc"],
+  "palettes": {
+    "skin": ["#fde7d8", "#f8d9c4", "#f0c7a8", "#e3b08d", "#cf9a73"],
+    "hair": ["#1a1214", "#2c1c19", "#47302a", "#6b4630", "#8d8a8c", "#d6d4d4"],
+    "eye": ["#3b2417", "#1f1410", "#6a4520", "#4b3a6e", "#2e5446"],
+    "lip": ["#d9606c", "#c2424f", "#e48a8c", "#b23a4a", "#c9786e"],
+    "robe": ["#b3202c", "#7c2232", "#2b4c7e", "#2f5f52", "#5d3b7c", "#c88a28", "#ece4d4", "#3a3a46", "#8b5a3a", "#d0708c"]
+  },
+  "layers": {
+    "face": [ { "name": "鹅蛋脸" }, { "name": "瓜子脸" }, { "name": "圆脸" }, { "name": "方脸" } ],
+    "eyes": [ { "name": "杏眼" }, { "name": "丹凤眼" }, { "name": "桃花眼" }, { "name": "圆眼" }, { "name": "狭长眼" }, { "name": "下垂眼" } ],
+    "brows": [ { "name": "柳叶眉" }, { "name": "远山眉" }, { "name": "剑眉" }, { "name": "平眉" } ],
+    "mouth": [ { "name": "含笑" }, { "name": "抿唇" }, { "name": "樱唇" }, { "name": "浅笑" }, { "name": "冷淡" } ],
+    "hairFront": [ { "name": "中分", "g": "fm" }, { "name": "斜刘海", "g": "fm" }, { "name": "齐刘海", "g": "f" }, { "name": "鬓发垂落", "g": "fm" }, { "name": "额发后梳", "g": "fm" } ],
+    "hairBackF": [ { "name": "高髻" }, { "name": "双环髻" }, { "name": "堕马髻" }, { "name": "披发" }, { "name": "凌云髻" } ],
+    "hairBackM": [ { "name": "束冠" }, { "name": "半束长发" }, { "name": "披发" }, { "name": "幞头" }, { "name": "高马尾" } ],
+    "accF": [ { "name": "无" }, { "name": "步摇" }, { "name": "凤冠" }, { "name": "花钿簪" }, { "name": "玉梳" }, { "name": "珠钗" } ],
+    "accM": [ { "name": "无" }, { "name": "玉冠" }, { "name": "金冠" }, { "name": "发带" }, { "name": "木簪" } ],
+    "mark": [ { "name": "无" }, { "name": "梅花钿" }, { "name": "水滴钿" }, { "name": "三点钿" }, { "name": "月牙钿" } ],
+    "beard": [ { "name": "无" }, { "name": "短髭" }, { "name": "山羊须" }, { "name": "长髯" } ],
+    "outfit": [ { "name": "交领常服" }, { "name": "圆领官袍" }, { "name": "明光铠" }, { "name": "龙凤朝服" } ]
+  },
+  "roleDefaults": {
+    "official": { "outfit": 1, "hairBackM": 3 },
+    "general": { "outfit": 2 },
+    "ruler": { "outfit": 3, "accF": 2, "accM": 2 },
+    "consort": { "outfit": 0 },
+    "palace": { "outfit": 0 },
+    "child": { "outfit": 0 }
+  }
+}

@@ -1,0 +1,10 @@
+Unity/**/Library/
+Unity/**/Temp/
+Unity/**/Logs/
+Unity/**/obj/
+Unity/**/UserSettings/
+Unity/**/*.csproj
+Unity/**/*.sln
+node_modules/
+*.zip
+__pycache__/

@@ -1,0 +1,349 @@
+using System;
+using System.Collections.Generic;
+using FengLin.Core;
+using FengLin.Systems;
+using Newtonsoft.Json.Linq;
+
+namespace FengLin.Rules
+{
+    /// <summary>效果预览小标签（如“国库-15”），good=null 表示中性。</summary>
+    public class Chip
+    {
+        public string t; public bool? good;
+        public Chip(string t, bool? good) { this.t = t; this.good = good; }
+    }
+
+    /// <summary>
+    /// 效果执行（Rules.js 的 Effects）。每个 {do:"xxx"} 对应一个处理分支，名称与网页版完全一致：
+    /// stat / province / disaster / garrison / npc / npcStatus / removeOffice / appoint / joinCourt / faction / nation / treaty /
+    /// trade / flag / policy / queue / spawnTalent / spawnForeignConsort / reveal / investigate / relation / marry / release /
+    /// consortRank / tryConceive / confiscate / setOwner / rebels / rebelsReturn / princeRevolt / payDebt / selection / health /
+    /// ap / log / if / random
+    /// </summary>
+    public static class EffectExecutor
+    {
+        #region 目标解析
+        public static List<NpcState> NpcTargets(string who, RuleContext ctx)
+        {
+            var s = Game.State;
+            if (who == "consorts") return NpcSystem.List(n => n.role == "consort");
+            if (who == "officials") return NpcSystem.List(n => n.office != null);
+            if (who == "ruler") return new List<NpcState> { s.npcs.Get(s.dynasty.rulerId) };
+            var r = ctx.binds != null && who != null ? ctx.binds.Get(who) : null;
+            if (r != null && r.type == "npc") { var n0 = s.npcs.Get(r.id); return n0 != null ? new List<NpcState> { n0 } : new List<NpcState>(); }
+            var n1 = who != null ? s.npcs.Get(who) : null;
+            if (n1 != null) return new List<NpcState> { n1 };
+            return new List<NpcState>();
+        }
+        public static List<string> ProvinceTargets(string who, RuleContext ctx)
+        {
+            var s = Game.State; var res = new List<string>();
+            if (who == "all") { foreach (var kv in s.provinces) if (kv.Value.owner == "empire") res.Add(kv.Key); return res; }
+            if (who == "rebels") { foreach (var kv in s.provinces) if (kv.Value.owner == "rebels") res.Add(kv.Key); return res; }
+            var r = ctx.binds != null && who != null ? ctx.binds.Get(who) : null;
+            if (r != null && r.type == "province") { res.Add(r.id); return res; }
+            if (who != null && s.provinces.ContainsKey(who)) res.Add(who);
+            return res;
+        }
+        public static string NationTarget(string who, RuleContext ctx)
+        {
+            var r = ctx.binds != null && who != null ? ctx.binds.Get(who) : null;
+            if (r != null && r.type == "nation") return r.id;
+            return who != null && Game.Data.nation.ContainsKey(who) ? who : null;
+        }
+        public static List<string> FactionTarget(JToken idTok, RuleContext ctx)
+        {
+            var s = Game.State; var res = new List<string>();
+            string id = idTok != null && idTok.Type == JTokenType.String ? (string)idTok : null;
+            if (id == "all") return s.factions.KeyList();
+            if (id != null && id.Length > 0 && id[0] == '$')
+            {
+                var r = ctx.binds != null ? ctx.binds.Get(id.Substring(1)) : null;
+                if (r == null) return res;
+                if (r.type == "faction") { res.Add(r.id); return res; }
+                if (r.type == "npc") { var n = s.npcs.Get(r.id); if (n != null && n.faction != null) res.Add(n.faction); return res; }
+                return res;
+            }
+            if (id != null && s.factions.ContainsKey(id)) res.Add(id);
+            return res;
+        }
+        #endregion
+
+        #region JSON 读取小工具
+        static bool Has(JObject e, string k) { var t = e[k]; return t != null && t.Type != JTokenType.Undefined; }
+        static string Str(JObject e, string k) { var t = e[k]; return t == null || t.Type == JTokenType.Null ? null : (string)t; }
+        static double Num(JObject e, string k) { return Js.ToNumber(Js.FromToken(e[k])); }
+        static bool IsNum(JObject e, string k) { var t = e[k]; return t != null && (t.Type == JTokenType.Integer || t.Type == JTokenType.Float); }
+        static double OrZero(object v) { var d = Js.ToNumber(v); return double.IsNaN(d) ? 0 : d; }
+        #endregion
+
+        /// <summary>
+        /// 数值修改通用逻辑（applyNum）：set / add / addVar(*mul) / mul，可选夹取，结果保留两位小数。返回实际变化量。
+        /// </summary>
+        public static double ApplyNum(Func<double> get, Action<double> set, JObject e, RuleContext ctx, double? lo = null, double? hi = null)
+        {
+            double cur = OrZero(get());
+            double v = cur;
+            if (Has(e, "set")) v = Js.ToNumber(ConditionEvaluator.Value(e["set"], ctx));
+            if (Has(e, "add")) v = cur + Js.ToNumber(ConditionEvaluator.Value(e["add"], ctx));
+            if (Has(e, "addVar"))
+            {
+                object raw = null;
+                if (ctx.vars != null) ctx.vars.TryGetValue(Str(e, "addVar") ?? "", out raw);
+                double x = Js.ToNumber(raw == null ? Js.Undefined : raw);
+                if (double.IsNaN(x)) x = 0;
+                v = cur + x * (Has(e, "mul") ? Num(e, "mul") : 1);
+            }
+            else if (Has(e, "mul")) v = cur * Num(e, "mul");
+            if (lo.HasValue) v = Js.Clamp(v, lo.Value, hi.Value);
+            v = Js.Round(v * 100) / 100;
+            set(v);
+            return v - cur;
+        }
+
+        public static RuleContext Run(JToken list, RuleContext ctx)
+        {
+            if (ctx.@out == null) ctx.@out = new List<string>();
+            if (list == null || list.Type != JTokenType.Array) return ctx;
+            foreach (var tok in (JArray)list)
+            {
+                var e = tok as JObject; if (e == null) continue;
+                Exec(Str(e, "do"), e, ctx);
+            }
+            return ctx;
+        }
+
+        static void Exec(string d, JObject e, RuleContext ctx)
+        {
+            var s = Game.State; var D = Game.Data;
+            switch (d)
+            {
+                case "stat":
+                    {
+                        var n = s.nation; string key = Str(e, "key");
+                        if (key == "selectionReset") { s.dynasty.lastSelectionTurn = s.turn; return; }
+                        double? lo = null, hi = null;
+                        if (key == "prestige" || key == "stability") { lo = 0; hi = 100; }
+                        ApplyNum(() => OrZero(n.Get(key)), v => n.Set(key, v), e, ctx, lo, hi);
+                        if (key == "debt" && n.debt < 0) n.debt = 0;
+                        break;
+                    }
+                case "province":
+                    foreach (var pid in ProvinceTargets(Str(e, "who"), ctx))
+                    {
+                        var p = s.provinces[pid]; string key = Str(e, "key");
+                        if (key == "farm" || key == "market" || key == "wall" || key == "school")
+                            ApplyNum(() => p.B(key), v => p.buildings[key] = v, e, ctx, 0, 5);
+                        else if (key == "support") ApplyNum(() => p.support, v => p.support = v, e, ctx, 0, 100);
+                        else if (key == "taxLevel") ApplyNum(() => p.taxLevel, v => p.taxLevel = v, e, ctx, 0, 3);
+                        else ApplyNum(() => OrZero(p.GetField(key)), v => p.SetNum(key, v), e, ctx, 0, 1e9);
+                    }
+                    break;
+                case "disaster":
+                    foreach (var pid in ProvinceTargets(Str(e, "who"), ctx))
+                    {
+                        var p = s.provinces[pid]; p.disaster = Str(e, "type");
+                        int turns = (int)OrZero(Num(e, "turns")); p.disasterTurns = turns != 0 ? turns : 1;
+                    }
+                    break;
+                case "garrison":
+                    foreach (var pid in ProvinceTargets(Str(e, "who"), ctx))
+                    {
+                        var p = s.provinces[pid];
+                        ApplyNum(() => p.garrison, v => p.garrison = v, e, ctx, 0, 1e9);
+                        p.garrison = Js.Round(p.garrison);
+                    }
+                    break;
+                case "npc":
+                    foreach (var n in NpcTargets(Str(e, "who"), ctx))
+                    {
+                        string key = Str(e, "key");
+                        if (n.HasAttr(key)) ApplyNum(() => n.attrs[key], v => n.attrs[key] = v, e, ctx, 0, 100);
+                        else if (key == "loyalty" || key == "health" || key == "conspiracy")
+                            ApplyNum(() => OrZero(n.GetField(key)), v => n.SetNum(key, v), e, ctx, 0, key == "conspiracy" ? 200 : 100);
+                        else if (key == "affinity") ApplyNum(() => n.affinity, v => n.affinity = v, e, ctx, -100, 100);
+                        else ApplyNum(() => OrZero(n.GetField(key)), v => n.SetNum(key, v), e, ctx, 0, 1e9);
+                    }
+                    break;
+                case "npcStatus": foreach (var n in NpcTargets(Str(e, "who"), ctx)) NpcSystem.SetStatus(n, Str(e, "status")); break;
+                case "removeOffice": foreach (var n in NpcTargets(Str(e, "who"), ctx)) NpcSystem.RemoveOffice(n); break;
+                case "appoint": foreach (var n in NpcTargets(Str(e, "who"), ctx)) NpcSystem.Appoint(n.id, Str(e, "office"), Str(e, "province")); break;
+                case "joinCourt":
+                    foreach (var n in NpcTargets(Str(e, "who"), ctx))
+                    {
+                        string role = Str(e, "role"); if (string.IsNullOrEmpty(role)) role = "official";
+                        NpcSystem.JoinCourt(n, role, Has(e, "faction"), Str(e, "faction"));
+                    }
+                    break;
+                case "faction":
+                    foreach (var fid in FactionTarget(e["id"], ctx)) FactionSystem.ChangeFavor(fid, Js.ToNumber(ConditionEvaluator.Value(e["add"], ctx)));
+                    break;
+                case "nation": { var id = NationTarget(Str(e, "who"), ctx); if (id != null) DiplomacySystem.ChangeAttitude(id, Js.ToNumber(ConditionEvaluator.Value(e["add"], ctx))); break; }
+                case "treaty": { var id = NationTarget(Str(e, "who"), ctx); if (id != null) DiplomacySystem.SetTreaty(id, Str(e, "value"), (int)OrZero(Num(e, "turns"))); break; }
+                case "trade":
+                    {
+                        var id = NationTarget(Str(e, "who"), ctx);
+                        if (id != null) s.nations[id].trade = !(e["on"] != null && e["on"].Type == JTokenType.Boolean && !(bool)e["on"]);
+                        break;
+                    }
+                case "flag":
+                    {
+                        var set = Str(e, "set"); var clear = Str(e, "clear");
+                        if (!string.IsNullOrEmpty(set)) s.flags[set] = s.turn;
+                        if (!string.IsNullOrEmpty(clear)) s.flags.Remove(clear);
+                        break;
+                    }
+                case "policy":
+                    {
+                        var add = Str(e, "add"); var rem = Str(e, "remove");
+                        if (!string.IsNullOrEmpty(add)) NationSystem.EnactPolicy(add, true);
+                        if (!string.IsNullOrEmpty(rem)) NationSystem.RepealPolicy(rem, true);
+                        break;
+                    }
+                // 默认让后续事件自行绑定角色；keepBinds=true 时沿用当前事件的绑定
+                case "queue": EventSystem.Enqueue(Str(e, "event"), (int)OrZero(Num(e, "delay")), Js.Truthy(Js.FromToken(e["keepBinds"])) ? ctx.binds : new OrderedMap<BindRef>(), ctx.vars); break;
+                case "spawnTalent":
+                    {
+                        int count = (int)OrZero(Num(e, "count")); if (count == 0) count = 1;
+                        for (int i = 0; i < count; i++) NpcSystem.SpawnTalent(Str(e, "faction"));
+                        break;
+                    }
+                case "spawnForeignConsort": { var id = NationTarget(Str(e, "who"), ctx); if (id != null) DynastySystem.AddForeignConsort(id); break; }
+                case "reveal": foreach (var n in NpcTargets(Str(e, "who"), ctx)) { n.secretRevealed = true; n.secretProgress = 100; } break;
+                case "investigate":
+                    foreach (var n in NpcTargets(Str(e, "who"), ctx)) NpcSystem.AddInvestigation(n, Js.ToNumber(ConditionEvaluator.Value(e["add"], ctx)));
+                    break;
+                case "relation":
+                    {
+                        var la = NpcTargets(Str(e, "a"), ctx); var lb = NpcTargets(Str(e, "b"), ctx);
+                        var a = la.Count > 0 ? la[0] : null; var b = lb.Count > 0 ? lb[0] : null;
+                        if (a != null && b != null) { NpcSystem.ChangeRelation(a, b.id, Num(e, "add")); NpcSystem.ChangeRelation(b, a.id, Num(e, "add")); }
+                        break;
+                    }
+                case "marry":
+                    {
+                        var la = NpcTargets(Str(e, "a"), ctx); var lb = NpcTargets(Str(e, "b"), ctx);
+                        if (la.Count > 0 && lb.Count > 0 && la[0] != null && lb[0] != null) NpcSystem.Marry(la[0], lb[0]);
+                        break;
+                    }
+                case "release": foreach (var n in NpcTargets(Str(e, "who"), ctx)) DynastySystem.ReleaseConsort(n); break;
+                case "consortRank": foreach (var n in NpcTargets(Str(e, "who"), ctx)) DynastySystem.ChangeConsortRank(n, (int)Num(e, "add")); break;
+                case "tryConceive": foreach (var n in NpcTargets(Str(e, "who"), ctx)) DynastySystem.TryConceive(n); break;
+                case "confiscate":
+                    foreach (var n in NpcTargets(Str(e, "who"), ctx))
+                    {
+                        double mul = Js.Or(OrZero(Num(e, "mul")), 1);
+                        double amt = Js.Round((n.wealth + n.corruption) * mul);
+                        s.nation.treasury += amt; n.wealth = Math.Max(0, n.wealth - amt); n.corruption = 0;
+                        if (n.family != null && D.family.ContainsKey(n.family))
+                            s.familyPrestige[n.family] = Math.Max(0, s.familyPrestige.Get(n.family, 0) - 10);
+                        ctx.@out.Add("抄没家产 " + Js.NumToStr(amt) + " 万两");
+                    }
+                    break;
+                case "setOwner": foreach (var pid in ProvinceTargets(Str(e, "who"), ctx)) MapSystem.SetOwner(pid, Str(e, "owner")); break;
+                case "rebels":
+                    {
+                        string who = Str(e, "who");
+                        foreach (var pid in s.provinces.KeyList())
+                        {
+                            var p = s.provinces[pid];
+                            if (p.owner != "rebels") continue;
+                            if (who != "all" && ProvinceTargets(who, ctx).IndexOf(pid) < 0) continue;
+                            if (Has(e, "mul")) p.rebels = Js.Round(p.rebels * Num(e, "mul"));
+                            if (Has(e, "add")) p.rebels = Math.Max(0, p.rebels + Num(e, "add"));
+                        }
+                        break;
+                    }
+                case "rebelsReturn": MilitarySystem.RebelsReturn(Js.Or(OrZero(Num(e, "support")), 40)); break;
+                case "princeRevolt": foreach (var n in NpcTargets(Str(e, "who"), ctx)) MilitarySystem.PrinceRevolt(n); break;
+                case "payDebt":
+                    {
+                        var n = s.nation; double pay = Math.Min(n.treasury, n.debt);
+                        n.treasury -= pay; n.debt = Js.Round((n.debt - pay) * 100) / 100;
+                        break;
+                    }
+                case "selection": s.pendingSelection = true; s.dynasty.lastSelectionTurn = s.turn; break;
+                case "health": { var r = DynastySystem.Ruler(); r.health = Js.Clamp(r.health + Num(e, "add"), 0, 100); break; }
+                case "ap": s.ap = (int)Math.Max(0, s.ap + Num(e, "add")); break;
+                case "log": GameUtil.Log(RuleText.Text(Str(e, "text"), ctx), "event"); break;
+                case "if": Run(ConditionEvaluator.Test(e["cond"], ctx) ? e["then"] : e["else"], ctx); break;
+                case "random":
+                    {
+                        var branches = new List<JObject>();
+                        if (e["branches"] is JArray) foreach (var b in (JArray)e["branches"]) branches.Add((JObject)b);
+                        var br = GameRandom.Weighted(branches, b => Js.ToNumber(Js.FromToken(b["w"])));
+                        if (br == null) return;
+                        Run(br["effects"], ctx);
+                        var res = Str(br, "result");
+                        if (!string.IsNullOrEmpty(res)) ctx.@out.Add(RuleText.Text(res, ctx));
+                        break;
+                    }
+                default:
+                    GameLog.Warn("未知效果 " + d);
+                    break;
+            }
+        }
+
+        /// <summary>把效果列表转换成给玩家看的简短提示，例如 ["国库-15","民心+10"]</summary>
+        public static List<Chip> Preview(JToken list, RuleContext ctx)
+        {
+            var @out = new List<Chip>();
+            var names = new Dictionary<string, string> { { "treasury", "国库" }, { "grain", "粮食" }, { "prestige", "威望" }, { "stability", "稳定" }, { "debt", "欠款" } };
+            if (list == null || list.Type != JTokenType.Array) return @out;
+            foreach (var tok in (JArray)list)
+            {
+                var e = tok as JObject; if (e == null) continue;
+                string d = Str(e, "do"), key = Str(e, "key"), who = Str(e, "who");
+                bool vNum = IsNum(e, "add"); double v = vNum ? Num(e, "add") : 0;
+                if (d == "stat" && key != null && names.ContainsKey(key) && vNum) @out.Add(new Chip(names[key] + GameUtil.Sign(v), key == "debt" ? v < 0 : v > 0));
+                else if (d == "stat" && key == "debt" && IsNum(e, "set") && Num(e, "set") == 0) @out.Add(new Chip("欠款清零", true));
+                else if (d == "province" && key == "support" && vNum) @out.Add(new Chip((who == "all" ? "各州" : "") + "民心" + GameUtil.Sign(v), v > 0));
+                else if (d == "province" && key == "pop" && Js.Truthy(Js.FromToken(e["mul"]))) { double mul = Num(e, "mul"); @out.Add(new Chip("人口" + GameUtil.Sign((mul - 1) * 100) + "%", mul > 1)); }
+                else if (d == "faction" && vNum)
+                {
+                    var fids = FactionTarget(e["id"], ctx);
+                    foreach (var fid in fids) @out.Add(new Chip(Game.Data.faction[fid].name + GameUtil.Sign(v), v > 0));
+                    if (Str(e, "id") == "all") { @out.RemoveRange(@out.Count - fids.Count, fids.Count); @out.Add(new Chip("各派" + GameUtil.Sign(v), v > 0)); }
+                }
+                else if (d == "npc" && (key == "loyalty" || key == "affinity") && vNum)
+                {
+                    var ns = NpcTargets(who, ctx);
+                    string label = who == "consorts" ? "后宫" : (ns.Count > 0 && ns[0] != null ? ns[0].name : "");
+                    if (!string.IsNullOrEmpty(label)) @out.Add(new Chip(label + (key == "loyalty" ? "忠诚" : "好感") + GameUtil.Sign(v), v > 0));
+                }
+                else if (d == "nation" && vNum) { var nid = NationTarget(who, ctx); if (nid != null) @out.Add(new Chip(Game.Data.nation[nid].name + "好感" + GameUtil.Sign(v), v > 0)); }
+                else if (d == "policy" && !string.IsNullOrEmpty(Str(e, "add"))) @out.Add(new Chip("推行" + Game.Data.policy[Str(e, "add")].name, true));
+                else if (d == "removeOffice") @out.Add(new Chip("罢官", false));
+                else if (d == "npcStatus" && Str(e, "status") == "jailed") @out.Add(new Chip("下狱", false));
+                else if (d == "npcStatus" && Str(e, "status") == "dead") @out.Add(new Chip("处死", false));
+                else if (d == "confiscate") @out.Add(new Chip("抄家", true));
+                else if (d == "rebels" && Js.Truthy(Js.FromToken(e["mul"]))) { double mul = Num(e, "mul"); @out.Add(new Chip("义军" + (mul > 1 ? "壮大" : "削弱"), mul < 1)); }
+                else if (d == "rebelsReturn") @out.Add(new Chip("义军归顺", true));
+                else if (d == "random") @out.Add(new Chip("结果难料", null));
+                else if (d == "garrison" && Js.Truthy(Js.FromToken(e["add"]))) @out.Add(new Chip("增兵" + GameUtil.Troops(Num(e, "add")), true));
+                else if (d == "spawnTalent") { double c = OrZero(Num(e, "count")); @out.Add(new Chip("新人才+" + Js.NumToStr(c != 0 ? c : 1), true)); }
+                else if (d == "selection") @out.Add(new Chip("开启选秀", true));
+                else if (d == "health") @out.Add(new Chip("健康" + GameUtil.Sign(Num(e, "add")), Num(e, "add") > 0));
+                else if (d == "ap") @out.Add(new Chip("精力" + GameUtil.Sign(Num(e, "add")), Num(e, "add") > 0));
+                else if (d == "queue") @out.Add(new Chip("另有后续", null));
+                else if (d == "investigate") @out.Add(new Chip("暗中查证", null));
+                else if (d == "flag" && Str(e, "set") == "army_drilled") @out.Add(new Chip("下次出征战力+20%", true));
+                else if (d == "joinCourt") @out.Add(new Chip("入朝效力", true));
+                else if (d == "treaty")
+                {
+                    string tv = Str(e, "value");
+                    string tt = tv == "alliance" ? "结盟" : tv == "truce" ? "停战" : tv == "tributary" ? "纳为藩属" : tv == "payTribute" ? "每季纳币"
+                        : tv == "peace" ? "和平" : tv == "war" ? "开战" : "改约";
+                    @out.Add(new Chip(tt, tv != "payTribute" && tv != "war"));
+                }
+                else if (d == "release") @out.Add(new Chip("出宫", null));
+                else if (d == "consortRank") @out.Add(new Chip(Num(e, "add") > 0 ? "降位" : "晋位", Num(e, "add") < 0));
+                else if (d == "payDebt") @out.Add(new Chip("还清欠款", true));
+                else if (d == "spawnForeignConsort") @out.Add(new Chip("新人入宫", true));
+                else if (d == "disaster") @out.Add(new Chip("灾情延续", false));
+                else if (d == "stat" && key == "debt" && Js.Truthy(Js.FromToken(e["mul"]))) @out.Add(new Chip("欠款×" + Js.NumToStr(Num(e, "mul")), Num(e, "mul") < 1));
+            }
+            return @out;
+        }
+    }
+}

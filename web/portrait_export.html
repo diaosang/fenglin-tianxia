@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>捏脸部件导出（Unity 分层 Sprite）</title>
+<style>
+  body { margin: 0; background: #efe4cb; font-family: "Microsoft YaHei", sans-serif; color: #2b1d16; }
+  header { position: sticky; top: 0; background: #2a1814; color: #f3dfb0; padding: 10px 18px; display: flex; gap: 14px; align-items: center; z-index: 2; }
+  header b { font-size: 18px; letter-spacing: 2px; }
+  button, select { font: inherit; padding: 4px 12px; border-radius: 4px; border: 1px solid #9a7330; background: #f7eedb; cursor: pointer; }
+  .tip { font-size: 12px; color: #c9b08a; }
+  section { padding: 10px 18px; }
+  h3 { margin: 14px 0 6px; color: #8a1c24; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .cell { background: repeating-conic-gradient(#ddd 0% 25%, #fff 0% 50%) 50% / 16px 16px; border: 1px solid #c9b48a; border-radius: 6px; padding: 4px; text-align: center; font-size: 12px; width: 150px; }
+  .cell svg { width: 140px; height: auto; display: block; }
+</style>
+</head>
+<body>
+<header>
+  <b>捏脸部件导出</b>
+  <label>模式 <select id="mode"><option value="tint">可着色（白底色，Unity 乘色）</option><option value="color">彩色（默认配色）</option></select></label>
+  <label>导出尺寸 <select id="size"><option>400</option><option>800</option></select></label>
+  <button id="all">导出全部 PNG</button>
+  <span class="tip">每个图层选项单独一张透明 PNG，按 portrait_parts.json 的 order 叠放即可还原立绘。文件名：图层_性别_序号.png</span>
+</header>
+<section id="list"></section>
+<script src="data/bundle.js"></script>
+<script src="js/core/Core.js"></script>
+<script src="js/systems/PortraitSystem.js"></script>
+<script>
+FL.Data.init(window.GAME_DATA);
+var P = FL.Data.portrait;
+var BASE = { g: 'f', face: 0, skin: 1, eyes: 0, eyeColor: 0, brows: 0, mouth: 0, lip: 0, hairFront: 0, hairBack: 0, hairColor: 1, acc: 0, mark: 0, beard: 0, outfit: 0, robe: 0 };
+// 图层 → 基因键、选项数量、适用性别
+var LAYERS = [
+  ['hairBack', 'hairBack', function (g) { return (g === 'f' ? P.layers.hairBackF : P.layers.hairBackM).length; }, 'fm'],
+  ['body', 'outfit', function () { return P.layers.outfit.length; }, 'f'],
+  ['neck', null, function () { return 1; }, 'f'],
+  ['ears', null, function () { return 1; }, 'fm'],
+  ['face', 'face', function () { return P.layers.face.length; }, 'f'],
+  ['blush', null, function () { return 1; }, 'f'],
+  ['eyes', 'eyes', function () { return P.layers.eyes.length; }, 'fm'],
+  ['brows', 'brows', function () { return P.layers.brows.length; }, 'f'],
+  ['nose', null, function () { return 1; }, 'f'],
+  ['mouth', 'mouth', function () { return P.layers.mouth.length; }, 'fm'],
+  ['mark', 'mark', function () { return P.layers.mark.length; }, 'f'],
+  ['beard', 'beard', function () { return P.layers.beard.length; }, 'm'],
+  ['hairFront', 'hairFront', function () { return P.layers.hairFront.length; }, 'fm'],
+  ['acc', 'acc', function (g) { return (g === 'f' ? P.layers.accF : P.layers.accM).length; }, 'fm']
+];
+function svgFor(layer, key, i, g) {
+  var genes = Object.assign({}, BASE, { g: g });
+  if (key) genes[key] = i;
+  if (layer === 'hairBack' && g === 'm' && i === 3) genes.acc = 0;
+  return FL.Portrait.svg(genes, { age: g === 'm' && layer === 'beard' ? 40 : 22, size: 140, only: layer, tint: document.getElementById('mode').value === 'tint' });
+}
+function render() {
+  var html = '';
+  LAYERS.forEach(function (L) {
+    L[3].split('').forEach(function (g) {
+      var n = L[2](g);
+      html += '<h3>' + L[0] + '（' + (g === 'f' ? '女' : '男') + '）</h3><div class="row">';
+      for (var i = 0; i < n; i++) html += '<div class="cell" data-l="' + L[0] + '" data-k="' + (L[1] || '') + '" data-i="' + i + '" data-g="' + g + '">' + svgFor(L[0], L[1], i, g) + L[0] + '_' + g + '_' + i + '</div>';
+      html += '</div>';
+    });
+  });
+  document.getElementById('list').innerHTML = html;
+}
+function toPng(svgText, size) {
+  return new Promise(function (res) {
+    var s = svgText.replace(/width="\d+" height="\d+"/, 'width="' + size + '" height="' + Math.round(size * 1.24) + '"');
+    var img = new Image();
+    img.onload = function () { var c = document.createElement('canvas'); c.width = size; c.height = Math.round(size * 1.24); c.getContext('2d').drawImage(img, 0, 0); res(c.toDataURL('image/png')); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+  });
+}
+async function exportAll() {
+  var size = +document.getElementById('size').value, cells = document.querySelectorAll('.cell');
+  for (var j = 0; j < cells.length; j++) {
+    var c = cells[j], url = await toPng(svgFor(c.dataset.l, c.dataset.k || null, +c.dataset.i, c.dataset.g), size);
+    var a = document.createElement('a'); a.href = url; a.download = c.dataset.l + '_' + c.dataset.g + '_' + c.dataset.i + '.png'; a.click();
+    await new Promise(function (r) { setTimeout(r, 120); });
+  }
+}
+document.getElementById('mode').onchange = render;
+document.getElementById('all').onclick = exportAll;
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+{
+  "_doc": "全局数值配置。单位：银两=万两，粮食=万石，人口=万口，兵力=人。1回合=1季。",
+  "game": {
+    "title": "凤临天下",
+    "dynastyName": "大昭",
+    "royalSurname": "姜",
+    "defaultRulerName": "明鸾",
+    "defaultEraName": "景和",
+    "seasons": ["春", "夏", "秋", "冬"],
+    "turnsPerYear": 4,
+    "startRulerAge": 18,
+    "actionPoints": 4,
+    "regencyActionPoints": 2,
+    "maxAgendaPerTurn": 3,
+    "playerNation": "empire",
+    "capital": "jingji"
+  },
+  "start": {
+    "treasury": 60,
+    "grain": 28,
+    "prestige": 35,
+    "stability": 48,
+    "debt": 120,
+    "debtCreditor": "叶氏商号",
+    "debtDueTurn": 9,
+    "debtInterest": 0.025
+  },
+  "economy": {
+    "taxRateByLevel": [0.03, 0.06, 0.09, 0.12],
+    "taxLevelNames": ["轻赋", "常赋", "加征", "重敛"],
+    "taxSupportMod": [12, 0, -12, -26],
+    "marketBonusPerLevel": 0.12,
+    "grainBase": 0.02,
+    "grainPerFarm": 0.012,
+    "grainSeasonFactor": [0.35, 0.6, 1.8, 0.15],
+    "troopSilverPer1000": 0.32,
+    "troopGrainPer1000": 0.3,
+    "officialSalary": 6,
+    "palaceBase": 3,
+    "deficitBorrowRate": 1.2,
+    "grainBuyRate": 1.5,
+    "specialtyTax": { "salt": 0.25, "silk": 0.18, "tea": 0.15 },
+    "tradeIncomePerPartner": 4
+  },
+  "province": {
+    "supportBase": 54,
+    "supportDrift": 0.25,
+    "schoolSupport": 2,
+    "noGovernorPenalty": -5,
+    "popGrowth": 0.012,
+    "famineSupport": -8,
+    "occupiedSupportCap": 40
+  },
+  "rebellion": {
+    "threshold": 30,
+    "baseChance": 0.06,
+    "chancePerPoint": 0.02,
+    "rebelsPerPop": 260,
+    "growth": 0.03,
+    "spreadSupport": 35,
+    "spreadChance": 0.1,
+    "suppress": {
+      "minPrestige": 30,
+      "minTroops": 5000,
+      "silverPer1000": 1.0,
+      "grainPer1000": 1.5,
+      "recoveredSupport": 40
+    },
+    "amnesty": {
+      "minPrestige": 50,
+      "silverPer1000": 2.0,
+      "baseChance": 0.45
+    }
+  },
+  "military": {
+    "recruitAmount": 5000,
+    "recruitCost": 8,
+    "recruitPop": 0.5,
+    "recruitSupport": -2,
+    "wallDefense": 0.12,
+    "generalBonusDiv": 120,
+    "horseBonus": 0.1,
+    "ironRecruitDiscount": 0.3,
+    "randomSpread": 0.15,
+    "enemyRegen": 0.05,
+    "enemyAttackRatio": 1.25
+  },
+  "diplomacy": {
+    "envoyCost": 10,
+    "envoyAttitude": 15,
+    "warAttitudeThreshold": -50,
+    "warChancePerSeason": 0.12,
+    "peaceAttitude": -20,
+    "truceTurns": 8
+  },
+  "npc": {
+    "loyaltyDrift": 0.15,
+    "stageThresholds": [
+      { "stage": 0, "name": "陌生", "affinity": -999, "met": 0 },
+      { "stage": 1, "name": "相识", "affinity": 15, "met": 2 },
+      { "stage": 2, "name": "熟络", "affinity": 40, "met": 4 },
+      { "stage": 3, "name": "亲近", "affinity": 65, "met": 8 },
+      { "stage": 4, "name": "倾心", "affinity": 85, "met": 12 }
+    ],
+    "giftCost": 2,
+    "investigateBase": 25,
+    "neglectTurns": 3,
+    "memorySize": 8
+  },
+  "dynasty": {
+    "pregnancyBase": 0.14,
+    "pregnancyTurns": 3,
+    "adultAge": 16,
+    "educationStartAge": 6,
+    "deathAgeStart": 42,
+    "deathChancePerYear": 0.004,
+    "selectionIntervalTurns": 12,
+    "consortRanks": {
+      "female": [
+        { "rank": 0, "name": "凤君", "max": 1, "upkeep": 3, "power": 12 },
+        { "rank": 1, "name": "贵君", "max": 2, "upkeep": 2, "power": 8 },
+        { "rank": 2, "name": "侍君", "max": 6, "upkeep": 1, "power": 4 },
+        { "rank": 3, "name": "选侍", "max": 12, "upkeep": 0.5, "power": 2 }
+      ],
+      "male": [
+        { "rank": 0, "name": "皇后", "max": 1, "upkeep": 3, "power": 12 },
+        { "rank": 1, "name": "贵妃", "max": 2, "upkeep": 2, "power": 8 },
+        { "rank": 2, "name": "嫔", "max": 6, "upkeep": 1, "power": 4 },
+        { "rank": 3, "name": "才人", "max": 12, "upkeep": 0.5, "power": 2 }
+      ]
+    }
+  },
+  "selection": {
+    "candidates": 6,
+    "startPicks": 3,
+    "laterPicks": 2
+  },
+  "policy": {
+    "baseSlots": 2,
+    "prestigePerSlot": 25
+  },
+  "stability": {
+    "base": 30,
+    "factionWeight": 0.4,
+    "prestigeWeight": 0.25,
+    "rebelPenalty": 4,
+    "warPenalty": 3,
+    "drift": 0.2
+  }
+}

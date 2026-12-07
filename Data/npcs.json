@@ -1,0 +1,538 @@
+{
+  "_doc": "预设人物。其余官员、候选人、皇嗣由 NpcSystem 按 families + names 随机生成。attrs: wen文 wu武 de德 mei魅 ambition野心(0-100)。",
+  "npcs": [
+    {
+      "id": "cui_yan",
+      "given": "衍",
+      "gender": "m",
+      "age": 62,
+      "family": "cui",
+      "role": "official",
+      "office": "chancellor",
+      "attrs": {
+        "wen": 84,
+        "wu": 22,
+        "de": 40,
+        "mei": 58,
+        "ambition": 78
+      },
+      "loyalty": 45,
+      "affinity": 10,
+      "traits": [
+        "scheming",
+        "elitist"
+      ],
+      "wish": "wealth",
+      "secret": "salt",
+      "wealth": 60,
+      "bio": "三朝元老，先帝托孤之臣。门生故吏遍布朝野，人称“半朝崔”。",
+      "relations": {
+        "shen_qinghe": -40,
+        "cui_jingming": 60,
+        "xie_chong": 10
+      }
+    },
+    {
+      "id": "cui_jingming",
+      "given": "景明",
+      "gender": "m",
+      "age": 36,
+      "family": "cui",
+      "role": "official",
+      "office": "li_bu",
+      "attrs": {
+        "wen": 70,
+        "wu": 30,
+        "de": 55,
+        "mei": 62,
+        "ambition": 60
+      },
+      "loyalty": 50,
+      "affinity": 10,
+      "traits": [
+        "smooth",
+        "elitist"
+      ],
+      "wish": "promotion",
+      "secret": null,
+      "wealth": 25,
+      "bio": "崔衍之侄，执掌吏部铨选，八面玲珑。",
+      "relations": {
+        "cui_yan": 60
+      }
+    },
+    {
+      "id": "pei_yuanli",
+      "given": "元礼",
+      "gender": "m",
+      "age": 55,
+      "family": "pei",
+      "role": "official",
+      "office": "hu_bu",
+      "attrs": {
+        "wen": 78,
+        "wu": 18,
+        "de": 58,
+        "mei": 45,
+        "ambition": 40
+      },
+      "loyalty": 58,
+      "affinity": 10,
+      "traits": [
+        "diligent"
+      ],
+      "wish": "recognition",
+      "secret": null,
+      "wealth": 30,
+      "bio": "河东裴氏家主，精于钱谷，是朝中少有的算账好手。",
+      "relations": {}
+    },
+    {
+      "id": "shen_qinghe",
+      "given": "清和",
+      "gender": "m",
+      "age": 48,
+      "family": "shen",
+      "role": "official",
+      "office": "yushi",
+      "attrs": {
+        "wen": 80,
+        "wu": 15,
+        "de": 92,
+        "mei": 50,
+        "ambition": 30
+      },
+      "loyalty": 70,
+      "affinity": 15,
+      "traits": [
+        "upright",
+        "learned"
+      ],
+      "wish": "clean",
+      "secret": null,
+      "wealth": 5,
+      "bio": "清流领袖，弹劾过三位宰辅，家中只有书和两袖清风。",
+      "relations": {
+        "cui_yan": -40,
+        "wen_xu": 40
+      }
+    },
+    {
+      "id": "wen_xu",
+      "given": "叙",
+      "gender": "m",
+      "age": 40,
+      "family": "wen",
+      "role": "official",
+      "office": "xing_bu",
+      "attrs": {
+        "wen": 72,
+        "wu": 35,
+        "de": 86,
+        "mei": 48,
+        "ambition": 40
+      },
+      "loyalty": 66,
+      "affinity": 10,
+      "traits": [
+        "upright",
+        "humble"
+      ],
+      "wish": "revenge",
+      "wishTarget": "pei_yuanli",
+      "secret": "old_case",
+      "secretTarget": "pei_yuanli",
+      "wealth": 3,
+      "bio": "豫州寒门出身的刑部尚书，断案如神，从不收礼。",
+      "relations": {
+        "shen_qinghe": 40,
+        "pei_yuanli": -25
+      }
+    },
+    {
+      "id": "lu_zhiyuan",
+      "given": "知远",
+      "gender": "m",
+      "age": 38,
+      "family": "lu",
+      "role": "official",
+      "office": "gong_bu",
+      "attrs": {
+        "wen": 76,
+        "wu": 25,
+        "de": 70,
+        "mei": 66,
+        "ambition": 50
+      },
+      "loyalty": 60,
+      "affinity": 10,
+      "traits": [
+        "talented",
+        "humble"
+      ],
+      "wish": "promotion",
+      "secret": null,
+      "wealth": 6,
+      "bio": "江东才子，治水修渠的行家，诗也写得好。",
+      "relations": {}
+    },
+    {
+      "id": "huo_changying",
+      "given": "长缨",
+      "gender": "f",
+      "age": 34,
+      "family": "huo",
+      "role": "general",
+      "office": "dajiangjun",
+      "attrs": {
+        "wen": 52,
+        "wu": 90,
+        "de": 72,
+        "mei": 64,
+        "ambition": 40
+      },
+      "loyalty": 68,
+      "affinity": 20,
+      "traits": [
+        "brave",
+        "bold",
+        "martial_blood"
+      ],
+      "wish": "reclaim",
+      "secret": "old_case",
+      "secretTarget": "cui_yan",
+      "wealth": 15,
+      "bio": "霍家唯一活下来的将领，父兄皆殁于云州。一杆长枪镇守北疆。",
+      "relations": {
+        "cui_yan": -50,
+        "xie_chong": -30,
+        "qin_yue": 40
+      }
+    },
+    {
+      "id": "qin_yue",
+      "given": "岳",
+      "gender": "m",
+      "age": 52,
+      "family": "qin",
+      "role": "general",
+      "office": "bing_bu",
+      "attrs": {
+        "wen": 62,
+        "wu": 75,
+        "de": 58,
+        "mei": 40,
+        "ambition": 35
+      },
+      "loyalty": 64,
+      "affinity": 10,
+      "traits": [
+        "loyal",
+        "martial_blood"
+      ],
+      "wish": "family",
+      "secret": null,
+      "wealth": 12,
+      "bio": "陇西老将，管着兵部的粮饷册子，最心疼当兵的。",
+      "relations": {
+        "huo_changying": 40
+      }
+    },
+    {
+      "id": "murong_ce",
+      "given": "策",
+      "gender": "m",
+      "age": 26,
+      "family": "murong",
+      "role": "general",
+      "office": "governor",
+      "governorOf": "liangzhou",
+      "attrs": {
+        "wen": 58,
+        "wu": 82,
+        "de": 60,
+        "mei": 78,
+        "ambition": 55
+      },
+      "loyalty": 52,
+      "affinity": 5,
+      "traits": [
+        "brave",
+        "proud"
+      ],
+      "wish": "recognition",
+      "secret": "origin",
+      "wealth": 8,
+      "bio": "凉州刺史，胡汉混血的年轻将军，骑射无双，在朝中却总被人提防。",
+      "relations": {}
+    },
+    {
+      "id": "xie_chong",
+      "given": "崇",
+      "gender": "m",
+      "age": 50,
+      "family": "xie",
+      "role": "official",
+      "office": "li_bu2",
+      "attrs": {
+        "wen": 60,
+        "wu": 20,
+        "de": 25,
+        "mei": 66,
+        "ambition": 82
+      },
+      "loyalty": 42,
+      "affinity": 15,
+      "traits": [
+        "greedy",
+        "smooth"
+      ],
+      "wish": "family",
+      "secret": "granary",
+      "wealth": 45,
+      "bio": "陛下的舅父，太后之弟。笑脸迎人，手眼通天。",
+      "relations": {
+        "ye_huaijin": 30,
+        "huo_changying": -30,
+        "jiang_chengrui": 20
+      }
+    },
+    {
+      "id": "jiang_chengrui",
+      "given": "承睿",
+      "gender": "m",
+      "age": 40,
+      "family": "jiang",
+      "role": "royal",
+      "office": "governor",
+      "governorOf": "hedong",
+      "title": "晋王",
+      "attrs": {
+        "wen": 72,
+        "wu": 64,
+        "de": 35,
+        "mei": 70,
+        "ambition": 95
+      },
+      "loyalty": 28,
+      "affinity": 5,
+      "traits": [
+        "ambitious",
+        "scheming"
+      ],
+      "wish": "throne",
+      "secret": "conspiracy",
+      "wealth": 50,
+      "bio": "先帝之弟，陛下的皇叔。先帝驾崩时曾有“兄终弟及”之议。",
+      "relations": {
+        "xie_chong": 20
+      }
+    },
+    {
+      "id": "ye_huaijin",
+      "given": "怀瑾",
+      "gender": "m",
+      "age": 45,
+      "family": "ye",
+      "role": "merchant",
+      "office": null,
+      "attrs": {
+        "wen": 74,
+        "wu": 10,
+        "de": 38,
+        "mei": 60,
+        "ambition": 70
+      },
+      "loyalty": 40,
+      "affinity": 0,
+      "traits": [
+        "greedy",
+        "witty"
+      ],
+      "wish": "office",
+      "secret": "fund_rebels",
+      "wealth": 120,
+      "bio": "叶氏商号东家，朝廷欠他一百二十万两。人前谦恭，算盘打得比谁都精。",
+      "relations": {
+        "xie_chong": 30
+      }
+    },
+    {
+      "id": "su_wan",
+      "given": "婉",
+      "gender": "f",
+      "age": 30,
+      "family": "su",
+      "role": "palace",
+      "office": "shanggong",
+      "attrs": {
+        "wen": 70,
+        "wu": 12,
+        "de": 82,
+        "mei": 68,
+        "ambition": 15
+      },
+      "loyalty": 88,
+      "affinity": 45,
+      "met": 4,
+      "traits": [
+        "gentle",
+        "witty"
+      ],
+      "wish": "peace",
+      "secret": null,
+      "wealth": 2,
+      "bio": "尚宫局女官，自陛下幼时便在身边伺候，宫里大小事都瞒不过她。",
+      "relations": {}
+    },
+    {
+      "id": "tang_xiu",
+      "given": "秀",
+      "gender": "f",
+      "age": 27,
+      "family": "tang",
+      "role": "rebel",
+      "office": null,
+      "attrs": {
+        "wen": 66,
+        "wu": 70,
+        "de": 80,
+        "mei": 72,
+        "ambition": 60
+      },
+      "loyalty": 0,
+      "affinity": -20,
+      "traits": [
+        "kind",
+        "brave"
+      ],
+      "wish": "land",
+      "secret": null,
+      "wealth": 0,
+      "bio": "荆湘义军首领。乡塾先生之女，饥荒中失去全家，振臂一呼应者十万。",
+      "relations": {}
+    },
+    {
+      "id": "ye_linfeng",
+      "given": "临风",
+      "gender": "m",
+      "age": 19,
+      "family": "ye",
+      "role": "candidate",
+      "office": null,
+      "attrs": {
+        "wen": 70,
+        "wu": 20,
+        "de": 50,
+        "mei": 84,
+        "ambition": 35
+      },
+      "loyalty": 50,
+      "affinity": 0,
+      "traits": [
+        "witty",
+        "beautiful"
+      ],
+      "wish": "recognition",
+      "secret": "planted",
+      "secretTarget": "ye_huaijin",
+      "wealth": 10,
+      "standout": "容貌",
+      "bio": "叶怀瑾独子，淮扬第一美男子，偏偏最恨别人说他是商贾之子。",
+      "relations": {
+        "ye_huaijin": 30
+      }
+    },
+    {
+      "id": "cui_yan2",
+      "given": "琰",
+      "gender": "m",
+      "age": 19,
+      "family": "cui",
+      "role": "candidate",
+      "office": null,
+      "attrs": {
+        "wen": 82,
+        "wu": 30,
+        "de": 60,
+        "mei": 72,
+        "ambition": 50
+      },
+      "loyalty": 50,
+      "affinity": 0,
+      "traits": [
+        "learned",
+        "proud"
+      ],
+      "wish": "favor",
+      "secret": "planted",
+      "secretTarget": "cui_yan",
+      "wealth": 15,
+      "standout": "家世",
+      "bio": "崔衍嫡孙，京中第一等的世家公子，十五岁便以策论闻名。",
+      "relations": {
+        "cui_yan": 50
+      }
+    },
+    {
+      "id": "shen_yan",
+      "given": "砚",
+      "gender": "m",
+      "age": 20,
+      "family": "shen",
+      "role": "candidate",
+      "office": null,
+      "attrs": {
+        "wen": 86,
+        "wu": 15,
+        "de": 80,
+        "mei": 66,
+        "ambition": 20
+      },
+      "loyalty": 55,
+      "affinity": 0,
+      "traits": [
+        "talented",
+        "shy"
+      ],
+      "wish": "recognition",
+      "secret": null,
+      "wealth": 2,
+      "standout": "才学",
+      "bio": "沈清和之子，诗画双绝却极怕见生人，被父亲硬送来参选。",
+      "relations": {
+        "shen_qinghe": 40
+      }
+    },
+    {
+      "id": "huo_xiao",
+      "given": "骁",
+      "gender": "m",
+      "age": 18,
+      "family": "huo",
+      "role": "candidate",
+      "office": null,
+      "attrs": {
+        "wen": 40,
+        "wu": 84,
+        "de": 66,
+        "mei": 70,
+        "ambition": 30
+      },
+      "loyalty": 60,
+      "affinity": 0,
+      "traits": [
+        "brave",
+        "bold"
+      ],
+      "wish": "reclaim",
+      "secret": null,
+      "wealth": 3,
+      "standout": "武艺",
+      "bio": "霍长缨的幼弟，霍家最后一个男丁。马背上长大，进宫第一天就把御马监的烈马驯服了。",
+      "relations": {
+        "huo_changying": 60
+      }
+    }
+  ]
+}

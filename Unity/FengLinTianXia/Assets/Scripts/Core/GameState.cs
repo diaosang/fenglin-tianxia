@@ -49,14 +49,14 @@ namespace FengLin.Core
     [Serializable]
     public class NationStats
     {
-        public double treasury, grain, prestige, stability, debt, debtDue;
+        public double treasury, grain, wood, ore, prestige, stability, debt, debtDue;
 
         public object Get(string key)
         {
             switch (key)
             {
-                case "treasury": return treasury; case "grain": return grain; case "prestige": return prestige;
-                case "stability": return stability; case "debt": return debt; case "debtDue": return debtDue;
+                case "treasury": return treasury; case "grain": return grain; case "wood": return wood; case "ore": return ore;
+                case "prestige": return prestige; case "stability": return stability; case "debt": return debt; case "debtDue": return debtDue;
             }
             return Js.Undefined;
         }
@@ -64,8 +64,8 @@ namespace FengLin.Core
         {
             switch (key)
             {
-                case "treasury": treasury = v; break; case "grain": grain = v; break; case "prestige": prestige = v; break;
-                case "stability": stability = v; break; case "debt": debt = v; break; case "debtDue": debtDue = v; break;
+                case "treasury": treasury = v; break; case "grain": grain = v; break; case "wood": wood = v; break; case "ore": ore = v; break;
+                case "prestige": prestige = v; break; case "stability": stability = v; break; case "debt": debt = v; break; case "debtDue": debtDue = v; break;
                 default: GameLog.Warn("NationStats 未知字段 " + key); break;
             }
         }
@@ -94,7 +94,8 @@ namespace FengLin.Core
     [Serializable]
     public class AgendaItem
     {
-        public string uid, @event;
+        /// <summary>uid；event 事件 id；kind = policy 议策 / memorial 奏报</summary>
+        public string uid, @event, kind;
         public OrderedMap<BindRef> binds = new OrderedMap<BindRef>();
         public OrderedMap<object> vars = new OrderedMap<object>();
         public bool done;
@@ -113,13 +114,13 @@ namespace FengLin.Core
         public ReportLine() { }
         public ReportLine(string t, bool bad, string pid = null) { this.t = t; this.bad = bad; this.pid = pid; }
     }
-    [Serializable] public class ReportSnapshot { public double treasury, grain, prestige, stability, support; }
+    [Serializable] public class ReportSnapshot { public double treasury, grain, wood, ore, prestige, stability, support; }
     [Serializable]
     public class Budget
     {
         public OrderedMap<double> income = new OrderedMap<double>();
         public OrderedMap<double> expense = new OrderedMap<double>();
-        public double grainIn, grainOut, totalIncome, totalExpense, net, grainNet;
+        public double grainIn, grainOut, woodIn, woodOut, oreIn, oreOut, totalIncome, totalExpense, net, grainNet, woodNet, oreNet;
     }
     [Serializable]
     public class TurnReport
@@ -138,6 +139,8 @@ namespace FengLin.Core
         public double taxLevel, garrison, baseGarrison, rebels;
         public string rebelLeader, disaster; public int disasterTurns; public string governor;
         public OrderedMap<int> acted = new OrderedMap<int>();
+        /// <summary>开发设治的回合（0 = 未开发过）</summary>
+        public int developedTurn;
 
         public int TaxIdx { get { return (int)taxLevel; } }
         public double B(string bid) { return buildings.Get(bid, 0); }
@@ -149,7 +152,7 @@ namespace FengLin.Core
                 case "owner": return owner; case "pop": return pop; case "support": return support; case "taxLevel": return taxLevel;
                 case "garrison": return garrison; case "baseGarrison": return baseGarrison; case "rebels": return rebels;
                 case "rebelLeader": return rebelLeader; case "disaster": return disaster; case "disasterTurns": return (double)disasterTurns;
-                case "governor": return governor;
+                case "governor": return governor; case "developedTurn": return (double)developedTurn;
             }
             return Js.Undefined;
         }
@@ -160,7 +163,7 @@ namespace FengLin.Core
             {
                 case "pop": pop = v; break; case "support": support = v; break; case "taxLevel": taxLevel = v; break;
                 case "garrison": garrison = v; break; case "baseGarrison": baseGarrison = v; break; case "rebels": rebels = v; break;
-                case "disasterTurns": disasterTurns = (int)v; break;
+                case "disasterTurns": disasterTurns = (int)v; break; case "developedTurn": developedTurn = (int)v; break;
                 default: GameLog.Warn("ProvinceState 未知数值字段 " + key); break;
             }
         }
@@ -206,38 +209,6 @@ namespace FengLin.Core
 
     [Serializable] public class MemoryEntry { public int turn; public string type, target, detail; }
 
-    /// <summary>捏脸基因：各图层选项下标与配色下标（见 portrait_parts.json）。</summary>
-    [Serializable]
-    public class PortraitGenes
-    {
-        public string g = "f";
-        public int face, skin, eyes, eyeColor, brows, mouth, lip, hairFront, hairBack, hairColor, acc, mark, beard, outfit, robe;
-
-        public static readonly string[] Keys = { "face", "skin", "eyes", "eyeColor", "brows", "mouth", "lip", "hairFront", "hairBack", "hairColor", "acc", "mark", "beard", "outfit", "robe" };
-        public int Get(string k)
-        {
-            switch (k)
-            {
-                case "face": return face; case "skin": return skin; case "eyes": return eyes; case "eyeColor": return eyeColor;
-                case "brows": return brows; case "mouth": return mouth; case "lip": return lip; case "hairFront": return hairFront;
-                case "hairBack": return hairBack; case "hairColor": return hairColor; case "acc": return acc; case "mark": return mark;
-                case "beard": return beard; case "outfit": return outfit; case "robe": return robe;
-            }
-            return 0;
-        }
-        public void Set(string k, int v)
-        {
-            switch (k)
-            {
-                case "face": face = v; break; case "skin": skin = v; break; case "eyes": eyes = v; break; case "eyeColor": eyeColor = v; break;
-                case "brows": brows = v; break; case "mouth": mouth = v; break; case "lip": lip = v; break; case "hairFront": hairFront = v; break;
-                case "hairBack": hairBack = v; break; case "hairColor": hairColor = v; break; case "acc": acc = v; break; case "mark": mark = v; break;
-                case "beard": beard = v; break; case "outfit": outfit = v; break; case "robe": robe = v; break;
-            }
-        }
-        public PortraitGenes Clone() { return (PortraitGenes)MemberwiseClone(); }
-    }
-
     /// <summary>人物（NPC 与君主共用）。字段与网页版 FL.Npc.blank() 一致。</summary>
     [Serializable]
     public class NpcState
@@ -260,13 +231,24 @@ namespace FengLin.Core
         public int? consortRank;
         public int lastVisit;
         public int? pregnantTurn; public string pregnantBy;
-        public PortraitGenes genes;
+        /// <summary>专属立绘 key（空则按 portraits.json 的立绘池分配，见 PortraitSystem.Key）</summary>
+        public string portrait;
         public List<MemoryEntry> memory = new List<MemoryEntry>();
         public OrderedMap<List<int>> usedLines = new OrderedMap<List<int>>();
         public string bio = "", standout;
         public bool isRulerChild;
         public int birthTurn, lastTalk, rumorsHeard;
         public int? talkedTurn;
+        /// <summary>心意值 0~100（与好感分开，只由暧昧、侍寝与剧情推动）</summary>
+        public double romance;
+        /// <summary>表字 / 显示名（覆盖 姓+名）/ 专属台词集 key / 人物目标描述 / 爱好（LifeSystem 用）</summary>
+        public string courtesy, displayName, speech, goal = "", hobby;
+        /// <summary>选秀时暂存的原身份（选秀结束后恢复）</summary>
+        public string prevRole;
+        /// <summary>本季已进行的闲谈/关心/试探类别；本季暧昧回合</summary>
+        public string talkedAct; public int? flirtTurn;
+        /// <summary>试探后已知其立场 / 心愿</summary>
+        public bool stanceKnown, wishKnown;
 
         public double Attr(string k) { return attrs.Get(k, 0); }
         public bool HasAttr(string k) { return k != null && attrs.ContainsKey(k); }
@@ -292,6 +274,12 @@ namespace FengLin.Core
                 case "isRulerChild": return isRulerChild; case "birthTurn": return (double)birthTurn; case "lastTalk": return (double)lastTalk;
                 case "rumorsHeard": return (double)rumorsHeard;
                 case "talkedTurn": return talkedTurn.HasValue ? (object)(double)talkedTurn.Value : Js.Undefined;
+                case "portrait": return portrait; case "romance": return romance;
+                case "courtesy": return courtesy; case "displayName": return displayName; case "speech": return speech; case "goal": return goal;
+                case "hobby": return hobby ?? Js.Undefined; case "prevRole": return prevRole ?? Js.Undefined;
+                case "talkedAct": return talkedAct ?? Js.Undefined;
+                case "flirtTurn": return flirtTurn.HasValue ? (object)(double)flirtTurn.Value : Js.Undefined;
+                case "stanceKnown": return stanceKnown; case "wishKnown": return wishKnown;
                 case "traits": return traits; case "parents": return parents; case "children": return children;
             }
             return Js.Undefined;
@@ -308,6 +296,7 @@ namespace FengLin.Core
                 case "conspiracy": conspiracy = v; break; case "wealth": wealth = v; break; case "lastVisit": lastVisit = (int)v; break;
                 case "consortRank": consortRank = (int)v; break; case "birthTurn": birthTurn = (int)v; break;
                 case "lastTalk": lastTalk = (int)v; break; case "rumorsHeard": rumorsHeard = (int)v; break;
+                case "romance": romance = v; break;
                 default: GameLog.Warn("NpcState 未知数值字段 " + key); break;
             }
         }
@@ -333,7 +322,13 @@ namespace FengLin.Core
                 case "traits": traits = v.ToObject<List<string>>(); break;
                 case "parents": parents = v.ToObject<List<string>>(); break;
                 case "children": children = v.ToObject<List<string>>(); break;
-                case "genes": genes = isNull ? null : v.ToObject<PortraitGenes>(); break;
+                case "portrait": portrait = isNull ? null : (string)v; break;
+                case "courtesy": courtesy = isNull ? null : (string)v; break;
+                case "displayName": displayName = isNull ? null : (string)v; break;
+                case "speech": speech = isNull ? null : (string)v; break;
+                case "goal": goal = isNull ? "" : (string)v; break;
+                case "hobby": hobby = isNull ? null : (string)v; break;
+                case "provisional": break;   // 仅标注总纲待定的字段，逻辑层不用
                 case "consortRank": consortRank = isNull ? (int?)null : (int)v; break;
                 default:
                     if (v != null && (v.Type == JTokenType.Integer || v.Type == JTokenType.Float)) SetNum(key, v.Value<double>());

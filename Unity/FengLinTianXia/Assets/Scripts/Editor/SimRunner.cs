@@ -12,7 +12,7 @@ using UnityEngine;
 namespace FengLin.EditorTools
 {
     /// <summary>
-    /// 无界面回合模拟（与 work/sim/sim.js 的随机决策循环逐行对应，便于两边对比）。
+    /// 无界面回合模拟（与 tools/sim.js 的随机决策循环对应；sim.js 里微服出宫等 LifeSystem/OutingSystem 部分 Unity 端未移植，已省略）。
     /// 用法：Unity.exe -batchmode -nographics -projectPath &lt;工程&gt; -executeMethod FengLin.EditorTools.SimRunner.Run
     ///        [-simSeeds 12345,777] [-simTurns 60] [-simOut &lt;目录&gt;] [-simReloadAt 30] [-simExt] -logFile &lt;日志&gt;
     /// 每回合输出一行摘要；捕获到异常则退出码为 1，否则为 0。
@@ -20,7 +20,7 @@ namespace FengLin.EditorTools
     public static class SimRunner
     {
         static readonly StringBuilder outBuf = new StringBuilder();
-        /// <summary>测试钩子：每个种子开局前调用（外部对拍工具用它把外观随机源换成与 JS 相同的序列）</summary>
+        /// <summary>测试钩子：每个种子开局前调用（外部对拍工具可在此重置自定义状态）</summary>
         public static Action<int> BeforeEachSeed;
         static int warnCount;
         static int reloadAt;
@@ -133,6 +133,7 @@ namespace FengLin.EditorTools
                         evCount[pe.@event] = evCount.Get(pe.@event, 0) + 1;
                         if (po.Count > 0) EventSystem.Choose(pe, po[0].index);
                     }
+                    // （sim.js 此处有微服出宫：地点攀谈、奇遇、购物 —— OutingSystem 未移植，跳过）
                     // 宫廷互动
                     var people = NpcSystem.List(n => n.role != "ruler" && n.role != "child" && n.role != "rebel");
                     while (s.ap > 0)
@@ -154,13 +155,17 @@ namespace FengLin.EditorTools
                     // sim.js 此处无保护：本国一州不剩（京师陷落后的两季内）时 pick 返回空，build 抛异常。随机数消耗不变。
                     if (s.nation.treasury > 60) { var pid = GameRandom.Pick(NationSystem.OwnedIds()); if (pid != null) MapSystem.Build(pid, "farm"); }
                     if (s.nation.debt > 0 && s.nation.treasury > 80) NationSystem.RepayDebt(40);
+                    // 开发未治之地；矿产不足时采买
+                    foreach (var pid in s.provinces.KeyList())
+                        if (s.provinces[pid].owner == K.Wild && MapSystem.CanDevelop(pid) == null && s.nation.treasury > 60) MapSystem.Develop(pid);
+                    if (s.nation.ore < 6 && s.nation.treasury > 50) NationSystem.BuyResource("ore", 8);
                     // 守住京城
-                    if (s.provinces["jingji"].owner == "empire" && s.provinces["jingji"].garrison < 25000 && s.nation.treasury > 40) MapSystem.Recruit("jingji");
+                    if (s.provinces[K.Capital].owner == K.Player && s.provinces[K.Capital].garrison < 25000 && s.nation.treasury > 40) MapSystem.Recruit(K.Capital);
                     // 镇压叛军
                     foreach (var pid in s.provinces.KeyList())
                     {
-                        if (s.provinces[pid].owner != "rebels") continue;
-                        var froms = Game.Data.province[pid].adj.Where(a => s.provinces[a].owner == "empire" && a != "jingji").ToList();
+                        if (s.provinces[pid].owner != K.Rebel) continue;
+                        var froms = Game.Data.province[pid].adj.Where(a => s.provinces[a].owner == K.Player && a != K.Capital).ToList();
                         Js.StableSort(froms, (a, b) => s.provinces[b].garrison - s.provinces[a].garrison);
                         if (froms.Count == 0) continue;
                         var from = froms[0];
@@ -175,7 +180,7 @@ namespace FengLin.EditorTools
                     Print(string.Join(" ", new[]
                     {
                         "T" + rep.turn, GameUtil.DateText(rep.turn),
-                        "库", N(s.nation.treasury), "粮", N(s.nation.grain), "债", N(s.nation.debt),
+                        "库", N(s.nation.treasury), "粮", N(s.nation.grain), "木", N(s.nation.wood), "矿", N(s.nation.ore), "债", N(s.nation.debt),
                         "威", N(s.nation.prestige), "稳", N(s.nation.stability), "民心", Js.NumToStr(d.support), "兵", Js.NumToStr(d.army),
                         "收", N(b.totalIncome), "支", N(b.totalExpense), "粮+", N(b.grainNet),
                         "叛", Rules.QueryResolver.Count("rebelProvinces").ToString(), "州", Rules.QueryResolver.Count("ownedProvinces").ToString(),
@@ -193,6 +198,17 @@ namespace FengLin.EditorTools
             if (Game.State.gameOver != null) Print("GAME OVER " + JsonConvert.SerializeObject(Game.State.gameOver));
             Print("事件统计 " + JsonConvert.SerializeObject(evCount));
             Print("目标 " + JsonConvert.SerializeObject(Game.State.goalsDone));
+            var badPt = NpcSystem.ListAll().Where(n => !PortraitSystem.HasAsset(PortraitSystem.Key(n))).Select(n => n.id + ":" + PortraitSystem.PoolOf(n)).ToList();
+            Print("立绘缺失 " + badPt.Count + " " + string.Join(",", badPt.Take(5).ToArray()));
+            var kinds = new OrderedMap<int>();
+            foreach (var kv in evCount)
+            {
+                var ed = Game.Data.@event[kv.Key]; var kk = ed.category == "palace" ? "palace" : (string.IsNullOrEmpty(ed.kind) ? "memorial" : ed.kind);
+                kinds[kk] = kinds.Get(kk, 0) + kv.Value;
+            }
+            var queen = DynastySystem.Queen();
+            Print("事件类别 " + JsonConvert.SerializeObject(kinds) + " 君后 " + (queen != null ? queen.name : "无")
+                + " 心意 " + JsonConvert.SerializeObject(NpcSystem.ListAll(n => n.romance > 0).Select(n => n.name + Js.NumToStr(n.romance)).ToList()));
             // 存档往返校验：序列化 → 反序列化 → 再序列化必须一致
             try
             {
@@ -209,7 +225,7 @@ namespace FengLin.EditorTools
 
         /// <summary>与 console.log 一致：负零打印为 "-0"（String(-0) 则是 "0"，游戏内文本走 Js.NumToStr）</summary>
         /// <summary>
-        /// -simExt：在 sim.js 的决策之外，再随机操作 sim.js 没覆盖的系统（大臣奏事、外交动作、国策、任免、立储、招安、出征、平籴、位份）。
+        /// -simExt：在 sim.js 的决策之外，再随机操作 sim.js 没覆盖的系统（大臣奏事、外交动作、国策、任免、立储、招安、出征、采买、位份、册立君后）。
         /// 对应的 JS 版循环见 work/unity/extdet.js，两边逐位对拍。
         /// </summary>
         static void ExtendedActions(GameState s)
@@ -230,7 +246,7 @@ namespace FengLin.EditorTools
             }
             foreach (var o in Game.Data.offices)
             {
-                if (o.perProvince || o.id == "shanggong" || NpcSystem.OfficeHolder(o.id) != null) continue;
+                if (o.perProvince || o.id == Game.Data.content.palaceOffice || NpcSystem.OfficeHolder(o.id) != null) continue;
                 var c = NpcSystem.EligibleFor(o.id).FirstOrDefault(); if (c != null) NpcSystem.Appoint(c.id, o.id);
             }
             foreach (var pid in NationSystem.OwnedIds())
@@ -240,12 +256,12 @@ namespace FengLin.EditorTools
             }
             if (s.dynasty.heir == null) { var kids = DynastySystem.Children(); if (kids.Count > 0) DynastySystem.SetHeir(kids[0].id); }
             foreach (var pid in s.provinces.KeyList())
-                if (s.provinces[pid].owner == "rebels" && MilitarySystem.AmnestyCheck(pid).All(c => c.ok)) MilitarySystem.Amnesty(pid);
+                if (s.provinces[pid].owner == K.Rebel && MilitarySystem.AmnestyCheck(pid).All(c => c.ok)) MilitarySystem.Amnesty(pid);
             foreach (var pid in s.provinces.KeyList())
             {
-                var p = s.provinces[pid]; if (p.owner == "empire" || p.owner == "rebels") continue;
+                var p = s.provinces[pid]; if (p.owner == K.Player || p.owner == K.Rebel || p.owner == K.Wild) continue;
                 var ns = s.nations.Get(p.owner); if (ns == null || ns.treaty != "war") continue;
-                var frs = Game.Data.province[pid].adj.Where(a => s.provinces[a].owner == "empire").ToList();
+                var frs = Game.Data.province[pid].adj.Where(a => s.provinces[a].owner == K.Player).ToList();
                 Js.StableSort(frs, (a, b) => s.provinces[b].garrison - s.provinces[a].garrison);
                 if (frs.Count == 0) continue;
                 var g = MilitarySystem.Generals().FirstOrDefault(x => !MilitarySystem.GeneralUsed(x.id));
@@ -253,7 +269,9 @@ namespace FengLin.EditorTools
                 if (g != null && tr > p.garrison * 2) MilitarySystem.Attack(frs[0], pid, tr, g.id);
             }
             if (s.nation.grain < 30 && s.nation.treasury > 50) NationSystem.BuyGrain(10);
+            if (s.nation.wood < 10 && s.nation.treasury > 50) NationSystem.BuyResource("wood", 6);
             if (s.turn % 8 == 0) { var cc = GameRandom.Pick(DynastySystem.Consorts()); if (cc != null) DynastySystem.ChangeConsortRank(cc, -1); }
+            if (DynastySystem.Queen() == null && s.turn % 6 == 0) { var qc = GameRandom.Pick(DynastySystem.Consorts()); if (qc != null) DynastySystem.SetConsortRank(qc, 0); }
         }
 
         static string OptLine(AgendaItem it, string txt)

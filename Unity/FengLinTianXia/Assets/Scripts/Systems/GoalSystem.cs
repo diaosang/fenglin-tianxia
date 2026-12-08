@@ -17,7 +17,7 @@ namespace FengLin.Systems
             foreach (var g in Game.Data.goals)
             {
                 bool done = IsDone(s, g.id);
-                bool failed = !done && g.id == "g_granary" && s.Flag("granary_buried");
+                bool failed = !done && !string.IsNullOrEmpty(g.failFlag) && s.Flag(g.failFlag);   // goals.json 的 failFlag 被置起即判失败
                 res.Add(new GoalStatus { id = g.id, title = g.title, hint = g.hint, done = done, failed = failed });
             }
             return res;

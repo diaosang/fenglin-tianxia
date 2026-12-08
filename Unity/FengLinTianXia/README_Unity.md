@@ -1,7 +1,8 @@
 # 凤临天下 · Unity 工程说明
 
-本工程是网页版（`web/`，参考实现）逻辑层的 C# 移植。玩法规则、公式、结算顺序与随机数消耗顺序都逐行对照 JS 移植；
-在相同种子、相同决策下，C# 与网页版每季的数值**逐位一致**（对拍结果见下文）。
+本工程是网页版（`web/`，参考实现）逻辑层的 C# 移植，剧本为《女帝剧本设定总纲》（大梁女帝）。玩法规则、公式、结算顺序与随机数消耗顺序都对照 JS 移植。
+网页版新增的活人感（LifeSystem）与宫外（OutingSystem）尚未移植，它们会额外消耗随机数，所以整局逐位对拍目前只能对齐到“不含这两套系统”的部分；
+预算、产出、花费、立绘哈希等确定性公式已逐项对拍一致（见第 4 节）。
 
 - Unity 版本：**2022.3.62f3c1**（`ProjectSettings/ProjectVersion.txt`）
 - 依赖包：`com.unity.nuget.newtonsoft-json` 3.2.1、`com.unity.ugui`，以及 imgui / imageconversion / physics / ui / uielements / unitywebrequest / jsonserialize 内置模块
@@ -20,7 +21,8 @@
 | `core/Core.js` FL.U | `Core/GameUtil.cs`、`Core/Js.cs` | 日期、兵力显示、日志、ID；`Js` 提供 JS 语义（Math.round、比较、稳定排序、数字转字符串） |
 | FL.state | `Core/GameState.cs` | 字段名与 FL.state 完全一致（camelCase），存档 JSON 结构相同 |
 | JS 对象的键顺序 | `Core/OrderedMap.cs` | 按插入顺序遍历的字典（删除后再插入排到末尾），保证遍历顺序 = JS |
-| FL.Save | `Core/SaveSystem.cs` | JSON 写入 `Application.persistentDataPath/fltx_save_v1.json` |
+| FL.Save | `Core/SaveSystem.cs` | JSON 写入 `Application.persistentDataPath/fltx_save_v2.json` |
+| FL.K / config.content | `Core/GameDatabase.cs`（类 `K`） | 内容常量：本国、乱民、未开发、京师等 id 一律从 `config.content` 读取，代码不写死 |
 | （启动） | `Core/GameManager.cs` | MonoBehaviour：载数据、开局、读档、结束回合 |
 | `core/Rules.js` Query | `Rules/QueryResolver.cs` | 路径解析（nation.treasury、actor.loyalty、province.yunzhou.owner…），含 `RuleText` 占位符渲染 |
 | `core/Rules.js` Cond | `Rules/ConditionEvaluator.cs` | all/any/not/flag/noFlag/season/chance/q-op-v，比较语义同 JS（undefined/null 区分） |
@@ -32,16 +34,17 @@
 | `systems/FactionSystem.js` | `Systems/FactionSystem.cs` | 派系势力、好感、领袖更替、朝局稳定 |
 | `systems/NpcSystem.js` | `Systems/NpcSystem.cs` + `Systems/NpcAI.cs` | 人物生成/官职/关系/心愿/隐情；NpcAI = 自主行为权重与执行 |
 | `systems/EventSystem.js` | `Systems/EventSystem.cs` | 排队、朝议抽取、角色绑定、选项结算 |
-| `systems/DialogueSystem.js` | `Systems/DialogueSystem.cs` | 宫廷互动（闲谈/关心/赏赐/侍寝/训诫/查证）、大臣奏事 |
+| `systems/DialogueSystem.js` | `Systems/DialogueSystem.cs` | 宫廷互动（闲谈/关心/赏赐/试探/暧昧/侍寝/训诫/查证）、心意值、人物专属台词、大臣奏事 |
 | `systems/DynastySystem.js` | `Systems/DynastySystem.cs` | 后宫位份、生育、子嗣、立储、驾崩继位、禅让、选秀 |
-| `systems/PortraitSystem.js`（genes 部分） | `Systems/PortraitGenes.cs`（类 `PortraitSystem`） | randomGenes / blendGenes / 图层与调色板查询；SVG 渲染不移植 |
+| `systems/PortraitSystem.js` | `Systems/PortraitSystem.cs` | AI 立绘分配：专属 key → 立绘池（身份×性别×年龄段）+ FNV-1a 哈希；`AssignUnique` |
+| `systems/LifeSystem.js` / `OutingSystem.js` | —（待移植） | 相关效果（mood/bond/lifeEvent/item/rumor）在 C# 中为空操作，随机数消耗位置已保留 |
 | `systems/TurnManager.js` FL.Turn | `Systems/TurnManager.cs` | 开局、上朝 → 下朝 → 结算 |
 | `systems/TurnManager.js` FL.Goals | `Systems/GoalSystem.cs` | 引导目标 |
 | 网页 UI 各页面 | `UI/UIManager.cs`（`IScreen`、`ScreenBase`） | 界面注册与切换骨架 |
 | 天下地图 | `UI/MapView.cs` + `Assets/Shaders/ProvincePalette.shader` | ID 贴图拾取 + 调色板着色 |
-| 立绘 | `UI/PortraitView.cs` | 分层 Image 叠放 + 调色板着色 |
+| 立绘 | `UI/PortraitView.cs` | `Resources.Load("Art/portraits/<key>")`，无 Sprite 资源时由 Texture2D 生成 |
 | （调试试玩） | `UI/DebugPlayGUI.cs` | IMGUI，无需任何美术资源即可完整游玩基础流程 |
-| `work/sim/sim.js` | `Editor/SimRunner.cs` | 同一套随机决策循环，批处理对拍 |
+| `tools/sim.js` | `Editor/SimRunner.cs` | 同一套随机决策循环，批处理验证 |
 | — | `Editor/SceneBuilder.cs` | 生成 `Assets/Scenes/Main.unity` 并加入 Build Settings |
 
 ## 2. 数据流
@@ -50,7 +53,8 @@
 Data/*.json + Data/map/province_id.png      ← 唯一数据源（策划只改这里）
         │  python tools/build_data.py
         ├──→ web/data/bundle.js                         （网页版）
-        └──→ Unity/FengLinTianXia/Assets/StreamingAssets/Data/   （Unity 版，原样复制）
+        ├──→ Unity/FengLinTianXia/Assets/StreamingAssets/Data/   （Unity 版，原样复制 + assets_manifest.json）
+        └──→ Unity/FengLinTianXia/Assets/Resources/Art/<分类>/<key>.jpg|png   （web/assets 里的全部 AI 美术）
                     │  GameDatabase.LoadFromStreamingAssets()
                     ▼
               Game.Data（只读配置） ──→ Systems ──→ Game.State（可存档的运行时状态）──→ UI 读取 / GameBus 刷新
@@ -64,7 +68,7 @@ Data/*.json + Data/map/province_id.png      ← 唯一数据源（策划只改�
 
 1. 用 Unity Hub 添加本目录（`Unity/FengLinTianXia`），用 2022.3.62f3c1 打开（其他 2022.3.x 也可，首次打开会改写 ProjectVersion）。
 2. 打开 `Assets/Scenes/Main.unity`（若不存在：菜单 **FengLin → Build Main Scene**）。
-3. 点 Play：出现 **DebugPlayGUI**。流程：输入名讳/出身/种子 → 新开一局 → 选秀（勾选入宫者）→
+3. 点 Play：出现 **DebugPlayGUI**。流程：输入名讳/出身/种子 → 新开一局 → 选秀（勾选入宫者）→（议策显示各派立场与督办倍率，顶栏含木材/矿产）
    - **朝堂**：逐条处理奏报，选项按条件置灰，按钮后附效果预览（如 国库-15 民心+3）；处理完点“退朝”；
    - **宫廷**：左侧选人，右侧执行 闲谈/关心近况/赏赐/侍寝/训诫/查证（耗精力），有官职者可“听其奏事”；
    - **天下**：州郡加减税、营建（农/市/城/学）、赈济、募兵；叛军州郡可镇压（自动选出兵州与将领）或招安；外国州郡可出征；
@@ -87,35 +91,14 @@ Data/*.json + Data/map/province_id.png      ← 唯一数据源（策划只改�
 - 与 sim.js 唯一的行为差别：sim.js 在“本国一州不剩”（京师陷落后的两季内）时 `FL.Map.build(undefined)` 会抛异常，SimRunner 加了空值保护，随机数消耗不变。
 - 每季一行摘要，格式与 `node work/sim/sim.js <seed> <turns> v` 的 `T…` 行完全相同，可直接 `diff`。
 
-## 4. 验证情况、确定性与对拍结果
+## 4. 验证情况（2026-12-08，大梁女帝版）
 
-**本次交付时的验证方式**（2026-12-07）：本机 Unity 个人版许可已过期（`UnityEntitlementLicense.xml` 的 UpdateDate 为 12-05，
-Unity Hub 的登录令牌也已失效并自动登出），批处理启动直接报 `No valid Unity Editor license found`，因此未能在 Unity 编辑器里实际跑 SimRunner/SceneBuilder。
-替代验证如下，覆盖了编译与运行两方面：
-
-1. **编译**：用编辑器自带的 Roslyn（`Editor/Data/DotNetSdkRoslyn/csc.dll`），按本工程 manifest 的模块裁剪方式引用编辑器真实的
-   `UnityEngine.*Module.dll` / `UnityEditor.*Module.dll`、由编辑器内置包源码编译的 `UnityEngine.UI.dll` 和 Newtonsoft 3.2.1，
-   编译 Assembly-CSharp（30 个文件）与 Assembly-CSharp-Editor（2 个文件）：**0 错误 0 警告**。
-2. **运行**：同一份逻辑层源码（Core/Rules/Systems + Editor/SimRunner.cs，配极小的 UnityEngine 桩）在编辑器自带的
-   **MonoBleedingEdge**（即 Unity 编辑器的脚本运行时）上运行 SimRunner：
-   - 种子 12345、20261207 跑 60 季：输出与 `node work/sim/sim.js <seed> 60 v` 的 `T…` 行、事件统计、目标达成回合**逐行完全一致**，无异常；
-   - 两边把外观随机换成同一 LCG 序列后，10 个种子 × 最多 240 季（含皇嗣降生、驾崩继位、京师陷落/无嗣终局）**全部逐行一致**；
-   - `-simExt` 扩展决策（大臣奏事、外交动作、国策推行/废止、官员与刺史任免、立储、招安、出征、平籴、晋位）同样 10 个种子 × 240 季逐行一致；
-   - `-simReloadAt` 中途存档→读档→继续，结果与不读档一致；存档 JSON 序列化→反序列化→再序列化一致。
-3. **场景**：`Assets/Scenes/Main.unity` 与 `ProjectSettings/EditorBuildSettings.asset` 目前是按 Unity YAML 格式手写的兜底版本
-   （Game 对象挂 GameManager + UIManager + DebugPlayGUI，外加主相机；脚本 GUID 与随附的 `.meta` 对应）。
-   许可恢复后建议执行一次 `SceneBuilder.Build`（或菜单 FengLin → Build Main Scene）用编辑器重新生成，并跑一次 SimRunner 确认。
-   StreamingAssets 下数据文件的 `.meta` 由 Unity 首次打开时生成。
-
-恢复许可：打开 Unity Hub 登录账号（个人版即可），Hub 会刷新许可，之后上面的命令行即可直接运行。
-
-**已知的、来自网页版本身的分歧原因**：网页版 `PortraitSystem.randomGenes` 用 `Math.random`（不可复现），而
-`blendGenes` 中 `if (gender === 'm' && g.brows < 2 && FL.Rng.chance(0.6))` 是否消耗游戏随机数取决于父母的眉形（来自 Math.random）。
-因此**网页版自身**在第一位皇子出生后就不可复现（例如 `node sim.js 42 240 v` 连跑几次结果不同），C# 自然也只能对齐到那一刻。
-C# 端外观随机默认用 `System.Random`，开局时按种子重置（`PortraitSystem.ReseedCosmetic`），所以 Unity 内同一种子整局可复现；
-`PortraitSystem.CosmeticRnd` 可替换（对拍工具就是这样把它换成与 JS 相同的序列）。
-
-另一个纯显示差异：`console.log(-0)` 打印 `-0`，SimRunner 的摘要行已模拟；游戏内文本按 `String(-0)` 显示为 `0`。
+- **编译**：用本机 Unity 安装自带的编译器与引用程序集（按工程启用的模块裁剪），编译全部 32 个脚本（含 UI 与 Editor）：0 错误 0 警告。未启动 Unity 编辑器本身。
+- **运行**：逻辑层（Core/Rules/Systems + Editor/SimRunner.cs）配极小的 UnityEngine 桩，在控制台读取 `StreamingAssets/Data` 跑 SimRunner：
+  13 个种子、各 40–60 季（部分带 `-simExt` 扩展操作：外交、国策、任免、出征、采买、册立君后，及中途存档→读档），0 异常、0 警告；
+  无未替换的 `{占位符}`；所有人物都解析到已存在的立绘；存档往返一致；未开发区域被开发、君后被册立、木矿预算正常变化。
+- **与网页版对拍**：各州木/矿/粮产出、募兵与营建花费、FNV 哈希与立绘 key 与 JS 完全一致；
+  官职修正依赖随机生成的官员能力，而网页版 LifeSystem 会多消耗随机数，所以整局逐行回放目前无法对齐（移植 LifeSystem 后可恢复逐位对拍）。
 
 ### 移植约定（改代码前请先读）
 
@@ -125,7 +108,7 @@ C# 端外观随机默认用 `System.Random`，开局时按种子重置（`Portra
 - **短路求值**：`a && Rng.chance(p)` 这类写法决定是否消耗随机数，移植时保持同样的条件顺序。
 - 占位符正则写成 `[A-Za-z0-9_.]`：JS 的 `\w` 只匹配 ASCII，.NET 的 `\w` 会匹配汉字。
 - `undefined` 与 `null` 区分：`Js.Undefined`；`==` 比较时二者相等，关系比较时 undefined→NaN（恒为 false）、null→0。
-- 外观随机不进入游戏随机数流（除上面 blendGenes 的那一处，为与网页版一致而保留）。
+- 立绘分配用字符串哈希，不消耗游戏随机数；存读档一致。
 
 ## 5. 用 UGUI 替换 DebugPlayGUI
 
@@ -146,34 +129,30 @@ C# 端外观随机默认用 `System.Random`，开局时按种子重置（`Portra
 - 着色：256×1 调色板第 idx 个像素 = 该州颜色（默认按归属国家色，选中提亮），shader 用 ID 值查表；`BakeOverlay()` 提供 CPU 版着色图。
 - 用 UGUI `RawImage` 显示地图时调用 `ProvinceAtRect(...)`。网页版 `label/bbox` 是左上角原点，Unity UV 左下角原点，需 `y → 1 - y`（`MapView.LabelUV`）。
 
-## 7. 立绘分层烘焙为 Sprite
+## 7. 立绘与美术资源（AI 图）
 
-`PortraitView` 按 `portrait_parts.json` 的 `order` 自下而上叠 `Image`，每层 Sprite 由基因下标决定：
+- 所有立绘、插图、背景、图标都在 `Assets/Resources/Art/<分类>/<key>`（portraits / evt / loc / bg / icons / map），由 `tools/build_data.py` 从 `web/assets` 同步；
+  `StreamingAssets/Data/assets_manifest.json` 给出 key → `res`（Resources 路径）与尺寸。代码只用 key。
+- 人物 → key：`PortraitSystem.Key(npc)`。有专属 `portrait` 用专属；否则按 `portraits.json` 的池（身份 × 性别 × 年龄段）用 FNV-1a 哈希稳定选取；
+  人物长大后自动换池。选秀候选人用 `AssignUnique` 固定不重复的立绘。女帝立绘为开局所选御容（`portraits.json → ruler`）。
+- 导入设置建议：立绘 Texture Type = Sprite (2D and UI)、Max Size 1024、压缩 ASTC/ETC2（移动端）；可按分类打 Sprite Atlas。未设为 Sprite 时 `PortraitView` 会运行时生成 Sprite。
+- 立绘为 480×720（2:3），半身像头部在上 1/3：小头像用 Mask + 顶部对齐裁切（网页版 `object-position: 50% 14%`）。
 
-- 路径：`Resources/Portrait/<图层键>/<下标>.png`，图层键 = order 里的名字，其中 `hairBack`/`acc` 按性别分为 `hairBackF/hairBackM`、`accF/accM`；
-  无基因的层（neck/ears/nose/blush）固定用 `0.png`。
-- 导出：在网页版控制台调用 `FL.Portrait.svg(genes, { only: '<图层>', tint: true, size: 400 })` 逐层逐选项得到 SVG，转 PNG（画布 200×240，所有图层同尺寸同原点，透明背景）。
-  `tint: true` 会把皮肤/头发/眼/唇/衣袍调色板换成白色（保留明暗渐变），Unity 里用 `Image.color` 乘色得到各配色；
-  花钿、冠饰、腮红等不着色的层按原色导出。（`portrait_parts.json` 的说明提到的 `tools/portrait_export.html` 目前仓库里没有，需要另行补一个批量导出页。）
-- 导入设置：Texture Type = Sprite (2D and UI)，Pivot 居中，同一 Pixels Per Unit；可打进一个 Sprite Atlas。
-- 代码：`portraitView.Show(npc)` 或 `SetGenes(genes, age)`；孩童统一圆脸、男性/孩童不显示花钿、女性/孩童不显示胡须等规则已与网页版一致。
+## 7.1 UI 参考分辨率
 
-## 8. 移植中发现的网页版问题（C# 端按原样移植，未改 web/）
+网页版界面以 **1560×720 横屏**为参考分辨率：`CanvasScaler` 设 Scale With Screen Size、Reference Resolution 1560×720、Screen Match Mode = **Expand**。
+网页各面板都用锚点（贴边 + 拉伸）布局，可直接照搬为 RectTransform 锚点：顶栏高 54、左侧导航宽 70、朝堂右侧事务栏宽 360、地图右侧州郡面板宽 384、宫廷为「名单 280 | 2:3 立绘 | 信息/对白/互动」三栏。
 
-1. `PortraitSystem.blendGenes`：`g.brows < 2 && FL.Rng.chance(0.6)` 让游戏随机数的消耗取决于 Math.random 生成的外貌，
-   同一种子在第一位皇子出生后结果不可复现（存档读档则无影响，因为外貌已存进状态）。建议改成 `rnd(10) < 6`。
-2. `NpcSystem.generate`：秀女“家世”且无家族时，`fam` 在 `n.family` 赋值之后才被换成高门，人物 family/faction 为空但财富与小传按高门生成。
-3. `NpcAI` 的 `scheme`：谋反刺史调用 `uprising` 若被守军镇压（返回 false），仍会给本国州郡加 10000 叛军、把人物设为 rebel 并写“起兵谋反”战报。
-4. `DynastySystem.changeConsortRank`：只在晋位时检查目标位份名额，降位不检查（低位份可超员）。
-5. `DynastySystem.addForeignConsort`：`planted` 隐情一定被改成 `debt`，原分支是死代码。
-6. `work/sim/sim.js`：本国州郡全失时 `FL.Rng.pick(ownedIds())` 为 undefined，`FL.Map.build` 抛异常（见上）。
+## 8. 移植中发现的网页版问题（历史记录）
+
+上一版移植时发现的问题（blendGenes 耦合外观随机、家世秀女家族赋值顺序、谋反被镇压仍记叛军、降位不查名额、addForeignConsort 死代码）已在本版中随捏脸系统移除或修正；
+`tools/sim.js` 在本国州郡全失时的空值问题，SimRunner 仍保留空值保护。
 
 ## 9. 已知缺口
 
-- 只有 IMGUI 调试界面，没有 UGUI 预制体、美术与立绘 Sprite（PortraitView / MapView 是可编译的骨架，缺资源时自动隐藏对应图层）。
+- 只有 IMGUI 调试界面，没有 UGUI 预制体（逻辑、数据、美术与资源清单都已就绪，按第 7.1 节搬运网页布局）。
+- LifeSystem / OutingSystem（心情、行踪、往事、人生大事、宫外地点与奇遇、产业）未移植；`events_life.json`、`life.json`、`city.json`、`items.json` 暂不载入。
 - `GameDatabase.LoadFromStreamingAssets` 直接读文件，适用于编辑器与 PC；Android / WebGL 的 StreamingAssets 需先用 `UnityWebRequest` 读成文本，
   再调用 `GameDatabase.Init(name => text)`（接口已预留）。
-- 外观随机状态不存档：读档后新生成人物的外貌与不读档时不同（不影响数值；但见上文 blendGenes 那一处与网页版相同的耦合）。
-- 网页版 SVG 立绘渲染未移植（Unity 用分层 Sprite）。
 - IMGUI 中文依赖系统字体回退（Windows 正常）；正式 UI 请配中文 TMP/字体资源。
 - 少数浮点数的显示字符串可能与 JS 的最短表示不同（`Js.NumToStr` 用 "R" 格式，仅影响显示，不影响逻辑）。

@@ -10,6 +10,7 @@ namespace FengLin.Core
     /// <summary>
     /// 数据注册表（FL.Data）。从 StreamingAssets/Data/*.json 载入全部配置并建索引。
     /// Data/*.json 是唯一数据源，由 tools/build_data.py 同步到 StreamingAssets，请勿手改副本。
+    /// 注：网页版另打包 events_life / life / city / items（LifeSystem、OutingSystem），Unity 端尚未移植这两个系统，故不载入。
     /// </summary>
     public class GameDatabase
     {
@@ -26,11 +27,19 @@ namespace FengLin.Core
         public List<PolicyDef> policies; public Dictionary<string, PolicyDef> policy;
         public List<GoalDef> goals;
         public List<NpcDef> npcDefs; public Dictionary<string, NpcDef> npcDef;
+        /// <summary>开局各部堂官生成规格（npcs.json → seedOffices；网页版 FL.Data.raw.npcSeedOffices）</summary>
+        public List<SeedOffice> npcSeedOffices;
         public NamesData names;
         public Dictionary<string, WishDef> wishes; public Dictionary<string, SecretDef> secrets; public WishesSecrets ws;
         public List<EventDef> events; public Dictionary<string, EventDef> @event;
         public DialogueData dialogue;
-        public PortraitParts portrait;
+        /// <summary>立绘分配规则（portraits.json）</summary>
+        public PortraitsData portraits;
+        /// <summary>资源清单 key → {res,w,h}（assets_manifest.json，由 build_data.py 生成；缺失时为空表）</summary>
+        public Dictionary<string, AssetEntry> assets = new Dictionary<string, AssetEntry>();
+
+        /// <summary>内容常量（config.content）</summary>
+        public ContentCfg content { get { return config.content; } }
 
         /// <summary>province_id.png 的路径（R 通道 = 州郡 idx，0 = 海）</summary>
         public string MapIdPngPath { get { return Path.Combine(DataDir, "map", "province_id.png"); } }
@@ -51,12 +60,18 @@ namespace FengLin.Core
         public static GameDatabase Load(string dir)
         {
             var db = new GameDatabase { DataDir = dir };
-            Func<string, string> read = name => File.ReadAllText(Path.Combine(dir, name), System.Text.Encoding.UTF8);
+            Func<string, string> read = name =>
+            {
+                var p = Path.Combine(dir, name);
+                // 可选文件（资源清单）不存在时返回 null
+                if (name == "assets_manifest.json" && !File.Exists(p)) return null;
+                return File.ReadAllText(p, System.Text.Encoding.UTF8);
+            };
             db.Init(read);
             return db;
         }
 
-        /// <summary>由读取函数初始化（便于 Android/WebGL 用 UnityWebRequest 先把文本读进内存再调用）。</summary>
+        /// <summary>由读取函数初始化（便于 Android/WebGL 用 UnityWebRequest 先把文本读进内存再调用）。读取函数对可选文件可返回 null。</summary>
         public void Init(Func<string, string> read)
         {
             config = Parse<ConfigData>(read("config.json"));
@@ -73,8 +88,15 @@ namespace FengLin.Core
             names = Parse<NamesData>(read("names.json"));
             ws = Parse<WishesSecrets>(read("wishes_secrets.json"));
             events = Parse<EventsFile>(read("events.json")).events;
-            dialogue = Parse<DialogueData>(read("dialogue.json"));
-            portrait = Parse<PortraitParts>(read("portrait_parts.json"));
+            var dlgText = read("dialogue.json");
+            dialogue = Parse<DialogueData>(dlgText);
+            dialogue.raw = JObject.Parse(dlgText);
+            if (dialogue.characters == null) dialogue.characters = new Dictionary<string, JObject>();
+            if (dialogue.stanceLines == null) dialogue.stanceLines = new Dictionary<string, string>();
+            portraits = Parse<PortraitsData>(read("portraits.json"));
+            string manifest = null;
+            try { manifest = read("assets_manifest.json"); } catch (FileNotFoundException) { }
+            assets = manifest != null ? Parse<Dictionary<string, AssetEntry>>(manifest) : new Dictionary<string, AssetEntry>();
 
             province = Index(provinces, p => p.id);
             provinceByIdx = new Dictionary<int, ProvinceDef>();
@@ -99,6 +121,7 @@ namespace FengLin.Core
                 npcDefs.Add(d);
             }
             npcDef = Index(npcDefs, n => n.id);
+            npcSeedOffices = npcFile.seedOffices ?? new List<SeedOffice>();
             wishes = Index(ws.wishes, w => w.id);
             secrets = Index(ws.secrets, s => s.id);
             @event = Index(events, e => e.id);
@@ -113,7 +136,7 @@ namespace FengLin.Core
             return m;
         }
 
-        /// <summary>与 build_data.py 相同的基础校验：引用的事件/政策必须存在。</summary>
+        /// <summary>与 build_data.py 相同的基础校验：引用的事件/政策/官职/派系与内容常量必须存在。</summary>
         void Validate()
         {
             var problems = new List<string>();
@@ -131,10 +154,45 @@ namespace FengLin.Core
                 }
             };
             foreach (var ev in events)
-                for (int i = 0; ev.options != null && i < ev.options.Count; i++) walk(ev.options[i].effects, ev.id + "#" + i);
+                for (int i = 0; ev.options != null && i < ev.options.Count; i++)
+                {
+                    var op = ev.options[i];
+                    walk(op.effects, ev.id + "#" + i);
+                    if (op.stance != null) foreach (var fid in op.stance.Keys) if (!faction.ContainsKey(fid)) problems.Add(ev.id + "#" + i + ": stance 派系不存在 " + fid);
+                    if (op.exec != null && (op.exec.office == null || !office.ContainsKey(op.exec.office))) problems.Add(ev.id + "#" + i + ": exec 官职不存在");
+                }
             foreach (var s in ws.secrets)
                 if (!@event.ContainsKey(s.revealEvent)) problems.Add("秘密 " + s.id + " 的揭示事件不存在 " + s.revealEvent);
+            foreach (var so in npcSeedOffices)
+                if (so.office == null || !office.ContainsKey(so.office) || so.faction == null || !faction.ContainsKey(so.faction)) problems.Add("seedOffices 引用错误 " + so.office + "/" + so.faction);
+            var ct = config.content;
+            if (ct == null) problems.Add("config.content 缺失");
+            else
+            {
+                if (ct.capital == null || !province.ContainsKey(ct.capital)) problems.Add("content.capital 不存在");
+                foreach (var oid in new[] { ct.regentOffice, ct.investigateOffice, ct.detectOffice, ct.intelOffice, ct.palaceOffice })
+                    if (oid == null || !office.ContainsKey(oid)) problems.Add("content 官职不存在 " + oid);
+                foreach (var fid in new[] { ct.scholarFaction, ct.nobleFaction, ct.martialFaction, ct.consortFaction })
+                    if (fid == null || !faction.ContainsKey(fid)) problems.Add("content 派系不存在 " + fid);
+                if (ct.talentFactions == null || ct.talentFactions.Count == 0) problems.Add("content.talentFactions 为空");
+            }
             if (problems.Count > 0) throw new InvalidDataException(string.Join("\n", problems.ToArray()));
         }
+    }
+
+    /// <summary>
+    /// 内容常量快捷入口（Core.js 的 FL.K = {player, rebel, wild, capital}），读取 config.content。
+    /// </summary>
+    public static class K
+    {
+        static ContentCfg C { get { return Game.Data.config.content; } }
+        /// <summary>玩家国家 id（content.playerNation）</summary>
+        public static string Player { get { return C.playerNation; } }
+        /// <summary>乱民归属 id（content.rebelOwner）</summary>
+        public static string Rebel { get { return C.rebelOwner; } }
+        /// <summary>未开发区域归属 id（content.wildOwner）</summary>
+        public static string Wild { get { return C.wildOwner; } }
+        /// <summary>京师州郡 id（content.capital）</summary>
+        public static string Capital { get { return C.capital; } }
     }
 }

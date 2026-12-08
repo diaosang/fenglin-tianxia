@@ -103,7 +103,7 @@ namespace FengLin.UI
             return Game.Data.provinceByIdx.TryGetValue(idx, out d) ? d.id : null;
         }
 
-        /// <summary>默认着色：归属国家色（叛军为义军色），选中州郡提亮</summary>
+        /// <summary>默认着色：归属国家色（乱民、未开发区域取 nations.json 中对应条目的颜色），选中州郡提亮</summary>
         public Color ColorOf(string pid)
         {
             var s = Game.State;

@@ -31,6 +31,9 @@ namespace FengLin.Systems
                 w["romance"] = (n.spouse == null && n.age >= 18 && n.age <= 45) ? n.Attr("mei") / 25 : 0;
                 w["scheme"] = (n.Attr("ambition") >= 70 && n.loyalty <= 35) ? 6 : 0;
                 if (n.role == "general" || n.Attr("wu") >= 65) w["train"] = n.Attr("wu") / 10;
+                // 布衣（LifeSystem 生成）与世家子弟（无官身）各有不同的行为倾向
+                if (n.role == "commoner") { w["impeach"] = 0; w["scheme"] = 0; w["clique"] = 1; w["diligent"] = 6; w["study"] = 4; }
+                if (n.role == "noble") { w["diligent"] = 0; w["embezzle"] = 0; w["impeach"] = 0; w["lobby"] = 4 + n.Attr("ambition") / 12; w["study"] = 3; }
             }
             foreach (var t in n.traits)
             {
@@ -54,7 +57,7 @@ namespace FengLin.Systems
             var act = GameRandom.Weighted(keys, k => w[k]) ?? "idle";
             string pname;
             if (n.governorOf != null) pname = D.province[n.governorOf].name;
-            else pname = GameRandom.Pick(NationSystem.OwnedIds()) != null ? D.province[GameRandom.Pick(NationSystem.OwnedIds())].name : "京畿";
+            else pname = GameRandom.Pick(NationSystem.OwnedIds()) != null ? D.province[GameRandom.Pick(NationSystem.OwnedIds())].name : D.province[K.Capital].name;   // 网页版此处写作“京畿”（即京师名）
             switch (act)
             {
                 case "diligent":
@@ -68,7 +71,7 @@ namespace FengLin.Systems
                         s.nation.treasury = Js.R1(s.nation.treasury - amt); n.corruption = Js.R1(n.corruption + amt); n.wealth = Js.R1(n.wealth + amt);
                         s.corruptionThisTurn = s.corruptionThisTurn + amt;
                         NpcSystem.Remember(n, "embezzle", null, pname);
-                        var ys = NpcSystem.OfficeHolder("yushi");
+                        var ys = NpcSystem.OfficeHolder(Game.Data.content.detectOffice);
                         double det = NationSystem.ModsNow()["detect"] * 0.35;
                         if (ys != null && ys.id != n.id && n.corruption > 6 && GameRandom.Chance(det))
                             EventSystem.Enqueue("corruption_found", 0, GameUtil.Binds("target", BindRef.Npc(n.id)), GameUtil.Vars("amount", Js.Round(n.corruption)));
@@ -131,12 +134,19 @@ namespace FengLin.Systems
                 case "scheme":
                     n.conspiracy = Js.Clamp(n.conspiracy + GameRandom.Int(8, 15), 0, 200);
                     NpcSystem.Remember(n, "scheme");
-                    if (n.conspiracy >= 100 && n.id != "jiang_chengrui" && n.governorOf != null && s.provinces[n.governorOf].owner == "empire")
+                    if (n.conspiracy >= 100 && n.governorOf != null && s.provinces[n.governorOf].owner == K.Player)
                     {
-                        var gp = n.governorOf; NpcSystem.RemoveOffice(n, true); n.role = "rebel";
-                        MapSystem.Uprising(gp, report, n.id);
-                        s.provinces[gp].rebels += 10000;
-                        report.lines.Add(new ReportLine(n.name + "据" + D.province[gp].name + "起兵谋反！", true, gp));
+                        var gp = n.governorOf; NpcSystem.RemoveOffice(n, true); n.role = "rebel";   // 起事失败则仍为在野之身（见下）
+                        if (MapSystem.Uprising(gp, report, n.id))
+                        {
+                            s.provinces[gp].rebels += 10000;
+                            report.lines.Add(new ReportLine(n.name + "据" + D.province[gp].name + "起兵谋反！", true, gp));
+                        }
+                        else
+                        {
+                            n.role = "official"; n.conspiracy = 40; n.loyalty = Js.Clamp(n.loyalty - 10, 0, 100);
+                            report.lines.Add(new ReportLine(n.name + "在" + D.province[gp].name + "密谋起事，被守军弹压，削职在野。", true, gp));
+                        }
                     }
                     break;
                 case "seekFavor":

@@ -6,19 +6,20 @@ using Newtonsoft.Json.Linq;
 
 namespace FengLin.Rules
 {
-    /// <summary>效果预览小标签（如“国库-15”），good=null 表示中性。</summary>
+    /// <summary>效果预览小标签（如“国库-15”），good=null 表示中性；romance=true 表示心意类标签。</summary>
     public class Chip
     {
-        public string t; public bool? good;
-        public Chip(string t, bool? good) { this.t = t; this.good = good; }
+        public string t; public bool? good; public bool romance;
+        public Chip(string t, bool? good, bool romance = false) { this.t = t; this.good = good; this.romance = romance; }
     }
 
     /// <summary>
     /// 效果执行（Rules.js 的 Effects）。每个 {do:"xxx"} 对应一个处理分支，名称与网页版完全一致：
     /// stat / province / disaster / garrison / npc / npcStatus / removeOffice / appoint / joinCourt / faction / nation / treaty /
     /// trade / flag / policy / queue / spawnTalent / spawnForeignConsort / reveal / investigate / relation / marry / release /
-    /// consortRank / tryConceive / confiscate / setOwner / rebels / rebelsReturn / princeRevolt / payDebt / selection / health /
-    /// ap / log / if / random
+    /// consortRank / setConsortRank / tryConceive / confiscate / setOwner / rebels / rebelsReturn / princeRevolt / payDebt / selection /
+    /// health / ap / log / if / random / develop / resource / recruit / consortAdd / revealSecret / spawnKin
+    /// LifeSystem / OutingSystem 尚未移植：mood / bond / lifeEvent / item / rumor 在这里是空操作（保留分支以免告警）。
     /// </summary>
     public static class EffectExecutor
     {
@@ -38,8 +39,8 @@ namespace FengLin.Rules
         public static List<string> ProvinceTargets(string who, RuleContext ctx)
         {
             var s = Game.State; var res = new List<string>();
-            if (who == "all") { foreach (var kv in s.provinces) if (kv.Value.owner == "empire") res.Add(kv.Key); return res; }
-            if (who == "rebels") { foreach (var kv in s.provinces) if (kv.Value.owner == "rebels") res.Add(kv.Key); return res; }
+            if (who == "all") { foreach (var kv in s.provinces) if (kv.Value.owner == K.Player) res.Add(kv.Key); return res; }
+            if (who == "rebels") { foreach (var kv in s.provinces) if (kv.Value.owner == K.Rebel) res.Add(kv.Key); return res; }
             var r = ctx.binds != null && who != null ? ctx.binds.Get(who) : null;
             if (r != null && r.type == "province") { res.Add(r.id); return res; }
             if (who != null && s.provinces.ContainsKey(who)) res.Add(who);
@@ -67,6 +68,7 @@ namespace FengLin.Rules
             if (id != null && s.factions.ContainsKey(id)) res.Add(id);
             return res;
         }
+        static NpcState FirstNpc(string who, RuleContext ctx) { var l = NpcTargets(who, ctx); return l.Count > 0 ? l[0] : null; }
         #endregion
 
         #region JSON 读取小工具
@@ -132,7 +134,8 @@ namespace FengLin.Rules
                     foreach (var pid in ProvinceTargets(Str(e, "who"), ctx))
                     {
                         var p = s.provinces[pid]; string key = Str(e, "key");
-                        if (key == "farm" || key == "market" || key == "wall" || key == "school")
+                        // 建筑键由 buildings.json 决定（数据驱动）
+                        if (key != null && D.building.ContainsKey(key))
                             ApplyNum(() => p.B(key), v => p.buildings[key] = v, e, ctx, 0, 5);
                         else if (key == "support") ApplyNum(() => p.support, v => p.support = v, e, ctx, 0, 100);
                         else if (key == "taxLevel") ApplyNum(() => p.taxLevel, v => p.taxLevel = v, e, ctx, 0, 3);
@@ -162,6 +165,13 @@ namespace FengLin.Rules
                         else if (key == "loyalty" || key == "health" || key == "conspiracy")
                             ApplyNum(() => OrZero(n.GetField(key)), v => n.SetNum(key, v), e, ctx, 0, key == "conspiracy" ? 200 : 100);
                         else if (key == "affinity") ApplyNum(() => n.affinity, v => n.affinity = v, e, ctx, -100, 100);
+                        else if (key == "romance")
+                        {
+                            // 心意升档时触发回调（记忆 + 日志）
+                            int before = NpcSystem.RomanceTier(n);
+                            ApplyNum(() => n.romance, v => n.romance = v, e, ctx, 0, 100);
+                            if (NpcSystem.RomanceTier(n) > before) NpcSystem.OnRomanceTier(n);
+                        }
                         else ApplyNum(() => OrZero(n.GetField(key)), v => n.SetNum(key, v), e, ctx, 0, 1e9);
                     }
                     break;
@@ -183,7 +193,7 @@ namespace FengLin.Rules
                 case "trade":
                     {
                         var id = NationTarget(Str(e, "who"), ctx);
-                        if (id != null) s.nations[id].trade = !(e["on"] != null && e["on"].Type == JTokenType.Boolean && !(bool)e["on"]);
+                        if (id != null && s.nations.ContainsKey(id)) s.nations[id].trade = !(e["on"] != null && e["on"].Type == JTokenType.Boolean && !(bool)e["on"]);
                         break;
                     }
                 case "flag":
@@ -215,19 +225,19 @@ namespace FengLin.Rules
                     break;
                 case "relation":
                     {
-                        var la = NpcTargets(Str(e, "a"), ctx); var lb = NpcTargets(Str(e, "b"), ctx);
-                        var a = la.Count > 0 ? la[0] : null; var b = lb.Count > 0 ? lb[0] : null;
+                        var a = FirstNpc(Str(e, "a"), ctx); var b = FirstNpc(Str(e, "b"), ctx);
                         if (a != null && b != null) { NpcSystem.ChangeRelation(a, b.id, Num(e, "add")); NpcSystem.ChangeRelation(b, a.id, Num(e, "add")); }
                         break;
                     }
                 case "marry":
                     {
-                        var la = NpcTargets(Str(e, "a"), ctx); var lb = NpcTargets(Str(e, "b"), ctx);
-                        if (la.Count > 0 && lb.Count > 0 && la[0] != null && lb[0] != null) NpcSystem.Marry(la[0], lb[0]);
+                        var a = FirstNpc(Str(e, "a"), ctx); var b = FirstNpc(Str(e, "b"), ctx);
+                        if (a != null && b != null) NpcSystem.Marry(a, b);
                         break;
                     }
                 case "release": foreach (var n in NpcTargets(Str(e, "who"), ctx)) DynastySystem.ReleaseConsort(n); break;
                 case "consortRank": foreach (var n in NpcTargets(Str(e, "who"), ctx)) DynastySystem.ChangeConsortRank(n, (int)Num(e, "add")); break;
+                case "setConsortRank": foreach (var n in NpcTargets(Str(e, "who"), ctx)) DynastySystem.SetConsortRank(n, (int)Num(e, "rank")); break;
                 case "tryConceive": foreach (var n in NpcTargets(Str(e, "who"), ctx)) DynastySystem.TryConceive(n); break;
                 case "confiscate":
                     foreach (var n in NpcTargets(Str(e, "who"), ctx))
@@ -247,7 +257,7 @@ namespace FengLin.Rules
                         foreach (var pid in s.provinces.KeyList())
                         {
                             var p = s.provinces[pid];
-                            if (p.owner != "rebels") continue;
+                            if (p.owner != K.Rebel) continue;
                             if (who != "all" && ProvinceTargets(who, ctx).IndexOf(pid) < 0) continue;
                             if (Has(e, "mul")) p.rebels = Js.Round(p.rebels * Num(e, "mul"));
                             if (Has(e, "add")) p.rebels = Math.Max(0, p.rebels + Num(e, "add"));
@@ -267,6 +277,48 @@ namespace FengLin.Rules
                 case "ap": s.ap = (int)Math.Max(0, s.ap + Num(e, "add")); break;
                 case "log": GameUtil.Log(RuleText.Text(Str(e, "text"), ctx), "event"); break;
                 case "if": Run(ConditionEvaluator.Test(e["cond"], ctx) ? e["then"] : e["else"], ctx); break;
+                // —— LifeSystem / OutingSystem 未移植：心情、往事、人生事件、物品、传闻 —— 空操作
+                case "mood": case "bond": case "lifeEvent": case "item": case "rumor": break;
+                case "recruit":
+                    foreach (var n in NpcTargets(Str(e, "who"), ctx))
+                    {
+                        string role = Str(e, "role"); if (string.IsNullOrEmpty(role)) role = "official";
+                        NpcSystem.JoinCourt(n, role, true, Has(e, "faction") ? Str(e, "faction") : n.faction);
+                        // 网页版另有 FL.Life.mood(n, 25, '得了进身之阶')（LifeSystem 未移植）
+                    }
+                    break;
+                case "consortAdd":
+                    foreach (var n in NpcTargets(Str(e, "who"), ctx))
+                        if (n.gender != DynastySystem.Ruler().gender) DynastySystem.AddConsort(n, 3);   // 网页版另有 Life.mood（未移植）
+                    break;
+                case "develop":
+                    foreach (var pid in ProvinceTargets(Str(e, "who"), ctx))
+                    {
+                        var r = MapSystem.Develop(pid);
+                        if (!string.IsNullOrEmpty(r)) ctx.@out.Add(r);
+                    }
+                    break;
+                case "resource":
+                    {
+                        var n = s.nation; string key = Str(e, "key");
+                        n.Set(key, Math.Max(0, Js.Round((OrZero(n.Get(key)) + Num(e, "add")) * 10) / 10));
+                        break;
+                    }
+                case "revealSecret": foreach (var n in NpcTargets(Str(e, "who"), ctx)) NpcSystem.RevealSecret(n); break;
+                case "spawnKin":
+                    foreach (var n in NpcTargets(Str(e, "who"), ctx))
+                    {
+                        var k = NpcSystem.SpawnTalent(n.faction ?? D.content.nobleFaction);
+                        if (n.family != null)
+                        {
+                            var fam = D.family[n.family];
+                            k.family = n.family; k.surname = fam.surname; k.name = k.surname + k.given; k.faction = fam.faction ?? n.faction;
+                        }
+                        k.bio = n.name + "的族侄。" + k.bio;
+                        NpcSystem.ChangeRelation(k, n.id, 40); NpcSystem.ChangeRelation(n, k.id, 40);
+                        ctx.@out.Add(k.name + "入朝候补");
+                    }
+                    break;
                 case "random":
                     {
                         var branches = new List<JObject>();
@@ -284,20 +336,30 @@ namespace FengLin.Rules
             }
         }
 
-        /// <summary>把效果列表转换成给玩家看的简短提示，例如 ["国库-15","民心+10"]</summary>
+        static readonly Dictionary<string, string> StatNames = new Dictionary<string, string>
+        {
+            { "treasury", "国库" }, { "grain", "粮食" }, { "wood", "木材" }, { "ore", "矿产" }, { "prestige", "威望" }, { "stability", "稳定" }, { "debt", "欠款" }
+        };
+
+        /// <summary>把效果列表转换成给玩家看的简短提示，例如 ["国库-15","民心+10"]（分支顺序与网页版一致）</summary>
         public static List<Chip> Preview(JToken list, RuleContext ctx)
         {
             var @out = new List<Chip>();
-            var names = new Dictionary<string, string> { { "treasury", "国库" }, { "grain", "粮食" }, { "prestige", "威望" }, { "stability", "稳定" }, { "debt", "欠款" } };
             if (list == null || list.Type != JTokenType.Array) return @out;
             foreach (var tok in (JArray)list)
             {
                 var e = tok as JObject; if (e == null) continue;
                 string d = Str(e, "do"), key = Str(e, "key"), who = Str(e, "who");
                 bool vNum = IsNum(e, "add"); double v = vNum ? Num(e, "add") : 0;
-                if (d == "stat" && key != null && names.ContainsKey(key) && vNum) @out.Add(new Chip(names[key] + GameUtil.Sign(v), key == "debt" ? v < 0 : v > 0));
+                if (d == "stat" && key != null && StatNames.ContainsKey(key) && vNum) @out.Add(new Chip(StatNames[key] + GameUtil.Sign(v), key == "debt" ? v < 0 : v > 0));
                 else if (d == "stat" && key == "debt" && IsNum(e, "set") && Num(e, "set") == 0) @out.Add(new Chip("欠款清零", true));
-                else if (d == "province" && key == "support" && vNum) @out.Add(new Chip((who == "all" ? "各州" : "") + "民心" + GameUtil.Sign(v), v > 0));
+                else if (d == "province" && key == "support" && vNum)
+                {
+                    string pn;
+                    if (who == "all") pn = "各州";
+                    else { var names = new List<string>(); foreach (var pid in ProvinceTargets(who, ctx)) names.Add(Game.Data.province[pid].name); pn = string.Join("", names.ToArray()); }
+                    @out.Add(new Chip(pn + "民心" + GameUtil.Sign(v), v > 0));
+                }
                 else if (d == "province" && key == "pop" && Js.Truthy(Js.FromToken(e["mul"]))) { double mul = Num(e, "mul"); @out.Add(new Chip("人口" + GameUtil.Sign((mul - 1) * 100) + "%", mul > 1)); }
                 else if (d == "faction" && vNum)
                 {
@@ -317,8 +379,16 @@ namespace FengLin.Rules
                 else if (d == "npcStatus" && Str(e, "status") == "jailed") @out.Add(new Chip("下狱", false));
                 else if (d == "npcStatus" && Str(e, "status") == "dead") @out.Add(new Chip("处死", false));
                 else if (d == "confiscate") @out.Add(new Chip("抄家", true));
-                else if (d == "rebels" && Js.Truthy(Js.FromToken(e["mul"]))) { double mul = Num(e, "mul"); @out.Add(new Chip("义军" + (mul > 1 ? "壮大" : "削弱"), mul < 1)); }
-                else if (d == "rebelsReturn") @out.Add(new Chip("义军归顺", true));
+                else if (d == "rebels" && Js.Truthy(Js.FromToken(e["mul"]))) { double mul = Num(e, "mul"); @out.Add(new Chip("乱民" + (mul > 1 ? "壮大" : "削弱"), mul < 1)); }
+                else if (d == "rebelsReturn") @out.Add(new Chip("乱民归顺", true));
+                else if (d == "npc" && key == "romance" && vNum) { var rn = FirstNpc(who, ctx); if (rn != null) @out.Add(new Chip(rn.name + "心意" + GameUtil.Sign(v), v > 0, true)); }
+                else if (d == "setConsortRank") { var cn = FirstNpc(who, ctx); @out.Add(new Chip((cn != null ? cn.name : "") + "册为" + DynastySystem.RankInfoOf((int)Num(e, "rank")).name, true)); }
+                else if (d == "develop")
+                {
+                    var names = new List<string>(); foreach (var pid in ProvinceTargets(who, ctx)) names.Add(Game.Data.province[pid].name);
+                    @out.Add(new Chip("开发" + string.Join("", names.ToArray()), true));
+                }
+                else if (d == "mood" && Js.Truthy(Js.FromToken(e["add"]))) { var mn = FirstNpc(who, ctx); if (mn != null) @out.Add(new Chip(mn.name + (Num(e, "add") > 0 ? "心情转好" : "心情低落"), Num(e, "add") > 0)); }
                 else if (d == "random") @out.Add(new Chip("结果难料", null));
                 else if (d == "garrison" && Js.Truthy(Js.FromToken(e["add"]))) @out.Add(new Chip("增兵" + GameUtil.Troops(Num(e, "add")), true));
                 else if (d == "spawnTalent") { double c = OrZero(Num(e, "count")); @out.Add(new Chip("新人才+" + Js.NumToStr(c != 0 ? c : 1), true)); }
@@ -326,6 +396,16 @@ namespace FengLin.Rules
                 else if (d == "health") @out.Add(new Chip("健康" + GameUtil.Sign(Num(e, "add")), Num(e, "add") > 0));
                 else if (d == "ap") @out.Add(new Chip("精力" + GameUtil.Sign(Num(e, "add")), Num(e, "add") > 0));
                 else if (d == "queue") @out.Add(new Chip("另有后续", null));
+                else if (d == "item") @out.Add(new Chip("获得物品", true));   // 物品表属于 OutingSystem（未移植），不显示具体名称
+                else if (d == "recruit")
+                {
+                    string role = Str(e, "role");
+                    @out.Add(new Chip(role == "palace" ? "召入宫中" : role == "general" ? "收入军中" : role == "official" ? "授以官身" : "收入麾下", true));
+                }
+                else if (d == "consortAdd") @out.Add(new Chip("纳入后宫", true));
+                else if (d == "rumor") @out.Add(new Chip("听到传闻", true));
+                else if (d == "spawnKin") @out.Add(new Chip("族人入仕", null));
+                else if (d == "revealSecret") @out.Add(new Chip("吐露隐情", null));
                 else if (d == "investigate") @out.Add(new Chip("暗中查证", null));
                 else if (d == "flag" && Str(e, "set") == "army_drilled") @out.Add(new Chip("下次出征战力+20%", true));
                 else if (d == "joinCourt") @out.Add(new Chip("入朝效力", true));

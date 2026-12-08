@@ -7,77 +7,83 @@ using UnityEngine.UI;
 namespace FengLin.UI
 {
     /// <summary>
-    /// 分层立绘（UGUI）。按 portrait_parts.json 的 order 自下而上叠放 Image，每层的 Sprite 由基因选项下标决定，
-    /// 颜色由调色板（skin / hair / eye / lip / robe）着色 —— Sprite 应该是白/灰度底图，靠 Image.color 上色。
-    /// Sprite 查找：Resources/{spriteRoot}/{layerKey}/{index}，例如 Portrait/hairBackF/3、Portrait/face/0。
-    /// 无基因下标的层（neck/ears/nose/blush）固定用 0 号图。网页端 tools 可把 SVG 分层导出为 PNG（见 README）。
+    /// 人物立绘（UGUI）。对应网页版 FL.Portrait.of：PortraitSystem.Key(npc) 给出立绘 key，
+    /// 再按资源清单（StreamingAssets/Data/assets_manifest.json 的 res）或 "Art/portraits/" + key 从 Resources 载入。
+    /// 图片由 tools/build_data.py 复制到 Assets/Resources/Art/portraits/{key}.jpg|png。
+    /// 默认导入为 Texture2D：挂 RawImage 时直接显示；挂 Image 时优先找 Sprite，没有则由贴图现场生成 Sprite（带缓存）。
     /// </summary>
     [RequireComponent(typeof(RectTransform))]
     public class PortraitView : MonoBehaviour
     {
-        [Tooltip("Resources 下的立绘根目录")]
-        public string spriteRoot = "Portrait";
-        [Tooltip("找不到 Sprite 时是否隐藏该层")]
+        [Tooltip("显示目标（二选一）：UGUI Image")]
+        public Image image;
+        [Tooltip("显示目标（二选一）：UGUI RawImage")]
+        public RawImage rawImage;
+        [Tooltip("找不到立绘时是否隐藏")]
         public bool hideMissing = true;
 
-        readonly Dictionary<string, Image> layerImages = new Dictionary<string, Image>();
-        readonly Dictionary<string, Sprite> cache = new Dictionary<string, Sprite>();
+        /// <summary>当前显示的立绘 key</summary>
+        public string CurrentKey { get; private set; }
 
-        /// <summary>按图层顺序建立子节点（只需调用一次）</summary>
-        public void Build()
+        static readonly Dictionary<string, Texture2D> texCache = new Dictionary<string, Texture2D>();
+        static readonly Dictionary<string, Sprite> spriteCache = new Dictionary<string, Sprite>();
+
+        void Awake()
         {
-            if (layerImages.Count > 0) return;
-            GameManager.EnsureData();
-            foreach (var layer in PortraitSystem.LayerOrder())
+            if (image == null && rawImage == null)
             {
-                var go = new GameObject("L_" + layer, typeof(RectTransform), typeof(Image));
-                var rt = (RectTransform)go.transform;
-                rt.SetParent(transform, false);
-                rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
-                var img = go.GetComponent<Image>();
-                img.raycastTarget = false; img.preserveAspect = true;
-                layerImages[layer] = img;
+                image = GetComponent<Image>();
+                if (image == null) rawImage = GetComponent<RawImage>();
+                if (image == null && rawImage == null) image = gameObject.AddComponent<Image>();
+            }
+            if (image != null) image.preserveAspect = true;
+        }
+
+        /// <summary>显示某人物的立绘（按身份/性别/年龄段自动分配）</summary>
+        public void Show(NpcState n) { ShowKey(n != null ? PortraitSystem.Key(n) : null); }
+
+        /// <summary>按立绘 key 显示（也可用于御容选择等直接给 key 的场合）</summary>
+        public void ShowKey(string key)
+        {
+            if (image == null && rawImage == null) Awake();
+            CurrentKey = key;
+            var path = PortraitSystem.ResourcePath(key);
+            if (image != null)
+            {
+                var sp = LoadSprite(path);
+                image.sprite = sp;
+                image.enabled = sp != null || !hideMissing;
+            }
+            if (rawImage != null)
+            {
+                var tex = LoadTexture(path);
+                rawImage.texture = tex;
+                rawImage.enabled = tex != null || !hideMissing;
             }
         }
 
-        public void Show(NpcState n) { if (n != null && n.genes != null) SetGenes(n.genes, n.age); }
-
-        /// <summary>按基因刷新全部图层</summary>
-        public void SetGenes(PortraitGenes g, int age)
+        /// <summary>载入贴图（Resources 路径不带扩展名），带缓存</summary>
+        public static Texture2D LoadTexture(string path)
         {
-            Build();
-            bool female = g.g == "f", child = age < 13;
-            foreach (var kv in layerImages)
-            {
-                string layer = kv.Key; var img = kv.Value;
-                string geneKey, palette;
-                PortraitSystem.LayerBinding(layer, out geneKey, out palette);
-                int index = geneKey != null ? g.Get(geneKey) : 0;
-                bool visible = true;
-                if (layer == "blush") visible = female || child;
-                if (layer == "mark") visible = female && !child && index > 0;
-                if (layer == "beard") visible = !female && !child && index > 0;
-                if (layer == "acc" && index == 0) visible = false;
-                if (layer == "face" && child) index = 2;   // 网页版：孩童统一圆脸
-                string key = layer == "hairBack" ? (female ? "hairBackF" : "hairBackM") : layer == "acc" ? (female ? "accF" : "accM") : layer;
-                var sprite = visible ? LoadSprite(key, index) : null;
-                img.sprite = sprite;
-                img.enabled = visible && (sprite != null || !hideMissing);
-                Color c = Color.white;
-                if (palette != null)
-                {
-                    var hex = PortraitSystem.PaletteHex(palette, g.Get(PortraitSystem.PaletteGeneKey(palette)));
-                    ColorUtility.TryParseHtmlString(hex, out c);
-                }
-                img.color = c;
-            }
+            if (string.IsNullOrEmpty(path)) return null;
+            Texture2D t;
+            if (!texCache.TryGetValue(path, out t)) { t = Resources.Load<Texture2D>(path); texCache[path] = t; }
+            return t;
         }
 
-        Sprite LoadSprite(string layerKey, int index)
+        /// <summary>载入 Sprite：图片若按 Sprite 导入则直接取，否则由 Texture2D 生成</summary>
+        public static Sprite LoadSprite(string path)
         {
-            string path = spriteRoot + "/" + layerKey + "/" + index;
+            if (string.IsNullOrEmpty(path)) return null;
             Sprite s;
-            if (!cache.TryGetValue(path, out s)) { s = Resources.Load<Sprite>(path); cache[path] = s; }
+            if (spriteCache.TryGetValue(path, out s)) return s;
+            s = Resources.Load<Sprite>(path);
+            if (s == null)
+            {
+                var t = LoadTexture(path);
+                if (t != null) s = Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(0.5f, 0.5f), 100f);
+            }
+            spriteCache[path] = s;
             return s;
         }
     }

@@ -2,18 +2,32 @@ using System;
 using System.Collections.Generic;
 using FengLin.Core;
 using FengLin.Rules;
+using Newtonsoft.Json.Linq;
 
 namespace FengLin.Systems
 {
-    /// <summary>事件选项的显示信息（文本、是否可选、效果预览）</summary>
-    public class EventOptionView { public int index; public string text; public bool ok; public List<Chip> chips; }
+    /// <summary>议策中某派系对方案的立场（v &gt; 0 支持，&lt; 0 反对）</summary>
+    public class StanceInfo { public string fid, name, color, leader; public double v; }
+
+    /// <summary>议策执行官与收益倍率（npc 为 null 表示官缺，倍率只有 execBase）</summary>
+    public class ExecInfo { public string office, officeName, attr; public NpcState npc; public double value, mul; }
+
+    /// <summary>事件选项的显示信息（文本、是否可选、效果预览、议策立场与执行官）</summary>
+    public class EventOptionView
+    {
+        public int index; public string text; public bool ok; public List<Chip> chips;
+        public List<StanceInfo> stance; public ExecInfo exec;
+    }
 
     /// <summary>
-    /// EventSystem（EventSystem.js）：事件 —— 排队、按条件与权重抽取朝议、绑定角色、文本渲染、选项结算。
+    /// EventSystem（EventSystem.js）：事件 —— 排队、按条件与权重抽取朝议（议策/奏报分开配额）、绑定角色、文本渲染、选项结算。
     /// </summary>
     public static class EventSystem
     {
         static GameState S { get { return Game.State; } }
+        static ContentCfg KC { get { return Game.Data.content; } }
+        /// <summary>事件类别：policy 议策 / memorial 奏报（缺省）</summary>
+        static string KindOf(EventDef ev) { return string.IsNullOrEmpty(ev.kind) ? "memorial" : ev.kind; }
 
         public static readonly List<string> MINOR = new List<string> { "impeach", "jealousy", "letter", "corruption_found", "scandal", "wedding_request", "frame" };
 
@@ -27,12 +41,20 @@ namespace FengLin.Systems
                 if (!string.IsNullOrEmpty(spec.id)) { var n0 = s.npcs.Get(spec.id); return n0 != null && n0.status == "active" ? BindRef.Npc(spec.id) : null; }
                 if (!string.IsNullOrEmpty(spec.office)) { var h = NpcSystem.OfficeHolder(spec.office); return h != null ? BindRef.Npc(h.id) : null; }
                 if (!string.IsNullOrEmpty(spec.leaderOf)) { var fr = binds.Get(spec.leaderOf); var l = fr != null ? FactionSystem.Leader(fr.id) : null; return l != null ? BindRef.Npc(l.id) : null; }
+                if (!string.IsNullOrEmpty(spec.loverOf))
+                {
+                    var lr = binds.Get(spec.loverOf); var src = lr != null ? s.npcs.Get(lr.id) : null;
+                    var ln = src != null && src.lover != null ? s.npcs.Get(src.lover) : null;
+                    return ln != null && ln.status == "active" ? BindRef.Npc(ln.id) : null;
+                }
                 foreach (var n in NpcSystem.List(n =>
                 {
                     if (taken.Contains(n.id)) return false;
                     if (spec.role != null && spec.role.IndexOf(n.role) < 0) return false;
                     if (spec.hasOffice && n.office == null) return false;
                     if (!string.IsNullOrEmpty(spec.secret) && (n.secret != spec.secret || n.secretRevealed)) return false;
+                    // at:'here' 指微服出宫时所在地点的人物（OutingSystem 未移植，Unity 端无人满足）
+                    if (spec.at == "here") return false;
                     return n.role != "ruler";
                 })) cands.Add(BindRef.Npc(n.id));
             }
@@ -62,7 +84,7 @@ namespace FengLin.Systems
             {
                 foreach (var id in s.factions.KeyList()) cands.Add(BindRef.Faction(id));
             }
-            if (spec.where != null && spec.where.Type != Newtonsoft.Json.Linq.JTokenType.Null)
+            if (spec.where != null && spec.where.Type != JTokenType.Null)
             {
                 cands = cands.FindAll(r =>
                 {
@@ -117,6 +139,8 @@ namespace FengLin.Systems
                 var c = S.npcs.Get(binds["actor"].id);
                 vars["gender"] = c != null && c.gender == "f" ? "公主" : "皇子";
             }
+            // {tale}（OutingSystem）与 {lakeScene}（LifeSystem）未移植；moodReason 无心情系统时取缺省文本
+            if (binds.ContainsKey("actor") && S.npcs.ContainsKey(binds["actor"].id)) vars["moodReason"] = "一些说不出口的烦心事";
             return vars;
         }
         public static void Enqueue(string id, int delay, OrderedMap<BindRef> binds = null, OrderedMap<object> vars = null)
@@ -132,24 +156,27 @@ namespace FengLin.Systems
         public static bool Eligible(EventDef ev)
         {
             var s = S;
-            if (!ev.auto) return false;
+            if (!ev.auto || ev.category == "outing") return false;
             if (ev.once && s.firedOnce.ContainsKey(ev.id) && s.firedOnce[ev.id] != 0) return false;
             int cd; if (s.cooldowns.TryGetValue(ev.id, out cd) && cd != 0 && cd > s.turn) return false;
             var t = ev.trigger;
             var ctx = new RuleContext();
             if (t != null && t.season != null && t.season.IndexOf(GameUtil.SeasonIdx(s.turn) + 1) < 0) return false;
-            if (t != null && t.cond != null && t.cond.Type != Newtonsoft.Json.Linq.JTokenType.Null && !ConditionEvaluator.Test(t.cond, ctx)) return false;
+            if (t != null && t.cond != null && t.cond.Type != JTokenType.Null && !ConditionEvaluator.Test(t.cond, ctx)) return false;
             return true;
         }
 
         /// <summary>生成本回合的朝议与宫中事务</summary>
         public static List<AgendaItem> BuildAgenda()
         {
-            var s = S; int max = Game.Data.config.game.maxAgendaPerTurn;
+            var s = S; var g = Game.Data.config.game; int max = g.maxAgendaPerTurn;
             var agenda = new List<AgendaItem>(); var palace = new List<AgendaItem>(); var used = new HashSet<string>();
+            // 议策与奏报分开配额
+            var cap = new Dictionary<string, int> { { "policy", g.maxPolicyPerTurn != 0 ? g.maxPolicyPerTurn : 2 }, { "memorial", g.maxMemorialPerTurn != 0 ? g.maxMemorialPerTurn : 2 } };
+            Func<string, int> countKind = k => agenda.FindAll(it => it.kind == k).Count;
             Action<EventDef, OrderedMap<BindRef>, OrderedMap<object>> push = (ev, binds, vars) =>
             {
-                var item = new AgendaItem { uid = GameUtil.NewId("ag"), @event = ev.id, binds = binds, vars = MakeVars(ev, binds, vars), done = false };
+                var item = new AgendaItem { uid = GameUtil.NewId("ag"), @event = ev.id, kind = KindOf(ev), binds = binds, vars = MakeVars(ev, binds, vars), done = false };
                 if (ev.category == "palace") palace.Add(item); else agenda.Add(item);
                 used.Add(ev.id);
             };
@@ -173,12 +200,22 @@ namespace FengLin.Systems
             var must = autos.FindAll(ev => ev.priority >= 50);
             Js.StableSort(must, (a, b) => b.priority - a.priority);
             foreach (var ev in must) { var b = Bind(ev, null); if (b != null) push(ev, b, null); }
-            var pool = autos.FindAll(ev => ev.priority < 50);
+            var pool = autos.FindAll(ev => ev.priority < 50 && ev.category != "palace");
+            // 宫中私事（人物求见、邀约等）单独配额，每季最多两件
+            var ppool = autos.FindAll(ev => ev.priority < 50 && ev.category == "palace"); int pg = 0;
+            while (palace.Count < 2 && ppool.Count > 0 && pg++ < 20)
+            {
+                var pev = GameRandom.Weighted(ppool, e => Js.Or(e.weight, 10)); ppool.RemoveAt(ppool.IndexOf(pev));
+                var pt = pev.trigger; if (pt != null && pt.chance.HasValue && !GameRandom.Chance(pt.chance.Value)) continue;
+                var pb = Bind(pev, null); if (pb != null) push(pev, pb, null);
+            }
+            // 议策与奏报分开配额：每季议策至多 cap.policy 件、奏报至多 cap.memorial 件
             int guard = 0;
-            while (agenda.Count < max && pool.Count > 0 && guard++ < 30)
+            while (agenda.Count < max && pool.Count > 0 && guard++ < 40)
             {
                 var ev = GameRandom.Weighted(pool, e => Js.Or(e.weight, 10));
                 pool.RemoveAt(pool.IndexOf(ev));
+                int lim; if (cap.TryGetValue(KindOf(ev), out lim) && countKind(KindOf(ev)) >= lim) continue;
                 var t = ev.trigger;
                 if (t != null && t.chance.HasValue && !GameRandom.Chance(t.chance.Value)) continue;
                 var b2 = Bind(ev, null);
@@ -196,9 +233,43 @@ namespace FengLin.Systems
         {
             var ev = Game.Data.@event[item.@event]; var p = ev.presenter ?? ""; var s = S;
             if (p.Length == 0) return null;
-            if (p.StartsWith("office:", StringComparison.Ordinal)) { var h = NpcSystem.OfficeHolder(p.Substring(7)); return h ?? s.npcs.Get("su_wan"); }
-            if (p.StartsWith("npc:", StringComparison.Ordinal)) { var n = s.npcs.Get(p.Substring(4)); return n != null && n.status == "active" ? n : NpcSystem.OfficeHolder("shanggong"); }
+            var rep = Reporter();
+            if (p == "reporter") return rep;
+            if (p.StartsWith("office:", StringComparison.Ordinal)) { var h = NpcSystem.OfficeHolder(p.Substring(7)); return h ?? rep; }
+            if (p.StartsWith("npc:", StringComparison.Ordinal)) { var n = s.npcs.Get(p.Substring(4)); return n != null && n.status == "active" ? n : rep; }
             var r = item.binds.Get(p); return r != null && r.type == "npc" ? s.npcs.Get(r.id) : null;
+        }
+        /// <summary>要事呈报人：config.content.reporter，不在则由近侍官职（content.palaceOffice）代替</summary>
+        public static NpcState Reporter()
+        {
+            var n = KC.reporter != null ? S.npcs.Get(KC.reporter) : null;
+            return n != null && n.status == "active" ? n : NpcSystem.OfficeHolder(KC.palaceOffice);
+        }
+        /// <summary>议策：各派对某方案的立场</summary>
+        public static List<StanceInfo> StanceOf(EventOption opt)
+        {
+            var res = new List<StanceInfo>();
+            if (opt.stance == null) return res;
+            foreach (var kv in opt.stance)
+            {
+                FactionDef fd;
+                if (kv.Value == 0 || double.IsNaN(kv.Value) || !Game.Data.faction.TryGetValue(kv.Key, out fd)) continue;
+                var l = FactionSystem.Leader(kv.Key);
+                res.Add(new StanceInfo { fid = kv.Key, name = fd.name, color = fd.color, v = kv.Value, leader = l != null ? l.name : "" });
+            }
+            return res;
+        }
+        /// <summary>议策：执行官与收益倍率。倍率 = execBase + 能力 × execPerPoint；官缺则只有 execBase</summary>
+        public static ExecInfo ExecOf(EventOption opt)
+        {
+            if (opt.exec == null) return null;
+            var pd = Game.Data.config.policyDebate; var od = Game.Data.office[opt.exec.office];
+            var h = NpcSystem.OfficeHolder(opt.exec.office);
+            string attr = !string.IsNullOrEmpty(opt.exec.attr) ? opt.exec.attr : od.attr;
+            double v = h != null ? h.Attr(attr) : 0;
+            double mul = Js.Round((pd.execBase + v * pd.execPerPoint) * 100) / 100;
+            if (h != null) { double eb = NationSystem.ModsNow()["execBonus"]; if (eb != 0) mul = Js.Round((mul + eb) * 100) / 100; }
+            return new ExecInfo { office = opt.exec.office, officeName = od.name, npc = h, attr = attr, value = v, mul = h != null ? mul : pd.execBase };
         }
         public static List<EventOptionView> Options(AgendaItem item)
         {
@@ -206,9 +277,47 @@ namespace FengLin.Systems
             for (int i = 0; i < ev.options.Count; i++)
             {
                 var o = ev.options[i];
-                res.Add(new EventOptionView { index = i, text = RuleText.Text(o.text, ctx), ok = ConditionEvaluator.Test(o.cond, ctx), chips = EffectExecutor.Preview(o.effects, ctx) });
+                res.Add(new EventOptionView
+                {
+                    index = i, text = RuleText.Text(o.text, ctx), ok = ConditionEvaluator.Test(o.cond, ctx), chips = EffectExecutor.Preview(o.effects, ctx),
+                    stance = StanceOf(o), exec = ExecOf(o)
+                });
             }
             return res;
+        }
+        /// <summary>收益按执行倍率缩放：只放大/缩小正向的国库、粮木矿、稳定威望、民心人口、兵力收益，成本不变</summary>
+        public static JArray ScaleEffects(JArray list, double mul)
+        {
+            if (mul == 0 || mul == 1 || double.IsNaN(mul) || list == null) return list;
+            var res = new JArray();
+            foreach (var tok in list)
+            {
+                var e = tok as JObject;
+                if (e == null) { res.Add(tok); continue; }
+                string d = (string)e["do"], key = e["key"] != null && e["key"].Type == JTokenType.String ? (string)e["key"] : null;
+                var addTok = e["add"];
+                bool good = (d == "stat" && (key == "treasury" || key == "grain" || key == "wood" || key == "ore" || key == "stability" || key == "prestige"))
+                    || (d == "province" && (key == "support" || key == "pop") && addTok != null)
+                    || d == "garrison";
+                bool isNum = addTok != null && (addTok.Type == JTokenType.Integer || addTok.Type == JTokenType.Float);
+                if (!good || !isNum || addTok.Value<double>() <= 0) { res.Add(e); continue; }
+                var c = (JObject)e.DeepClone(); c["add"] = Js.Round(addTok.Value<double>() * mul * 10) / 10;
+                res.Add(c);
+            }
+            return res;
+        }
+        /// <summary>议策立场结算：支持方派系好感上升、其领袖好感上升；反对方相反</summary>
+        public static void ApplyStance(EventOption opt, List<string> @out)
+        {
+            var pd = Game.Data.config.policyDebate;
+            foreach (var st in StanceOf(opt))
+            {
+                bool up = st.v > 0;
+                FactionSystem.ChangeFavor(st.fid, up ? pd.supporterFavor : pd.opposerFavor);
+                var l = FactionSystem.Leader(st.fid);
+                if (l != null) { l.affinity = Js.Clamp(l.affinity + (up ? pd.supporterAffinity : pd.opposerAffinity), -100, 100); NpcSystem.Remember(l, up ? "policyWin" : "policyLose"); }
+                @out.Add(st.name + (up ? "称善" : "不满"));
+            }
         }
         /// <summary>玩家选择选项 → 结算效果，返回结果文本</summary>
         public static string Choose(AgendaItem item, int index)
@@ -218,7 +327,10 @@ namespace FengLin.Systems
             if (opt == null || item.done) return null;
             var ctx = CtxOf(item);
             if (!ConditionEvaluator.Test(opt.cond, ctx)) return null;
-            EffectExecutor.Run(opt.effects, ctx);
+            var ex = ExecOf(opt);
+            EffectExecutor.Run(ex != null ? ScaleEffects(opt.effects, ex.mul) : opt.effects, ctx);
+            if (opt.stance != null) ApplyStance(opt, ctx.@out);
+            if (ex != null) ctx.@out.Add(ex.npc != null ? "由" + ex.officeName + ex.npc.name + "督办，成效×" + Js.NumToStr(ex.mul) : ex.officeName + "空缺，执行打了折扣");
             item.done = true; item.choice = index;
             if (ev.once) s.firedOnce[ev.id] = s.turn;
             if (ev.cooldown != 0) s.cooldowns[ev.id] = s.turn + ev.cooldown;
@@ -239,7 +351,8 @@ namespace FengLin.Systems
                 if (q.turn > s.turn) { rest.Add(q); continue; }
                 var ev = Game.Data.@event[q.@event]; var binds = Bind(ev, q.binds);
                 if (binds == null) continue;
-                var item = new AgendaItem { uid = GameUtil.NewId("ag"), @event = ev.id, binds = binds, vars = MakeVars(ev, binds, q.vars), done = false };
+                var item = new AgendaItem { uid = GameUtil.NewId("ag"), @event = ev.id, kind = KindOf(ev), binds = binds, vars = MakeVars(ev, binds, q.vars), done = false };
+                if (ev.category == "outing") continue;
                 if (ev.category == "palace" || s.phase == "palace") s.palaceEvents.Add(item); else s.agenda.Add(item);
             }
             s.queue = rest;

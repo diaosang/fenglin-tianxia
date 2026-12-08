@@ -10,16 +10,21 @@ namespace FengLin.Systems
         public string gender, family, faction, role, standout;
         public int ageMin, ageMax;
         public bool royal;
+        /// <summary>按派系/家世挑家族时避开的家族 id（选秀候选人尽量来自不同家族）</summary>
+        public List<string> avoidFamilies;
     }
 
     /// <summary>
-    /// NpcSystem（NpcSystem.js 前半）：人物 —— 生成、属性、官职、关系、心愿与隐情。
-    /// 自主行为 AI 见 NpcAI.cs。
+    /// NpcSystem（NpcSystem.js 前半）：人物 —— 生成、属性、官职、关系、心意、心愿与隐情。
+    /// 自主行为 AI 见 NpcAI.cs。LifeSystem（心情/往事/人生事件）未移植，网页版里 if (FL.Life) 的分支在此省略。
     /// </summary>
     public static class NpcSystem
     {
         static ConfigData Cfg { get { return Game.Data.config; } }
         static GameState S { get { return Game.State; } }
+        static ContentCfg KC { get { return Game.Data.content; } }
+        /// <summary>随机挑一个可出人才的派系（content.talentFactions）</summary>
+        static string TalentFaction() { return GameRandom.Pick(KC.talentFactions); }
 
         static HashSet<string> UsedNames()
         {
@@ -46,12 +51,12 @@ namespace FengLin.Systems
                 if (prop.Name != "attrs" && prop.Name != "relations") n.SetFromJson(prop.Name, prop.Value.DeepClone());
             n.attrs = def.attrs != null ? def.attrs.Clone() : n.attrs;
             n.relations = def.relations != null ? def.relations.Clone() : new OrderedMap<double>();
-            n.surname = fam != null ? fam.surname : ""; n.name = n.surname + n.given;
+            n.surname = fam != null ? fam.surname : (def.surname ?? "");
+            n.name = !string.IsNullOrEmpty(def.displayName) ? def.displayName : n.surname + n.given;
             n.faction = def.raw["faction"] != null ? (def.raw["faction"].Type == Newtonsoft.Json.Linq.JTokenType.Null ? null : (string)def.raw["faction"]) : (fam != null ? fam.faction : null);
             n.health = 75 + GameRandom.Int(0, 20) - Math.Max(0, n.age - 50);
             ApplyTraitAttrs(n);
             n.persona = CalcPersona(n);
-            n.genes = n.genes ?? PortraitSystem.RandomGenes(n.gender, n.role, n.age);
             return n;
         }
         public static void ApplyTraitAttrs(NpcState n)
@@ -103,8 +108,16 @@ namespace FengLin.Systems
         {
             opts = opts ?? new GenerateOpts();
             var D = Game.Data; var n = Blank(); var names = UsedNames(); FamilyDef fam = null;
+            var avoid = opts.avoidFamilies ?? new List<string>();
+            // 挑家族：补充家族权重 1、核心家族 0.3（核心人物所在的大族不至于被随机人物刷屏）
+            Func<FamilyDef, double> famWeight = f => f.supplement ? 1 : 0.3;
             if (!string.IsNullOrEmpty(opts.family)) fam = D.family[opts.family];
-            else if (!string.IsNullOrEmpty(opts.faction)) { var fs = D.families.FindAll(f => f.faction == opts.faction); fam = GameRandom.Pick(fs); }
+            else if (!string.IsNullOrEmpty(opts.faction))
+            {
+                var fs = D.families.FindAll(f => f.faction == opts.faction && avoid.IndexOf(f.id) < 0 && f.id != KC.royalFamily);
+                fam = GameRandom.Weighted(fs, famWeight);
+            }
+            if (opts.standout == "家世" && fam == null) fam = GameRandom.Weighted(D.families.FindAll(f => f.prestige >= 70 && f.id != KC.royalFamily && avoid.IndexOf(f.id) < 0), famWeight);
             n.gender = !string.IsNullOrEmpty(opts.gender) ? opts.gender : (GameRandom.Chance(0.5) ? "m" : "f");
             n.age = GameRandom.Int(opts.ageMin != 0 ? opts.ageMin : 20, opts.ageMax != 0 ? opts.ageMax : 45);
             n.role = !string.IsNullOrEmpty(opts.role) ? opts.role : "official";
@@ -125,8 +138,6 @@ namespace FengLin.Systems
             if (opts.standout == "容貌") { n.attrs["mei"] = GameRandom.Int(82, 95); if (n.traits.IndexOf("beautiful") < 0) n.traits.Add("beautiful"); }
             if (opts.standout == "才学") n.attrs["wen"] = GameRandom.Int(80, 92);
             if (opts.standout == "武艺") n.attrs["wu"] = GameRandom.Int(80, 92);
-            // 注：与网页版一致，“家世”且无家族时只换了 fam（影响财富与小传），n.family 保持为空
-            if (opts.standout == "家世" && fam == null) fam = GameRandom.Pick(D.families.FindAll(f => f.prestige >= 70));
             n.standout = opts.standout;
             n.health = Js.Clamp(80 + GameRandom.Int(-10, 15) - Math.Max(0, n.age - 50), 20, 100);
             n.loyalty = GameRandom.Int(40, 65); n.affinity = GameRandom.Int(-5, 10);
@@ -140,7 +151,6 @@ namespace FengLin.Systems
             string flavor = fam != null ? GameRandom.Pick(fam.flavors) : "出身寻常人家";
             n.bio = (fam != null ? fam.background + "。" : "") + flavor + "。";
             n.id = GameUtil.NewId("npc");
-            n.genes = PortraitSystem.RandomGenes(n.gender, n.role, n.age);
             return n;
         }
         public static NpcState Add(NpcState n) { S.npcs[n.id] = n; return n; }
@@ -157,18 +167,28 @@ namespace FengLin.Systems
                 if (d.office != null && d.office != "governor") state.offices[d.office] = n.id;
                 if (d.office == "governor" && d.governorOf != null) state.provinces[d.governorOf].governor = n.id;
             }
+            // 开局各部堂官：按 seedOffices 指定的派系随机生成（总纲未定具体人选）
+            foreach (var so in D.npcSeedOffices)
+            {
+                if (state.offices.ContainsKey(so.office)) continue;
+                OfficeDef o; D.office.TryGetValue(so.office, out o);
+                var n = Generate(new GenerateOpts { faction = so.faction, role = string.IsNullOrEmpty(so.role) ? "official" : so.role, ageMin = so.ageMin != 0 ? so.ageMin : 32, ageMax = so.ageMax != 0 ? so.ageMax : 56 });
+                if (o != null && !string.IsNullOrEmpty(o.attr)) n.attrs[o.attr] = Js.Clamp(n.Attr(o.attr) + GameRandom.Int(12, 22), 0, 92);
+                n.office = so.office; state.npcs[n.id] = n; state.offices[so.office] = n.id;
+                var fs = state.factions.Get(so.faction);
+                if (so.factionLeader && fs != null && string.IsNullOrEmpty(fs.leader)) fs.leader = n.id;
+            }
             // 为没有刺史的本国州郡生成刺史
             foreach (var pid in state.provinces.KeyList())
             {
                 var p = state.provinces[pid];
-                if (p.owner != "empire" || p.governor != null) continue;
-                var fac = GameRandom.Pick(new[] { "shijia", "shijia", "qingliu", "qingliu", "jiangmen", "waiqi" });
-                var n = Generate(new GenerateOpts { faction = fac, role = "official", ageMin = 32, ageMax = 60 });
-                n.office = "governor"; n.governorOf = pid; n.genes = PortraitSystem.RandomGenes(n.gender, "official", n.age);
+                if (p.owner != K.Player || p.governor != null) continue;
+                var n = Generate(new GenerateOpts { faction = TalentFaction(), role = "official", ageMin = 32, ageMax = 60 });
+                n.office = "governor"; n.governorOf = pid;
                 state.npcs[n.id] = n; p.governor = n.id;
             }
             // 候补官员两人
-            for (int i = 0; i < 2; i++) SpawnTalent(GameRandom.Pick(new[] { "qingliu", "shijia" }));
+            for (int i = 0; i < 2; i++) SpawnTalent(TalentFaction());
             // 开局即已满足的心愿换一个，免得第一季就“心愿达成”
             foreach (var k in state.npcs.KeyList())
             {
@@ -203,6 +223,30 @@ namespace FengLin.Systems
             return st;
         }
         public static string StageName(NpcState n) { return Cfg.npc.stageThresholds[Stage(n)].name; }
+
+        /// <summary>心意档位（与好感/亲疏分开）：0 无 / 1 心有所动 / 2 暧昧 / 3 情深</summary>
+        public static int RomanceTier(NpcState n)
+        {
+            var ts = Cfg.npc.romanceTiers; int t = 0;
+            if (ts != null) for (int i = 0; i < ts.Count; i++) if (n.romance >= ts[i].min) t = ts[i].tier;
+            return t;
+        }
+        public static string RomanceTierName(int t)
+        {
+            var ts = Cfg.npc.romanceTiers;
+            if (ts == null || ts.Count == 0) return "";
+            return (t >= 0 && t < ts.Count ? ts[t] : ts[0]).name;
+        }
+        /// <summary>心意升档：记入人物记忆并写日志（网页版另有 Life.mood，未移植）</summary>
+        public static void OnRomanceTier(NpcState n)
+        {
+            int t = RomanceTier(n); var nm = RomanceTierName(t);
+            if (t == 0) return;
+            Remember(n, "romanceTier", null, nm);
+            GameUtil.Log(n.name + "对陛下的心意，到了「" + nm + "」。", "palace");
+        }
+
+        static NpcState NpcAt(List<string> ids, int i) { return ids != null && i < ids.Count && ids[i] != null ? S.npcs.Get(ids[i]) : null; }
         public static string Title(NpcState n)
         {
             var s = S;
@@ -218,11 +262,24 @@ namespace FengLin.Systems
             if (n.role == "consort") return DynastySystem.RankInfoOf(n.consortRank).name;
             if (!string.IsNullOrEmpty(n.title)) return n.title;
             if (n.isRulerChild) return s.dynasty.heir == n.id ? (n.gender == "f" ? "皇太女" : "皇太子") : (n.gender == "f" ? "公主" : "皇子");
+            if (n.role == "npc_child")
+            {
+                var pa = NpcAt(n.parents, 1) ?? NpcAt(n.parents, 0);
+                return (pa != null ? pa.name + "之" : "") + (n.gender == "f" ? "女" : "子");
+            }
+            if (n.role == "noble")
+            {
+                var sp = n.spouse != null ? s.npcs.Get(n.spouse) : null;
+                if (!string.IsNullOrEmpty(n.displayName) && sp != null) return sp.name + "之妻";
+                var fp = NpcAt(n.parents, 1) ?? NpcAt(n.parents, 0);
+                if (fp != null) return fp.name + "之" + (n.gender == "f" ? "女" : "子");
+                return (n.family != null ? Game.Data.family[n.family].surname + "氏" : "") + "世家";
+            }
             switch (n.role)
             {
-                case "general": return "将军"; case "merchant": return "商号东家"; case "rebel": return "义军首领";
+                case "general": return "将军"; case "merchant": return "商号东家"; case "rebel": return "乱民首领";
                 case "candidate": return n.gender == "f" ? "秀女" : "秀男"; case "palace": return "女官"; case "official": return "候补官员";
-                case "royal": return "宗室"; case "commoner": return "布衣";
+                case "royal": return "宗室"; case "commoner": return "布衣"; case "former_consort": return "旧人";
             }
             return "";
         }
@@ -247,8 +304,8 @@ namespace FengLin.Systems
             var l = List(n =>
             {
                 if (n.age < 16) return false;
-                if (n.role == "consort" || n.role == "candidate" || n.role == "rebel" || n.role == "child" || n.role == "ruler") return false;
-                if (oid == "shanggong") return n.role == "palace";
+                if (n.role == "consort" || n.role == "candidate" || n.role == "rebel" || n.role == "child" || n.role == "ruler" || n.role == "npc_child") return false;
+                if (oid == KC.palaceOffice) return n.role == "palace";
                 if (n.role == "palace") return false;
                 return true;
             });
@@ -262,7 +319,7 @@ namespace FengLin.Systems
             if (n.office != null) RemoveOffice(n, true);
             if (oid == "governor")
             {
-                var p = pid != null ? s.provinces.Get(pid) : null; if (p == null || p.owner != "empire") return false;
+                var p = pid != null ? s.provinces.Get(pid) : null; if (p == null || p.owner != K.Player) return false;
                 if (p.governor != null && s.npcs.ContainsKey(p.governor)) RemoveOffice(s.npcs[p.governor], false);
                 p.governor = n.id; n.governorOf = pid;
             }
@@ -330,14 +387,14 @@ namespace FengLin.Systems
         }
         public static NpcState SpawnTalent(string faction)
         {
-            var n = Generate(new GenerateOpts { faction = faction == "qingliu" && GameRandom.Chance(0.5) ? null : faction, role = "official", ageMin = 22, ageMax = 38 });
-            if (faction == "qingliu" && n.family == null)
+            var sch = KC.scholarFaction;
+            var n = Generate(new GenerateOpts { faction = faction == sch && GameRandom.Chance(0.5) ? null : faction, role = "official", ageMin = 22, ageMax = 38 });
+            if (faction == sch && n.family == null)
             {
-                n.faction = "qingliu"; if (n.traits.IndexOf("humble") < 0) n.traits.Add("humble"); n.bio = "寒门士子，科举入仕。" + n.bio;
+                n.faction = sch; if (n.traits.IndexOf("humble") < 0) n.traits.Add("humble"); n.bio = "寒门士子，科举入仕。" + n.bio;
             }
             n.attrs["wen"] = Js.Clamp(n.attrs["wen"] + GameRandom.Int(10, 20), 0, 95);
             n.attrs["de"] = Js.Clamp(n.attrs["de"] + GameRandom.Int(0, 12), 0, 95);
-            n.genes = PortraitSystem.RandomGenes(n.gender, "official", n.age);
             Add(n);
             GameUtil.Log(n.name + "入朝候补，可在吏部授官。", "office");
             return n;
@@ -373,9 +430,7 @@ namespace FengLin.Systems
             if (n.secretTarget != null && s.npcs.ContainsKey(n.secretTarget)) binds["target"] = BindRef.Npc(n.secretTarget);
             var vars = GameUtil.Vars("amount", Math.Max(5, Js.Round(n.corruption + n.wealth * 0.3)));
             GameUtil.Log("隐情揭开：" + Js.Fmt(sd.reveal, GameUtil.Vars("name", n.name, "target", binds.ContainsKey("target") ? s.npcs[n.secretTarget].name : "")), "secret");
-            if (sd.revealEvent == "secret_granary" && Game.Data.@event.ContainsKey("granary_result") && s.offices.Get("xing_bu") != null && !s.Flag("granary_closed"))
-                EventSystem.Enqueue("granary_result", 0, GameUtil.Binds("actor", BindRef.Npc(s.offices["xing_bu"]), "target", BindRef.Npc(n.id)), vars);
-            else EventSystem.Enqueue(sd.revealEvent, 0, binds, vars);
+            EventSystem.Enqueue(sd.revealEvent, 0, binds, vars);
         }
         public static string SecretHint(NpcState n)
         {
@@ -397,7 +452,13 @@ namespace FengLin.Systems
             if (c == "praised3") return n.praised >= 3;
             if (c == "targetFallen") { var t = n.wishTarget != null ? s.npcs.Get(n.wishTarget) : null; return t != null && (t.status != "active" || t.office == null); }
             if (c == "familyPrestige85") return n.family != null && s.familyPrestige.Get(n.family, 0) >= 85;
-            if (c == "yunzhou") return s.provinces["yunzhou"].owner == "empire";
+            if (c == "stability70") return s.nation.stability >= 70;
+            if (c == "kinQueen") { var q = DynastySystem.Queen(); return q != null && n.family != null && q.family == n.family; }
+            if (c == "homelandAll")
+            {
+                foreach (var pd in Game.Data.provinces) if (pd.homeland && s.provinces[pd.id].owner != K.Player) return false;
+                return true;
+            }
             if (c == "wealth80") return n.wealth >= 80;
             if (c == "peace") return Rules.QueryResolver.Count("rebelProvinces") == 0 && Rules.QueryResolver.Count("atWar") == 0;
             if (c.StartsWith("policy:", StringComparison.Ordinal)) return NationSystem.HasPolicy(c.Substring(7));
@@ -423,10 +484,9 @@ namespace FengLin.Systems
         {
             var s = S; var m = NationSystem.ModsNow(); var nc = Cfg.npc;
             s.corruptionThisTurn = 0;
-            var ruler = DynastySystem.Ruler();
             foreach (var n in List())
             {
-                if (n.role == "ruler" || n.role == "child" || n.role == "candidate" || n.role == "rebel") continue;
+                if (n.role == "ruler" || n.role == "child" || n.role == "candidate" || n.role == "rebel" || n.role == "npc_child" || n.role == "former_consort") continue;
                 // 忠诚漂移
                 double fav = n.faction != null && s.factions.ContainsKey(n.faction) ? s.factions[n.faction].favor : 50;
                 double tl = 0; foreach (var t in n.traits) { TraitDef td; if (Game.Data.trait.TryGetValue(t, out td)) tl += td.loyalty; }
@@ -453,8 +513,10 @@ namespace FengLin.Systems
                     continue;
                 }
                 NpcAI.Act(n, report);
-                // 私信邀约：关系熟络后小概率
-                if (Stage(n) >= 2 && n.affinity >= 55 && GameRandom.Chance(n.role == "consort" ? 0.1 : 0.04))
+                // 私信邀约：关系熟络后小概率（已与他人成婚者不再私下邀约）
+                var spouse = n.spouse != null ? s.npcs.Get(n.spouse) : null;
+                bool marriedElse = spouse != null && spouse.role != "ruler";
+                if (Stage(n) >= 2 && n.affinity >= 55 && !marriedElse && GameRandom.Chance(n.role == "consort" ? 0.07 : 0.025))
                     EventSystem.Enqueue("letter", 0, GameUtil.Binds("actor", BindRef.Npc(n.id)), GameUtil.Vars("place", GameRandom.Pick(Game.Data.dialogue.places)));
             }
             // 家族声望：高官加成，下狱减损
@@ -477,7 +539,7 @@ namespace FengLin.Systems
                 int need = court < 22 ? 2 : (court < 28 ? 1 : 0);
                 for (int i = 0; i < need; i++)
                 {
-                    var t = SpawnTalent(GameRandom.Pick(new[] { "shijia", "qingliu", "jiangmen", "waiqi" }));
+                    var t = SpawnTalent(TalentFaction());
                     report.lines.Add(new ReportLine("新人" + t.name + "应征入朝，可在吏部授官。", false));
                 }
             }

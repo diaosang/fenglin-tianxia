@@ -20,7 +20,7 @@ namespace FengLin.Systems
         {
             return NpcSystem.List(n => n.faction == fid && n.status == "active" && n.role != "rebel");
         }
-        /// <summary>势力 = 成员官职权重 + 后宫位份权重 + 家族声望</summary>
+        /// <summary>势力 = 成员官职权重 + 后宫位份权重 + 武将/宗室/世家 + 家族声望</summary>
         public static double Power(string fid)
         {
             double p = 0; var fams = new HashSet<string>();
@@ -30,6 +30,7 @@ namespace FengLin.Systems
                 if (n.role == "consort") p += DynastySystem.RankInfoOf(n.consortRank).power;
                 if (n.role == "general" && n.office == null) p += 4;
                 if (n.role == "royal") p += 6;
+                if (n.role == "noble") p += 3;
                 if (n.family != null && !fams.Contains(n.family)) { fams.Add(n.family); p += S.familyPrestige.Get(n.family, 0) / 20; }
             }
             return Js.Round(p);

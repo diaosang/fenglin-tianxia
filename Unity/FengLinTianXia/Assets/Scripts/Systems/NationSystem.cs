@@ -5,13 +5,11 @@ using Newtonsoft.Json.Linq;
 
 namespace FengLin.Systems
 {
-    /// <summary>修正汇总（国策 + 官员能力 + 特产）。缺省为 0，与 JS 的 m.xxx || 0 一致。</summary>
+    /// <summary>修正汇总（国策 + 官员能力 + 特产）。缺省为 0（nomadTrade 缺省为 1），与 JS 的 m.xxx || 0 一致。</summary>
     public class Mods
     {
         readonly Dictionary<string, double> v = new Dictionary<string, double>();
         public Dictionary<string, double> loyaltyFaction = new Dictionary<string, double>();
-        public int horses;
-        public bool iron;
         public double this[string k]
         {
             get { double x; return v.TryGetValue(k, out x) ? x : 0; }
@@ -32,7 +30,7 @@ namespace FengLin.Systems
     }
 
     /// <summary>
-    /// NationSystem（NationSystem.js）：国家数值 —— 国库/粮食/威望/稳定/欠款、税收与开支结算、国策。
+    /// NationSystem（NationSystem.js）：国家数值 —— 国库/粮食/木材/矿产/威望/稳定/欠款、税收与开支结算、国策。
     /// </summary>
     public static class NationSystem
     {
@@ -43,6 +41,7 @@ namespace FengLin.Systems
         public static Mods ModsNow()
         {
             var s = S; var D = Game.Data; var m = new Mods();
+            m["nomadTrade"] = 1;
             foreach (var ap in s.policies)
             {
                 PolicyDef p; if (!D.policy.TryGetValue(ap.id, out p) || p.mods == null) continue;
@@ -71,32 +70,47 @@ namespace FengLin.Systems
                 else if (k == "detect") m["detect"] += a * sc;
                 else m[k] = m[k] + (a - 50) * sc;
             }
-            // 特产
+            // 特产（buildings.json → specialties 的效果字段）
             foreach (var kv in s.provinces)
             {
-                if (kv.Value.owner != "empire") continue;
-                var sp = D.province[kv.Key].specialty;
-                if (sp == "horse") m.horses++;
-                if (sp == "iron") m.iron = true;
+                if (kv.Value.owner != K.Player) continue;
+                var sp = SpecialtyOf(kv.Key);
+                if (sp == null) continue;
+                if (sp.armyPower != 0) m["armyPower"] += sp.armyPower;
+                if (sp.diplomacy != 0) m["diplomacy"] += sp.diplomacy;
+                if (sp.recruitDiscount != 0) m["recruitDiscount"] = Math.Max(m["recruitDiscount"], sp.recruitDiscount);
+                if (sp.nomadTrade != 0) m["nomadTrade"] = Math.Max(m["nomadTrade"], sp.nomadTrade);
             }
-            m["armyPower"] += m.horses * Cfg.military.horseBonus;
             return m;
+        }
+
+        static SpecialtyDef SpecialtyOf(string pid)
+        {
+            var spId = Game.Data.province[pid].specialty; SpecialtyDef sp;
+            return spId != null && Game.Data.specialty.TryGetValue(spId, out sp) ? sp : null;
+        }
+        static TerrainDef TerrainOf(string pid)
+        {
+            var tid = Game.Data.province[pid].terrain; TerrainDef t;
+            return tid != null && Game.Data.terrain.TryGetValue(tid, out t) ? t : null;
         }
 
         public static List<string> OwnedIds()
         {
             var res = new List<string>();
-            foreach (var kv in S.provinces) if (kv.Value.owner == "empire") res.Add(kv.Key);
+            foreach (var kv in S.provinces) if (kv.Value.owner == K.Player) res.Add(kv.Key);
             return res;
         }
 
         static double ProvinceTax(string pid, Mods m)
         {
-            var s = S; var p = s.provinces[pid]; var d = Game.Data.province[pid]; var ec = Cfg.economy;
+            var s = S; var p = s.provinces[pid]; var ec = Cfg.economy;
             var gov = p.governor != null ? s.npcs.Get(p.governor) : null;
             double @base = p.pop * ec.taxRateByLevel[p.TaxIdx];
             double market = 1 + p.B("market") * ec.marketBonusPerLevel;
-            double spec = 1 + ec.SpecialtyTax(d.specialty) + (d.specialty == "salt" ? m["saltBonus"] : 0);
+            var sp = SpecialtyOf(pid);
+            double spec = 1 + (sp != null ? sp.taxBonus : 0) + (m["saltBonus"] != 0 && sp != null && sp.policyBonus != null ? m["saltBonus"] : 0);
+            if (sp != null && sp.policyBonus != null) foreach (var kv in sp.policyBonus) if (HasPolicy(kv.Key)) spec += kv.Value;
             double govEff = gov != null ? 0.85 + gov.Attr("wen") / 400 : 0.75;
             double supp = 0.6 + p.support / 250;
             double dis = (p.disaster == "flood" || p.disaster == "drought") ? 0.6 : 1;
@@ -105,10 +119,10 @@ namespace FengLin.Systems
 
         static double ProvinceGrain(string pid, Mods m)
         {
-            var s = S; var p = s.provinces[pid]; var d = Game.Data.province[pid]; var ec = Cfg.economy;
+            var s = S; var p = s.provinces[pid]; var ec = Cfg.economy;
             int season = GameUtil.SeasonIdx(s.turn);
             double g = p.pop * (ec.grainBase + p.B("farm") * ec.grainPerFarm) * ec.grainSeasonFactor[season];
-            if (d.specialty == "grain") g *= 1.4;
+            var sp = SpecialtyOf(pid); if (sp != null && sp.grainMul != 0) g *= sp.grainMul;
             if (m["borderGrain"] != 0 && MapSystem.IsBorder(pid)) g *= 1 + m["borderGrain"];
             if (p.disaster == "flood") g *= 0.5;
             if (p.disaster == "drought") g *= 0.4;
@@ -116,6 +130,28 @@ namespace FengLin.Systems
             return g * Math.Max(0.2, 1 + m["grainMul"] + m["allEff"]);
         }
 
+        /// <summary>木材：人口 × 地形系数 + 伐木场</summary>
+        static double ProvinceWood(string pid, Mods m)
+        {
+            var p = S.provinces[pid]; var ec = Cfg.economy; var tr = TerrainOf(pid);
+            double trWood = tr != null ? tr.wood : 0.5;
+            double w = p.pop * ec.woodPerPop * trWood + p.B("lumber") * ec.lumberPerLevel;
+            if (p.disaster != null) w *= 0.7;
+            return w * Math.Max(0.2, 1 + m["woodMul"] + m["allEff"] * 0.5);
+        }
+        /// <summary>矿产：人口 × 地形系数 + 矿场 + 特产</summary>
+        static double ProvinceOre(string pid, Mods m)
+        {
+            var p = S.provinces[pid]; var ec = Cfg.economy; var tr = TerrainOf(pid);
+            double trOre = tr != null ? tr.ore : 0.5;
+            var sp = SpecialtyOf(pid);
+            double o = p.pop * ec.orePerPop * trOre + p.B("mine") * ec.minePerLevel + (sp != null ? sp.oreBonus : 0);
+            if (p.disaster != null) o *= 0.7;
+            return o * Math.Max(0.2, 1 + m["oreMul"] + m["allEff"] * 0.5);
+        }
+
+        public static double ProvinceWood(string pid) { return ProvinceWood(pid, ModsNow()); }
+        public static double ProvinceOre(string pid) { return ProvinceOre(pid, ModsNow()); }
         public static double ProvinceTax(string pid) { return ProvinceTax(pid, ModsNow()); }
         public static double ProvinceGrain(string pid) { return ProvinceGrain(pid, ModsNow()); }
 
@@ -133,22 +169,20 @@ namespace FengLin.Systems
         public static Budget BudgetNow()
         {
             var s = S; var ec = Cfg.economy; var m = ModsNow(); var b = new Budget();
-            double tax = 0, grain = 0;
-            foreach (var pid in OwnedIds()) { tax += ProvinceTax(pid, m); grain += ProvinceGrain(pid, m); }
+            double tax = 0, grain = 0, wood = 0, ore = 0;
+            foreach (var pid in OwnedIds()) { tax += ProvinceTax(pid, m); grain += ProvinceGrain(pid, m); wood += ProvinceWood(pid, m); ore += ProvinceOre(pid, m); }
             b.income["tax"] = tax;
             double trade = 0, tribute = 0, tributeOut = 0;
             foreach (var kv in s.nations)
             {
-                var nid = kv.Key; var ns = kv.Value;
+                var ns = kv.Value; var nd = Game.Data.nation[kv.Key];
                 if (ns.trade && ns.treaty != "war")
-                {
-                    bool nomad = (nid == "shuomo" || nid == "baiqiang") && HasSpecialty("tea");
-                    trade += ec.tradeIncomePerPartner * (1 + m["tradeMul"]) * (nomad ? 2 : 1);
-                }
+                    trade += ec.tradeIncomePerPartner * (1 + m["tradeMul"]) * (nd.nomad ? m["nomadTrade"] : 1);
                 if (ns.treaty == "tributary") tribute += 3;
                 if (ns.treaty == "payTribute") tributeOut += 5;
             }
             b.income["trade"] = trade; b.income["tribute"] = tribute;
+            // 网页版另有 income.property（皇家产业，OutingSystem），Unity 端未移植
             double army = Derived().army;
             b.expense["army"] = army / 1000 * ec.troopSilverPer1000 * Math.Max(0.3, 1 + m["armyUpkeepMul"] + m["armyUpkeep"]);
             b.expense["officials"] = ec.officialSalary;
@@ -161,10 +195,13 @@ namespace FengLin.Systems
             b.expense["tributeOut"] = tributeOut;
             b.grainIn = grain;
             b.grainOut = army / 1000 * ec.troopGrainPer1000;
+            b.woodIn = wood; b.woodOut = ec.woodUpkeep;
+            b.oreIn = ore; b.oreOut = army / 10000 * ec.troopOrePer10k;
             double inc = 0, exp = 0;
             foreach (var kv in b.income) inc += kv.Value;
             foreach (var kv in b.expense) exp += kv.Value;
             b.totalIncome = inc; b.totalExpense = exp; b.net = inc - exp; b.grainNet = b.grainIn - b.grainOut;
+            b.woodNet = b.woodIn - b.woodOut; b.oreNet = b.oreIn - b.oreOut;
             return b;
         }
 
@@ -223,30 +260,43 @@ namespace FengLin.Systems
             return true;
         }
 
-        /// <summary>户部操作：平籴买粮</summary>
-        public static double BuyGrain(double silver)
+        /// <summary>资源显示信息（config.resources），找不到时用 id 作名称</summary>
+        public static ResourceDef Resource(string key)
         {
-            var n = S.nation; silver = Math.Min(silver, n.treasury);
-            if (silver <= 0) return 0;
-            n.treasury -= silver; double g = silver * Cfg.economy.grainBuyRate; n.grain += g;
-            GameUtil.Log("户部平籴，花银 " + Js.NumToStr(silver) + " 万两，购粮 " + Js.NumToStr(Js.R1(g)) + " 万石。", "economy");
+            if (Cfg.resources != null) foreach (var r in Cfg.resources) if (r.id == key) return r;
+            return new ResourceDef { id = key, name = key, unit = "" };
+        }
+
+        /// <summary>户部操作：采买粮食/木材/矿产（key = grain|wood|ore）。返回购得数量。</summary>
+        public static double BuyResource(string key, double silver)
+        {
+            var n = S.nation; var ec = Cfg.economy; silver = Math.Min(silver, n.treasury);
+            double rate = key == "grain" ? ec.grainBuyRate : key == "wood" ? ec.woodBuyRate : key == "ore" ? ec.oreBuyRate : 0;
+            if (silver <= 0 || rate == 0 || double.IsNaN(rate)) return 0;
+            n.treasury -= silver; double g = Js.R1(silver * rate); n.Set(key, Js.R1(Js.ToNumber(n.Get(key)) + g));
+            var rd = Resource(key);
+            GameUtil.Log("户部采买，花银 " + Js.NumToStr(silver) + " 万两，购" + rd.name + " " + Js.NumToStr(g) + " " + rd.unit + "。", "economy");
             GameBus.Emit("changed"); return g;
         }
+        /// <summary>户部操作：平籴买粮（BuyResource("grain") 的简写）</summary>
+        public static double BuyGrain(double silver) { return BuyResource("grain", silver); }
         public static double RepayDebt(double amount)
         {
             var n = S.nation; amount = Math.Min(amount, Math.Min(n.treasury, n.debt));
             if (amount <= 0) return 0;
             n.treasury -= amount; n.debt = Js.R1(n.debt - amount);
-            GameUtil.Log("偿还叶氏欠款 " + Js.NumToStr(amount) + " 万两，尚欠 " + Js.NumToStr(n.debt) + " 万两。", "economy");
+            GameUtil.Log("偿还" + Cfg.start.debtCreditor + "欠款 " + Js.NumToStr(amount) + " 万两，尚欠 " + Js.NumToStr(n.debt) + " 万两。", "economy");
             GameBus.Emit("changed"); return amount;
         }
 
-        /// <summary>回合结算：收支、粮食、赤字与饥荒、国策每季效果</summary>
+        /// <summary>回合结算：收支、粮木矿、赤字与饥荒、国策每季效果、仓储损耗</summary>
         public static void ApplyTurn(TurnReport report)
         {
             var s = S; var n = s.nation; var b = BudgetNow(); var m = ModsNow();
             n.treasury = Js.R1(n.treasury + b.net);
             n.grain = Js.R1(n.grain + b.grainNet);
+            n.wood = Js.R1(Math.Max(0, n.wood + b.woodNet));
+            n.ore = Js.R1(Math.Max(0, n.ore + b.oreNet));
             report.budget = b;
             // 国策每季效果
             if (m["prestige"] != 0) n.prestige = Js.Clamp(n.prestige + m["prestige"], 0, 100);
@@ -258,7 +308,7 @@ namespace FengLin.Systems
                 n.debt = Js.R1(n.debt + borrow); n.treasury = 0;
                 n.prestige = Js.Clamp(n.prestige - 2, 0, 100);
                 foreach (var x in NpcSystem.List(x => x.office != null)) x.loyalty = Js.Clamp(x.loyalty - 3, 0, 100);
-                report.lines.Add(new ReportLine("国库亏空，被迫向叶氏商号借银，欠款增加 " + Js.NumToStr(borrow) + " 万两，百官俸禄拖欠。", true));
+                report.lines.Add(new ReportLine("国库亏空，被迫向" + Cfg.start.debtCreditor + "借银，欠款增加 " + Js.NumToStr(borrow) + " 万两，百官俸禄拖欠。", true));
             }
             // 饥荒
             if (n.grain < 0)
@@ -274,8 +324,17 @@ namespace FengLin.Systems
                 report.lines.Add(new ReportLine("官仓见底，军中断粮！各州民心大跌，士卒逃亡。", true));
             }
             else s.famine = false;
-            // 陈粮霉变：存粮超过一百五十万石的部分每季损耗 4%
-            if (n.grain > 150) { double rot = Js.R1((n.grain - 150) * 0.04); n.grain = Js.R1(n.grain - rot); }
+            // 仓储损耗：粮/木/矿超过上限的部分每季按 rotRate 损耗（缺省 4%）
+            var rotCap = Cfg.economy.resourceRot;
+            if (rotCap != null)
+            {
+                double rate = Js.Or(Cfg.economy.rotRate, 0.04);
+                foreach (var kv in rotCap)
+                {
+                    double cur = Js.ToNumber(n.Get(kv.Key));
+                    if (cur > kv.Value) n.Set(kv.Key, Js.R1(cur - (cur - kv.Value) * rate));
+                }
+            }
             // 威望缓慢回归
             n.prestige = Js.Clamp(Js.R1(n.prestige + (40 - n.prestige) * 0.02), 0, 100);
         }

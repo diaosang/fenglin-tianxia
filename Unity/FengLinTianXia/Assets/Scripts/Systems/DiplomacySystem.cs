@@ -26,7 +26,7 @@ namespace FengLin.Systems
             state.nations = new OrderedMap<NationState>();
             foreach (var n in Game.Data.nations)
             {
-                if (n.isPlayer || n.isRebel) continue;
+                if (n.isPlayer || n.isRebel || n.isWild) continue;
                 state.nations[n.id] = new NationState { attitude = n.attitude, treaty = string.IsNullOrEmpty(n.treaty) ? "peace" : n.treaty, truceUntil = 0, trade = false, acted = 0 };
             }
         }
@@ -37,7 +37,7 @@ namespace FengLin.Systems
             foreach (var kv in s.provinces)
             {
                 if (kv.Value.owner != nid) continue;
-                foreach (var a in Game.Data.province[kv.Key].adj) if (s.provinces[a].owner == "empire") return true;
+                foreach (var a in Game.Data.province[kv.Key].adj) if (s.provinces[a].owner == K.Player) return true;
             }
             return false;
         }
@@ -72,7 +72,8 @@ namespace FengLin.Systems
         public static double EnvoyGain()
         {
             var m = NationSystem.ModsNow();
-            return Js.Round(Cfg.diplomacy.envoyAttitude * (1 + m["diplomacy"] + (NationSystem.HasSpecialty("silk") ? 0.2 : 0)));
+            // 丝绸等特产的遣使加成已并入 mods.diplomacy（数据驱动）
+            return Js.Round(Cfg.diplomacy.envoyAttitude * (1 + m["diplomacy"]));
         }
         public static List<DiplomacyAction> Actions(string nid)
         {
@@ -100,7 +101,7 @@ namespace FengLin.Systems
             var a = Actions(nid).Find(x => x.id == act);
             if (a == null || a.err != null) return new ActionResult { error = a != null ? a.err : "不可用" };
             if (act != "war" && act != "stopPay") n.acted = s.turn;
-            if (act == "envoy") { s.nation.treasury -= dc.envoyCost; ChangeAttitude(nid, EnvoyGain()); @out = "使臣带回了" + d.ruler + "的回礼，" + d.name + "对大昭的态度好了些。"; }
+            if (act == "envoy") { s.nation.treasury -= dc.envoyCost; ChangeAttitude(nid, EnvoyGain()); @out = "使臣带回了" + d.ruler + "的回礼，" + d.name + "对" + Cfg.game.dynastyName + "的态度好了些。"; }
             else if (act == "trade") { n.trade = !n.trade; ChangeAttitude(nid, n.trade ? 5 : -5); @out = n.trade ? "与" + d.name + "互市已开。" : "与" + d.name + "的互市已关闭。"; }
             else if (act == "peace")
             {
@@ -111,12 +112,12 @@ namespace FengLin.Systems
                 if (GameRandom.Chance(Js.Clamp(ch, 0.05, 0.9))) { SetTreaty(nid, "truce"); @out = d.name + "答应停战。"; }
                 else { ChangeAttitude(nid, -3); @out = d.name + "拒绝了议和。"; }
             }
-            else if (act == "war") { DeclareWar(nid, false); @out = "大昭对" + d.name + "宣战！"; }
+            else if (act == "war") { DeclareWar(nid, false); @out = Cfg.game.dynastyName + "对" + d.name + "宣战！"; }
             else if (act == "tribute")
             {
                 bool strong = NationSystem.Derived().army > Strength(nid) * 1.5;
-                if (strong && GameRandom.Chance(0.4 + n.attitude / 200)) { SetTreaty(nid, "tributary"); s.nation.prestige = Js.Clamp(s.nation.prestige + 5, 0, 100); @out = d.name + "慑于大昭兵威，称臣纳贡。"; }
-                else { ChangeAttitude(nid, -20); @out = d.name + "怒斥来使，说大昭欺人太甚。"; }
+                if (strong && GameRandom.Chance(0.4 + n.attitude / 200)) { SetTreaty(nid, "tributary"); s.nation.prestige = Js.Clamp(s.nation.prestige + 5, 0, 100); @out = d.name + "慑于" + Cfg.game.dynastyName + "兵威，称臣纳贡。"; }
+                else { ChangeAttitude(nid, -20); @out = d.name + "怒斥来使，说" + Cfg.game.dynastyName + "欺人太甚。"; }
             }
             else if (act == "stopPay") { SetTreaty(nid, "peace"); ChangeAttitude(nid, -30); @out = "不再向" + d.name + "纳币。"; }
             GameBus.Emit("changed");
@@ -127,7 +128,7 @@ namespace FengLin.Systems
             var s = S; var n = s.nations[nid];
             if (n.treaty == "alliance" || n.treaty == "truce") s.nation.prestige = Js.Clamp(s.nation.prestige - 8, 0, 100);
             SetTreaty(nid, "war"); ChangeAttitude(nid, -30);
-            FactionSystem.ChangeFavor("jiangmen", 5);
+            FactionSystem.ChangeFavor(Game.Data.content.martialFaction, 5);
         }
 
         /// <summary>回合结算：好感漂移、停战到期、AI 宣战与求和</summary>
@@ -148,11 +149,11 @@ namespace FengLin.Systems
                     var tgt = new List<string>();
                     foreach (var kv in s.provinces)
                     {
-                        if (kv.Value.owner != "empire") continue;
+                        if (kv.Value.owner != K.Player) continue;
                         foreach (var a in Game.Data.province[kv.Key].adj) if (s.provinces[a].owner == nid) { tgt.Add(kv.Key); break; }
                     }
-                    EventSystem.Enqueue("war_declared", 0, GameUtil.Binds("nation", BindRef.Nation(nid), "target", BindRef.Province(tgt.Count > 0 ? tgt[0] : "jingji")));
-                    report.lines.Add(new ReportLine(d.name + "向大昭宣战！", true));
+                    EventSystem.Enqueue("war_declared", 0, GameUtil.Binds("nation", BindRef.Nation(nid), "target", BindRef.Province(tgt.Count > 0 ? tgt[0] : K.Capital)));
+                    report.lines.Add(new ReportLine(d.name + "向" + Cfg.game.dynastyName + "宣战！", true));
                 }
                 // AI 求和
                 else if (n.treaty == "war")

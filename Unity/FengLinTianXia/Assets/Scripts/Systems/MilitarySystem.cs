@@ -25,6 +25,9 @@ namespace FengLin.Systems
     /// <summary>通用操作结果</summary>
     public class ActionResult { public bool ok; public string text, error; }
 
+    /// <summary>镇压花费（privilege = 稳定度特权生效：免威望条件、军费军粮打折）</summary>
+    public class SuppressCostInfo { public double silver, grain; public bool privilege; }
+
     /// <summary>
     /// MilitarySystem（MilitarySystem.js）：战斗结算、出征、镇压与招安、叛军与敌国 AI。
     /// </summary>
@@ -32,6 +35,7 @@ namespace FengLin.Systems
     {
         static ConfigData Cfg { get { return Game.Data.config; } }
         static GameState S { get { return Game.State; } }
+        static ContentCfg KC { get { return Game.Data.content; } }
 
         static double TerrainDef(string pid)
         {
@@ -62,9 +66,9 @@ namespace FengLin.Systems
         public static double DefensePower(string pid)
         {
             var s = S; var p = s.provinces[pid]; var mc = Cfg.military;
-            double troops = p.owner == "rebels" ? p.rebels : p.garrison;
-            var leader = p.owner == "rebels" && p.rebelLeader != null ? s.npcs.Get(p.rebelLeader) : null;
-            double lb = leader != null && leader.status == "active" ? 1 + leader.Attr("wu") / 200 : (p.owner == "rebels" ? 0.9 : 1.1);
+            double troops = p.owner == K.Rebel ? p.rebels : p.garrison;
+            var leader = p.owner == K.Rebel && p.rebelLeader != null ? s.npcs.Get(p.rebelLeader) : null;
+            double lb = leader != null && leader.status == "active" ? 1 + leader.Attr("wu") / 200 : (p.owner == K.Rebel ? 0.9 : 1.1);
             return troops * (1 + p.B("wall") * mc.wallDefense) * TerrainDef(pid) * lb;
         }
         /// <summary>胜负与伤亡</summary>
@@ -84,8 +88,9 @@ namespace FengLin.Systems
         {
             var s = S; var a = from != null ? s.provinces.Get(from) : null; var b = to != null ? s.provinces.Get(to) : null;
             if (a == null || b == null) return "无效州郡";
-            if (a.owner != "empire") return "出发地须为本国州郡";
-            if (b.owner == "empire") return "目标已是本国疆土";
+            if (a.owner != K.Player) return "出发地须为本国州郡";
+            if (b.owner == K.Player) return "目标已是本国疆土";
+            if (b.owner == K.Wild) return "未开发区域无需用兵，可遣工部开发";
             if (!MapSystem.IsAdjacent(from, to)) return "两地不相邻";
             if (troops < 1000) return "至少派兵一千";
             if (troops > a.garrison) return "兵力不足";
@@ -98,14 +103,14 @@ namespace FengLin.Systems
             var err = CanAttack(from, to, troops, gid); if (err != null) return new AttackReport { error = err };
             var s = S; var a = s.provinces[from]; var b = s.provinces[to]; var owner = b.owner;
             var general = !string.IsNullOrEmpty(gid) ? s.npcs.Get(gid) : null;
-            if (owner != "rebels")
+            if (owner != K.Rebel)
             {
                 var ns = s.nations[owner];
                 if (ns.treaty != "war") DiplomacySystem.DeclareWar(owner, true);
             }
             if (!string.IsNullOrEmpty(gid)) s.usedGenerals[gid] = s.turn;
             double atk = AttackPower(troops, general), def = DefensePower(to);
-            double defTroops = owner == "rebels" ? b.rebels : b.garrison;
+            double defTroops = owner == K.Rebel ? b.rebels : b.garrison;
             var r = Resolve(atk, def);
             double atkLoss = Js.Round(troops * r.atkLossFrac), defLoss = Js.Round(defTroops * r.defLossFrac);
             a.garrison -= troops;
@@ -117,22 +122,21 @@ namespace FengLin.Systems
             if (r.win)
             {
                 var leaderId = b.rebelLeader;
-                var pd = Game.Data.province[to];
-                bool wasOurs = pd.owner == "empire" || to == "yunzhou" || pd.owner == "rebels";
-                MapSystem.SetOwner(to, "empire");
+                bool wasOurs = Game.Data.province[to].homeland || owner == K.Rebel;
+                MapSystem.SetOwner(to, K.Player);
                 b.garrison = troops - atkLoss;
-                b.support = owner == "rebels" ? Cfg.rebellion.suppress.recoveredSupport : (wasOurs ? 45 : 25);
+                b.support = owner == K.Rebel ? Cfg.rebellion.suppress.recoveredSupport : (wasOurs ? 45 : 25);
                 b.pop = Js.R1(b.pop * 0.96);
                 S.nation.prestige = Js.Clamp(S.nation.prestige + (wasOurs ? 6 : 4), 0, 100);
                 if (general != null) { general.loyalty = Js.Clamp(general.loyalty + 3, 0, 100); NpcSystem.Remember(general, "victory", null, MapSystem.Name(to)); }
                 GameUtil.Log((general != null ? general.name + "率" : "") + "大军攻克" + MapSystem.Name(to) + "！", "military");
-                if (owner == "rebels" && leaderId != null) LeaderFallen(leaderId);
+                if (owner == K.Rebel && leaderId != null) LeaderFallen(leaderId);
                 if (s.Flag("army_drilled")) s.flags.Remove("army_drilled");
             }
             else
             {
                 a.garrison += troops - atkLoss;
-                if (owner == "rebels") b.rebels = Math.Max(0, b.rebels - defLoss); else b.garrison = Math.Max(0, b.garrison - defLoss);
+                if (owner == K.Rebel) b.rebels = Math.Max(0, b.rebels - defLoss); else b.garrison = Math.Max(0, b.garrison - defLoss);
                 S.nation.prestige = Js.Clamp(S.nation.prestige - 3, 0, 100);
                 if (general != null) NpcSystem.Remember(general, "defeat", null, MapSystem.Name(to));
                 GameUtil.Log("进攻" + MapSystem.Name(to) + "失利，折兵" + GameUtil.Troops(atkLoss) + "。", "military");
@@ -146,30 +150,34 @@ namespace FengLin.Systems
             var s = S; var l = s.npcs.Get(leaderId); if (l == null || l.status != "active") return;
             // 若首领还有其他据点，则退往别处
             var other = new List<string>();
-            foreach (var kv in s.provinces) if (kv.Value.owner == "rebels" && kv.Value.rebelLeader == null) other.Add(kv.Key);
+            foreach (var kv in s.provinces) if (kv.Value.owner == K.Rebel && kv.Value.rebelLeader == null) other.Add(kv.Key);
             if (other.Count > 0 && GameRandom.Chance(0.5))
             {
                 s.provinces[other[0]].rebelLeader = leaderId; GameUtil.Log(l.name + "突围而走，退守" + MapSystem.Name(other[0]) + "。", "rebel"); return;
             }
-            if (leaderId == "jiang_chengrui" || l.secret == "conspiracy") EventSystem.Enqueue("secret_conspiracy", 0, GameUtil.Binds("actor", BindRef.Npc(leaderId)));
+            if (l.secret == "conspiracy") EventSystem.Enqueue("secret_conspiracy", 0, GameUtil.Binds("actor", BindRef.Npc(leaderId)));
             else EventSystem.Enqueue("rebel_captured", 0, GameUtil.Binds("actor", BindRef.Npc(leaderId)));
         }
 
-        /* ---------- 镇压：满足“执政条件”后消耗钱粮出兵 ---------- */
-        public static double[] SuppressCost(string pid)
+        /* ---------- 镇压：满足“执政条件”后消耗钱粮出兵 ----------
+         * 稳定度特权（总纲：稳定度90以上与执政/镇压权限相关，具体待统一）：
+         * 暂定稳定度 ≥ stabilityPrivilege 时免去威望条件、军费军粮 × privilegeCostMul */
+        public static bool HasPrivilege() { return S.nation.stability >= Cfg.rebellion.suppress.stabilityPrivilege; }
+        public static SuppressCostInfo SuppressCost(string pid)
         {
-            double rb = S.provinces[pid].rebels; var sc = Cfg.rebellion.suppress;
-            return new[] { Js.Round(rb / 1000 * sc.silverPer1000), Js.Round(rb / 1000 * sc.grainPer1000) };
+            double rb = S.provinces[pid].rebels; var sc = Cfg.rebellion.suppress; bool priv = HasPrivilege(); double mul = priv ? sc.privilegeCostMul : 1;
+            return new SuppressCostInfo { silver = Js.Round(rb / 1000 * sc.silverPer1000 * mul), grain = Js.Round(rb / 1000 * sc.grainPer1000 * mul), privilege = priv };
         }
         public static List<CheckItem> SuppressCheck(string pid, string from, double troops, string gid)
         {
             var s = S; var sc = Cfg.rebellion.suppress; var cost = SuppressCost(pid); var list = new List<CheckItem>();
             bool hasGen = !string.IsNullOrEmpty(gid);
-            list.Add(new CheckItem("威望 ≥ " + Js.NumToStr(sc.minPrestige), s.nation.prestige >= sc.minPrestige, Js.NumToStr(Js.Round(s.nation.prestige))));
+            if (cost.privilege) list.Add(new CheckItem("稳定度 ≥ " + Js.NumToStr(sc.stabilityPrivilege) + "：免威望条件，军费减半", true, Js.NumToStr(Js.Round(s.nation.stability))));
+            else list.Add(new CheckItem("威望 ≥ " + Js.NumToStr(sc.minPrestige) + "（或稳定度 ≥ " + Js.NumToStr(sc.stabilityPrivilege) + "）", s.nation.prestige >= sc.minPrestige, Js.NumToStr(Js.Round(s.nation.prestige))));
             list.Add(new CheckItem("有将领统兵", hasGen && !GeneralUsed(gid), hasGen ? s.npcs[gid].name : "未选"));
             list.Add(new CheckItem("出兵 ≥ " + GameUtil.Troops(sc.minTroops), troops >= sc.minTroops && from != null && troops <= s.provinces[from].garrison, GameUtil.Troops(troops)));
-            list.Add(new CheckItem("军费 " + Js.NumToStr(cost[0]) + " 万两", s.nation.treasury >= cost[0], Js.NumToStr(Js.Round(s.nation.treasury))));
-            list.Add(new CheckItem("军粮 " + Js.NumToStr(cost[1]) + " 万石", s.nation.grain >= cost[1], Js.NumToStr(Js.Round(s.nation.grain))));
+            list.Add(new CheckItem("军费 " + Js.NumToStr(cost.silver) + " 万两", s.nation.treasury >= cost.silver, Js.NumToStr(Js.Round(s.nation.treasury))));
+            list.Add(new CheckItem("军粮 " + Js.NumToStr(cost.grain) + " 万石", s.nation.grain >= cost.grain, Js.NumToStr(Js.Round(s.nation.grain))));
             return list;
         }
         public static AttackReport Suppress(string pid, string from, double troops, string gid)
@@ -177,7 +185,7 @@ namespace FengLin.Systems
             var chk = SuppressCheck(pid, from, troops, gid);
             foreach (var c in chk) if (!c.ok) return new AttackReport { error = "执政条件不足" };
             var cost = SuppressCost(pid);
-            S.nation.treasury -= cost[0]; S.nation.grain -= cost[1];
+            S.nation.treasury -= cost.silver; S.nation.grain -= cost.grain;
             return Attack(from, pid, troops, gid, true);
         }
 
@@ -186,8 +194,7 @@ namespace FengLin.Systems
         public static double AmnestyChance(string pid)
         {
             var s = S; var ac = Cfg.rebellion.amnesty; var r = DynastySystem.Ruler();
-            double c = ac.baseChance + (s.nation.prestige - 50) / 100 + (NationSystem.HasPolicy("equal_field") ? 0.25 : 0) + (r.Attr("de") - 50) / 200;
-            if (s.Flag("ye_hostile")) c -= 0.1;
+            double c = ac.baseChance + (s.nation.prestige - 50) / 100 + (NationSystem.HasPolicy(KC.landReformPolicy) ? 0.25 : 0) + (r.Attr("de") - 50) / 200;
             return Js.Clamp(c, 0.05, 0.95);
         }
         public static List<CheckItem> AmnestyCheck(string pid)
@@ -208,43 +215,44 @@ namespace FengLin.Systems
             if (GameRandom.Chance(AmnestyChance(pid)))
             {
                 var leader = p.rebelLeader; double rb = p.rebels;
-                MapSystem.SetOwner(pid, "empire"); p.garrison = Js.Round(rb * 0.3); p.support = 45;
-                GameUtil.Log(MapSystem.Name(pid) + "义军受抚归顺，" + GameUtil.Troops(rb * 0.3) + "人编入官军。", "rebel");
+                MapSystem.SetOwner(pid, K.Player); p.garrison = Js.Round(rb * 0.3); p.support = 45;
+                GameUtil.Log(MapSystem.Name(pid) + "乱民受抚归顺，" + GameUtil.Troops(rb * 0.3) + "人编入官军。", "rebel");
                 if (leader != null && s.npcs.ContainsKey(leader) && s.npcs[leader].status == "active")
                 {
                     var others = new List<string>();
-                    foreach (var kv in s.provinces) if (kv.Value.owner == "rebels") others.Add(kv.Key);
-                    if (others.Count == 0) NpcSystem.JoinCourt(s.npcs[leader], "general", true, "qingliu");
+                    foreach (var kv in s.provinces) if (kv.Value.owner == K.Rebel) others.Add(kv.Key);
+                    if (others.Count == 0) NpcSystem.JoinCourt(s.npcs[leader], "general", true, KC.martialFaction);
                     else s.provinces[others[0]].rebelLeader = leader;
                 }
                 GameBus.Emit("changed");
-                return new ActionResult { ok = true, text = "义军受抚，" + MapSystem.Name(pid) + "重归大昭。" };
+                return new ActionResult { ok = true, text = "乱民受抚，" + MapSystem.Name(pid) + "重归" + Cfg.game.dynastyName + "。" };
             }
             p.rebels = Js.Round(p.rebels * 1.1);
             GameBus.Emit("changed");
-            return new ActionResult { ok = false, text = "义军收了银子，却把招安的使者赶了回来。" };
+            return new ActionResult { ok = false, text = "乱民收了银子，却把招安的使者赶了回来。" };
         }
         public static void RebelsReturn(double support)
         {
             var s = S;
             foreach (var pid in s.provinces.KeyList())
             {
-                var p = s.provinces[pid]; if (p.owner != "rebels") continue;
-                double rb = p.rebels; MapSystem.SetOwner(pid, "empire"); p.garrison = Js.Round(rb * 0.25); p.support = support;
+                var p = s.provinces[pid]; if (p.owner != K.Rebel) continue;
+                double rb = p.rebels; MapSystem.SetOwner(pid, K.Player); p.garrison = Js.Round(rb * 0.25); p.support = support;
             }
         }
         public static void PrinceRevolt(NpcState npc)
         {
             var s = S;
-            string pid = npc.governorOf != null && s.provinces.ContainsKey(npc.governorOf) && s.provinces[npc.governorOf].owner == "empire" ? npc.governorOf : "hedong";
-            var p = s.provinces[pid];
-            if (p.owner != "empire") return;
+            string pid = npc.governorOf != null && s.provinces.ContainsKey(npc.governorOf) && s.provinces[npc.governorOf].owner == K.Player ? npc.governorOf : null;
+            if (pid == null) foreach (var k in NationSystem.OwnedIds()) if (k != K.Capital) { pid = k; break; }   // 无封地则取京师以外的第一个本国州郡
+            var p = pid != null ? s.provinces[pid] : null;
+            if (p == null || p.owner != K.Player) return;
             double troops = 30000 + p.garrison;
             NpcSystem.RemoveOffice(npc, true);
             npc.role = "rebel";
-            MapSystem.SetOwner(pid, "rebels"); p.garrison = 0; p.rebels = troops; p.rebelLeader = npc.id;
+            MapSystem.SetOwner(pid, K.Rebel); p.garrison = 0; p.rebels = troops; p.rebelLeader = npc.id;
             s.flags["prince_revolt"] = s.turn;
-            FactionSystem.ChangeFavor("zongshi", -30);
+            s.nation.stability = Js.Clamp(s.nation.stability - 8, 0, 100);
             GameUtil.Log(npc.name + "在" + MapSystem.Name(pid) + "起兵叛乱！", "rebel");
         }
 
@@ -252,27 +260,26 @@ namespace FengLin.Systems
         public static void RebelsTurn(TurnReport report)
         {
             var s = S; var rc = Cfg.rebellion;
-            var ye = s.npcs.Get("ye_huaijin");
-            bool funded = ye != null && ye.status == "active" && !ye.secretRevealed;
+            bool funded = s.Flag("rebels_funded");
             foreach (var pid in s.provinces.KeyList())
             {
-                var p = s.provinces[pid]; if (p.owner != "rebels") continue;
-                // 叛军增长：受资助更快；朝廷推行均田则人心思定，义军逐渐瓦解
-                double gr = rc.growth + (funded ? 0.03 : 0) - (NationSystem.HasPolicy("equal_field") ? 0.06 : 0);
+                var p = s.provinces[pid]; if (p.owner != K.Rebel) continue;
+                // 叛军增长：受资助更快；朝廷推行清丈田亩则人心思定，乱民逐渐瓦解
+                double gr = rc.growth + (funded ? 0.03 : 0) - (NationSystem.HasPolicy(KC.landReformPolicy) ? 0.06 : 0);
                 p.rebels = Math.Max(0, Js.Round(p.rebels * (1 + gr)));
                 p.rebels = Math.Min(p.rebels, Js.Round(p.pop * 300));
                 if (p.rebels < 2000)
                 {
-                    MapSystem.SetOwner(pid, "empire"); p.garrison = 0; p.support = 35;
+                    MapSystem.SetOwner(pid, K.Player); p.garrison = 0; p.support = 35;
                     report.lines.Add(new ReportLine(MapSystem.Name(pid) + "的叛军人心离散，自行溃散，州县重归朝廷。", false, pid));
                     continue;
                 }
                 foreach (var a in Game.Data.province[pid].adj)
                 {
-                    var q = s.provinces[a]; if (q.owner != "empire") continue;
+                    var q = s.provinces[a]; if (q.owner != K.Player) continue;
                     if (q.support < rc.spreadSupport && GameRandom.Chance(rc.spreadChance))
                     {
-                        report.lines.Add(new ReportLine(MapSystem.Name(pid) + "的义军煽动" + MapSystem.Name(a) + "百姓响应。", true, a));
+                        report.lines.Add(new ReportLine(MapSystem.Name(pid) + "的乱民煽动" + MapSystem.Name(a) + "百姓响应。", true, a));
                         MapSystem.Uprising(a, report);
                     }
                     else if (s.turn >= 4 && q.support < 50 && p.rebels >= 15000 && p.rebels > q.garrison * 2.5 && GameRandom.Chance(0.12))
@@ -282,7 +289,7 @@ namespace FengLin.Systems
                         if (r.win)
                         {
                             double moving = Js.Round(p.rebels * 0.6 * (1 - r.atkLossFrac));
-                            p.rebels -= Js.Round(p.rebels * 0.6); MapSystem.SetOwner(a, "rebels"); q.rebels = moving; q.garrison = 0; q.rebelLeader = null;
+                            p.rebels -= Js.Round(p.rebels * 0.6); MapSystem.SetOwner(a, K.Rebel); q.rebels = moving; q.garrison = 0; q.rebelLeader = null;
                             report.lines.Add(new ReportLine("叛军攻陷" + MapSystem.Name(a) + "！", true, a));
                             GameUtil.Log("叛军攻陷" + MapSystem.Name(a) + "。", "rebel");
                         }
@@ -305,11 +312,11 @@ namespace FengLin.Systems
             foreach (var pid in s.provinces.KeyList())
             {
                 var p = s.provinces[pid]; var owner = p.owner;
-                if (owner == "empire" || owner == "rebels") continue;
+                if (owner == K.Player || owner == K.Rebel || owner == K.Wild) continue;
                 var ns = s.nations.Get(owner); var nd = Game.Data.nation[owner];
                 if (ns == null || ns.treaty != "war") continue;
                 var targets = new List<string>();
-                foreach (var a in Game.Data.province[pid].adj) if (s.provinces[a].owner == "empire") targets.Add(a);
+                foreach (var a in Game.Data.province[pid].adj) if (s.provinces[a].owner == K.Player) targets.Add(a);
                 if (targets.Count == 0) continue;
                 Js.StableSort(targets, (x, y) => s.provinces[x].garrison - s.provinces[y].garrison);
                 var tgt = targets[0]; var q = s.provinces[tgt];

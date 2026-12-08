@@ -19,7 +19,7 @@ namespace FengLin.Rules
     }
 
     /// <summary>
-    /// 路径查询（Rules.js 的 Query）：把 "nation.treasury" / "actor.loyalty" / "province.yunzhou.owner" 解析为值。
+    /// 路径查询（Rules.js 的 Query）：把 "nation.treasury" / "actor.loyalty" / "province.&lt;id&gt;.owner" 解析为值。
     /// 返回 double / string / bool / null / Js.Undefined，比较语义见 ConditionEvaluator。
     /// </summary>
     public static class QueryResolver
@@ -47,6 +47,7 @@ namespace FengLin.Rules
                 case "nation": return s.nation.Get(At(rest, 0));
                 case "derived": return NationSystem.Derived().GetField(At(rest, 0));
                 case "turn": return (double)s.turn;
+                case "ap": return (double)s.ap;
                 case "season": return (double)(GameUtil.SeasonIdx(s.turn) + 1);
                 case "year": return (double)GameUtil.YearOf(s.turn);
                 case "ruler": return Field(BindRef.Npc(s.dynasty.rulerId), rest);
@@ -73,8 +74,11 @@ namespace FengLin.Rules
             var s = Game.State; int n = 0;
             switch (what)
             {
-                case "rebelProvinces": foreach (var kv in s.provinces) if (kv.Value.owner == "rebels") n++; return n;
-                case "ownedProvinces": foreach (var kv in s.provinces) if (kv.Value.owner == "empire") n++; return n;
+                case "rebelProvinces": foreach (var kv in s.provinces) if (kv.Value.owner == K.Rebel) n++; return n;
+                case "ownedProvinces": foreach (var kv in s.provinces) if (kv.Value.owner == K.Player) n++; return n;
+                case "wildProvinces": foreach (var kv in s.provinces) if (kv.Value.owner == K.Wild) n++; return n;
+                case "developed": foreach (var kv in s.provinces) if (kv.Value.developedTurn != 0) n++; return n;
+                case "queen": return DynastySystem.Queen() != null ? 1 : 0;
                 case "consorts": return NpcSystem.List(x => x.role == "consort").Count;
                 case "children": return NpcSystem.List(x => x.isRulerChild).Count;
                 case "atWar": foreach (var kv in s.nations) if (kv.Value.treaty == "war") n++; return n;
@@ -102,6 +106,10 @@ namespace FengLin.Rules
                     case "isHeir": return s.dynasty.heir == n.id;
                     case "office": return n.office;
                     case "family": return n.family != null ? D.family[n.family].surname + "氏" : "";
+                    case "label": return !string.IsNullOrEmpty(n.title) ? n.title : NpcSystem.Title(n);
+                    case "romanceTier": return (double)NpcSystem.RomanceTier(n);
+                    case "courtesy": return !string.IsNullOrEmpty(n.courtesy) ? n.courtesy : n.given;
+                    // handmade / moodName 依赖 LifeSystem（未移植），取不到时回落为 undefined
                 }
                 return n.GetField(key);
             }

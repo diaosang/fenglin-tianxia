@@ -10,8 +10,8 @@ namespace FengLin.UI
 {
     /// <summary>
     /// IMGUI 调试试玩界面：不依赖任何美术资源，让 Unity 版可以直接上手玩一个基础流程。
-    /// 开局 → 选秀 → 每季：上朝处理奏报（选项按条件可选，显示效果预览）→ 宫廷互动（选人 + 动作）→ 天下（州郡营建/赋税/募兵/赈济/镇压/招安/出征）
-    /// → 国策 / 外交 / 吏部 / 后宫子嗣 → 结束本季看季报。
+    /// 开局 → 选秀 → 每季：上朝处理议策与奏报（选项按条件可选，显示效果预览、派系立场与执行官）→ 宫廷互动（选人 + 动作）
+    /// → 天下（州郡营建/赋税/募兵/赈济/开发/镇压/招安/出征、户部采买）→ 国策 / 外交 / 吏部 / 后宫子嗣 → 结束本季看季报。
     /// 正式 UI 用 UGUI 按 UIManager + IScreen 重做，本组件可保留做调试。
     /// 所有改动状态的操作都延迟到 Update 执行，避免 IMGUI Layout/Repaint 控件数不一致。
     /// </summary>
@@ -21,7 +21,6 @@ namespace FengLin.UI
         static readonly string[] Tabs = { "朝堂", "宫廷", "天下", "国策", "外交", "吏部", "后宫", "季报", "日志", "目标" };
         static readonly string[] BgKeys = { "wen", "wu", "de", "mei" };
         static readonly string[] BgNames = { "文（博学）", "武（勇武）", "德（仁厚）", "魅（倾城）" };
-        static readonly string[] Buildings = { "farm", "market", "wall", "school" };
 
         int tab;
         Vector2 scroll, scroll2;
@@ -113,9 +112,9 @@ namespace FengLin.UI
         void DrawTitle(float W, float H)
         {
             GUILayout.BeginArea(new Rect(W / 2 - 260, 80, 520, 520), boxStyle);
-            GUILayout.Label("凤临天下（Unity 调试版）", title);
+            GUILayout.Label(Game.Data.config.game.title + "（Unity 调试版）", title);
             GUILayout.Space(10);
-            GUILayout.BeginHorizontal(); GUILayout.Label("女帝名讳：姜", GUILayout.Width(110)); newName = GUILayout.TextField(newName, 8); GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal(); GUILayout.Label("女帝名讳：" + Game.Data.config.game.royalSurname, GUILayout.Width(110)); newName = GUILayout.TextField(newName, 8); GUILayout.EndHorizontal();
             GUILayout.Label("出身：");
             bgIdx = GUILayout.SelectionGrid(bgIdx, BgNames, 2);
             GUILayout.BeginHorizontal(); GUILayout.Label("随机种子（0=随机）", GUILayout.Width(150)); seedText = GUILayout.TextField(seedText, 10); GUILayout.EndHorizontal();
@@ -153,8 +152,8 @@ namespace FengLin.UI
             GUILayout.BeginArea(new Rect(10, 6, W - 20, 54), boxStyle);
             GUILayout.BeginHorizontal();
             GUILayout.Label("<b>" + GameUtil.DateText(s.turn) + "</b>  " + (s.phase == "court" ? "【上朝】" : "【下朝】") + "  精力 " + s.ap + "/" + DynastySystem.ApMax(), wrap, GUILayout.Width(330));
-            GUILayout.Label(string.Format("国库 {0}  粮 {1}  欠款 {2}  威望 {3}  稳定 {4}  民心 {5}  兵 {6}",
-                N(s.nation.treasury), N(s.nation.grain), N(s.nation.debt), N(s.nation.prestige), N(s.nation.stability), N(d.support), GameUtil.Troops(d.army)), wrap);
+            GUILayout.Label(string.Format("国库 {0}  粮 {1}  木 {2}  矿 {3}  欠款 {4}  威望 {5}  稳定 {6}  民心 {7}  兵 {8}",
+                N(s.nation.treasury), N(s.nation.grain), N(s.nation.wood), N(s.nation.ore), N(s.nation.debt), N(s.nation.prestige), N(s.nation.stability), N(d.support), GameUtil.Troops(d.army)), wrap);
             GUILayout.FlexibleSpace();
             if (GUILayout.Button("存档", GUILayout.Width(50))) Do(() => { SaveSystem.Save(); message = "已存档：" + SaveSystem.SavePath; });
             if (GUILayout.Button("结束本季", GUILayout.Width(90), GUILayout.Height(26))) Do(EndTurn);
@@ -191,7 +190,7 @@ namespace FengLin.UI
             {
                 GUILayout.BeginVertical(boxStyle);
                 var pr = EventSystem.Presenter(item);
-                GUILayout.Label("【" + EventSystem.Title(item) + "】" + (pr != null ? "  奏报：" + NpcSystem.Title(pr) + pr.name : ""), title);
+                GUILayout.Label((item.kind == "policy" ? "〔议策〕" : "") + "【" + EventSystem.Title(item) + "】" + (pr != null ? "  奏报：" + NpcSystem.Title(pr) + pr.name : ""), title);
                 GUILayout.Label(EventSystem.Text(item), wrap);
                 if (!item.done)
                 {
@@ -202,6 +201,8 @@ namespace FengLin.UI
                         if (GUILayout.Button(new GUIContent(o.text + "  " + StripColor(Chips(o.chips))), GUILayout.MinHeight(26)))
                             Do(() => { var res = EventSystem.Choose(it, idx); message = string.IsNullOrEmpty(res) ? "" : res; });
                         if (o.chips.Count > 0) GUILayout.Label(Chips(o.chips), small);
+                        var extraLine = OptionExtra(o);
+                        if (extraLine.Length > 0) GUILayout.Label(extraLine, small);
                         GUI.enabled = true;
                     }
                 }
@@ -218,6 +219,16 @@ namespace FengLin.UI
             GUILayout.EndScrollView();
         }
         static string StripColor(string s) { return System.Text.RegularExpressions.Regex.Replace(s, "<.*?>", ""); }
+        /// <summary>议策选项的派系立场与执行官说明</summary>
+        static string OptionExtra(EventOptionView o)
+        {
+            var parts = new List<string>();
+            if (o.stance != null && o.stance.Count > 0)
+                parts.Add("立场：" + string.Join(" ", o.stance.Select(st => (st.v > 0 ? "<color=#8be28b>" : "<color=#ff8c80>") + st.name + (st.v > 0 ? "支持" : "反对") + "</color>").ToArray()));
+            if (o.exec != null)
+                parts.Add("执行：" + o.exec.officeName + (o.exec.npc != null ? o.exec.npc.name + "（" + AttrName(o.exec.attr) + N(o.exec.value) + "）" : "空缺") + " 成效×" + Js.NumToStr(o.exec.mul));
+            return string.Join("  ", parts.ToArray());
+        }
 
         /* ---------------- 宫廷互动 ---------------- */
         void DrawPalace(float W)
@@ -227,7 +238,7 @@ namespace FengLin.UI
             scroll = GUILayout.BeginScrollView(scroll, GUILayout.Width(360));
             foreach (var n in NpcSystem.List(x => x.role != "ruler" && x.role != "rebel"))
             {
-                string label = n.name + " · " + NpcSystem.Title(n) + "  " + NpcSystem.StageName(n) + " 好感" + N(n.affinity) + " 忠" + N(n.loyalty);
+                string label = n.name + " · " + NpcSystem.Title(n) + "  " + NpcSystem.StageName(n) + " 好感" + N(n.affinity) + " 忠" + N(n.loyalty) + (n.romance > 0 ? " 心意" + N(n.romance) : "");
                 var id = n.id;
                 if (GUILayout.Toggle(selNpc == id, label, GUI.skin.button)) { if (selNpc != id) Do(() => { selNpc = id; lastInteract = null; lastReportText = null; }); }
             }
@@ -241,8 +252,10 @@ namespace FengLin.UI
                 string persona; Game.Data.dialogue.personaNames.TryGetValue(sel.persona ?? "", out persona);
                 GUILayout.Label("性情：" + persona + "  派系：" + (sel.faction != null ? Game.Data.faction[sel.faction].name : "无") +
                     "  家族：" + (sel.family != null ? Game.Data.family[sel.family].surname + "氏" : "寒素") + "  亲疏：" + NpcSystem.StageName(sel) + "（见面" + sel.met + "）", wrap);
-                GUILayout.Label(string.Format("文{0} 武{1} 德{2} 魅{3} 野心{4}  健康{5} 忠诚{6} 好感{7}",
-                    N(sel.Attr("wen")), N(sel.Attr("wu")), N(sel.Attr("de")), N(sel.Attr("mei")), N(sel.Attr("ambition")), N(sel.health), N(sel.loyalty), N(sel.affinity)), wrap);
+                GUILayout.Label(string.Format("文{0} 武{1} 德{2} 魅{3} 野心{4}  健康{5} 忠诚{6} 好感{7} 心意{8}{9}",
+                    N(sel.Attr("wen")), N(sel.Attr("wu")), N(sel.Attr("de")), N(sel.Attr("mei")), N(sel.Attr("ambition")), N(sel.health), N(sel.loyalty), N(sel.affinity),
+                    N(sel.romance), NpcSystem.RomanceTier(sel) > 0 ? "（" + NpcSystem.RomanceTierName(NpcSystem.RomanceTier(sel)) + "）" : ""), wrap);
+                GUILayout.Label("立绘：" + (PortraitSystem.Key(sel) ?? "无") + (string.IsNullOrEmpty(sel.courtesy) ? "" : "  字" + sel.courtesy) + (string.IsNullOrEmpty(sel.goal) ? "" : "  所求：" + sel.goal), small);
                 GUILayout.Label("特质：" + string.Join("、", sel.traits.Select(t => Game.Data.trait.ContainsKey(t) ? Game.Data.trait[t].name : t).ToArray()), wrap);
                 if (sel.wish != null && Game.Data.wishes.ContainsKey(sel.wish)) GUILayout.Label("心愿：" + Game.Data.wishes[sel.wish].name + (sel.wishDone ? "（已达成）" : ""), wrap);
                 if (sel.secret != null && (sel.secretRevealed || sel.secretProgress > 0))
@@ -255,7 +268,7 @@ namespace FengLin.UI
                     var err = DialogueSystem.CanDo(sel, act);
                     GUI.enabled = err == null;
                     var a = act; var id = sel.id;
-                    if (GUILayout.Button(DialogueSystem.ACTIONS[act].name + (err != null ? "\n" + err : ""), GUILayout.MinHeight(34)))
+                    if (GUILayout.Button(new GUIContent(DialogueSystem.ACTIONS[act].name + (err != null ? "\n" + err : ""), DialogueSystem.ACTIONS[act].tip), GUILayout.MinHeight(34)))
                         Do(() => { lastInteract = DialogueSystem.Interact(id, a); lastReportText = null; });
                     GUI.enabled = true;
                 }
@@ -282,16 +295,28 @@ namespace FengLin.UI
         {
             var s = S;
             scroll = GUILayout.BeginScrollView(scroll);
-            GUILayout.Label("营建费用 / 募兵 " + Js.NumToStr(MapSystem.RecruitCost()) + " 万两 / 赈济 " + N(MapSystem.ReliefCost()) + " 万石粮", small);
+            GUILayout.Label("募兵 " + Js.NumToStr(MapSystem.RecruitCost()) + " 万两 + 矿产 " + Js.NumToStr(MapSystem.RecruitOre()) + " / 赈济 " + N(MapSystem.ReliefCost()) + " 万石粮", small);
+            var bud = NationSystem.BudgetNow();
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("户部采买（每次 10 万两）：", small, GUILayout.Width(170));
+            foreach (var rk in new[] { "grain", "wood", "ore" })
+            {
+                var key = rk; GUI.enabled = s.nation.treasury >= 1;
+                if (GUILayout.Button("买" + NationSystem.Resource(rk).name, GUILayout.Width(70))) Do(() => { double got = NationSystem.BuyResource(key, 10); message = got > 0 ? "购得" + NationSystem.Resource(key).name + Js.NumToStr(got) : "国库不足"; });
+                GUI.enabled = true;
+            }
+            GUILayout.Label("  本季木材 +" + Js.NumToStr(Js.R1(bud.woodIn)) + "/-" + Js.NumToStr(Js.R1(bud.woodOut)) + "  矿产 +" + Js.NumToStr(Js.R1(bud.oreIn)) + "/-" + Js.NumToStr(Js.R1(bud.oreOut)), small);
+            GUILayout.EndHorizontal();
             foreach (var pid in s.provinces.KeyList())
             {
                 var p = s.provinces[pid]; var d = Game.Data.province[pid];
-                bool ours = p.owner == "empire";
+                bool ours = p.owner == K.Player;
                 GUILayout.BeginVertical(boxStyle);
                 string head = "<b>" + d.name + "</b>（" + MapSystem.OwnerName(pid) + "）  人口" + Js.NumToStr(Js.R1(p.pop)) + "万  民心" + N(p.support)
-                    + "  " + (p.owner == "rebels" ? "叛军" + GameUtil.Troops(p.rebels) : "守军" + GameUtil.Troops(p.garrison))
+                    + "  " + (p.owner == K.Rebel ? "叛军" + GameUtil.Troops(p.rebels) : "守军" + GameUtil.Troops(p.garrison))
                     + (ours ? "  赋税:" + Game.Data.config.economy.taxLevelNames[p.TaxIdx] : "")
-                    + "  建筑 农" + N(p.B("farm")) + " 市" + N(p.B("market")) + " 城" + N(p.B("wall")) + " 学" + N(p.B("school"))
+                    + "  建筑 " + string.Join(" ", Game.Data.buildings.Select(bd => bd.name.Substring(0, Math.Min(2, bd.name.Length)) + N(p.B(bd.id))).ToArray())
+                    + (ours && p.support < Game.Data.config.rebellion.threshold ? "  <color=#ff8c80>叛乱风险 " + N(MapSystem.RebelRisk(pid) * 100) + "%</color>" : "")
                     + (p.disaster != null ? "  <color=#ff8c80>灾:" + p.disaster + "</color>" : "")
                     + (p.governor != null && s.npcs.ContainsKey(p.governor) ? "  刺史:" + s.npcs[p.governor].name : (ours ? "  <color=#ff8c80>刺史空缺</color>" : ""));
                 GUILayout.Label(head, wrap);
@@ -301,22 +326,32 @@ namespace FengLin.UI
                     var id = pid;
                     GUI.enabled = p.taxLevel > 0; if (GUILayout.Button("减税", GUILayout.Width(50))) Do(() => MapSystem.SetTax(id, (int)p.taxLevel - 1));
                     GUI.enabled = p.taxLevel < 3; if (GUILayout.Button("加税", GUILayout.Width(50))) Do(() => MapSystem.SetTax(id, (int)p.taxLevel + 1));
-                    foreach (var bid in Buildings)
+                    foreach (var bd in Game.Data.buildings)
                     {
-                        var err = MapSystem.CanBuild(pid, bid); GUI.enabled = err == null; var b = bid;
-                        if (GUILayout.Button(Game.Data.building[bid].icon + N(MapSystem.BuildCost(pid, bid)), GUILayout.Width(56)))
+                        var bid = bd.id; var err = MapSystem.CanBuild(pid, bid); GUI.enabled = err == null; var b = bid; var rc = MapSystem.BuildRes(pid, bid);
+                        string tip = bd.name + "：银" + N(MapSystem.BuildCost(pid, bid)) + (rc.wood != 0 ? " 木" + N(rc.wood) : "") + (rc.ore != 0 ? " 矿" + N(rc.ore) : "") + (err != null ? "（" + err + "）" : "");
+                        if (GUILayout.Button(new GUIContent(bd.name.Substring(0, Math.Min(2, bd.name.Length)) + N(MapSystem.BuildCost(pid, bid)), tip), GUILayout.Width(62)))
                             Do(() => { message = MapSystem.Build(id, b) ? "营建完成。" : MapSystem.CanBuild(id, b); });
                     }
                     GUI.enabled = MapSystem.CanRelief(pid) == null; if (GUILayout.Button("赈济", GUILayout.Width(50))) Do(() => MapSystem.Relief(id));
                     GUI.enabled = MapSystem.CanRecruit(pid) == null; if (GUILayout.Button("募兵", GUILayout.Width(50))) Do(() => MapSystem.Recruit(id));
                     GUI.enabled = true;
                 }
+                else if (p.owner == K.Wild)
+                {
+                    // 未开发区域：花银两与木材设治
+                    var id = pid; var dv = MapSystem.DevInfo(pid); var err = MapSystem.CanDevelop(pid);
+                    GUI.enabled = err == null;
+                    if (GUILayout.Button("开发", GUILayout.Width(60))) Do(() => { message = MapSystem.Develop(id) ?? MapSystem.CanDevelop(id); });
+                    GUI.enabled = true;
+                    if (dv != null) GUILayout.Label("需银" + N(dv.silver) + "万两、木材" + N(dv.wood) + "，山民不服概率" + N(dv.risk * 100) + "%" + (err != null ? "  " + err : ""), small);
+                }
                 else
                 {
                     string from; NpcState gen; double troops;
                     AutoExpedition(pid, out from, out gen, out troops);
                     var id = pid;
-                    if (p.owner == "rebels")
+                    if (p.owner == K.Rebel)
                     {
                         var chk = from != null ? MilitarySystem.SuppressCheck(pid, from, troops, gen != null ? gen.id : null) : null;
                         bool okS = chk != null && chk.All(c => c.ok);
@@ -354,7 +389,7 @@ namespace FengLin.UI
         void AutoExpedition(string target, out string from, out NpcState gen, out double troops)
         {
             var s = S;
-            var cands = Game.Data.province[target].adj.Where(a => s.provinces[a].owner == "empire").ToList();
+            var cands = Game.Data.province[target].adj.Where(a => s.provinces[a].owner == K.Player).ToList();
             Js.StableSort(cands, (a, b) => s.provinces[b].garrison - s.provinces[a].garrison);
             from = cands.Count > 0 ? cands[0] : null;
             gen = MilitarySystem.Generals().FirstOrDefault(g => !MilitarySystem.GeneralUsed(g.id));
@@ -478,6 +513,9 @@ namespace FengLin.UI
                 var id = c.id;
                 if (GUILayout.Button("晋位", GUILayout.Width(60))) Do(() => DynastySystem.ChangeConsortRank(s.npcs[id], -1));
                 if (GUILayout.Button("降位", GUILayout.Width(60))) Do(() => DynastySystem.ChangeConsortRank(s.npcs[id], 1));
+                GUI.enabled = c.consortRank != 0;
+                if (GUILayout.Button("册为" + DynastySystem.RankInfoOf(0).name, GUILayout.Width(90))) Do(() => DynastySystem.SetConsortRank(s.npcs[id], 0));
+                GUI.enabled = true;
                 GUILayout.EndHorizontal();
             }
             if (s.dynasty.pregnancy != null) GUILayout.Label("陛下有孕（第 " + s.dynasty.pregnancy.turn + " 季诊出）。", wrap);
@@ -514,12 +552,14 @@ namespace FengLin.UI
                 var b = rep.budget;
                 GUILayout.Label("收入 " + N(b.totalIncome) + "（" + string.Join(" ", b.income.Select(kv => kv.Key + ":" + Js.NumToStr(Js.R1(kv.Value))).ToArray()) + "）", small);
                 GUILayout.Label("支出 " + N(b.totalExpense) + "（" + string.Join(" ", b.expense.Select(kv => kv.Key + ":" + Js.NumToStr(Js.R1(kv.Value))).ToArray()) + "）", small);
-                GUILayout.Label("粮食 产" + Js.NumToStr(Js.R1(b.grainIn)) + " 耗" + Js.NumToStr(Js.R1(b.grainOut)), small);
+                GUILayout.Label("粮食 产" + Js.NumToStr(Js.R1(b.grainIn)) + " 耗" + Js.NumToStr(Js.R1(b.grainOut)) + "  木材 产" + Js.NumToStr(Js.R1(b.woodIn)) + " 耗" + Js.NumToStr(Js.R1(b.woodOut))
+                    + "  矿产 产" + Js.NumToStr(Js.R1(b.oreIn)) + " 耗" + Js.NumToStr(Js.R1(b.oreOut)), small);
             }
             if (rep.before != null && rep.after != null)
-                GUILayout.Label(string.Format("国库 {0}→{1}  粮 {2}→{3}  威望 {4}→{5}  稳定 {6}→{7}  民心 {8}→{9}",
+                GUILayout.Label(string.Format("国库 {0}→{1}  粮 {2}→{3}  木 {10}→{11}  矿 {12}→{13}  威望 {4}→{5}  稳定 {6}→{7}  民心 {8}→{9}",
                     N(rep.before.treasury), N(rep.after.treasury), N(rep.before.grain), N(rep.after.grain), N(rep.before.prestige), N(rep.after.prestige),
-                    N(rep.before.stability), N(rep.after.stability), N(rep.before.support), N(rep.after.support)), wrap);
+                    N(rep.before.stability), N(rep.after.stability), N(rep.before.support), N(rep.after.support),
+                    N(rep.before.wood), N(rep.after.wood), N(rep.before.ore), N(rep.after.ore)), wrap);
             foreach (var l in rep.lines) GUILayout.Label("· " + l.t, l.goal ? good : (l.bad ? bad : small));
             GUILayout.EndScrollView();
         }

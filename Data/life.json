@@ -117,14 +117,14 @@
         "teahouse"
       ],
       "chat": [
-        "东市新开了一家羊肉馆子，臣去吃了三回。",
-        "臣自己琢磨了一道蟹粉狮子头，家里人都说好。"
+        "东市新开了一家羊肉馆子，臣去吃了三回，回回都想再去。",
+        "臣近来学着自己下厨，十回有八回糊了锅。"
       ],
       "doing": [
         "在东市寻访吃食",
         "请{other}吃了一顿好的"
       ],
-      "handmade": "一食盒亲手做的点心，还带着热气"
+      "handmade": "一册亲手写的京城食肆笔记，哪家什么菜好都记着"
     },
     {
       "id": "reading",
@@ -212,6 +212,24 @@
         "和{other}去围场打猎"
       ],
       "handmade": "一张亲手猎来硝好的白狐皮"
+    },
+    {
+      "id": "animals",
+      "name": "喂养鸟兽",
+      "gift": "pet",
+      "places": [
+        "temple",
+        "market"
+      ],
+      "chat": [
+        "御马监新来的那匹小马驹，臣去看了一眼，它竟认得臣。",
+        "宫墙根下那只花猫这几日没出来，臣有点放心不下。"
+      ],
+      "doing": [
+        "在宫墙根下喂了一下午的猫",
+        "去东市看了看新到的鹦哥"
+      ],
+      "handmade": "一只亲手编的竹雀笼，笼门上刻着一只小猫"
     }
   ],
   "moods": [
@@ -520,7 +538,8 @@
         "ambition": 20
       },
       "wish": "recognition",
-      "bio": "在东市卖花的姑娘，父亲早亡，靠一篮花供弟弟念书。笑起来眼睛弯弯的。"
+      "bio": "在东市卖花的姑娘，父亲早亡，靠一篮花供弟弟念书。笑起来眼睛弯弯的。",
+      "portrait": "cm_flower_girl"
     },
     {
       "id": "storyteller",
@@ -549,12 +568,13 @@
       },
       "wish": "wealth",
       "bio": "醉仙楼的说书先生，京城里的大事小情，没有他不知道的。",
-      "rumorSource": true
+      "rumorSource": true,
+      "portrait": "cm_storyteller"
     },
     {
       "id": "swordsman",
       "label": "游侠",
-      "gender": "any",
+      "gender": "m",
       "home": "lake",
       "surnames": [
         "燕",
@@ -580,7 +600,8 @@
       },
       "wish": "recognition",
       "bio": "来历不明的江湖人，剑法极好，只说自己“路过京城”。",
-      "secret": "origin"
+      "secret": "origin",
+      "portrait": "cm_swordsman"
     },
     {
       "id": "doctor",
@@ -608,7 +629,8 @@
         "ambition": 15
       },
       "wish": "peace",
-      "bio": "在城南坊开义诊的女医，药钱常常收不回来，她也不在乎。"
+      "bio": "在城南坊开义诊的女医，药钱常常收不回来，她也不在乎。",
+      "portrait": "cm_doctor"
     },
     {
       "id": "scholar",
@@ -638,7 +660,8 @@
         "ambition": 55
       },
       "wish": "office",
-      "bio": "考了三回都落第的举子，文章写得锋利，据说是得罪了考官。"
+      "bio": "考了三回都落第的举子，文章写得锋利，据说是得罪了考官。",
+      "portrait": "cm_scholar"
     },
     {
       "id": "qin_player",
@@ -668,12 +691,13 @@
         "ambition": 40
       },
       "wish": "recognition",
-      "bio": "梨园的琴师，出身乐籍，求仕无门。琴弹得极好，最恨别人只当他是个弹琴的。"
+      "bio": "梨园的琴师，出身乐籍，求仕无门。琴弹得极好，最恨别人只当他是个弹琴的。",
+      "portrait": "cm_qin_player"
     },
     {
       "id": "hu_trader",
       "label": "胡商",
-      "gender": "any",
+      "gender": "f",
       "home": "market",
       "surnames": [
         "安",
@@ -699,7 +723,8 @@
       },
       "wish": "wealth",
       "bio": "赤沙国来的胡商，眼睛是琥珀色的，汉话说得比本地人还溜。",
-      "foreign": true
+      "foreign": true,
+      "portrait": "cm_hu_trader"
     },
     {
       "id": "escort",
@@ -727,7 +752,8 @@
         "ambition": 30
       },
       "wish": "recognition",
-      "bio": "镇远镖局的女镖头，一把雁翎刀走遍南北，说话嗓门比男人还大。"
+      "bio": "镇远镖局的女镖头，一把雁翎刀走遍南北，说话嗓门比男人还大。",
+      "portrait": "cm_escort"
     },
     {
       "id": "little_monk",
@@ -754,13 +780,14 @@
         "ambition": 10
       },
       "wish": "peace",
-      "bio": "大相国寺的小沙弥，十四五岁，最爱偷看香客，嘴比解签的老和尚还灵。"
+      "bio": "大相国寺的小沙弥，十四五岁，最爱偷看香客，嘴比解签的老和尚还灵。",
+      "portrait": "cm_little_monk"
     }
   ],
   "companionLines": {
     "market": [
       "{name}在一家首饰铺前站了很久，又装作若无其事地走开了。",
-      "{name}买了两串糖葫芦，硬塞了一串过来。"
+      "{name}停在一个捏面人的摊子前，看人家捏了一只兔子。"
     ],
     "teahouse": [
       "{name}听说书听得入神，茶凉了都没发觉。"

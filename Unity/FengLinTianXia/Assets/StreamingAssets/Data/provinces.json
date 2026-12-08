@@ -11,7 +11,9 @@
    "farm": 3,
    "market": 3,
    "wall": 4,
-   "school": 2
+   "school": 2,
+   "lumber": 0,
+   "mine": 0
   },
   "taxLevel": 1,
   "garrison": 30000,
@@ -35,7 +37,8 @@
    "yunzhou",
    "yuzhou"
   ],
-  "capital": true
+  "capital": true,
+  "homeland": true
  },
  {
   "id": "hedong",
@@ -49,7 +52,9 @@
    "farm": 2,
    "market": 1,
    "wall": 2,
-   "school": 1
+   "school": 1,
+   "lumber": 0,
+   "mine": 1
   },
   "taxLevel": 1,
   "garrison": 14000,
@@ -74,7 +79,8 @@
    "yunzhou",
    "yuzhou"
   ],
-  "capital": false
+  "capital": false,
+  "homeland": true
  },
  {
   "id": "yunzhou",
@@ -88,13 +94,15 @@
    "farm": 1,
    "market": 1,
    "wall": 2,
-   "school": 0
+   "school": 0,
+   "lumber": 0,
+   "mine": 0
   },
   "taxLevel": 1,
   "garrison": 18000,
   "specialty": "horse",
   "rebels": 0,
-  "desc": "北疆门户，三年前为朔漠所夺，遗民日夜南望。",
+  "desc": "北疆门户，先帝晚年为朔漠所夺，遗民日夜南望。（暂定设定）",
   "label": [
    0.5505,
    0.2596
@@ -112,7 +120,8 @@
    "yanzhou",
    "yinshan"
   ],
-  "capital": false
+  "capital": false,
+  "homeland": true
  },
  {
   "id": "yanzhou",
@@ -126,7 +135,9 @@
    "farm": 2,
    "market": 1,
    "wall": 3,
-   "school": 1
+   "school": 1,
+   "lumber": 1,
+   "mine": 0
   },
   "taxLevel": 1,
   "garrison": 15000,
@@ -150,7 +161,8 @@
    "yinshan",
    "yunzhou"
   ],
-  "capital": false
+  "capital": false,
+  "homeland": true
  },
  {
   "id": "qingzhou",
@@ -164,7 +176,9 @@
    "farm": 2,
    "market": 2,
    "wall": 2,
-   "school": 1
+   "school": 1,
+   "lumber": 0,
+   "mine": 0
   },
   "taxLevel": 1,
   "garrison": 6000,
@@ -186,7 +200,8 @@
    "jiangdong",
    "yanzhou"
   ],
-  "capital": false
+  "capital": false,
+  "homeland": true
  },
  {
   "id": "liangzhou",
@@ -200,7 +215,9 @@
    "farm": 1,
    "market": 1,
    "wall": 3,
-   "school": 0
+   "school": 0,
+   "lumber": 0,
+   "mine": 0
   },
   "taxLevel": 1,
   "garrison": 14000,
@@ -224,7 +241,8 @@
    "longxi",
    "mobei"
   ],
-  "capital": false
+  "capital": false,
+  "homeland": true
  },
  {
   "id": "longxi",
@@ -238,7 +256,9 @@
    "farm": 2,
    "market": 1,
    "wall": 2,
-   "school": 1
+   "school": 1,
+   "lumber": 1,
+   "mine": 1
   },
   "taxLevel": 1,
   "garrison": 12000,
@@ -264,7 +284,8 @@
    "xueling",
    "yuzhou"
   ],
-  "capital": false
+  "capital": false,
+  "homeland": true
  },
  {
   "id": "yuzhou",
@@ -278,7 +299,9 @@
    "farm": 3,
    "market": 2,
    "wall": 2,
-   "school": 2
+   "school": 2,
+   "lumber": 0,
+   "mine": 0
   },
   "taxLevel": 1,
   "garrison": 10000,
@@ -303,7 +326,8 @@
    "longxi",
    "xiangzhou"
   ],
-  "capital": false
+  "capital": false,
+  "homeland": true
  },
  {
   "id": "huaiyang",
@@ -317,7 +341,9 @@
    "farm": 2,
    "market": 3,
    "wall": 2,
-   "school": 2
+   "school": 2,
+   "lumber": 0,
+   "mine": 0
   },
   "taxLevel": 1,
   "garrison": 8000,
@@ -343,7 +369,8 @@
    "yanzhou",
    "yuzhou"
   ],
-  "capital": false
+  "capital": false,
+  "homeland": true
  },
  {
   "id": "jiangdong",
@@ -357,7 +384,9 @@
    "farm": 2,
    "market": 3,
    "wall": 2,
-   "school": 3
+   "school": 3,
+   "lumber": 0,
+   "mine": 0
   },
   "taxLevel": 1,
   "garrison": 10000,
@@ -379,7 +408,8 @@
    "minzhou",
    "qingzhou"
   ],
-  "capital": false
+  "capital": false,
+  "homeland": true
  },
  {
   "id": "shuzhou",
@@ -393,7 +423,9 @@
    "farm": 3,
    "market": 1,
    "wall": 3,
-   "school": 1
+   "school": 1,
+   "lumber": 1,
+   "mine": 0
   },
   "taxLevel": 1,
   "garrison": 10000,
@@ -415,27 +447,30 @@
    "jingzhou",
    "longxi"
   ],
-  "capital": false
+  "capital": false,
+  "homeland": true
  },
  {
   "id": "jingzhou",
   "name": "荆州",
   "idx": 17,
-  "owner": "rebels",
+  "owner": "empire",
   "terrain": "terrace",
   "pop": 105,
-  "support": 22,
+  "support": 20,
   "buildings": {
    "farm": 2,
    "market": 1,
    "wall": 2,
-   "school": 1
+   "school": 1,
+   "lumber": 1,
+   "mine": 0
   },
   "taxLevel": 2,
-  "garrison": 0,
+  "garrison": 8000,
   "specialty": null,
-  "rebels": 26000,
-  "desc": "梯田层叠的鱼米之乡，去岁饥荒，义军蜂起。",
+  "rebels": 0,
+  "desc": "梯田层叠的鱼米之乡。去岁饥荒，民怨未平，地方官压不住。",
   "label": [
    0.4728,
    0.6875
@@ -454,27 +489,30 @@
    "xiangzhou",
    "yuzhou"
   ],
-  "capital": false
+  "capital": false,
+  "homeland": true
  },
  {
   "id": "xiangzhou",
   "name": "湘州",
   "idx": 18,
-  "owner": "rebels",
+  "owner": "empire",
   "terrain": "terrace",
   "pop": 80,
-  "support": 25,
+  "support": 18,
   "buildings": {
    "farm": 2,
    "market": 1,
    "wall": 1,
-   "school": 1
+   "school": 1,
+   "lumber": 1,
+   "mine": 0
   },
   "taxLevel": 2,
-  "garrison": 0,
+  "garrison": 6000,
   "specialty": null,
-  "rebels": 18000,
-  "desc": "湘水之滨，义军据此与官军对峙。",
+  "rebels": 0,
+  "desc": "湘水之滨，流民聚集，乡间已有人私下结社。",
   "label": [
    0.5913,
    0.7224
@@ -492,7 +530,8 @@
    "xiangjun",
    "yuzhou"
   ],
-  "capital": false
+  "capital": false,
+  "homeland": true
  },
  {
   "id": "minzhou",
@@ -506,7 +545,9 @@
    "farm": 1,
    "market": 2,
    "wall": 2,
-   "school": 1
+   "school": 1,
+   "lumber": 1,
+   "mine": 0
   },
   "taxLevel": 1,
   "garrison": 6000,
@@ -529,7 +570,8 @@
    "xiangjun",
    "xiangzhou"
   ],
-  "capital": false
+  "capital": false,
+  "homeland": true
  },
  {
   "id": "mobei",
@@ -543,7 +585,9 @@
    "farm": 0,
    "market": 0,
    "wall": 1,
-   "school": 0
+   "school": 0,
+   "lumber": 0,
+   "mine": 0
   },
   "taxLevel": 1,
   "garrison": 26000,
@@ -567,7 +611,8 @@
    "yinshan",
    "yunzhou"
   ],
-  "capital": false
+  "capital": false,
+  "homeland": false
  },
  {
   "id": "yinshan",
@@ -581,7 +626,9 @@
    "farm": 0,
    "market": 0,
    "wall": 2,
-   "school": 0
+   "school": 0,
+   "lumber": 0,
+   "mine": 0
   },
   "taxLevel": 1,
   "garrison": 20000,
@@ -603,7 +650,8 @@
    "yanzhou",
    "yunzhou"
   ],
-  "capital": false
+  "capital": false,
+  "homeland": false
  },
  {
   "id": "liusha",
@@ -617,7 +665,9 @@
    "farm": 0,
    "market": 1,
    "wall": 2,
-   "school": 0
+   "school": 0,
+   "lumber": 0,
+   "mine": 0
   },
   "taxLevel": 1,
   "garrison": 10000,
@@ -639,27 +689,30 @@
    "liangzhou",
    "mobei"
   ],
-  "capital": false
+  "capital": false,
+  "homeland": false
  },
  {
   "id": "congling",
   "name": "葱岭",
   "idx": 5,
-  "owner": "baiqiang",
+  "owner": "wild",
   "terrain": "mountain",
-  "pop": 15,
-  "support": 45,
+  "pop": 6,
+  "support": 0,
   "buildings": {
    "farm": 0,
    "market": 0,
    "wall": 2,
-   "school": 0
+   "school": 0,
+   "lumber": 0,
+   "mine": 0
   },
   "taxLevel": 1,
-  "garrison": 8000,
+  "garrison": 0,
   "specialty": null,
   "rebels": 0,
-  "desc": "白羌部落的高原牧场。",
+  "desc": "尚未纳入治理的高原山地，林木茂密，山民散居。",
   "label": [
    0.1883,
    0.2873
@@ -676,27 +729,36 @@
    "longxi",
    "xueling"
   ],
-  "capital": false
+  "capital": false,
+  "homeland": false,
+  "dev": {
+   "silver": 25,
+   "wood": 10,
+   "risk": 0.25,
+   "popAfter": 12
+  }
  },
  {
   "id": "xueling",
   "name": "雪岭",
   "idx": 4,
-  "owner": "baiqiang",
+  "owner": "wild",
   "terrain": "mountain",
-  "pop": 20,
-  "support": 45,
+  "pop": 8,
+  "support": 0,
   "buildings": {
    "farm": 0,
    "market": 0,
    "wall": 3,
-   "school": 0
+   "school": 0,
+   "lumber": 0,
+   "mine": 0
   },
   "taxLevel": 1,
-  "garrison": 12000,
-  "specialty": null,
+  "garrison": 0,
+  "specialty": "iron",
   "rebels": 0,
-  "desc": "终年积雪的群峰，白羌王帐所在。",
+  "desc": "终年积雪的群峰，山中有铁矿，道路艰险。",
   "label": [
    0.1426,
    0.4495
@@ -711,7 +773,14 @@
    "congling",
    "longxi"
   ],
-  "capital": false
+  "capital": false,
+  "homeland": false,
+  "dev": {
+   "silver": 35,
+   "wood": 15,
+   "risk": 0.35,
+   "popAfter": 10
+  }
  },
  {
   "id": "jiaozhi",
@@ -725,7 +794,9 @@
    "farm": 1,
    "market": 1,
    "wall": 1,
-   "school": 0
+   "school": 0,
+   "lumber": 0,
+   "mine": 0
   },
   "taxLevel": 1,
   "garrison": 12000,
@@ -747,7 +818,8 @@
    "shuzhou",
    "xiangjun"
   ],
-  "capital": false
+  "capital": false,
+  "homeland": false
  },
  {
   "id": "xiangjun",
@@ -761,7 +833,9 @@
    "farm": 1,
    "market": 1,
    "wall": 1,
-   "school": 0
+   "school": 0,
+   "lumber": 0,
+   "mine": 0
   },
   "taxLevel": 1,
   "garrison": 10000,
@@ -784,6 +858,7 @@
    "minzhou",
    "xiangzhou"
   ],
-  "capital": false
+  "capital": false,
+  "homeland": false
  }
 ]

@@ -20,6 +20,7 @@ FL.Faction = (function () {
         if (n.role === 'consort') p += FL.Dynasty.rankInfo(n.consortRank).power;
         if (n.role === 'general' && !n.office) p += 4;
         if (n.role === 'royal') p += 6;
+        if (n.role === 'noble') p += 3;
         if (n.family && !fams[n.family]) { fams[n.family] = 1; p += (S().familyPrestige[n.family] || 0) / 20; }
       });
       return Math.round(p);

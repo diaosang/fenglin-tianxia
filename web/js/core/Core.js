@@ -66,11 +66,28 @@ FL.Data = {
     this.ws = raw.wishesSecrets;
     this.events = raw.events; this.event = index(raw.events);
     this.dialogue = raw.dialogue;
-    this.portrait = raw.portrait;
+    this.portraits = raw.portraits;
+    this.assets = raw.assets || {};
+    this.content = raw.config.content;
+    // 内容常量：代码中不再写死任何人物/州郡/派系 id，统一从 config.content 读取（Unity: GameDatabase.Content）
+    var c = this.content;
+    FL.K = { player: c.playerNation, rebel: c.rebelOwner, wild: c.wildOwner, capital: c.capital };
     this.life = raw.life; this.city = raw.city; this.items = raw.items;
     this.hobby = index(raw.life.hobbies); this.commoner = index(raw.life.commoners);
     this.location = index(raw.city.locations); this.item = index(raw.items); this.property = index(raw.city.properties);
   }
+};
+
+/** 资源定位：把 key（如 p_xu_zhiheng / evt_court / i_wood）解析为文件路径。
+ *  路径表由 tools/build_data.py 扫描 web/assets 生成（assets 清单），Unity 端同一 key 对应 Resources/Art 下的同名文件。 */
+FL.Assets = {
+  url: function (key) {
+    if (!key) return '';
+    var a = FL.Data.assets[key];
+    return a ? a.path : '';
+  },
+  has: function (key) { return !!(key && FL.Data.assets[key]); },
+  img: function (key, cls, alt) { var u = FL.Assets.url(key); return u ? '<img class="' + (cls || '') + '" src="' + u + '" alt="' + (alt || '') + '" draggable="false">' : ''; }
 };
 
 /** 通用工具 */

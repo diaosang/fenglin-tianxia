@@ -5,6 +5,8 @@
 FL.Events = (function () {
   var U = FL.U;
   function S() { return FL.state; }
+  function K() { return FL.Data.content; }
+  function kindOf(ev) { return ev.kind || 'memorial'; }
 
   /** 按 bind 规格寻找事件主角/目标。返回 ref 或 null。 */
   function bindOne(spec, binds) {
@@ -94,9 +96,11 @@ FL.Events = (function () {
     },
     /** 生成本回合的朝议与宫中事务 */
     buildAgenda: function () {
-      var s = S(), max = FL.Data.config.game.maxAgendaPerTurn, agenda = [], palace = [], used = {};
+      var s = S(), g = FL.Data.config.game, max = g.maxAgendaPerTurn, agenda = [], palace = [], used = {};
+      var cap = { policy: g.maxPolicyPerTurn || 2, memorial: g.maxMemorialPerTurn || 2 };
+      function countKind(k) { return agenda.filter(function (it) { return it.kind === k; }).length; }
       function push(ev, binds, vars) {
-        var item = { uid: U.newId('ag'), event: ev.id, binds: binds, vars: api.makeVars(ev, binds, vars), done: false };
+        var item = { uid: U.newId('ag'), event: ev.id, kind: kindOf(ev), binds: binds, vars: api.makeVars(ev, binds, vars), done: false };
         if (ev.category === 'palace') palace.push(item); else agenda.push(item);
         used[ev.id] = 1;
       }
@@ -127,10 +131,12 @@ FL.Events = (function () {
         var pt = pev.trigger || {}; if (pt.chance !== undefined && !FL.Rng.chance(pt.chance)) continue;
         var pb = api.bind(pev, {}); if (pb) push(pev, pb);
       }
+      // 议策与奏报分开配额：每季议策至多 cap.policy 件、奏报至多 cap.memorial 件
       var guard = 0;
-      while (agenda.length < max && pool.length && guard++ < 30) {
+      while (agenda.length < max && pool.length && guard++ < 40) {
         var ev = FL.Rng.weighted(pool, function (e) { return e.weight || 10; });
         pool.splice(pool.indexOf(ev), 1);
+        if (countKind(kindOf(ev)) >= cap[kindOf(ev)]) continue;
         var t = ev.trigger || {};
         if (t.chance !== undefined && !FL.Rng.chance(t.chance)) continue;
         var binds2 = api.bind(ev, {});
@@ -145,14 +151,59 @@ FL.Events = (function () {
     presenter: function (item) {
       var ev = FL.Data.event[item.event], p = ev.presenter || '', s = S();
       if (!p) return null;
-      if (p.indexOf('office:') === 0) { var h = FL.Npc.officeHolder(p.slice(7)); return h || s.npcs.su_wan; }
-      if (p.indexOf('npc:') === 0) { var n = s.npcs[p.slice(4)]; return n && n.status === 'active' ? n : FL.Npc.officeHolder('shanggong'); }
+      var rep = api.reporter();
+      if (p === 'reporter') return rep;
+      if (p.indexOf('office:') === 0) { var h = FL.Npc.officeHolder(p.slice(7)); return h || rep; }
+      if (p.indexOf('npc:') === 0) { var n = s.npcs[p.slice(4)]; return n && n.status === 'active' ? n : rep; }
       var r = item.binds[p]; return r && r.type === 'npc' ? s.npcs[r.id] : null;
+    },
+    /** 要事呈报人：config.content.reporter，不在则由近侍官职代替 */
+    reporter: function () {
+      var s = S(), n = s.npcs[K().reporter];
+      return n && n.status === 'active' ? n : FL.Npc.officeHolder(K().palaceOffice);
+    },
+    /** 议策：各派对某方案的立场 → [{fid,name,v,leader}] */
+    stanceOf: function (opt) {
+      var st = opt.stance || {};
+      return Object.keys(st).filter(function (fid) { return st[fid] && FL.Data.faction[fid]; }).map(function (fid) {
+        var l = FL.Faction.leader(fid);
+        return { fid: fid, name: FL.Data.faction[fid].name, color: FL.Data.faction[fid].color, v: st[fid], leader: l ? l.name : '' };
+      });
+    },
+    /** 议策：执行官与收益倍率。倍率 = execBase + 能力 × execPerPoint；官缺则只有 execBase */
+    execOf: function (opt) {
+      if (!opt.exec) return null;
+      var pd = FL.Data.config.policyDebate, h = FL.Npc.officeHolder(opt.exec.office), attr = opt.exec.attr || FL.Data.office[opt.exec.office].attr;
+      var v = h ? h.attrs[attr] : 0;
+      var mul = Math.round((pd.execBase + v * pd.execPerPoint) * 100) / 100;
+      if (h && (FL.Nation.mods().execBonus || 0)) mul = Math.round((mul + FL.Nation.mods().execBonus) * 100) / 100;
+      return { office: opt.exec.office, officeName: FL.Data.office[opt.exec.office].name, npc: h, attr: attr, value: v, mul: h ? mul : pd.execBase };
     },
     options: function (item) {
       var ev = FL.Data.event[item.event], ctx = api.ctxOf(item);
       return ev.options.map(function (o, i) {
-        return { index: i, text: FL.Rules.text(o.text, ctx), ok: FL.Cond.test(o.cond, ctx), chips: FL.Effects.preview(o.effects, ctx) };
+        return { index: i, text: FL.Rules.text(o.text, ctx), ok: FL.Cond.test(o.cond, ctx), chips: FL.Effects.preview(o.effects, ctx),
+          stance: api.stanceOf(o), exec: api.execOf(o) };
+      });
+    },
+    /** 收益按执行倍率缩放：只放大/缩小正向的国库、粮木矿、民心、兵力收益，成本不变 */
+    scaleEffects: function (list, mul) {
+      if (!mul || mul === 1) return list;
+      return (list || []).map(function (e) {
+        var good = (e['do'] === 'stat' && ['treasury', 'grain', 'wood', 'ore', 'stability', 'prestige'].indexOf(e.key) >= 0) || (e['do'] === 'province' && ['support', 'pop'].indexOf(e.key) >= 0 && e.add !== undefined) || e['do'] === 'garrison';
+        if (!good || typeof e.add !== 'number' || e.add <= 0) return e;
+        var c = Object.assign({}, e); c.add = Math.round(e.add * mul * 10) / 10; return c;
+      });
+    },
+    /** 议策立场结算：支持方派系好感上升、其领袖好感上升；反对方相反 */
+    applyStance: function (opt, out) {
+      var pd = FL.Data.config.policyDebate;
+      api.stanceOf(opt).forEach(function (st) {
+        var up = st.v > 0;
+        FL.Faction.changeFavor(st.fid, up ? pd.supporterFavor : pd.opposerFavor);
+        var l = FL.Faction.leader(st.fid);
+        if (l) { l.affinity = U.clamp(l.affinity + (up ? pd.supporterAffinity : pd.opposerAffinity), -100, 100); FL.Npc.remember(l, up ? 'policyWin' : 'policyLose'); }
+        out.push(st.name + (up ? '称善' : '不满'));
       });
     },
     /** 玩家选择选项 → 结算效果，返回结果文本 */
@@ -161,7 +212,10 @@ FL.Events = (function () {
       if (!opt || item.done) return null;
       var ctx = api.ctxOf(item);
       if (!FL.Cond.test(opt.cond, ctx)) return null;
-      FL.Effects.run(opt.effects, ctx);
+      var ex = api.execOf(opt);
+      FL.Effects.run(ex ? api.scaleEffects(opt.effects, ex.mul) : opt.effects, ctx);
+      if (opt.stance) api.applyStance(opt, ctx.out);
+      if (ex) ctx.out.push(ex.npc ? ('由' + ex.officeName + ex.npc.name + '督办，成效×' + ex.mul) : (ex.officeName + '空缺，执行打了折扣'));
       item.done = true; item.choice = index;
       if (ev.once) s.firedOnce[ev.id] = s.turn;
       if (ev.cooldown) s.cooldowns[ev.id] = s.turn + ev.cooldown;
@@ -180,7 +234,7 @@ FL.Events = (function () {
         if (q.turn > s.turn) { rest.push(q); return; }
         var ev = FL.Data.event[q.event], binds = api.bind(ev, q.binds);
         if (!binds) return;
-        var item = { uid: U.newId('ag'), event: ev.id, binds: binds, vars: api.makeVars(ev, binds, q.vars), done: false };
+        var item = { uid: U.newId('ag'), event: ev.id, kind: kindOf(ev), binds: binds, vars: api.makeVars(ev, binds, q.vars), done: false };
         if (ev.category === 'outing') return;
         if (ev.category === 'palace' || s.phase === 'palace') s.palaceEvents.push(item); else s.agenda.push(item);
       });

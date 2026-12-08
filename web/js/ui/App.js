@@ -1,5 +1,5 @@
 /* =========================================================
- * App：启动与流程编排 —— 载入数据、标题 → 捏脸 → 选秀 → 回合循环；视图切换与待处理弹窗
+ * App：启动与流程编排 —— 载入数据、标题 → 御容登基 → 选秀 → 回合循环；视图切换与待处理弹窗
  * Unity 对应：Core/GameManager.cs（启动）+ UI/UIManager.cs（流程）
  * ========================================================= */
 FL.App = (function () {
@@ -8,11 +8,17 @@ FL.App = (function () {
     view: 'court',
     boot: function () {
       FL.Data.init(window.GAME_DATA);
-      UI.fitStage(); window.addEventListener('resize', UI.fitStage);
+      UI.fitStage();
+      var rt = null;
+      window.addEventListener('resize', function () {
+        UI.fitStage();
+        clearTimeout(rt); rt = setTimeout(function () { if (FL.state && document.getElementById('screen-game').classList.contains('on')) api.renderView(); }, 120);
+      });
       UI.initTooltip();
       FL.Bus.on('log', function () {});
       document.addEventListener('keydown', function (e) {
         if (!FL.state || !document.getElementById('screen-game').classList.contains('on') || UI.hasModal()) return;
+        if (e.key === 'Escape') return;
         if (e.key === '1') api.show('court'); if (e.key === '2') api.show('map'); if (e.key === '3') api.show('palace'); if (e.key === '4') api.show('city'); if (e.key === '5') api.show('roster');
       });
       FL.Screens.title();
@@ -25,7 +31,7 @@ FL.App = (function () {
       UI.showScreen('game');
       api.view = FL.state.phase === 'court' ? 'court' : 'palace';
       api.refresh();
-      if (fresh) setTimeout(function () { UI.toast('景和元年春，陛下首次临朝。先处理右侧的奏报吧。'); }, 300);
+      if (fresh) setTimeout(function () { UI.toast('新君首次临朝。先看右侧的议策与奏报吧。'); }, 300);
       api.popPending();
     },
     show: function (v) {

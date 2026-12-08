@@ -1,0 +1,577 @@
+{
+ "bg_hall": {
+  "res": "Art/bg/bg_hall",
+  "w": 1560,
+  "h": 1040
+ },
+ "bg_palace": {
+  "res": "Art/bg/bg_palace",
+  "w": 1560,
+  "h": 1040
+ },
+ "bg_select": {
+  "res": "Art/bg/bg_select",
+  "w": 1560,
+  "h": 1040
+ },
+ "bg_title": {
+  "res": "Art/bg/bg_title",
+  "w": 1560,
+  "h": 1040
+ },
+ "evt_birth": {
+  "res": "Art/evt/evt_birth",
+  "w": 720,
+  "h": 480
+ },
+ "evt_cat": {
+  "res": "Art/evt/evt_cat",
+  "w": 720,
+  "h": 480
+ },
+ "evt_court": {
+  "res": "Art/evt/evt_court",
+  "w": 720,
+  "h": 480
+ },
+ "evt_debate": {
+  "res": "Art/evt/evt_debate",
+  "w": 720,
+  "h": 480
+ },
+ "evt_drought": {
+  "res": "Art/evt/evt_drought",
+  "w": 720,
+  "h": 480
+ },
+ "evt_envoy": {
+  "res": "Art/evt/evt_envoy",
+  "w": 720,
+  "h": 480
+ },
+ "evt_family": {
+  "res": "Art/evt/evt_family",
+  "w": 720,
+  "h": 480
+ },
+ "evt_festival": {
+  "res": "Art/evt/evt_festival",
+  "w": 720,
+  "h": 480
+ },
+ "evt_flood": {
+  "res": "Art/evt/evt_flood",
+  "w": 720,
+  "h": 480
+ },
+ "evt_funeral": {
+  "res": "Art/evt/evt_funeral",
+  "w": 720,
+  "h": 480
+ },
+ "evt_harvest": {
+  "res": "Art/evt/evt_harvest",
+  "w": 720,
+  "h": 480
+ },
+ "evt_intrigue": {
+  "res": "Art/evt/evt_intrigue",
+  "w": 720,
+  "h": 480
+ },
+ "evt_mentor": {
+  "res": "Art/evt/evt_mentor",
+  "w": 720,
+  "h": 480
+ },
+ "evt_merchant": {
+  "res": "Art/evt/evt_merchant",
+  "w": 720,
+  "h": 480
+ },
+ "evt_night_memo": {
+  "res": "Art/evt/evt_night_memo",
+  "w": 720,
+  "h": 480
+ },
+ "evt_omen": {
+  "res": "Art/evt/evt_omen",
+  "w": 720,
+  "h": 480
+ },
+ "evt_plague": {
+  "res": "Art/evt/evt_plague",
+  "w": 720,
+  "h": 480
+ },
+ "evt_rebel": {
+  "res": "Art/evt/evt_rebel",
+  "w": 720,
+  "h": 480
+ },
+ "evt_romance": {
+  "res": "Art/evt/evt_romance",
+  "w": 720,
+  "h": 480
+ },
+ "evt_scholar": {
+  "res": "Art/evt/evt_scholar",
+  "w": 720,
+  "h": 480
+ },
+ "evt_war": {
+  "res": "Art/evt/evt_war",
+  "w": 720,
+  "h": 480
+ },
+ "evt_wedding": {
+  "res": "Art/evt/evt_wedding",
+  "w": 720,
+  "h": 480
+ },
+ "i_ap": {
+  "res": "Art/icons/i_ap",
+  "w": 128,
+  "h": 128
+ },
+ "i_army": {
+  "res": "Art/icons/i_army",
+  "w": 128,
+  "h": 128
+ },
+ "i_farm": {
+  "res": "Art/icons/i_farm",
+  "w": 128,
+  "h": 128
+ },
+ "i_grain": {
+  "res": "Art/icons/i_grain",
+  "w": 128,
+  "h": 128
+ },
+ "i_lumber": {
+  "res": "Art/icons/i_lumber",
+  "w": 128,
+  "h": 128
+ },
+ "i_market": {
+  "res": "Art/icons/i_market",
+  "w": 128,
+  "h": 128
+ },
+ "i_mine": {
+  "res": "Art/icons/i_mine",
+  "w": 128,
+  "h": 128
+ },
+ "i_ore": {
+  "res": "Art/icons/i_ore",
+  "w": 128,
+  "h": 128
+ },
+ "i_pop": {
+  "res": "Art/icons/i_pop",
+  "w": 128,
+  "h": 128
+ },
+ "i_prestige": {
+  "res": "Art/icons/i_prestige",
+  "w": 128,
+  "h": 128
+ },
+ "i_school": {
+  "res": "Art/icons/i_school",
+  "w": 128,
+  "h": 128
+ },
+ "i_stability": {
+  "res": "Art/icons/i_stability",
+  "w": 128,
+  "h": 128
+ },
+ "i_support": {
+  "res": "Art/icons/i_support",
+  "w": 128,
+  "h": 128
+ },
+ "i_treasury": {
+  "res": "Art/icons/i_treasury",
+  "w": 128,
+  "h": 128
+ },
+ "i_wall": {
+  "res": "Art/icons/i_wall",
+  "w": 128,
+  "h": 128
+ },
+ "i_wood": {
+  "res": "Art/icons/i_wood",
+  "w": 128,
+  "h": 128
+ },
+ "loc_academy": {
+  "res": "Art/loc/loc_academy",
+  "w": 800,
+  "h": 533
+ },
+ "loc_drill": {
+  "res": "Art/loc/loc_drill",
+  "w": 800,
+  "h": 533
+ },
+ "loc_lake": {
+  "res": "Art/loc/loc_lake",
+  "w": 800,
+  "h": 533
+ },
+ "loc_mansion": {
+  "res": "Art/loc/loc_mansion",
+  "w": 800,
+  "h": 533
+ },
+ "loc_market": {
+  "res": "Art/loc/loc_market",
+  "w": 800,
+  "h": 533
+ },
+ "loc_slum": {
+  "res": "Art/loc/loc_slum",
+  "w": 800,
+  "h": 533
+ },
+ "loc_teahouse": {
+  "res": "Art/loc/loc_teahouse",
+  "w": 800,
+  "h": 533
+ },
+ "loc_temple": {
+  "res": "Art/loc/loc_temple",
+  "w": 800,
+  "h": 533
+ },
+ "loc_theater": {
+  "res": "Art/loc/loc_theater",
+  "w": 800,
+  "h": 533
+ },
+ "city_map": {
+  "res": "Art/map/city_map",
+  "w": 1920,
+  "h": 1280
+ },
+ "map_base": {
+  "res": "Art/map/map_base",
+  "w": 2496,
+  "h": 1664
+ },
+ "c_f_1": {
+  "res": "Art/portraits/c_f_1",
+  "w": 480,
+  "h": 720
+ },
+ "c_f_2": {
+  "res": "Art/portraits/c_f_2",
+  "w": 480,
+  "h": 720
+ },
+ "c_f_3": {
+  "res": "Art/portraits/c_f_3",
+  "w": 480,
+  "h": 720
+ },
+ "c_m_1": {
+  "res": "Art/portraits/c_m_1",
+  "w": 480,
+  "h": 720
+ },
+ "c_m_2": {
+  "res": "Art/portraits/c_m_2",
+  "w": 480,
+  "h": 720
+ },
+ "c_m_3": {
+  "res": "Art/portraits/c_m_3",
+  "w": 480,
+  "h": 720
+ },
+ "cm_doctor": {
+  "res": "Art/portraits/cm_doctor",
+  "w": 480,
+  "h": 720
+ },
+ "cm_escort": {
+  "res": "Art/portraits/cm_escort",
+  "w": 480,
+  "h": 720
+ },
+ "cm_flower_girl": {
+  "res": "Art/portraits/cm_flower_girl",
+  "w": 480,
+  "h": 720
+ },
+ "cm_hu_trader": {
+  "res": "Art/portraits/cm_hu_trader",
+  "w": 480,
+  "h": 720
+ },
+ "cm_little_monk": {
+  "res": "Art/portraits/cm_little_monk",
+  "w": 480,
+  "h": 720
+ },
+ "cm_qin_player": {
+  "res": "Art/portraits/cm_qin_player",
+  "w": 480,
+  "h": 720
+ },
+ "cm_scholar": {
+  "res": "Art/portraits/cm_scholar",
+  "w": 480,
+  "h": 720
+ },
+ "cm_storyteller": {
+  "res": "Art/portraits/cm_storyteller",
+  "w": 480,
+  "h": 720
+ },
+ "cm_swordsman": {
+  "res": "Art/portraits/cm_swordsman",
+  "w": 480,
+  "h": 720
+ },
+ "e_f_1": {
+  "res": "Art/portraits/e_f_1",
+  "w": 480,
+  "h": 720
+ },
+ "g_f_1": {
+  "res": "Art/portraits/g_f_1",
+  "w": 480,
+  "h": 720
+ },
+ "g_f_2": {
+  "res": "Art/portraits/g_f_2",
+  "w": 480,
+  "h": 720
+ },
+ "g_m_1": {
+  "res": "Art/portraits/g_m_1",
+  "w": 480,
+  "h": 720
+ },
+ "g_m_2": {
+  "res": "Art/portraits/g_m_2",
+  "w": 480,
+  "h": 720
+ },
+ "g_m_3": {
+  "res": "Art/portraits/g_m_3",
+  "w": 480,
+  "h": 720
+ },
+ "n_f_1": {
+  "res": "Art/portraits/n_f_1",
+  "w": 480,
+  "h": 720
+ },
+ "n_f_2": {
+  "res": "Art/portraits/n_f_2",
+  "w": 480,
+  "h": 720
+ },
+ "n_m_1": {
+  "res": "Art/portraits/n_m_1",
+  "w": 480,
+  "h": 720
+ },
+ "n_m_2": {
+  "res": "Art/portraits/n_m_2",
+  "w": 480,
+  "h": 720
+ },
+ "o_f_1": {
+  "res": "Art/portraits/o_f_1",
+  "w": 480,
+  "h": 720
+ },
+ "o_f_2": {
+  "res": "Art/portraits/o_f_2",
+  "w": 480,
+  "h": 720
+ },
+ "o_f_3": {
+  "res": "Art/portraits/o_f_3",
+  "w": 480,
+  "h": 720
+ },
+ "o_m_m1": {
+  "res": "Art/portraits/o_m_m1",
+  "w": 480,
+  "h": 720
+ },
+ "o_m_m2": {
+  "res": "Art/portraits/o_m_m2",
+  "w": 480,
+  "h": 720
+ },
+ "o_m_m3": {
+  "res": "Art/portraits/o_m_m3",
+  "w": 480,
+  "h": 720
+ },
+ "o_m_m4": {
+  "res": "Art/portraits/o_m_m4",
+  "w": 480,
+  "h": 720
+ },
+ "o_m_o1": {
+  "res": "Art/portraits/o_m_o1",
+  "w": 480,
+  "h": 720
+ },
+ "o_m_o2": {
+  "res": "Art/portraits/o_m_o2",
+  "w": 480,
+  "h": 720
+ },
+ "o_m_o3": {
+  "res": "Art/portraits/o_m_o3",
+  "w": 480,
+  "h": 720
+ },
+ "o_m_y1": {
+  "res": "Art/portraits/o_m_y1",
+  "w": 480,
+  "h": 720
+ },
+ "o_m_y2": {
+  "res": "Art/portraits/o_m_y2",
+  "w": 480,
+  "h": 720
+ },
+ "o_m_y3": {
+  "res": "Art/portraits/o_m_y3",
+  "w": 480,
+  "h": 720
+ },
+ "p_jiang_yuying": {
+  "res": "Art/portraits/p_jiang_yuying",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_1": {
+  "res": "Art/portraits/p_ruler_1",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_2": {
+  "res": "Art/portraits/p_ruler_2",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_3": {
+  "res": "Art/portraits/p_ruler_3",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_4": {
+  "res": "Art/portraits/p_ruler_4",
+  "w": 480,
+  "h": 720
+ },
+ "p_xie_wujiu": {
+  "res": "Art/portraits/p_xie_wujiu",
+  "w": 480,
+  "h": 720
+ },
+ "p_xu_zhiheng": {
+  "res": "Art/portraits/p_xu_zhiheng",
+  "w": 480,
+  "h": 720
+ },
+ "p_ye_chengyun": {
+  "res": "Art/portraits/p_ye_chengyun",
+  "w": 480,
+  "h": 720
+ },
+ "p_ye_furen": {
+  "res": "Art/portraits/p_ye_furen",
+  "w": 480,
+  "h": 720
+ },
+ "p_ye_jin": {
+  "res": "Art/portraits/p_ye_jin",
+  "w": 480,
+  "h": 720
+ },
+ "p_ye_younv": {
+  "res": "Art/portraits/p_ye_younv",
+  "w": 480,
+  "h": 720
+ },
+ "p_ye_zhen": {
+  "res": "Art/portraits/p_ye_zhen",
+  "w": 480,
+  "h": 720
+ },
+ "y_f_1": {
+  "res": "Art/portraits/y_f_1",
+  "w": 480,
+  "h": 720
+ },
+ "y_f_2": {
+  "res": "Art/portraits/y_f_2",
+  "w": 480,
+  "h": 720
+ },
+ "y_f_3": {
+  "res": "Art/portraits/y_f_3",
+  "w": 480,
+  "h": 720
+ },
+ "y_f_4": {
+  "res": "Art/portraits/y_f_4",
+  "w": 480,
+  "h": 720
+ },
+ "y_m_1": {
+  "res": "Art/portraits/y_m_1",
+  "w": 480,
+  "h": 720
+ },
+ "y_m_2": {
+  "res": "Art/portraits/y_m_2",
+  "w": 480,
+  "h": 720
+ },
+ "y_m_3": {
+  "res": "Art/portraits/y_m_3",
+  "w": 480,
+  "h": 720
+ },
+ "y_m_4": {
+  "res": "Art/portraits/y_m_4",
+  "w": 480,
+  "h": 720
+ },
+ "y_m_5": {
+  "res": "Art/portraits/y_m_5",
+  "w": 480,
+  "h": 720
+ },
+ "y_m_6": {
+  "res": "Art/portraits/y_m_6",
+  "w": 480,
+  "h": 720
+ },
+ "y_m_7": {
+  "res": "Art/portraits/y_m_7",
+  "w": 480,
+  "h": 720
+ },
+ "y_m_8": {
+  "res": "Art/portraits/y_m_8",
+  "w": 480,
+  "h": 720
+ }
+}

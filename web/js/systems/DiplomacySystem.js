@@ -13,7 +13,7 @@ FL.Diplomacy = (function () {
     init: function (state) {
       state.nations = {};
       FL.Data.nations.forEach(function (n) {
-        if (n.isPlayer || n.isRebel) return;
+        if (n.isPlayer || n.isRebel || n.isWild) return;
         state.nations[n.id] = { attitude: n.attitude || 0, treaty: n.treaty || 'peace', truceUntil: 0, trade: false, acted: 0 };
       });
     },
@@ -21,7 +21,7 @@ FL.Diplomacy = (function () {
     borders: function (nid) {
       var s = S();
       return Object.keys(s.provinces).some(function (pid) {
-        return s.provinces[pid].owner === nid && FL.Data.province[pid].adj.some(function (a) { return s.provinces[a].owner === 'empire'; });
+        return s.provinces[pid].owner === nid && FL.Data.province[pid].adj.some(function (a) { return s.provinces[a].owner === FL.K.player; });
       });
     },
     provinces: function (nid) { var s = S(); return Object.keys(s.provinces).filter(function (k) { return s.provinces[k].owner === nid; }); },
@@ -44,7 +44,7 @@ FL.Diplomacy = (function () {
     /* ---------- 礼部可执行的外交动作（每国每季一次） ---------- */
     envoyGain: function () {
       var m = FL.Nation.mods();
-      return Math.round(cfg().diplomacy.envoyAttitude * (1 + (m.diplomacy || 0) + (FL.Nation.hasSpecialty('silk') ? 0.2 : 0)));
+      return Math.round(cfg().diplomacy.envoyAttitude * (1 + (m.diplomacy || 0)));
     },
     actions: function (nid) {
       var s = S(), n = s.nations[nid], d = FL.Data.nation[nid], dc = cfg().diplomacy, list = [];
@@ -64,7 +64,7 @@ FL.Diplomacy = (function () {
       var a = api.actions(nid).find(function (x) { return x.id === act; });
       if (!a || a.err) return { error: a ? a.err : '不可用' };
       if (act !== 'war' && act !== 'stopPay') n.acted = s.turn;
-      if (act === 'envoy') { s.nation.treasury -= dc.envoyCost; api.changeAttitude(nid, api.envoyGain()); out = '使臣带回了' + d.ruler + '的回礼，' + d.name + '对大昭的态度好了些。'; }
+      if (act === 'envoy') { s.nation.treasury -= dc.envoyCost; api.changeAttitude(nid, api.envoyGain()); out = '使臣带回了' + d.ruler + '的回礼，' + d.name + '对' + cfg().game.dynastyName + '的态度好了些。'; }
       else if (act === 'trade') { n.trade = !n.trade; api.changeAttitude(nid, n.trade ? 5 : -5); out = n.trade ? '与' + d.name + '互市已开。' : '与' + d.name + '的互市已关闭。'; }
       else if (act === 'peace') {
         s.nation.treasury -= 10;
@@ -73,11 +73,11 @@ FL.Diplomacy = (function () {
         if (FL.Rng.chance(U.clamp(ch, 0.05, 0.9))) { api.setTreaty(nid, 'truce'); out = d.name + '答应停战。'; }
         else { api.changeAttitude(nid, -3); out = d.name + '拒绝了议和。'; }
       }
-      else if (act === 'war') { api.declareWar(nid, false); out = '大昭对' + d.name + '宣战！'; }
+      else if (act === 'war') { api.declareWar(nid, false); out = cfg().game.dynastyName + '对' + d.name + '宣战！'; }
       else if (act === 'tribute') {
         var strong = FL.Nation.derived().army > api.strength(nid) * 1.5;
-        if (strong && FL.Rng.chance(0.4 + n.attitude / 200)) { api.setTreaty(nid, 'tributary'); s.nation.prestige = U.clamp(s.nation.prestige + 5, 0, 100); out = d.name + '慑于大昭兵威，称臣纳贡。'; }
-        else { api.changeAttitude(nid, -20); out = d.name + '怒斥来使，说大昭欺人太甚。'; }
+        if (strong && FL.Rng.chance(0.4 + n.attitude / 200)) { api.setTreaty(nid, 'tributary'); s.nation.prestige = U.clamp(s.nation.prestige + 5, 0, 100); out = d.name + '慑于' + cfg().game.dynastyName + '兵威，称臣纳贡。'; }
+        else { api.changeAttitude(nid, -20); out = d.name + '怒斥来使，说' + cfg().game.dynastyName + '欺人太甚。'; }
       }
       else if (act === 'stopPay') { api.setTreaty(nid, 'peace'); api.changeAttitude(nid, -30); out = '不再向' + d.name + '纳币。'; }
       FL.Bus.emit('changed');
@@ -87,7 +87,7 @@ FL.Diplomacy = (function () {
       var s = S(), n = s.nations[nid];
       if (n.treaty === 'alliance' || n.treaty === 'truce') s.nation.prestige = U.clamp(s.nation.prestige - 8, 0, 100);
       api.setTreaty(nid, 'war'); api.changeAttitude(nid, -30);
-      FL.Faction.changeFavor('jiangmen', 5);
+      FL.Faction.changeFavor(FL.Data.content.martialFaction, 5);
     },
 
     /** 回合结算：好感漂移、停战到期、AI 宣战与求和 */
@@ -102,9 +102,9 @@ FL.Diplomacy = (function () {
         // AI 宣战
         if (n.treaty === 'peace' && n.attitude < dc.warAttitudeThreshold && api.borders(nid) && FL.Rng.chance(dc.warChancePerSeason * (d.aggression || 0.3))) {
           n.treaty = 'war'; n.trade = false;
-          var tgt = Object.keys(s.provinces).filter(function (pid) { return s.provinces[pid].owner === 'empire' && FL.Data.province[pid].adj.some(function (a) { return s.provinces[a].owner === nid; }); });
-          FL.Events.enqueue('war_declared', 0, { nation: { type: 'nation', id: nid }, target: { type: 'province', id: tgt[0] || 'jingji' } });
-          report.lines.push({ t: d.name + '向大昭宣战！', bad: true });
+          var tgt = Object.keys(s.provinces).filter(function (pid) { return s.provinces[pid].owner === FL.K.player && FL.Data.province[pid].adj.some(function (a) { return s.provinces[a].owner === nid; }); });
+          FL.Events.enqueue('war_declared', 0, { nation: { type: 'nation', id: nid }, target: { type: 'province', id: tgt[0] || FL.K.capital } });
+          report.lines.push({ t: d.name + '向' + cfg().game.dynastyName + '宣战！', bad: true });
         }
         // AI 求和
         else if (n.treaty === 'war') {

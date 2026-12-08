@@ -1,0 +1,84 @@
+{
+ "_doc": "立绘分配规则：人物有专属 portrait 则用专属；否则按（性别+年龄段+身份）进入对应池，用人物 id 的哈希稳定地挑一张。Unity 端同规则，图片放在 Resources/Art/portraits/。",
+ "ruler": [
+  "p_ruler_1",
+  "p_ruler_2",
+  "p_ruler_3",
+  "p_ruler_4"
+ ],
+ "pools": {
+  "child_m": [
+   "c_m_1",
+   "c_m_2",
+   "c_m_3"
+  ],
+  "child_f": [
+   "c_f_1",
+   "c_f_2",
+   "c_f_3"
+  ],
+  "youth_m": [
+   "y_m_1",
+   "y_m_2",
+   "y_m_3",
+   "y_m_4",
+   "y_m_5",
+   "y_m_6",
+   "y_m_7",
+   "y_m_8"
+  ],
+  "youth_f": [
+   "y_f_1",
+   "y_f_2",
+   "y_f_3",
+   "y_f_4"
+  ],
+  "official_m_young": [
+   "o_m_y1",
+   "o_m_y2",
+   "o_m_y3"
+  ],
+  "official_m": [
+   "o_m_m1",
+   "o_m_m2",
+   "o_m_m3",
+   "o_m_m4"
+  ],
+  "official_m_old": [
+   "o_m_o1",
+   "o_m_o2",
+   "o_m_o3"
+  ],
+  "official_f": [
+   "o_f_1",
+   "o_f_2",
+   "o_f_3"
+  ],
+  "general_m": [
+   "g_m_1",
+   "g_m_2",
+   "g_m_3"
+  ],
+  "general_f": [
+   "g_f_1",
+   "g_f_2"
+  ],
+  "noble_m": [
+   "n_m_1",
+   "n_m_2"
+  ],
+  "noble_f": [
+   "n_f_1",
+   "n_f_2"
+  ],
+  "elder_f": [
+   "e_f_1",
+   "n_f_2"
+  ]
+ },
+ "ageBrackets": {
+  "child": 13,
+  "youth": 25,
+  "old": 55
+ }
+}

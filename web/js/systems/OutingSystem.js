@@ -49,8 +49,7 @@ FL.Outing = (function () {
       n.traits = tpl.traits.slice(); n.hobby = tpl.hobby; n.home = tpl.home; n.wish = tpl.wish; n.faction = null; n.family = null;
       n.secret = tpl.secret || null; n.loyalty = 50; n.affinity = 0; n.wealth = 1; n.health = 85;
       n.bio = tpl.bio; n.persona = FL.Npc.calcPersona(n);
-      n.genes = FL.Portrait.randomGenes(n.gender, 'commoner', n.age);
-      if (tpl.foreign) { n.genes.eyeColor = R().pick([3, 4]); n.genes.hairColor = R().pick([2, 3]); }
+      n.portrait = tpl.portrait || null;
       FL.Life.initNpc(n); n.location = n.home;
       s.npcs[n.id] = n;
       return n;
@@ -186,15 +185,15 @@ FL.Outing = (function () {
           break;
         case 'talent':
           done();
-          if (R().chance(0.55)) { var t = FL.Npc.spawnTalent('qingliu'); FL.Life.initNpc(t); text = '在银杏树下与一位叫' + t.name + '的士子聊了半日，见识不俗。已让吏部记下名字。'; chips.push({ t: '新人才', good: true }); }
-          else { text = '今日国子监里多是庸碌之辈，倒是听学子们议论了半天朝政。'; FL.Faction.changeFavor('qingliu', 1); }
+          if (R().chance(0.55)) { var t = FL.Npc.spawnTalent(FL.Data.content.scholarFaction); FL.Life.initNpc(t); text = '在银杏树下与一位叫' + t.name + '的士子聊了半日，见识不俗。已让吏部记下名字。'; chips.push({ t: '新人才', good: true }); }
+          else { text = '今日国子监里多是庸碌之辈，倒是听学子们议论了半天朝政。'; FL.Faction.changeFavor(FL.Data.content.scholarFaction, 1); }
           break;
         case 'talent_wu':
           done();
           if (R().chance(0.5)) {
-            var w = FL.Npc.spawnTalent('jiangmen'); w.attrs.wu = U.clamp(w.attrs.wu + R().int(15, 25), 0, 95); w.attrs.wen = U.clamp(w.attrs.wen - 15, 10, 95); w.role = 'general'; w.genes.outfit = 2; FL.Life.initNpc(w);
+            var w = FL.Npc.spawnTalent(FL.Data.content.martialFaction); w.attrs.wu = U.clamp(w.attrs.wu + R().int(15, 25), 0, 95); w.attrs.wen = U.clamp(w.attrs.wen - 15, 10, 95); w.role = 'general'; FL.Life.initNpc(w);
             text = '校场上一个叫' + w.name + '的年轻人连挑七人，弓马娴熟。已收入军中听用。'; chips.push({ t: '新将领', good: true });
-          } else { text = '看了一下午操练，禁军的阵法比上回齐整多了。'; FL.Faction.changeFavor('jiangmen', 1); }
+          } else { text = '看了一下午操练，禁军的阵法比上回齐整多了。'; FL.Faction.changeFavor(FL.Data.content.martialFaction, 1); }
           break;
         case 'pray':
           if (s.nation.treasury < 1) return { error: '香火钱不够' };
@@ -203,7 +202,7 @@ FL.Outing = (function () {
           var fs = FL.Data.life.fortunes, fi = R().int(0, fs.length - 1);
           text = '上了一炷香，求得一签。' + fs[fi];
           if (fi === 3) { s.flags.blessed = s.turn; chips.push({ t: '近期更易得子', good: true }); }
-          if (fi === 5) { var t2 = FL.Npc.spawnTalent(R().pick(['qingliu', 'jiangmen'])); FL.Life.initNpc(t2); chips.push({ t: '新人才：' + t2.name, good: true }); }
+          if (fi === 5) { var t2 = FL.Npc.spawnTalent(R().pick(FL.Data.content.talentFactions)); FL.Life.initNpc(t2); chips.push({ t: '新人才：' + t2.name, good: true }); }
           if (fi === 1 || fi === 4) { var sch = FL.Npc.list(function (x) { return x.secret && !x.secretRevealed; })[0]; if (sch) FL.Npc.addInvestigation(sch, 15); }
           chips.push({ t: '健康+5', good: true });
           break;
@@ -239,14 +238,14 @@ FL.Outing = (function () {
       return { text: text, chips: chips };
     },
     visitTargets: function () {
-      return FL.Npc.list(function (n) { return ['official', 'general', 'royal', 'merchant'].indexOf(n.role) >= 0 && !n.governorOf; })
+      return FL.Npc.list(function (n) { return ['official', 'general', 'royal', 'merchant', 'noble'].indexOf(n.role) >= 0 && !n.governorOf && n.age >= 16; })
         .sort(function (a, b) { return FL.Npc.stage(b) - FL.Npc.stage(a) || b.affinity - a.affinity; });
     },
     visitHome: function (n) {
       var s = S(), lf = FL.Data.life, h = FL.Life.hobby(n);
       var spouse = n.spouse && s.npcs[n.spouse], kids = (n.children || []).map(function (id) { return s.npcs[id]; }).filter(function (k) { return k && k.status === 'active'; });
       var spouseLine = (spouse ? spouse.name + '亲自迎了出来。' : '') + (kids.length ? kids.map(function (k) { return k.given; }).join('、') + '躲在门后偷看。' : '');
-      var key = (n.corruption > 8 || (n.secret && ['embezzle', 'salt', 'granary'].indexOf(n.secret) >= 0 && !n.secretRevealed && n.wealth > 25)) ? 'suspicious' : (n.wealth < 8 ? 'poor' : (n.wealth > 40 ? 'rich' : 'normal'));
+      var key = (n.corruption > 8 || (n.secret && n.secret === 'embezzle' && !n.secretRevealed && n.wealth > 25)) ? 'suspicious' : (n.wealth < 8 ? 'poor' : (n.wealth > 40 ? 'rich' : 'normal'));
       var text = U.fmt(R().pick(lf.homeVisit[key]), { name: n.name, spouseLine: spouseLine, hobbyPlant: h && h.id === 'flowers' ? '名贵牡丹' : '翠竹' });
       var chips = [];
       var gain = n.persona === 'aoqi' ? 6 : 9;
@@ -287,8 +286,8 @@ FL.Outing = (function () {
       Object.keys(s.properties).forEach(function (pid) {
         var lv = s.properties[pid], p = FL.Data.property[pid]; if (!lv || !p) return;
         if (p.perk === 'rumor') { var r = api.rumor(); if (r) report.lines.push({ t: '清风茶楼掌柜递来消息：' + r, bad: false }); }
-        if (p.perk === 'health') { var ru = FL.Dynasty.ruler(); ru.health = U.clamp(ru.health + 2, 0, 100); s.provinces.jingji.support = U.clamp(s.provinces.jingji.support + 1, 0, 100); }
-        if (p.perk === 'talent' && U.seasonIdx(s.turn + 1) === 0) { var t = FL.Npc.spawnTalent('qingliu'); FL.Life.initNpc(t); report.lines.push({ t: '翰墨书局里结识的寒士' + t.name + '入朝候补。', bad: false }); }
+        if (p.perk === 'health') { var ru = FL.Dynasty.ruler(); ru.health = U.clamp(ru.health + 2, 0, 100); s.provinces[FL.K.capital].support = U.clamp(s.provinces[FL.K.capital].support + 1, 0, 100); }
+        if (p.perk === 'talent' && U.seasonIdx(s.turn + 1) === 0) { var t = FL.Npc.spawnTalent(FL.Data.content.scholarFaction); FL.Life.initNpc(t); report.lines.push({ t: '翰墨书局里结识的寒士' + t.name + '入朝候补。', bad: false }); }
       });
       if (s.flags.blessed && s.turn - s.flags.blessed > 4) delete s.flags.blessed;
     }

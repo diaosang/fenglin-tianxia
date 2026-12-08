@@ -1,9 +1,11 @@
 [
-  { "id": "g_granary", "title": "查清官仓亏空", "hint": "上朝时处理户部的奏报，下令彻查。", "done": [{ "flag": "granary_closed" }], "reward": [{ "do": "stat", "key": "prestige", "add": 3 }], "order": 1 },
-  { "id": "g_rebels", "title": "平定荆湘义军", "hint": "打开天下地图，选中荆州/湘州：兵力够就『镇压』，威望够就『招安』。", "done": [{ "q": "count.rebelProvinces", "op": "==", "v": 0 }], "reward": [{ "do": "stat", "key": "prestige", "add": 8 }, { "do": "stat", "key": "stability", "add": 6 }], "order": 2 },
-  { "id": "g_debt", "title": "还清叶氏欠款", "hint": "攒银两后在户部『偿还欠款』，或在朝堂另想办法。", "done": [{ "q": "nation.debt", "op": "<=", "v": 0 }], "reward": [{ "do": "stat", "key": "prestige", "add": 4 }], "order": 3 },
-  { "id": "g_grain", "title": "官仓存粮过一百二十万石", "hint": "秋收是关键；兴修农田、推行劝课农桑，或在户部平籴买粮。", "done": [{ "q": "nation.grain", "op": ">=", "v": 120 }], "reward": [{ "do": "stat", "key": "stability", "add": 4 }], "order": 4 },
-  { "id": "g_yunzhou", "title": "收复云州", "hint": "从燕州或京畿调集重兵，派良将出征云州。", "done": [{ "q": "province.yunzhou.owner", "op": "==", "v": "empire" }], "reward": [{ "do": "stat", "key": "prestige", "add": 12 }, { "do": "faction", "id": "jiangmen", "add": 15 }], "order": 5 },
-  { "id": "g_heir", "title": "册立储君", "hint": "在后宫与君侍培养感情、诞下皇嗣，再到子嗣页册立。", "done": [{ "q": "dynasty.heir", "op": "!=", "v": null }], "reward": [{ "do": "stat", "key": "stability", "add": 8 }], "order": 6 },
-  { "id": "g_prestige", "title": "威加四海（威望达到80）", "hint": "打胜仗、平叛乱、祭天祀祖都能提升威望。", "done": [{ "q": "nation.prestige", "op": ">=", "v": 80 }], "reward": [], "order": 7 }
+  { "id": "g_queen", "title": "册立君后", "hint": "选秀之后，朝会上会议立后之事；叶家盼着叶锦。", "done": [{ "q": "count.queen", "op": ">=", "v": 1 }], "reward": [{ "do": "stat", "key": "stability", "add": 4 }], "order": 1 },
+  { "id": "g_first", "title": "熬过即位第一年", "hint": "每季上朝议策、处理奏报；钱粮别见底，各州忠诚别跌破15。", "done": [{ "q": "turn", "op": ">=", "v": 5 }], "reward": [{ "do": "stat", "key": "prestige", "add": 4 }], "order": 2 },
+  { "id": "g_treasury", "title": "国库存银过一百五十万两", "hint": "调税、开互市、经营皇家产业；营建要量入为出。", "done": [{ "q": "nation.treasury", "op": ">=", "v": 150 }], "reward": [{ "do": "stat", "key": "stability", "add": 3 }], "order": 3 },
+  { "id": "g_loyal", "title": "安定荆湘", "hint": "荆州、湘州忠诚太低，可在天下地图上减税、赈济、派好刺史。", "done": [{ "q": "province.jingzhou.support", "op": ">=", "v": 35 }, { "q": "province.xiangzhou.support", "op": ">=", "v": 35 }], "reward": [{ "do": "stat", "key": "prestige", "add": 5 }], "order": 4 },
+  { "id": "g_develop", "title": "开发一处未治之地", "hint": "地图西陲的雪岭、葱岭尚未纳入治理，花钱粮木材即可开发。", "done": [{ "q": "count.developed", "op": ">=", "v": 1 }], "reward": [{ "do": "stat", "key": "prestige", "add": 3 }], "order": 5 },
+  { "id": "g_rule", "title": "亲掌朝政", "hint": "太傅想设“辅政议事”。是让是收，朝会上会见分晓。", "done": [{ "flag": "rule_resolved" }], "reward": [{ "do": "stat", "key": "prestige", "add": 6 }], "order": 6 },
+  { "id": "g_yunzhou", "title": "收复云州", "hint": "从燕州或京畿调集重兵，派良将出征。", "done": [{ "q": "province.yunzhou.owner", "op": "==", "v": "empire" }], "reward": [{ "do": "stat", "key": "prestige", "add": 12 }, { "do": "faction", "id": "junzheng", "add": 15 }], "order": 7 },
+  { "id": "g_heir", "title": "册立储君", "hint": "诞下皇嗣后，在后宫「子嗣」页册立。", "done": [{ "q": "dynasty.heir", "op": "!=", "v": null }], "reward": [{ "do": "stat", "key": "stability", "add": 8 }], "order": 8 },
+  { "id": "g_stable", "title": "天下归心（稳定度达到90）", "hint": "稳定度≥90 后，镇压乱事不再受威望所限，军费减半。", "done": [{ "q": "nation.stability", "op": ">=", "v": 90 }], "reward": [], "order": 9 }
 ]

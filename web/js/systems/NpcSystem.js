@@ -8,7 +8,8 @@ FL.Npc = (function () {
   function S() { return FL.state; }
   var R = function () { return FL.Rng; };
 
-  var ACTIVE = { active: 1 };
+  function K() { return FL.Data.content; }
+  function talentFaction() { return R().pick(K().talentFactions); }
 
   function usedNames() { var m = {}; Object.keys(S().npcs || {}).forEach(function (k) { var n = S().npcs[k]; m[n.name] = 1; if (n.status === 'active') m['#' + n.given] = 1; }); return m; }
   function pickGiven(gender, royal) {
@@ -23,20 +24,20 @@ FL.Npc = (function () {
         office: null, governorOf: null, attrs: { wen: 50, wu: 50, de: 50, mei: 50, ambition: 50 }, health: 80, loyalty: 50, affinity: 0,
         met: 0, praised: 0, traits: [], persona: 'duanfang', wish: null, wishTarget: null, wishDone: false, secret: null, secretTarget: null,
         secretProgress: 0, secretRevealed: false, corruption: 0, conspiracy: 0, wealth: 5, relations: {}, spouse: null, lover: null,
-        parents: [], children: [], status: 'active', consortRank: null, lastVisit: 0, pregnantTurn: null, pregnantBy: null, genes: null,
-        memory: [], usedLines: {}, bio: '', standout: null, isRulerChild: false, birthTurn: 0, lastTalk: 0, rumorsHeard: 0 };
+        parents: [], children: [], status: 'active', consortRank: null, lastVisit: 0, pregnantTurn: null, pregnantBy: null, portrait: null,
+        memory: [], usedLines: {}, bio: '', standout: null, isRulerChild: false, birthTurn: 0, lastTalk: 0, rumorsHeard: 0,
+        romance: 0, courtesy: null, displayName: null, speech: null, goal: '' };
     },
     /** 由预设数据建人 */
     fromDef: function (def) {
       var n = api.blank(), fam = def.family && FL.Data.family[def.family];
       for (var k in def) if (k !== 'attrs' && k !== 'relations') n[k] = U.clone(def[k]);
       n.attrs = U.clone(def.attrs); n.relations = U.clone(def.relations || {});
-      n.surname = fam ? fam.surname : ''; n.name = n.surname + n.given;
+      n.surname = fam ? fam.surname : (def.surname || ''); n.name = def.displayName || (n.surname + n.given);
       n.faction = def.faction !== undefined ? def.faction : (fam ? fam.faction : null);
       n.health = 75 + R().int(0, 20) - Math.max(0, n.age - 50);
       api.applyTraitAttrs(n);
       n.persona = api.calcPersona(n);
-      n.genes = def.genes || FL.Portrait.randomGenes(n.gender, n.role, n.age);
       return n;
     },
     applyTraitAttrs: function (n) {
@@ -74,8 +75,11 @@ FL.Npc = (function () {
       opts = opts || {};
       var n = api.blank(), names = usedNames(), fam = null;
       if (opts.family) fam = FL.Data.family[opts.family];
-      else if (opts.faction) { var fs = FL.Data.families.filter(function (f) { return f.faction === opts.faction; }); fam = R().pick(fs); }
-      if (opts.standout === '家世' && !fam) fam = R().pick(FL.Data.families.filter(function (f) { return f.prestige >= 70 && f.id !== 'jiang'; }));
+      else if (opts.faction) {
+        var fs = FL.Data.families.filter(function (f) { return f.faction === opts.faction && (opts.avoidFamilies || []).indexOf(f.id) < 0 && f.id !== K().royalFamily; });
+        fam = R().weighted(fs, function (f) { return f.supplement ? 1 : 0.3; });
+      }
+      if (opts.standout === '家世' && !fam) fam = R().weighted(FL.Data.families.filter(function (f) { return f.prestige >= 70 && f.id !== K().royalFamily && (opts.avoidFamilies || []).indexOf(f.id) < 0; }), function (f) { return f.supplement ? 1 : 0.3; });
       n.gender = opts.gender || (R().chance(0.5) ? 'm' : 'f');
       n.age = R().int(opts.ageMin || 20, opts.ageMax || 45);
       n.role = opts.role || 'official';
@@ -102,7 +106,6 @@ FL.Npc = (function () {
       var flavor = fam ? R().pick(fam.flavors) : '出身寻常人家';
       n.bio = (fam ? fam.background + '。' : '') + flavor + '。';
       n.id = U.newId('npc');
-      n.genes = FL.Portrait.randomGenes(n.gender, n.role, n.age);
       if (FL.Life) FL.Life.initNpc(n);
       return n;
     },
@@ -117,17 +120,25 @@ FL.Npc = (function () {
         if (d.office && d.office !== 'governor') state.offices[d.office] = n.id;
         if (d.office === 'governor' && d.governorOf) state.provinces[d.governorOf].governor = n.id;
       });
+      // 开局各部堂官：按 seedOffices 指定的派系随机生成（总纲未定具体人选）
+      (FL.Data.raw.npcSeedOffices || []).forEach(function (so) {
+        if (state.offices[so.office]) return;
+        var o = FL.Data.office[so.office];
+        var n = api.generate({ faction: so.faction, role: so.role || 'official', ageMin: so.ageMin || 32, ageMax: so.ageMax || 56 });
+        if (o && o.attr) n.attrs[o.attr] = U.clamp(n.attrs[o.attr] + R().int(12, 22), 0, 92);
+        n.office = so.office; state.npcs[n.id] = n; state.offices[so.office] = n.id;
+        if (so.factionLeader && state.factions[so.faction] && !state.factions[so.faction].leader) state.factions[so.faction].leader = n.id;
+      });
       // 为没有刺史的本国州郡生成刺史
       Object.keys(state.provinces).forEach(function (pid) {
         var p = state.provinces[pid];
-        if (p.owner !== 'empire' || p.governor) return;
-        var fac = R().pick(['shijia', 'shijia', 'qingliu', 'qingliu', 'jiangmen', 'waiqi']);
-        var n = api.generate({ faction: fac, role: 'official', ageMin: 32, ageMax: 60 });
-        n.office = 'governor'; n.governorOf = pid; n.genes = FL.Portrait.randomGenes(n.gender, 'official', n.age);
+        if (p.owner !== FL.K.player || p.governor) return;
+        var n = api.generate({ faction: talentFaction(), role: 'official', ageMin: 32, ageMax: 60 });
+        n.office = 'governor'; n.governorOf = pid;
         state.npcs[n.id] = n; p.governor = n.id;
       });
       // 候补官员两人
-      for (var i = 0; i < 2; i++) { var t = api.spawnTalent(R().pick(['qingliu', 'shijia'])); }
+      for (var i = 0; i < 2; i++) api.spawnTalent(talentFaction());
       // 开局即已满足的心愿换一个，免得第一季就“心愿达成”
       Object.keys(state.npcs).forEach(function (k) {
         var n = state.npcs[k];
@@ -149,6 +160,20 @@ FL.Npc = (function () {
       return st;
     },
     stageName: function (n) { return cfg().npc.stageThresholds[api.stage(n)].name; },
+    /** 心意档位（与好感/亲疏分开）：0 无 / 1 心有所动 / 2 暧昧 / 3 情深 */
+    romanceTier: function (n) {
+      var ts = cfg().npc.romanceTiers, t = 0, v = n.romance || 0;
+      for (var i = 0; i < ts.length; i++) if (v >= ts[i].min) t = ts[i].tier;
+      return t;
+    },
+    romanceTierName: function (t) { var ts = cfg().npc.romanceTiers; return (ts[t] || ts[0]).name; },
+    onRomanceTier: function (n) {
+      var t = api.romanceTier(n), nm = api.romanceTierName(t);
+      if (!t) return;
+      api.remember(n, 'romanceTier', null, nm);
+      U.log(n.name + '对陛下的心意，到了「' + nm + '」。', 'palace');
+      if (FL.Life) FL.Life.mood(n, 10, '心事被陛下看见了');
+    },
     title: function (n) {
       var s = S();
       if (!n) return '';
@@ -164,7 +189,8 @@ FL.Npc = (function () {
       if (n.title) return n.title;
       if (n.isRulerChild) return s.dynasty.heir === n.id ? (n.gender === 'f' ? '皇太女' : '皇太子') : (n.gender === 'f' ? '公主' : '皇子');
       if (n.role === 'npc_child') { var pa = (n.parents && s.npcs[n.parents[1]]) || (n.parents && s.npcs[n.parents[0]]); return (pa ? pa.name + '之' : '') + (n.gender === 'f' ? '女' : '子'); }
-      return { general: '将军', merchant: '商号东家', rebel: '义军首领', candidate: n.gender === 'f' ? '秀女' : '秀男', palace: '女官', official: '候补官员', royal: '宗室', commoner: '布衣', former_consort: '旧人' }[n.role] || '';
+      if (n.role === 'noble') { var sp = n.spouse && s.npcs[n.spouse]; if (n.displayName && sp) return sp.name + '之妻'; var fp = n.parents && (s.npcs[n.parents[1]] || s.npcs[n.parents[0]]); if (fp) return fp.name + '之' + (n.gender === 'f' ? '女' : '子'); return (n.family ? FL.Data.family[n.family].surname + '氏' : '') + '世家'; }
+      return { general: '将军', merchant: '商号东家', rebel: '乱民首领', candidate: n.gender === 'f' ? '秀女' : '秀男', palace: '女官', official: '候补官员', royal: '宗室', commoner: '布衣', former_consort: '旧人' }[n.role] || '';
     },
     rel: function (a, bid) { return a.relations[bid] || 0; },
     changeRelation: function (a, bid, d) { a.relations[bid] = U.clamp(Math.round((a.relations[bid] || 0) + d), -100, 100); },
@@ -181,7 +207,7 @@ FL.Npc = (function () {
       return api.list(function (n) {
         if (n.age < 16) return false;
         if (['consort', 'candidate', 'rebel', 'child', 'ruler', 'npc_child'].indexOf(n.role) >= 0) return false;
-        if (oid === 'shanggong') return n.role === 'palace';
+        if (oid === K().palaceOffice) return n.role === 'palace';
         if (n.role === 'palace') return false;
         return true;
       }).sort(function (a, b) { return b.attrs[o.attr] - a.attrs[o.attr]; });
@@ -191,7 +217,7 @@ FL.Npc = (function () {
       var o = FL.Data.office[oid];
       if (n.office) api.removeOffice(n, true);
       if (oid === 'governor') {
-        var p = s.provinces[pid]; if (!p || p.owner !== 'empire') return false;
+        var p = s.provinces[pid]; if (!p || p.owner !== FL.K.player) return false;
         if (p.governor && s.npcs[p.governor]) api.removeOffice(s.npcs[p.governor], false);
         p.governor = n.id; n.governorOf = pid;
       } else {
@@ -199,7 +225,7 @@ FL.Npc = (function () {
         s.offices[oid] = n.id;
       }
       n.office = oid;
-      if (n.role !== 'general' && n.role !== 'royal' && n.role !== 'palace') n.role = 'official';
+      if (['general', 'royal', 'palace'].indexOf(n.role) < 0) n.role = 'official';
       n.loyalty = U.clamp(n.loyalty + 8, 0, 100); n.affinity = U.clamp(n.affinity + 5, -100, 100);
       if (FL.Life) { FL.Life.mood(n, 30, '升任' + api.title(n)); FL.Life.bond(n, 'promote', { office: api.title(n) }); FL.Life.lifeEvent(n, 'promoted'); }
       if (n.faction) FL.Faction.changeFavor(n.faction, o.rank === 1 ? 6 : 3);
@@ -241,11 +267,11 @@ FL.Npc = (function () {
       if (FL.Life) { [a, b].forEach(function (x) { var o = x === a ? b : a; FL.Life.mood(x, 30, '与' + o.name + '成亲'); FL.Life.lifeEvent(x, 'married', { spouse: o.name }); }); FL.Life.feed(U.fmt(FL.Data.life.lifeFeed.married[0], { name: a.name, other: b.name }), [a.id, b.id], 'family'); }
     },
     spawnTalent: function (faction) {
-      var n = api.generate({ faction: faction === 'qingliu' && R().chance(0.5) ? undefined : faction, role: 'official', ageMin: 22, ageMax: 38 });
-      if (faction === 'qingliu' && !n.family) { n.faction = 'qingliu'; if (n.traits.indexOf('humble') < 0) n.traits.push('humble'); n.bio = '寒门士子，科举入仕。' + n.bio; }
+      var sch = K().scholarFaction;
+      var n = api.generate({ faction: faction === sch && R().chance(0.5) ? undefined : faction, role: 'official', ageMin: 22, ageMax: 38 });
+      if (faction === sch && !n.family) { n.faction = sch; if (n.traits.indexOf('humble') < 0) n.traits.push('humble'); n.bio = '寒门士子，科举入仕。' + n.bio; }
       n.attrs.wen = U.clamp(n.attrs.wen + R().int(10, 20), 0, 95);
       n.attrs.de = U.clamp(n.attrs.de + R().int(0, 12), 0, 95);
-      n.genes = FL.Portrait.randomGenes(n.gender, 'official', n.age);
       if (FL.Life) FL.Life.initNpc(n);
       api.add(n);
       U.log(n.name + '入朝候补，可在吏部授官。', 'office');
@@ -273,9 +299,7 @@ FL.Npc = (function () {
       if (n.secretTarget && S().npcs[n.secretTarget]) binds.target = { type: 'npc', id: n.secretTarget };
       var vars = { amount: Math.max(5, Math.round(n.corruption + n.wealth * 0.3)) };
       U.log('隐情揭开：' + U.fmt(sd.reveal, { name: n.name, target: binds.target ? S().npcs[n.secretTarget].name : '' }), 'secret');
-      if (sd.revealEvent === 'secret_granary' && FL.Data.event.granary_result && S().offices.xing_bu && !S().flags.granary_closed) {
-        FL.Events.enqueue('granary_result', 0, { actor: { type: 'npc', id: S().offices.xing_bu }, target: { type: 'npc', id: n.id } }, vars);
-      } else FL.Events.enqueue(sd.revealEvent, 0, binds, vars);
+      FL.Events.enqueue(sd.revealEvent, 0, binds, vars);
     },
     secretHint: function (n) {
       if (!n.secret) return null;
@@ -294,7 +318,9 @@ FL.Npc = (function () {
       if (c === 'praised3') return n.praised >= 3;
       if (c === 'targetFallen') { var t = s.npcs[n.wishTarget]; return !!t && (t.status !== 'active' || !t.office); }
       if (c === 'familyPrestige85') return !!n.family && (s.familyPrestige[n.family] || 0) >= 85;
-      if (c === 'yunzhou') return s.provinces.yunzhou.owner === 'empire';
+      if (c === 'stability70') return s.nation.stability >= 70;
+      if (c === 'kinQueen') { var q = FL.Dynasty.queen(); return !!q && !!n.family && q.family === n.family; }
+      if (c === 'homelandAll') return FL.Data.provinces.every(function (pd) { return !pd.homeland || s.provinces[pd.id].owner === FL.K.player; });
       if (c === 'wealth80') return n.wealth >= 80;
       if (c === 'peace') return FL.Query.count('rebelProvinces') === 0 && FL.Query.count('atWar') === 0;
       if (c.indexOf('policy:') === 0) return FL.Nation.hasPolicy(c.slice(7));
@@ -329,6 +355,7 @@ FL.Npc = (function () {
         w.scheme = (a.ambition >= 70 && n.loyalty <= 35) ? 6 : 0;
         if (n.role === 'general' || a.wu >= 65) w.train = a.wu / 10;
         if (n.role === 'commoner') { w.impeach = 0; w.scheme = 0; w.clique = 1; w.diligent = 6; w.study = 4; }
+        if (n.role === 'noble') { w.diligent = 0; w.embezzle = 0; w.impeach = 0; w.lobby = 4 + a.ambition / 12; w.study = 3; }
       }
       n.traits.forEach(function (t) { var td = FL.Data.trait[t]; if (td) for (var k in td.ai) if (w[k] !== undefined) w[k] *= td.ai[k]; });
       if (n.secret && !n.secretRevealed) { var sd = FL.Data.secrets[n.secret]; for (var k2 in sd.ai) if (w[k2] !== undefined) w[k2] = (w[k2] || 1) * sd.ai[k2]; }
@@ -351,7 +378,7 @@ FL.Npc = (function () {
           s.nation.treasury = U.r1(s.nation.treasury - amt); n.corruption = U.r1(n.corruption + amt); n.wealth = U.r1(n.wealth + amt);
           s.corruptionThisTurn = (s.corruptionThisTurn || 0) + amt;
           api.remember(n, 'embezzle', null, pname);
-          var ys = api.officeHolder('yushi');
+          var ys = api.officeHolder(K().detectOffice);
           var det = (FL.Nation.mods().detect || 0) * 0.35;
           if (ys && ys.id !== n.id && n.corruption > 6 && R().chance(det)) FL.Events.enqueue('corruption_found', 0, { target: { type: 'npc', id: n.id } }, { amount: Math.round(n.corruption) });
           break;
@@ -396,7 +423,7 @@ FL.Npc = (function () {
         case 'scheme':
           n.conspiracy = U.clamp(n.conspiracy + R().int(8, 15), 0, 200);
           api.remember(n, 'scheme');
-          if (n.conspiracy >= 100 && n.id !== 'jiang_chengrui' && n.governorOf && s.provinces[n.governorOf].owner === 'empire') {
+          if (n.conspiracy >= 100 && n.governorOf && s.provinces[n.governorOf].owner === FL.K.player) {
             var gp = n.governorOf; api.removeOffice(n, true); n.role = 'rebel';   // 起事失败则仍为在野之身（见下）
             if (FL.Map.uprising(gp, report, n.id)) {
               s.provinces[gp].rebels += 10000;
@@ -456,7 +483,7 @@ FL.Npc = (function () {
         }
         api.act(n, report);
         // 私信邀约：关系熟络后小概率
-        if (api.stage(n) >= 2 && n.affinity >= 55 && R().chance(n.role === 'consort' ? 0.1 : 0.04)) {
+        if (api.stage(n) >= 2 && n.affinity >= 55 && !(n.spouse && S().npcs[n.spouse] && S().npcs[n.spouse].role !== 'ruler') && R().chance(n.role === 'consort' ? 0.07 : 0.025)) {
           FL.Events.enqueue('letter', 0, { actor: { type: 'npc', id: n.id } }, { place: R().pick(FL.Data.dialogue.places) });
         }
       });
@@ -470,7 +497,7 @@ FL.Npc = (function () {
       if (U.seasonIdx(s.turn) === 0) {
         var court = api.list(function (n) { return ['official', 'general'].indexOf(n.role) >= 0; }).length;
         var need = court < 22 ? 2 : (court < 28 ? 1 : 0);
-        for (var i = 0; i < need; i++) { var t = api.spawnTalent(R().pick(['shijia', 'qingliu', 'jiangmen', 'waiqi'])); report.lines.push({ t: '新人' + t.name + '应征入朝，可在吏部授官。', bad: false }); }
+        for (var i = 0; i < need; i++) { var t = api.spawnTalent(talentFaction()); report.lines.push({ t: '新人' + t.name + '应征入朝，可在吏部授官。', bad: false }); }
       }
       api.checkWishes(report);
     },

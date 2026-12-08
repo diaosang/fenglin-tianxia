@@ -6,7 +6,13 @@ FL.City = (function () {
   var UI = FL.UI, U = FL.U;
   var VW = 1516, VH = 836, last = {}, cur = null;
 
-  function mapRect() { var sc = Math.max(VW / 1920, VH / 1280); var w = 1920 * sc, h = 1280 * sc; return { w: w, h: h, ox: (VW - w) / 2, oy: (VH - h) / 2 }; }
+  /** 京城图按高度完整显示（不裁切地点），左侧让出信息面板的位置 */
+  function mapRect() {
+    var el = document.getElementById('view-city'); if (el && el.clientWidth) { VW = el.clientWidth; VH = el.clientHeight; }
+    var sc = Math.min(VW / 1920, VH / 1280), w = 1920 * sc, h = 1280 * sc;
+    var ox = VW - w >= 620 ? (VW - w) / 2 : Math.min(310, VW - w);
+    return { w: w, h: h, ox: Math.max(0, ox), oy: (VH - h) / 2 };
+  }
   function known(n) { return n.met > 0 || n.office || n.role === 'general'; }
 
   var api = {
@@ -18,7 +24,7 @@ FL.City = (function () {
       FL.Outing.locations().forEach(function (L) {
         var here = FL.Outing.here(L.id).filter(known), vis = FL.Outing.visited(L.id);
         html += '<button class="city-pin' + (vis ? ' vis' : '') + '" data-loc="' + L.id + '" style="left:' + (mr.ox + L.x * mr.w) + 'px;top:' + (mr.oy + L.y * mr.h) + 'px">' +
-          '<b>' + L.name + (vis ? ' ✓' : '') + '</b>' + (here.length ? '<span class="faces">' + here.slice(0, 3).map(function (n) { return UI.portrait(n, 30); }).join('') + (here.length > 3 ? '<i>+' + (here.length - 3) + '</i>' : '') + '</span>' : '') + '</button>';
+          '<b>' + L.name + (vis ? ' ✓' : '') + '</b>' + (here.length ? '<span class="faces">' + here.slice(0, 3).map(function (n) { return UI.portrait(n, 30, { h: 36 }); }).join('') + (here.length > 3 ? '<i>+' + (here.length - 3) + '</i>' : '') + '</span>' : '') + '</button>';
       });
       // 左上：微服面板
       var cands = FL.Outing.companionCandidates();
@@ -39,7 +45,7 @@ FL.City = (function () {
       if (cur) cur.close();
       var s = FL.state, L = FL.Outing.loc(loc), vis = FL.Outing.visited(loc);
       var here = FL.Outing.here(loc);
-      var html = '<div class="loc-modal"><div class="loc-banner" style="background-image:url(assets/loc/' + L.art + '.jpg)"><div><h2>' + L.name + '</h2><p>' + UI.esc(L.desc) + '</p></div></div><div class="loc-body">';
+      var html = '<div class="loc-modal"><div class="loc-banner" style="background-image:url(' + FL.Assets.url(L.art) + ')"><div><h2>' + L.name + '</h2><p>' + UI.esc(L.desc) + '</p></div></div><div class="loc-body">';
       if (!vis) {
         var kn = here.filter(known);
         html += '<div class="loc-go"><p>' + (kn.length ? '听说此刻' + kn.slice(0, 4).map(function (n) { return '<b>' + UI.esc(n.name) + '</b>'; }).join('、') + (kn.length > 4 ? '等人' : '') + '也在这一带。' : '此刻这里没有你认识的人，说不定能遇见新面孔。') + '</p>' +
@@ -47,7 +53,7 @@ FL.City = (function () {
       } else {
         html += '<div class="loc-cols"><div><h4>此刻在此的人</h4><div class="loc-people">' + (here.length ? here.map(function (n) {
           var err = FL.Outing.canTalk(n.id), mi = FL.Life.moodInfo(n);
-          return '<div class="lp">' + UI.portrait(n, 56) + '<div><b>' + UI.esc(n.name) + '</b><small>' + UI.esc(FL.Npc.title(n)) + ' · ' + mi.name + '</small>' + UI.hearts(n) + '</div><button class="btn small" data-talk="' + n.id + '"' + (err ? ' disabled data-tip="' + UI.esc(err) + '"' : '') + '>攀谈</button></div>';
+          return '<div class="lp">' + UI.portrait(n, 0) + '<div><b>' + UI.esc(n.name) + '</b><small>' + UI.esc(FL.Npc.title(n)) + ' · ' + mi.name + '</small>' + UI.hearts(n) + '</div><button class="btn small" data-talk="' + n.id + '"' + (err ? ' disabled data-tip="' + UI.esc(err) + '"' : '') + '>攀谈</button></div>';
         }).join('') : '<p class="muted">没遇到熟人。</p>') + '</div></div><div><h4>' + L.action.name + '</h4>' + api.actionHtml(loc) + '</div></div>' +
           '<div class="loc-result">' + (last[loc] ? '<div>' + UI.esc(last[loc].text) + '</div>' + (last[loc].extra ? '<div class="extra">' + UI.esc(last[loc].extra) + '</div>' : '') + UI.chips(last[loc].chips) : '<span class="muted">' + (last[loc + '_arrive'] || '你换上便服，混进了人群。') + '</span>') + '</div>';
       }

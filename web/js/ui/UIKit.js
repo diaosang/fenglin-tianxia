@@ -10,24 +10,43 @@ FL.UI = (function () {
     $$: function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); },
     h: function (html) { var d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstChild; },
     esc: function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); },
+    W: 1560, H: 720,
+    /** 自适应舞台：按 min(宽/1560, 高/720) 缩放，舞台自身扩展到铺满视口（同 Unity CanvasScaler Expand） */
     fitStage: function () {
-      var st = document.getElementById('stage');
-      var s = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
-      api.scale = s; st.style.transform = 'scale(' + s + ')';
+      var st = document.getElementById('stage'), ui = (FL.Data.config && FL.Data.config.ui) || { refWidth: 1560, refHeight: 720 };
+      var w = window.innerWidth, h = window.innerHeight;
+      var s = Math.min(w / ui.refWidth, h / ui.refHeight);
+      var W = Math.ceil(w / s), H = Math.ceil(h / s);
+      api.scale = s; api.W = W; api.H = H;
+      st.style.width = W + 'px'; st.style.height = H + 'px'; st.style.transform = 'scale(' + s + ')';
+      st.style.setProperty('--W', W + 'px'); st.style.setProperty('--H', H + 'px');
+      FL.Bus.emit('resize', { W: W, H: H });
     },
     showScreen: function (id) {
       api.$$('.screen').forEach(function (e) { e.classList.toggle('on', e.id === 'screen-' + id); });
     },
+    /** 立绘框。w=0 时尺寸交给 CSS；opts.full 显示整张 2:3 立绘，否则裁为半身像 */
     portrait: function (n, w, opts) {
-      if (!n) return '<div class="portrait-frame" style="width:' + w + 'px;height:' + Math.round(w * 1.2) + 'px"></div>';
-      return '<div class="portrait-frame" style="width:' + w + 'px">' + FL.Portrait.of(n, w, opts) + '</div>';
+      opts = opts || {};
+      var st = w ? ' style="width:' + w + 'px;height:' + (opts.h || Math.round(w * (opts.full ? 1.5 : 1.2))) + 'px"' : '';
+      var cls = 'portrait-frame' + (opts.full ? ' full' : '') + (opts.cls ? ' ' + opts.cls : '');
+      return '<div class="' + cls + '"' + st + '>' + (n ? FL.Portrait.of(n, w) : '') + '</div>';
+    },
+    /** 人物“暂定”字段（总纲未定稿）→ 中文 */
+    provText: function (list) { var M = { family: '家世', hobby: '爱好', attrs: '数值', age: '年龄', traits: '性格特质', wish: '心愿', name: '姓名' }; return (list || []).map(function (k) { return M[k] || k; }).join('、'); },
+    icon: function (key, cls) { return FL.Assets.img(key, 'ic' + (cls ? ' ' + cls : '')); },
+    /** 议策立场条：支持 / 反对的派系 */
+    stance: function (list) {
+      if (!list || !list.length) return '';
+      return '<div class="stance">' + list.map(function (st) { return '<span class="' + (st.v > 0 ? 'up' : 'op') + '" style="background:' + st.color + '" data-tip="' + api.esc(st.name + (st.leader ? '（' + st.leader + '）' : '') + (st.v > 0 ? '支持此议' : '反对此议')) + '">' + (st.v > 0 ? '▲' : '▼') + ' ' + api.esc(st.name) + '</span>'; }).join('') + '</div>';
     },
     chips: function (list) {
-      return '<div class="chips">' + (list || []).map(function (c) { return '<span class="chip ' + (c.good === true ? 'g' : c.good === false ? 'b' : '') + '">' + api.esc(c.t) + '</span>'; }).join('') + '</div>';
+      return '<div class="chips">' + (list || []).map(function (c) { return '<span class="chip ' + api.chipCls(c) + '">' + api.esc(c.t) + '</span>'; }).join('') + '</div>';
     },
     bar: function (v, max, cls) { var p = U.clamp(v / (max || 100) * 100, 0, 100); return '<div class="bar ' + (cls || '') + '"><i style="width:' + p + '%"></i></div>'; },
     statRow: function (label, v, max, cls) { return '<div class="stat-row"><span>' + label + '</span>' + api.bar(v, max, cls) + '<b>' + Math.round(v) + '</b></div>'; },
-    hearts: function (n) { var st = FL.Npc.stage(n); return '<span class="hearts">' + '♥'.repeat(st) + '<span style="opacity:.25">' + '♥'.repeat(4 - st) + '</span></span>'; },
+    hearts: function (n) { var st = FL.Npc.stage(n); return '<span class="hearts" data-tip="亲疏：' + FL.Npc.stageName(n) + '">' + '♥'.repeat(st) + '<span style="opacity:.25">' + '♥'.repeat(4 - st) + '</span></span>'; },
+    chipCls: function (c) { return c.romance ? 'r' : (c.good === true ? 'g' : c.good === false ? 'b' : ''); },
     factionColor: function (fid) { return fid && FL.Data.faction[fid] ? FL.Data.faction[fid].color : '#999'; },
     factionName: function (fid) { return fid && FL.Data.faction[fid] ? FL.Data.faction[fid].name : '无派系'; },
 
@@ -58,7 +77,7 @@ FL.UI = (function () {
         return '<tr data-id="' + n.id + '" style="cursor:pointer"><td><div class="who-cell">' + api.portrait(n, 38) + '<div><b>' + api.esc(n.name) + '</b><br><small class="muted">' + api.esc(FL.Npc.title(n)) + '</small></div></div></td>' +
           '<td><span class="chip f" style="background:' + api.factionColor(n.faction) + '">' + api.factionName(n.faction) + '</span></td>' + (cols ? cols(n) : '') + '</tr>';
       }).join('');
-      var m = api.modal('<div style="width:760px"><div class="title-bar">' + title + '</div><div class="scroll" style="max-height:600px"><table class="t"><tbody>' + (rows || '<tr><td class="muted">无合适人选</td></tr>') + '</tbody></table></div></div>');
+      var m = api.modal('<div style="width:760px"><div class="title-bar">' + title + '</div><div class="pscroll"><table class="t"><tbody>' + (rows || '<tr><td class="muted">无合适人选</td></tr>') + '</tbody></table></div></div>');
       api.$$('tr[data-id]', m.el).forEach(function (tr) { tr.onclick = function () { m.close(); onPick(FL.state.npcs[tr.getAttribute('data-id')]); }; });
       return m;
     },
@@ -75,7 +94,7 @@ FL.UI = (function () {
         if (tip.style.display !== 'block') return;
         var r = stage.getBoundingClientRect();
         var x = (e.clientX - r.left) / api.scale + 14, y = (e.clientY - r.top) / api.scale + 16;
-        if (x + 310 > 1600) x -= 330; if (y + tip.offsetHeight > 890) y -= tip.offsetHeight + 24;
+        if (x + 330 > api.W) x -= 350; if (y + tip.offsetHeight > api.H - 8) y -= tip.offsetHeight + 24;
         tip.style.left = x + 'px'; tip.style.top = y + 'px';
       });
     },

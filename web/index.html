@@ -2,13 +2,16 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="screen-orientation" content="landscape">
+<meta name="x5-orientation" content="landscape">
 <title>凤临天下</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
 <div id="stage-wrap">
+  <!-- 舞台：参考分辨率 1560×720 横屏，按窗口等比缩放并向多余方向扩展（见 UIKit.fitStage） -->
   <div id="stage">
     <!-- 标题 -->
     <section id="screen-title" class="screen"></section>
@@ -34,6 +37,7 @@
     <div id="tooltip"></div>
   </div>
 </div>
+<div id="rotate-hint">请将设备横置<br><small>本作为横屏游戏（1560×720 自适应）</small></div>
 
 <!-- 数据（由 tools/build_data.py 从 Data/*.json 生成） -->
 <script src="data/bundle.js"></script>

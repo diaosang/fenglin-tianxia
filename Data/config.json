@@ -1,66 +1,179 @@
 {
-  "_doc": "全局数值配置。单位：银两=万两，粮食=万石，人口=万口，兵力=人。1回合=1季。",
+  "_doc": "全局数值配置。单位：银两=万两，粮食/木材/矿产=万石(担)，人口=万口，兵力=人。1回合=1季（剧本总纲中时间单位待定，此处为暂定）。标注 provisional 的项为总纲「待统一」内容的暂定值，可直接修改。",
   "game": {
     "title": "凤临天下",
-    "dynastyName": "大昭",
-    "royalSurname": "姜",
-    "defaultRulerName": "明鸾",
-    "defaultEraName": "景和",
-    "seasons": ["春", "夏", "秋", "冬"],
+    "subtitle": "大梁女帝",
+    "dynastyName": "大梁",
+    "royalSurname": "萧",
+    "royalSurnameProvisional": true,
+    "defaultRulerName": "",
+    "defaultEraName": "",
+    "eraNameProvisional": true,
+    "rulerTitle": "先帝第九女",
+    "seasons": [
+      "春",
+      "夏",
+      "秋",
+      "冬"
+    ],
     "turnsPerYear": 4,
-    "startRulerAge": 18,
+    "startRulerAge": 19,
     "actionPoints": 4,
     "regencyActionPoints": 2,
-    "maxAgendaPerTurn": 3,
+    "maxPolicyPerTurn": 2,
+    "maxMemorialPerTurn": 2,
+    "maxAgendaPerTurn": 4
+  },
+  "content": {
+    "_doc": "逻辑层引用的内容 id 全部集中在这里（Unity 端读取同一份），代码中不再写死人物、官职、派系 id。",
     "playerNation": "empire",
-    "capital": "jingji"
+    "rebelOwner": "rebels",
+    "wildOwner": "wild",
+    "capital": "jingji",
+    "reporter": "xie_wujiu",
+    "regentOffice": "shoufu",
+    "investigateOffice": "xing_bu",
+    "detectOffice": "yushi",
+    "intelOffice": "jinshi",
+    "palaceOffice": "jinshi",
+    "royalFamily": "royal",
+    "talentFactions": [
+      "neige",
+      "jiang",
+      "ye",
+      "junzheng"
+    ],
+    "scholarFaction": "neige",
+    "nobleFaction": "ye",
+    "martialFaction": "junzheng",
+    "consortFaction": "ye",
+    "landReformPolicy": "equal_field",
+    "examPolicy": "exam",
+    "salaryPolicyBonus": "salt_iron"
+  },
+  "ui": {
+    "refWidth": 1560,
+    "refHeight": 720
   },
   "start": {
-    "treasury": 60,
-    "grain": 28,
+    "treasury": 70,
+    "grain": 40,
+    "wood": 30,
+    "ore": 20,
     "prestige": 35,
-    "stability": 48,
-    "debt": 120,
-    "debtCreditor": "叶氏商号",
-    "debtDueTurn": 9,
+    "stability": 50,
+    "debt": 0,
+    "debtCreditor": "江南钱庄",
+    "debtDueTurn": 999,
     "debtInterest": 0.025
   },
   "economy": {
-    "taxRateByLevel": [0.03, 0.06, 0.09, 0.12],
-    "taxLevelNames": ["轻赋", "常赋", "加征", "重敛"],
-    "taxSupportMod": [12, 0, -12, -26],
+    "taxRateByLevel": [
+      0.025,
+      0.05,
+      0.075,
+      0.1
+    ],
+    "taxLevelNames": [
+      "轻赋",
+      "常赋",
+      "加征",
+      "重敛"
+    ],
+    "taxSupportMod": [
+      12,
+      0,
+      -12,
+      -26
+    ],
     "marketBonusPerLevel": 0.12,
     "grainBase": 0.02,
     "grainPerFarm": 0.012,
-    "grainSeasonFactor": [0.35, 0.6, 1.8, 0.15],
+    "grainSeasonFactor": [
+      0.35,
+      0.6,
+      1.8,
+      0.15
+    ],
+    "woodPerPop": 0.004,
+    "orePerPop": 0.005,
+    "lumberPerLevel": 1.0,
+    "minePerLevel": 1.0,
     "troopSilverPer1000": 0.32,
     "troopGrainPer1000": 0.3,
-    "officialSalary": 6,
-    "palaceBase": 3,
+    "officialSalary": 10,
+    "palaceBase": 5,
     "deficitBorrowRate": 1.2,
     "grainBuyRate": 1.5,
-    "specialtyTax": { "salt": 0.25, "silk": 0.18, "tea": 0.15 },
-    "tradeIncomePerPartner": 4
+    "woodBuyRate": 2,
+    "oreBuyRate": 1,
+    "tradeIncomePerPartner": 4,
+    "resourceRot": {
+      "grain": 150,
+      "wood": 120,
+      "ore": 120
+    },
+    "troopOrePer10k": 0.25,
+    "woodUpkeep": 1,
+    "rotRate": 0.06
   },
+  "resources": [
+    {
+      "id": "treasury",
+      "name": "国库",
+      "unit": "万两",
+      "icon": "i_treasury"
+    },
+    {
+      "id": "grain",
+      "name": "粮食",
+      "unit": "万石",
+      "icon": "i_grain"
+    },
+    {
+      "id": "wood",
+      "name": "木材",
+      "unit": "万担",
+      "icon": "i_wood"
+    },
+    {
+      "id": "ore",
+      "name": "矿产",
+      "unit": "万担",
+      "icon": "i_ore"
+    },
+    {
+      "id": "stability",
+      "name": "稳定",
+      "unit": "",
+      "icon": "i_stability"
+    }
+  ],
   "province": {
     "supportBase": 54,
     "supportDrift": 0.25,
     "schoolSupport": 2,
     "noGovernorPenalty": -5,
-    "popGrowth": 0.012,
+    "popGrowth": 0.006,
     "famineSupport": -8,
-    "occupiedSupportCap": 40
+    "occupiedSupportCap": 40,
+    "developTurns": 0
   },
   "rebellion": {
-    "threshold": 30,
-    "baseChance": 0.06,
-    "chancePerPoint": 0.02,
+    "_doc": "总纲：民心/忠诚度低于15时存在叛变风险，结合兵力、官员能力与局势判断。",
+    "threshold": 15,
+    "baseChance": 0.08,
+    "chancePerPoint": 0.03,
+    "garrisonDeterPer10k": 0.02,
     "rebelsPerPop": 260,
     "growth": 0.03,
-    "spreadSupport": 35,
+    "spreadSupport": 20,
     "spreadChance": 0.1,
     "suppress": {
+      "_doc": "总纲提到稳定度90以上与执政/镇压权限相关，具体逻辑待统一；暂定为：稳定度≥90 时免去威望条件且军费减半。",
       "minPrestige": 30,
+      "stabilityPrivilege": 90,
+      "privilegeCostMul": 0.5,
       "minTroops": 5000,
       "silverPer1000": 1.0,
       "grainPer1000": 1.5,
@@ -75,12 +188,11 @@
   "military": {
     "recruitAmount": 5000,
     "recruitCost": 8,
+    "recruitOre": 2,
     "recruitPop": 0.5,
     "recruitSupport": -2,
     "wallDefense": 0.12,
     "generalBonusDiv": 120,
-    "horseBonus": 0.1,
-    "ironRecruitDiscount": 0.3,
     "randomSpread": 0.15,
     "enemyRegen": 0.05,
     "enemyAttackRatio": 1.25
@@ -93,19 +205,78 @@
     "peaceAttitude": -20,
     "truceTurns": 8
   },
+  "policyDebate": {
+    "_doc": "议策：两种方案。支持者/反对者按派系立场计算；采纳后支持者好感上升、反对者下降；执行官员的能力决定收益倍率。",
+    "supporterAffinity": 3,
+    "opposerAffinity": -3,
+    "supporterFavor": 3,
+    "opposerFavor": -3,
+    "execBase": 0.7,
+    "execPerPoint": 0.006
+  },
   "npc": {
     "loyaltyDrift": 0.15,
     "stageThresholds": [
-      { "stage": 0, "name": "陌生", "affinity": -999, "met": 0 },
-      { "stage": 1, "name": "相识", "affinity": 15, "met": 2 },
-      { "stage": 2, "name": "熟络", "affinity": 40, "met": 4 },
-      { "stage": 3, "name": "亲近", "affinity": 65, "met": 8 },
-      { "stage": 4, "name": "倾心", "affinity": 85, "met": 12 }
+      {
+        "stage": 0,
+        "name": "陌生",
+        "affinity": -999,
+        "met": 0
+      },
+      {
+        "stage": 1,
+        "name": "相识",
+        "affinity": 15,
+        "met": 2
+      },
+      {
+        "stage": 2,
+        "name": "熟悉",
+        "affinity": 35,
+        "met": 4
+      },
+      {
+        "stage": 3,
+        "name": "信赖",
+        "affinity": 60,
+        "met": 8
+      },
+      {
+        "stage": 4,
+        "name": "相知",
+        "affinity": 85,
+        "met": 12
+      }
     ],
+    "romanceTiers": [
+      {
+        "tier": 0,
+        "name": "",
+        "min": 0
+      },
+      {
+        "tier": 1,
+        "name": "心有所动",
+        "min": 20
+      },
+      {
+        "tier": 2,
+        "name": "暧昧",
+        "min": 45
+      },
+      {
+        "tier": 3,
+        "name": "情深",
+        "min": 75
+      }
+    ],
+    "flirtMinStage": 2,
+    "bedMinRomance": 20,
     "giftCost": 2,
     "investigateBase": 25,
     "neglectTurns": 3,
-    "memorySize": 8
+    "memorySize": 8,
+    "moodCueChance": 0.3
   },
   "dynasty": {
     "pregnancyBase": 0.14,
@@ -117,16 +288,64 @@
     "selectionIntervalTurns": 12,
     "consortRanks": {
       "female": [
-        { "rank": 0, "name": "凤君", "max": 1, "upkeep": 3, "power": 12 },
-        { "rank": 1, "name": "贵君", "max": 2, "upkeep": 2, "power": 8 },
-        { "rank": 2, "name": "侍君", "max": 6, "upkeep": 1, "power": 4 },
-        { "rank": 3, "name": "选侍", "max": 12, "upkeep": 0.5, "power": 2 }
+        {
+          "rank": 0,
+          "name": "君后",
+          "max": 1,
+          "upkeep": 3,
+          "power": 12
+        },
+        {
+          "rank": 1,
+          "name": "贵君",
+          "max": 2,
+          "upkeep": 2,
+          "power": 8
+        },
+        {
+          "rank": 2,
+          "name": "侍君",
+          "max": 6,
+          "upkeep": 1,
+          "power": 4
+        },
+        {
+          "rank": 3,
+          "name": "选侍",
+          "max": 12,
+          "upkeep": 0.5,
+          "power": 2
+        }
       ],
       "male": [
-        { "rank": 0, "name": "皇后", "max": 1, "upkeep": 3, "power": 12 },
-        { "rank": 1, "name": "贵妃", "max": 2, "upkeep": 2, "power": 8 },
-        { "rank": 2, "name": "嫔", "max": 6, "upkeep": 1, "power": 4 },
-        { "rank": 3, "name": "才人", "max": 12, "upkeep": 0.5, "power": 2 }
+        {
+          "rank": 0,
+          "name": "皇后",
+          "max": 1,
+          "upkeep": 3,
+          "power": 12
+        },
+        {
+          "rank": 1,
+          "name": "贵妃",
+          "max": 2,
+          "upkeep": 2,
+          "power": 8
+        },
+        {
+          "rank": 2,
+          "name": "嫔",
+          "max": 6,
+          "upkeep": 1,
+          "power": 4
+        },
+        {
+          "rank": 3,
+          "name": "才人",
+          "max": 12,
+          "upkeep": 0.5,
+          "power": 2
+        }
       ]
     }
   },

@@ -1,31 +1,201 @@
 {
-  "_doc": "州郡建筑。cost=万两(按当前等级+1倍增)，maxLevel 上限。效果在 MapSystem/NationSystem 中按 key 读取。",
-  "buildings": [
-    { "id": "farm", "name": "水利农田", "icon": "田", "baseCost": 10, "maxLevel": 5, "desc": "每级粮食产出 +0.012万石/万口·季（秋收最多）。" },
-    { "id": "market", "name": "市集商埠", "icon": "市", "baseCost": 12, "maxLevel": 5, "desc": "每级税收 +12%。" },
-    { "id": "wall", "name": "城防关隘", "icon": "城", "baseCost": 10, "maxLevel": 5, "desc": "每级守城战力 +12%，叛乱更易自平。" },
-    { "id": "school", "name": "州学书院", "icon": "学", "baseCost": 8, "maxLevel": 5, "desc": "每级民心 +2，开科取士时更易出人才。" }
-  ],
-  "specialties": [
-    { "id": "salt", "name": "盐", "icon": "盐", "desc": "盐利：该州税收 +25%。若推行盐铁官营再 +25%。" },
-    { "id": "iron", "name": "铁", "icon": "铁", "desc": "冶铁：拥有时全国募兵花费 -30%。" },
-    { "id": "horse", "name": "马", "icon": "马", "desc": "良马：每拥有一处，全军战力 +10%。" },
-    { "id": "silk", "name": "丝", "icon": "丝", "desc": "丝绸：该州税收 +18%，遣使效果 +20%。" },
-    { "id": "tea", "name": "茶", "icon": "茶", "desc": "茶马：该州税收 +15%，与游牧邻国互市收入翻倍。" },
-    { "id": "grain", "name": "粮", "icon": "粮", "desc": "粮仓：该州粮食产出 +40%。" }
-  ],
-  "terrains": [
-    { "id": "plain", "name": "平原", "defense": 1.0 },
-    { "id": "plateau", "name": "高原", "defense": 1.15 },
-    { "id": "steppe", "name": "草原", "defense": 0.9 },
-    { "id": "forest", "name": "山林", "defense": 1.2 },
-    { "id": "coast", "name": "海滨", "defense": 1.0 },
-    { "id": "desert", "name": "大漠", "defense": 1.05 },
-    { "id": "hill", "name": "丘陵", "defense": 1.15 },
-    { "id": "river", "name": "水网", "defense": 1.1 },
-    { "id": "lake", "name": "湖泽", "defense": 1.1 },
-    { "id": "terrace", "name": "梯田丘陵", "defense": 1.15 },
-    { "id": "mountain", "name": "高山", "defense": 1.35 },
-    { "id": "jungle", "name": "瘴林", "defense": 1.3 }
-  ]
+ "_doc": "州郡建筑与地形产出。cost 为一级的花费（万两/万担），按当前等级+1倍增。terrain.wood/ore 为木材、矿产产出系数。specialty 的效果字段由 NationSystem 读取。",
+ "buildings": [
+  {
+   "id": "farm",
+   "name": "水利农田",
+   "icon": "i_farm",
+   "baseCost": 10,
+   "wood": 4,
+   "ore": 0,
+   "maxLevel": 5,
+   "desc": "每级粮食产出 +0.012万石/万口·季（秋收最多）。"
+  },
+  {
+   "id": "market",
+   "name": "市集商埠",
+   "icon": "i_market",
+   "baseCost": 12,
+   "wood": 6,
+   "ore": 0,
+   "maxLevel": 5,
+   "desc": "每级税收 +12%。"
+  },
+  {
+   "id": "wall",
+   "name": "城防关隘",
+   "icon": "i_wall",
+   "baseCost": 10,
+   "wood": 4,
+   "ore": 4,
+   "maxLevel": 5,
+   "desc": "每级守城战力 +12%，叛乱更易自平。"
+  },
+  {
+   "id": "school",
+   "name": "州学书院",
+   "icon": "i_school",
+   "baseCost": 8,
+   "wood": 5,
+   "ore": 0,
+   "maxLevel": 5,
+   "desc": "每级民心 +2。"
+  },
+  {
+   "id": "lumber",
+   "name": "伐木场",
+   "icon": "i_lumber",
+   "baseCost": 8,
+   "wood": 0,
+   "ore": 2,
+   "maxLevel": 5,
+   "desc": "每级木材 +1万担/季。"
+  },
+  {
+   "id": "mine",
+   "name": "矿场",
+   "icon": "i_mine",
+   "baseCost": 10,
+   "wood": 5,
+   "ore": 0,
+   "maxLevel": 5,
+   "desc": "每级矿产 +1万担/季。"
+  }
+ ],
+ "specialties": [
+  {
+   "id": "salt",
+   "name": "盐",
+   "icon": "盐",
+   "desc": "盐利：该州税收 +25%。若推行盐铁官营再 +25%。",
+   "taxBonus": 0.25,
+   "policyBonus": {
+    "salt_iron": 0.25
+   }
+  },
+  {
+   "id": "iron",
+   "name": "铁",
+   "icon": "铁",
+   "desc": "冶铁：矿产每季 +1.5，拥有时全国募兵花费与兵甲矿产 -30%。",
+   "oreBonus": 1.5,
+   "recruitDiscount": 0.3
+  },
+  {
+   "id": "horse",
+   "name": "马",
+   "icon": "马",
+   "desc": "良马：每拥有一处，全军战力 +10%。",
+   "armyPower": 0.1
+  },
+  {
+   "id": "silk",
+   "name": "丝",
+   "icon": "丝",
+   "desc": "丝绸：该州税收 +18%，遣使效果 +20%。",
+   "taxBonus": 0.18,
+   "diplomacy": 0.2
+  },
+  {
+   "id": "tea",
+   "name": "茶",
+   "icon": "茶",
+   "desc": "茶马：该州税收 +15%，与游牧邻国互市收入翻倍。",
+   "taxBonus": 0.15,
+   "nomadTrade": 2
+  },
+  {
+   "id": "grain",
+   "name": "粮",
+   "icon": "粮",
+   "desc": "粮仓：该州粮食产出 +40%。",
+   "grainMul": 1.4
+  }
+ ],
+ "terrains": [
+  {
+   "id": "plain",
+   "name": "平原",
+   "defense": 1.0,
+   "wood": 0.4,
+   "ore": 0.3
+  },
+  {
+   "id": "plateau",
+   "name": "高原",
+   "defense": 1.15,
+   "wood": 0.5,
+   "ore": 1.3
+  },
+  {
+   "id": "steppe",
+   "name": "草原",
+   "defense": 0.9,
+   "wood": 0.2,
+   "ore": 0.3
+  },
+  {
+   "id": "forest",
+   "name": "山林",
+   "defense": 1.2,
+   "wood": 1.6,
+   "ore": 0.4
+  },
+  {
+   "id": "coast",
+   "name": "海滨",
+   "defense": 1.0,
+   "wood": 0.4,
+   "ore": 0.3
+  },
+  {
+   "id": "desert",
+   "name": "大漠",
+   "defense": 1.05,
+   "wood": 0.1,
+   "ore": 0.8
+  },
+  {
+   "id": "hill",
+   "name": "丘陵",
+   "defense": 1.15,
+   "wood": 0.9,
+   "ore": 1.2
+  },
+  {
+   "id": "river",
+   "name": "水网",
+   "defense": 1.1,
+   "wood": 0.5,
+   "ore": 0.2
+  },
+  {
+   "id": "lake",
+   "name": "湖泽",
+   "defense": 1.1,
+   "wood": 0.6,
+   "ore": 0.2
+  },
+  {
+   "id": "terrace",
+   "name": "梯田丘陵",
+   "defense": 1.15,
+   "wood": 0.9,
+   "ore": 0.5
+  },
+  {
+   "id": "mountain",
+   "name": "高山",
+   "defense": 1.35,
+   "wood": 0.6,
+   "ore": 1.8
+  },
+  {
+   "id": "jungle",
+   "name": "瘴林",
+   "defense": 1.3,
+   "wood": 1.8,
+   "ore": 0.3
+  }
+ ]
 }

@@ -1,9 +1,78 @@
 [
-  { "id": "empire", "name": "大昭", "color": "#c8102e", "isPlayer": true, "desc": "立国百五十年的中原王朝，先帝骤崩，幼主新立，内忧外患。" },
-  { "id": "rebels", "name": "荆湘义军", "color": "#d9a400", "isRebel": true, "leader": "tang_xiu", "desc": "去岁荆湘大饥，唐秀揭竿而起，以“均田免赋”号召流民。" },
-  { "id": "shuomo", "name": "朔漠汗国", "color": "#5b6b8c", "ruler": "贺鲁可汗", "attitude": -45, "treaty": "war", "aggression": 0.8, "reserve": 15000, "desc": "北方草原霸主，铁骑来去如风，三年前夺我云州。", "wants": "岁币与互市" },
-  { "id": "chisha", "name": "赤沙国", "color": "#c27a3a", "ruler": "女王阿伊莎", "attitude": 10, "treaty": "peace", "aggression": 0.2, "reserve": 4000, "desc": "西北绿洲商国，富于玉石香料，畏朔漠而亲中原。", "wants": "通商" },
-  { "id": "baiqiang", "name": "白羌", "color": "#7f8f9a", "ruler": "羌王勒乌", "attitude": -10, "treaty": "peace", "aggression": 0.45, "reserve": 6000, "desc": "雪山诸部，时服时叛，常劫掠陇西。", "wants": "盐茶" },
-  { "id": "nanyue", "name": "南越", "color": "#3f8f5a", "ruler": "越王赵佗玄", "attitude": 0, "treaty": "peace", "aggression": 0.35, "reserve": 5000, "desc": "岭外古国，与荆湘义军暗通款曲。", "wants": "和亲" },
-  { "id": "haidong", "name": "海东国", "color": "#4a7fb5", "ruler": "海东王", "attitude": 25, "treaty": "peace", "aggression": 0.0, "reserve": 0, "offMap": true, "desc": "东海之外的岛国，慕华风，海商频至。", "wants": "互市与册封" }
+  {
+    "id": "empire",
+    "name": "大梁",
+    "color": "#c8102e",
+    "isPlayer": true,
+    "desc": "制度仿明的大一统王朝。先帝骤崩，十九岁的第九公主在姜、叶两方推动下即位，表面礼法森严，内里暗流涌动。"
+  },
+  {
+    "id": "rebels",
+    "name": "乱民",
+    "color": "#d9a400",
+    "isRebel": true,
+    "leader": null,
+    "desc": "地方民心尽失时揭竿而起的乱民。"
+  },
+  {
+    "id": "shuomo",
+    "name": "朔漠汗国",
+    "color": "#5b6b8c",
+    "ruler": "贺鲁可汗",
+    "attitude": -45,
+    "treaty": "war",
+    "aggression": 0.8,
+    "reserve": 15000,
+    "desc": "北方草原霸主，铁骑来去如风，先帝晚年夺走云州。",
+    "wants": "岁币与互市",
+    "nomad": true,
+    "provisional": true
+  },
+  {
+    "id": "chisha",
+    "name": "赤沙国",
+    "color": "#c27a3a",
+    "ruler": "女王阿伊莎",
+    "attitude": 10,
+    "treaty": "peace",
+    "aggression": 0.2,
+    "reserve": 4000,
+    "desc": "西北绿洲商国，富于玉石香料，畏朔漠而亲中原。",
+    "wants": "通商",
+    "provisional": true
+  },
+  {
+    "id": "nanyue",
+    "name": "南越",
+    "color": "#3f8f5a",
+    "ruler": "越王赵佗玄",
+    "attitude": 0,
+    "treaty": "peace",
+    "aggression": 0.35,
+    "reserve": 5000,
+    "desc": "岭外古国，与大梁南境时有摩擦。",
+    "wants": "和亲",
+    "provisional": true
+  },
+  {
+    "id": "haidong",
+    "name": "海东国",
+    "color": "#4a7fb5",
+    "ruler": "海东王",
+    "attitude": 25,
+    "treaty": "peace",
+    "aggression": 0.0,
+    "reserve": 0,
+    "offMap": true,
+    "desc": "东海之外的岛国，慕华风，海商频至。",
+    "wants": "互市与册封",
+    "provisional": true
+  },
+  {
+    "id": "wild",
+    "name": "未开发",
+    "color": "#8c8a76",
+    "isWild": true,
+    "desc": "尚未纳入治理的资源区域，可花费钱财与木材开发。"
+  }
 ]

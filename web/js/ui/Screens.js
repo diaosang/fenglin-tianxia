@@ -1,76 +1,69 @@
 /* =========================================================
- * Screens：标题、捏脸登基、选秀
- * Unity 对应：UI/Screens/TitleScreen、CreateRulerScreen（PortraitView + 部件选择）、SelectionScreen
+ * Screens：标题、御容与登基、选秀
+ * Unity 对应：UI/Screens/TitleScreen、CreateRulerScreen（4 张 AI 御容任选 + 名讳/年号/出身）、SelectionScreen
  * ========================================================= */
 FL.Screens = (function () {
   var UI = FL.UI, U = FL.U;
+  function G() { return FL.Data.config.game; }
 
   /* ---------- 标题 ---------- */
   function title() {
-    var el = document.getElementById('screen-title');
-    el.innerHTML = '<div class="t-wrap"><h1>凤临天下</h1><div class="sub">少年女帝 · 宫廷经营 · 权谋天下</div><div class="menu">' +
+    var el = document.getElementById('screen-title'), g = G();
+    el.innerHTML = '<div class="t-wrap"><h1>' + UI.esc(g.title) + '</h1><div class="sub">' + UI.esc(g.dynastyName) + ' · 十九岁的女帝 · 朝堂与人心</div><div class="menu">' +
       '<button class="btn big gold" data-new>新的王朝</button>' + (FL.Save.has() ? '<button class="btn big" data-load>继续执政</button>' : '') +
-      '<button class="btn big ghost" data-help>玩法说明</button></div></div><div class="foot">回合制宫廷经营与权谋模拟 · 网页原型（逻辑与数据可直接移植 Unity）</div>';
+      '<button class="btn big ghost" data-help>玩法说明</button></div></div><div class="foot">架空古代宫廷权谋 × 女帝养成 × 人物关系模拟<br>网页原型 · 逻辑与配表可直接移植 Unity · 立绘与插图均为 AI 生成</div>';
     UI.showScreen('title');
     el.querySelector('[data-new]').onclick = function () { create(); };
     var ld = el.querySelector('[data-load]');
-    if (ld) ld.onclick = function () { if (FL.Save.load()) FL.App.enterGame(); else UI.toast('存档损坏'); };
+    if (ld) ld.onclick = function () { if (FL.Save.load()) FL.App.enterGame(); else UI.toast('存档损坏或版本过旧'); };
     el.querySelector('[data-help]').onclick = help;
   }
   function help() {
-    UI.modal('<div style="width:760px;font-size:15px;line-height:1.85"><div class="title-bar">玩法说明</div>' +
-      '<p><b>每一季（回合）</b>分两段：先<b>上朝</b>——处理右侧事务栏里大臣的奏报，点殿上的大臣可听他汇报；底部衙门牌可以任免官员、管钱粮、搞外交、颁国策。处理完点「退朝」。</p>' +
-      '<p>退朝后<b>自由行动</b>：在<b>天下</b>地图上拖拽、缩放，点州郡修建、调税、募兵、调兵、出征、镇压或招安；在<b>后宫</b>召见人物闲谈、关心、赏赐、侍寝、查证隐情（每季 4 点精力）。最后点右上角「结束本季」。</p>' +
-      '<p><b>开局危机</b>：荆湘义军占了两州、朔漠夺走云州、国库欠叶氏一百二十万两、官仓亏空。左上角「当务之急」会一直提示下一步。</p>' +
-      '<p><b>人物</b>各有性格、派系、家世、心愿和隐情，会自己贪墨、结党、弹劾、恋爱、争宠甚至谋反。和他们熟络后，闲谈里会漏出旁人的传闻，顺藤摸瓜就能揭开隐情。</p>' +
-      '<p><b>民心</b>低于 30 的州会自发叛乱；镇压需要满足「执政条件」（威望、将领、兵力、钱粮）。<b>王朝传承</b>：与君侍诞下皇嗣，册立储君；君主老去后由储君继位，继续同一个王朝。</p></div>');
+    var th = FL.Data.config.rebellion.threshold, sp = FL.Data.config.rebellion.suppress;
+    UI.modal('<div style="width:800px;font-size:14px;line-height:1.8"><div class="title-bar">玩法说明</div>' +
+      '<p><b>每一季</b>循环：<b>上朝</b> → <b>议策</b>（政务难题，两种方案，看各派立场与执行官能力）→ <b>奏报</b>（臣子的私事、家族事务与隐藏事件）→ <b>退朝</b>后自由行动 → <b>结束本季</b>结算钱粮、地方、人物与事件。</p>' +
+      '<p><b>议策</b>：每个方案都标出支持（▲）与反对（▼）的派系，选了就会改变各派好感与其领袖对你的态度；带「督办」的方案，收益随执行官的能力浮动，官位空缺会打折扣。</p>' +
+      '<p><b>资源</b>：顶栏的国库、粮食、木材、矿产、稳定度是治国的底子。营建要银两与木材、募兵要银两与矿产；未开发的西陲山地可遣工部开发，换来铁与木。</p>' +
+      '<p><b>民心</b>低于 ' + th + ' 的州有叛变风险（驻军、刺史德行、朝局稳定会压低风险）。镇压需威望 ≥ ' + sp.minPrestige + '、将领、兵力与钱粮；稳定度达到 ' + sp.stabilityPrivilege + ' 时免去威望条件、军费减半（暂定规则）。</p>' +
+      '<p><b>人物</b>：闲谈、关心、赏赐、试探、暧昧、侍寝是你主动发起的关系行为。好感决定亲疏（陌生→相知），心意是独立的情感线；暧昧须相处到「熟悉」，侍寝须心意达到「心有所动」。人物会记得你做过的事，也会自己结党、相爱、成家、生子。</p>' +
+      '<p class="muted" style="font-size:12px">剧本依据《女帝剧本设定总纲》。总纲未定稿的内容（皇族姓氏、年号、叶夫人与幼女姓名、谢无咎身世等）在游戏中以「暂定」标注，可在 Data/*.json 中修改。</p></div>');
   }
 
-  /* ---------- 捏脸登基 ---------- */
+  /* ---------- 御容与登基 ---------- */
   var cr = null;
-  var LAYERS = [['face', '脸型'], ['eyes', '眉眼'], ['brows', '眉形'], ['mouth', '唇形'], ['hairFront', '刘海'], ['hairBack', '发髻'], ['acc', '发饰'], ['mark', '花钿'], ['outfit', '服饰']];
-  var BGS = [['wen', '文治', '博览群书，处事有方。文+25，带「博学」。'], ['wu', '武略', '自幼习骑射。武+25，带「勇武」，可御驾亲征。'], ['de', '仁德', '宽厚爱民，更易招安。德+25，带「仁厚」。'], ['mei', '倾城', '容色倾城，后宫更易倾心。魅+25，带「姿容绝世」。']];
+  var BGS = [['wen', '文治', '自幼随太傅读书，处事有章法。文+25，带「博学」。'], ['wu', '武略', '少时偷偷习过骑射。武+25，带「勇武」，可御驾亲征。'], ['de', '仁德', '宽厚待人，更易招安乱民。德+25，带「仁厚」。'], ['mei', '风仪', '仪态端华，令人难以移目。魅+25，带「姿容绝世」。']];
   function create() {
-    cr = { genes: FL.Portrait.randomGenes('f', 'ruler', 18), name: FL.Data.config.game.defaultRulerName, era: FL.Data.config.game.defaultEraName, bg: 'de', tab: 'face' };
-    cr.genes.outfit = 3; cr.genes.acc = 2; cr.genes.hairBack = 0;
+    var g = G(), opts = FL.Portrait.rulerOptions();
+    cr = { portrait: opts[0], surname: g.royalSurname, name: g.defaultRulerName || '', era: g.defaultEraName || '', bg: 'de' };
     var el = document.getElementById('screen-create');
-    el.innerHTML = '<div class="create-left paper frame"><div class="title-bar" style="justify-content:center">御 容</div><div class="pv"></div><div class="nm"></div><div class="muted" style="font-size:13px;margin-top:4px">大昭第十一位君主 · 年十八</div>' +
-      '<div style="margin-top:14px;display:flex;gap:10px;justify-content:center"><button class="btn paper" data-rand>随机御容</button><button class="btn gold big" data-go>登 基</button></div></div>' +
-      '<div class="create-right paper frame"><div class="title-bar">捏脸<span class="muted" style="font-size:13px">部件均为分层矢量，Unity 端对应分层 Sprite</span></div>' +
-      '<div class="tabs" data-tabs></div><div class="scroll" style="flex:1;padding-right:6px"><div class="opt-grid" data-opts></div>' +
-      '<div style="margin-top:14px" data-colors></div></div>' +
-      '<div style="border-top:1px solid rgba(138,28,36,.2);padding-top:10px">' +
-      '<div class="form-row">名讳 <span class="muted">姜</span><input data-name maxlength="3"> 年号 <input data-era maxlength="2"></div>' +
-      '<div class="bg-cards" data-bgs></div></div></div>';
+    el.innerHTML = '<div class="create-wrap"><div class="create-left paper frame"><div class="title-bar" style="justify-content:center;width:100%">御 容</div><div class="pv"></div><div class="nm"></div>' +
+      '<div class="muted" style="font-size:13px;margin-top:2px">' + UI.esc(g.dynastyName) + ' · ' + UI.esc(g.rulerTitle) + ' · 年' + U.cnNum(g.startRulerAge).replace('元', '一') + '</div></div>' +
+      '<div class="create-right paper frame"><div class="title-bar">择御容<span class="muted">四幅 AI 立绘任选其一（Unity 端为 Resources/Art/portraits 下同名图）</span></div>' +
+      '<div class="yr-grid" data-yr></div>' +
+      '<div style="border-top:1px solid rgba(138,28,36,.2);margin-top:10px;padding-top:8px">' +
+      '<div class="form-row">姓 <input data-sur maxlength="2" style="width:60px">' + (g.royalSurnameProvisional ? '<span class="prov">皇族姓氏总纲待定</span>' : '') +
+      '　名讳 <input data-name maxlength="3" placeholder="可留空">　年号 <input data-era maxlength="2" placeholder="可留空" style="width:80px">' + (g.eraNameProvisional ? '<span class="prov">年号待定</span>' : '') + '</div>' +
+      '<div class="bg-cards" data-bgs></div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span class="muted" style="font-size:12px">先帝骤崩，你在姜、叶两方的推动与权衡下登基。名分在手，权柄未稳。</span><button class="btn gold big" data-go>登 基</button></div></div></div></div>';
     UI.showScreen('create');
-    el.querySelector('[data-name]').value = cr.name; el.querySelector('[data-era]').value = cr.era;
-    el.querySelector('[data-name]').oninput = function (e) { cr.name = e.target.value.trim() || FL.Data.config.game.defaultRulerName; refresh(); };
-    el.querySelector('[data-era]').oninput = function (e) { cr.era = e.target.value.trim() || FL.Data.config.game.defaultEraName; };
-    el.querySelector('[data-rand]').onclick = function () { var g = FL.Portrait.randomGenes('f', 'ruler', 18); g.outfit = 3; g.acc = 2; cr.genes = g; refresh(); };
+    el.querySelector('[data-sur]').value = cr.surname; el.querySelector('[data-name]').value = cr.name; el.querySelector('[data-era]').value = cr.era;
+    el.querySelector('[data-sur]').oninput = function (e) { cr.surname = e.target.value.trim() || g.royalSurname; refresh(); };
+    el.querySelector('[data-name]').oninput = function (e) { cr.name = e.target.value.trim(); refresh(); };
+    el.querySelector('[data-era]').oninput = function (e) { cr.era = e.target.value.trim(); };
     el.querySelector('[data-go]').onclick = function () {
-      FL.Turn.newGame({ name: cr.name, eraName: cr.era, genes: cr.genes, background: cr.bg, gender: 'f' });
+      FL.Turn.newGame({ surname: cr.surname, name: cr.name, eraName: cr.era, portrait: cr.portrait, background: cr.bg, gender: 'f' });
       selection(true);
     };
     refresh();
   }
   function refresh() {
-    var el = document.getElementById('screen-create'), g = cr.genes, pal = FL.Data.portrait.palettes;
-    el.querySelector('.pv').innerHTML = FL.Portrait.svg(g, { age: 18, size: 380 });
-    el.querySelector('.nm').textContent = '姜' + cr.name;
-    el.querySelector('[data-tabs]').innerHTML = LAYERS.map(function (l) { return '<button class="tab' + (cr.tab === l[0] ? ' on' : '') + '" data-t="' + l[0] + '">' + l[1] + '</button>'; }).join('');
-    UI.$$('[data-t]', el).forEach(function (b) { b.onclick = function () { cr.tab = b.getAttribute('data-t'); refresh(); }; });
-    var names = FL.Portrait.optionNames(cr.tab, 'f');
-    el.querySelector('[data-opts]').innerHTML = names.map(function (nm, i) {
-      if (cr.tab === 'hairFront' && i === 2 && false) return '';
-      var g2 = Object.assign({}, g); g2[cr.tab] = i;
-      return '<button class="opt' + (g[cr.tab] === i ? ' on' : '') + '" data-o="' + i + '">' + FL.Portrait.svg(g2, { age: 18, size: 140 }) + nm + '</button>';
+    var el = document.getElementById('screen-create');
+    el.querySelector('.pv').innerHTML = FL.Assets.img(cr.portrait, '', '御容');
+    el.querySelector('.nm').textContent = cr.surname + (cr.name || '□□');
+    el.querySelector('[data-yr]').innerHTML = FL.Portrait.rulerOptions().map(function (k, i) {
+      return '<button class="yr' + (cr.portrait === k ? ' on' : '') + '" data-k="' + k + '"><div class="portrait-frame full">' + FL.Assets.img(k, 'pt-img') + '</div><span>御容 ' + '一二三四'[i] + '</span></button>';
     }).join('');
-    UI.$$('[data-o]', el).forEach(function (b) { b.onclick = function () { cr.genes[cr.tab] = +b.getAttribute('data-o'); refresh(); }; });
-    var rows = [['skin', '肤色', pal.skin], ['hairColor', '发色', pal.hair], ['eyeColor', '瞳色', pal.eye], ['lip', '唇色', pal.lip], ['robe', '衣色', pal.robe]];
-    el.querySelector('[data-colors]').innerHTML = rows.map(function (r) {
-      return '<div style="font-size:14px;color:var(--muted)">' + r[1] + '</div><div class="swatches">' + r[2].map(function (c, i) { return '<button class="sw' + (g[r[0]] === i ? ' on' : '') + '" style="background:' + c + '" data-c="' + r[0] + ':' + i + '"></button>'; }).join('') + '</div>';
-    }).join('');
-    UI.$$('[data-c]', el).forEach(function (b) { b.onclick = function () { var p = b.getAttribute('data-c').split(':'); cr.genes[p[0]] = +p[1]; refresh(); }; });
+    UI.$$('[data-k]', el).forEach(function (b) { b.onclick = function () { cr.portrait = b.getAttribute('data-k'); refresh(); }; });
     el.querySelector('[data-bgs]').innerHTML = BGS.map(function (b) { return '<button class="bg-card' + (cr.bg === b[0] ? ' on' : '') + '" data-b="' + b[0] + '"><b>' + b[1] + '</b>' + b[2] + '</button>'; }).join('');
     UI.$$('[data-b]', el).forEach(function (b) { b.onclick = function () { cr.bg = b.getAttribute('data-b'); refresh(); }; });
   }
@@ -84,15 +77,14 @@ FL.Screens = (function () {
       el.innerHTML = '<div class="sel-head"><h2>' + (first ? '登基选秀' : '三年选秀') + '</h2><p>各家送来的' + (r.gender === 'f' ? '秀男' : '秀女') + '皆在殿前候旨 · 最多留下 ' + max + ' 位（' + picked.length + '/' + max + '）</p></div><div class="sel-cards">' +
         cands.map(function (n, ci) {
           var on = picked.indexOf(n.id) >= 0, fam = n.family ? FL.Data.family[n.family] : null;
-          // 同一人设的候选人轮换不同台词，避免几人说同一句
           var same = cands.slice(0, ci).filter(function (x) { return x.persona === n.persona; }).length;
-          var pool = FL.Data.dialogue.chat[n.persona]['0'];
-          var say = U.fmt(pool[same % pool.length], { name: n.name });
+          var own = n.speech && FL.Data.dialogue.characters[n.speech], pool = own && own.chat ? own.chat['0'] : FL.Data.dialogue.chat[n.persona]['0'];
+          var say = U.fmt(pool[same % pool.length], { name: n.name, family: fam ? fam.surname + '家' : '家里' });
           return '<div class="cand paper frame' + (on ? ' on' : '') + '" data-id="' + n.id + '">' + (on ? '<div class="picked">留</div>' : '') + '<span class="seal so">' + (n.standout || '良家') + '</span>' +
-            UI.portrait(n, 150) + '<div><h3>' + UI.esc(n.name) + '</h3><div class="meta">' + n.age + '岁 · ' + (fam ? fam.surname + '氏 · ' + UI.factionName(n.faction) : '寒门') + '</div>' +
+            UI.portrait(n, 0, { full: true }) + '<div class="info"><h3>' + UI.esc(n.name) + '</h3><div class="meta">' + n.age + '岁 · ' + (fam ? fam.surname + '氏 · ' + UI.factionName(n.faction) : '寒门') + '</div>' +
             UI.statRow('文', n.attrs.wen) + UI.statRow('武', n.attrs.wu) + UI.statRow('德', n.attrs.de) + UI.statRow('魅', n.attrs.mei, 100, 'red') +
-            '<div class="chips" style="margin-top:4px">' + n.traits.map(function (t) { return '<span class="chip" data-tip="' + UI.esc(FL.Data.trait[t].desc) + '">' + FL.Data.trait[t].name + '</span>'; }).join('') + '</div>' +
-            '<div class="bio">' + UI.esc(n.bio) + '</div></div><div class="say">' + UI.esc(say) + '</div></div>';
+            '<div class="chips" style="margin-top:3px">' + n.traits.map(function (t) { return '<span class="chip" data-tip="' + UI.esc(FL.Data.trait[t].desc) + '">' + FL.Data.trait[t].name + '</span>'; }).join('') + '</div>' +
+            '<div class="bio">' + UI.esc(n.bio) + '</div><div class="say">' + UI.esc(say) + '</div></div></div>';
         }).join('') + '</div><div class="sel-foot"><button class="btn big gold" data-ok>' + (picked.length ? '就定这几位' : (first ? '一个都不留' : '今年都不留')) + '</button></div>';
       UI.$$('.cand', el).forEach(function (c) {
         c.onclick = function () {

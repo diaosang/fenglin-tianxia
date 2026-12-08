@@ -8,7 +8,7 @@ FL.Goals = {
     var s = FL.state;
     return FL.Data.goals.map(function (g) {
       var done = !!s.goalsDone[g.id];
-      var failed = !done && g.id === 'g_granary' && s.flags.granary_buried;
+      var failed = !done && !!(g.failFlag && s.flags[g.failFlag]);
       return { id: g.id, title: g.title, hint: g.hint, done: done, failed: failed };
     });
   },
@@ -28,7 +28,7 @@ FL.Goals = {
 };
 
 FL.Save = {
-  KEY: 'fltx_save_v1',
+  KEY: 'fltx_save_v2',
   has: function () { try { return !!localStorage.getItem(this.KEY); } catch (e) { return false; } },
   save: function () { try { localStorage.setItem(this.KEY, JSON.stringify(FL.state)); return true; } catch (e) { console.warn(e); return false; } },
   load: function () { try { var raw = localStorage.getItem(this.KEY); if (!raw) return false; FL.state = JSON.parse(raw); return true; } catch (e) { console.warn(e); return false; } },
@@ -36,13 +36,13 @@ FL.Save = {
 };
 
 FL.Turn = {
-  /** 新开一局。opts: {name, eraName, genes, background, seed} */
+  /** 新开一局。opts: {surname, name, eraName, portrait, background, seed} */
   newGame: function (opts) {
     opts = opts || {};
     var c = FL.Data.config, seed = opts.seed || (Date.now() % 2147483647);
     FL.state = {
       version: 1, seed: seed, rng: seed, nextId: 100, turn: 1, phase: 'court',
-      nation: { treasury: c.start.treasury, grain: c.start.grain, prestige: c.start.prestige, stability: c.start.stability, debt: c.start.debt, debtDue: c.start.debtDueTurn },
+      nation: { treasury: c.start.treasury, grain: c.start.grain, wood: c.start.wood, ore: c.start.ore, prestige: c.start.prestige, stability: c.start.stability, debt: c.start.debt, debtDue: c.start.debtDueTurn },
       flags: {}, cooldowns: {}, firedOnce: {}, queue: [], agenda: [], palaceEvents: [], policies: [], log: [],
       usedGenerals: {}, goalsDone: {}, ap: c.game.actionPoints, famine: false, gameOver: null,
       pendingSelection: true, pendingSuccession: null, lastReport: null
@@ -55,7 +55,7 @@ FL.Turn = {
     FL.Dynasty.init(s, opts);
     FL.Life.init(s);
     FL.Outing.ensure();
-    FL.U.log(s.dynasty.name + s.dynasty.eraName + '元年春，' + FL.Dynasty.ruler().name + '即位。', 'dynasty');
+    FL.U.log(s.dynasty.name + (s.dynasty.eraName ? s.dynasty.eraName + '元年' : '新君即位之年') + '春，' + FL.Dynasty.ruler().name + '即位。', 'dynasty');
     return s;
   },
   /** 选秀结束后正式开始第一回合 */
@@ -81,7 +81,8 @@ FL.Turn = {
   endTurn: function () {
     var s = FL.state;
     if (s.phase === 'court') FL.Turn.endCourt();
-    var report = { turn: s.turn, date: FL.U.dateText(s.turn), lines: [], before: { treasury: s.nation.treasury, grain: s.nation.grain, prestige: s.nation.prestige, stability: s.nation.stability, support: FL.Nation.derived().support } };
+    function snap() { return { treasury: s.nation.treasury, grain: s.nation.grain, wood: s.nation.wood, ore: s.nation.ore, prestige: s.nation.prestige, stability: s.nation.stability, support: FL.Nation.derived().support }; }
+    var report = { turn: s.turn, date: FL.U.dateText(s.turn), lines: [], before: snap() };
     FL.Nation.applyTurn(report);
     FL.Map.applyTurn(report);
     FL.Military.rebelsTurn(report);
@@ -95,12 +96,12 @@ FL.Turn = {
     if (s.corruptionThisTurn > 0.5) report.lines.push({ t: '本季约有 ' + FL.U.r1(s.corruptionThisTurn) + ' 万两公帑被贪墨（可让御史台、刑部查办）。', bad: true });
     FL.Goals.check(report);
     // 京师失守：重罚，两季内未能收复则王朝覆灭
-    var cap = FL.Data.config.game.capital;
-    if (s.provinces[cap].owner !== 'empire') {
-      if (!s.flags.capital_lost) { s.flags.capital_lost = s.turn; s.nation.prestige = FL.U.clamp(s.nation.prestige - 20, 0, 100); s.nation.stability = FL.U.clamp(s.nation.stability - 20, 0, 100); report.lines.push({ t: '京师陷落！朝廷暂避行在。两季之内若不能收复京畿，大昭将亡。', bad: true }); }
-      else if (s.turn - s.flags.capital_lost >= 2) s.gameOver = { reason: '京师陷落', text: '京城失守，宗庙倾覆。大昭的史书，在这一页戛然而止。' };
+    var cap = FL.K.capital, dn = FL.Data.config.game.dynastyName;
+    if (s.provinces[cap].owner !== FL.K.player) {
+      if (!s.flags.capital_lost) { s.flags.capital_lost = s.turn; s.nation.prestige = FL.U.clamp(s.nation.prestige - 20, 0, 100); s.nation.stability = FL.U.clamp(s.nation.stability - 20, 0, 100); report.lines.push({ t: '京师陷落！朝廷暂避行在。两季之内若不能收复京畿，' + dn + '将亡。', bad: true }); }
+      else if (s.turn - s.flags.capital_lost >= 2) s.gameOver = { reason: '京师陷落', text: '京城失守，宗庙倾覆。' + dn + '的史书，在这一页戛然而止。' };
     } else if (s.flags.capital_lost) { delete s.flags.capital_lost; report.lines.push({ t: '王师收复京畿，宗庙重光！', bad: false }); }
-    report.after = { treasury: s.nation.treasury, grain: s.nation.grain, prestige: s.nation.prestige, stability: s.nation.stability, support: FL.Nation.derived().support };
+    report.after = snap();
     s.lastReport = report;
     if (!s.gameOver) { s.turn++; FL.Turn.beginTurn(); }
     FL.Save.save();

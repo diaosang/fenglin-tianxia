@@ -11,7 +11,7 @@ FL.Nation = (function () {
     var s = FL.state, m = { taxMul: 0, support: 0, grainMul: 0, rebelChance: 0, saltBonus: 0, tradeMul: 0, attitudeAll: 0, examTalents: 0,
       loyaltyFaction: {}, corruption: 0, loyaltyAll: 0, detect: 0, stability: 0, impeach: 0, borderGrain: 0, armyUpkeepMul: 0,
       recruitMul: 0, armyPower: 0, prestige: 0, palaceMul: 0, consortAffinity: 0, allEff: 0, taxEff: 0, diplomacy: 0,
-      investigate: 0, buildCost: 0, loyaltyDrift: 0, horses: 0, iron: false };
+      investigate: 0, buildCost: 0, loyaltyDrift: 0, woodMul: 0, oreMul: 0, recruitDiscount: 0, nomadTrade: 1, execBonus: 0 };
     s.policies.forEach(function (ap) {
       var p = FL.Data.policy[ap.id]; if (!p) return;
       for (var k in p.mods) {
@@ -30,25 +30,28 @@ FL.Nation = (function () {
       else if (k === 'detect') m.detect += a * sc;
       else m[k] = (m[k] || 0) + (a - 50) * sc;
     });
-    // 特产
+    // 特产（buildings.json → specialties 的效果字段）
     for (var pid in s.provinces) {
-      if (s.provinces[pid].owner !== 'empire') continue;
-      var sp = FL.Data.province[pid].specialty;
-      if (sp === 'horse') m.horses++;
-      if (sp === 'iron') m.iron = true;
+      if (s.provinces[pid].owner !== FL.K.player) continue;
+      var sp = FL.Data.specialty[FL.Data.province[pid].specialty];
+      if (!sp) continue;
+      if (sp.armyPower) m.armyPower += sp.armyPower;
+      if (sp.diplomacy) m.diplomacy += sp.diplomacy;
+      if (sp.recruitDiscount) m.recruitDiscount = Math.max(m.recruitDiscount, sp.recruitDiscount);
+      if (sp.nomadTrade) m.nomadTrade = Math.max(m.nomadTrade, sp.nomadTrade);
     }
-    m.armyPower += m.horses * cfg().military.horseBonus;
     return m;
   }
 
-  function ownedIds() { var s = FL.state; return Object.keys(s.provinces).filter(function (k) { return s.provinces[k].owner === 'empire'; }); }
+  function ownedIds() { var s = FL.state; return Object.keys(s.provinces).filter(function (k) { return s.provinces[k].owner === FL.K.player; }); }
 
   function provinceTax(pid, m) {
     var s = FL.state, p = s.provinces[pid], d = FL.Data.province[pid], ec = cfg().economy;
     var gov = p.governor && s.npcs[p.governor];
     var base = p.pop * ec.taxRateByLevel[p.taxLevel];
     var market = 1 + p.buildings.market * ec.marketBonusPerLevel;
-    var spec = 1 + (ec.specialtyTax[d.specialty] || 0) + (d.specialty === 'salt' ? m.saltBonus : 0);
+    var sp = FL.Data.specialty[d.specialty] || {}, spec = 1 + (sp.taxBonus || 0) + (m.saltBonus && sp.policyBonus ? m.saltBonus : 0);
+    for (var pol in (sp.policyBonus || {})) if (api.hasPolicy(pol)) spec += sp.policyBonus[pol];
     var govEff = gov ? 0.85 + gov.attrs.wen / 400 : 0.75;
     var supp = 0.6 + p.support / 250;
     var dis = (p.disaster === 'flood' || p.disaster === 'drought') ? 0.6 : 1;
@@ -59,7 +62,7 @@ FL.Nation = (function () {
     var s = FL.state, p = s.provinces[pid], d = FL.Data.province[pid], ec = cfg().economy;
     var season = U.seasonIdx(s.turn);
     var g = p.pop * (ec.grainBase + p.buildings.farm * ec.grainPerFarm) * ec.grainSeasonFactor[season];
-    if (d.specialty === 'grain') g *= 1.4;
+    var sp = FL.Data.specialty[d.specialty]; if (sp && sp.grainMul) g *= sp.grainMul;
     if (m.borderGrain && FL.Map.isBorder(pid)) g *= 1 + m.borderGrain;
     if (p.disaster === 'flood') g *= 0.5;
     if (p.disaster === 'drought') g *= 0.4;
@@ -67,8 +70,26 @@ FL.Nation = (function () {
     return g * Math.max(0.2, 1 + m.grainMul + m.allEff);
   }
 
+  /** 木材：人口 × 地形系数 + 伐木场 */
+  function provinceWood(pid, m) {
+    var s = FL.state, p = s.provinces[pid], d = FL.Data.province[pid], ec = cfg().economy, tr = FL.Data.terrain[d.terrain] || { wood: 0.5 };
+    var w = p.pop * ec.woodPerPop * tr.wood + (p.buildings.lumber || 0) * ec.lumberPerLevel;
+    if (p.disaster) w *= 0.7;
+    return w * Math.max(0.2, 1 + m.woodMul + m.allEff * 0.5);
+  }
+  /** 矿产：人口 × 地形系数 + 矿场 + 特产 */
+  function provinceOre(pid, m) {
+    var s = FL.state, p = s.provinces[pid], d = FL.Data.province[pid], ec = cfg().economy, tr = FL.Data.terrain[d.terrain] || { ore: 0.5 };
+    var sp = FL.Data.specialty[d.specialty] || {};
+    var o = p.pop * ec.orePerPop * tr.ore + (p.buildings.mine || 0) * ec.minePerLevel + (sp.oreBonus || 0);
+    if (p.disaster) o *= 0.7;
+    return o * Math.max(0.2, 1 + m.oreMul + m.allEff * 0.5);
+  }
+
   var api = {
     mods: mods,
+    provinceWood: function (pid) { return provinceWood(pid, mods()); },
+    provinceOre: function (pid) { return provinceOre(pid, mods()); },
     ownedIds: ownedIds,
     provinceTax: function (pid) { return provinceTax(pid, mods()); },
     provinceGrain: function (pid) { return provinceGrain(pid, mods()); },
@@ -84,15 +105,14 @@ FL.Nation = (function () {
     /** 本季预算（结算与 UI 预览共用） */
     budget: function () {
       var s = FL.state, ec = cfg().economy, m = mods(), b = { income: {}, expense: {}, grainIn: 0, grainOut: 0 };
-      var tax = 0, grain = 0;
-      ownedIds().forEach(function (pid) { tax += provinceTax(pid, m); grain += provinceGrain(pid, m); });
+      var tax = 0, grain = 0, wood = 0, ore = 0;
+      ownedIds().forEach(function (pid) { tax += provinceTax(pid, m); grain += provinceGrain(pid, m); wood += provinceWood(pid, m); ore += provinceOre(pid, m); });
       b.income.tax = tax;
       var trade = 0, tribute = 0, tributeOut = 0;
       for (var nid in s.nations) {
         var ns = s.nations[nid], nd = FL.Data.nation[nid];
         if (ns.trade && ns.treaty !== 'war') {
-          var nomad = (nid === 'shuomo' || nid === 'baiqiang') && api.hasSpecialty('tea');
-          trade += ec.tradeIncomePerPartner * (1 + m.tradeMul) * (nomad ? 2 : 1);
+          trade += ec.tradeIncomePerPartner * (1 + m.tradeMul) * (nd.nomad ? m.nomadTrade : 1);
         }
         if (ns.treaty === 'tributary') tribute += 3;
         if (ns.treaty === 'payTribute') tributeOut += 5;
@@ -111,10 +131,13 @@ FL.Nation = (function () {
       b.expense.tributeOut = tributeOut;
       b.grainIn = grain;
       b.grainOut = army / 1000 * ec.troopGrainPer1000;
+      b.woodIn = wood; b.woodOut = ec.woodUpkeep || 0;
+      b.oreIn = ore; b.oreOut = army / 10000 * (ec.troopOrePer10k || 0);
       var inc = 0, exp = 0, k;
       for (k in b.income) inc += b.income[k];
       for (k in b.expense) exp += b.expense[k];
       b.totalIncome = inc; b.totalExpense = exp; b.net = inc - exp; b.grainNet = b.grainIn - b.grainOut;
+      b.woodNet = b.woodIn - b.woodOut; b.oreNet = b.oreIn - b.oreOut;
       return b;
     },
 
@@ -157,19 +180,23 @@ FL.Nation = (function () {
       return true;
     },
 
-    /** 户部操作：平籴买粮 */
-    buyGrain: function (silver) {
-      var n = FL.state.nation; silver = Math.min(silver, n.treasury);
-      if (silver <= 0) return 0;
-      n.treasury -= silver; var g = silver * cfg().economy.grainBuyRate; n.grain += g;
-      U.log('户部平籴，花银 ' + silver + ' 万两，购粮 ' + U.r1(g) + ' 万石。', 'economy');
+    /** 户部操作：采买粮食/木材/矿产（key = grain|wood|ore） */
+    buyResource: function (key, silver) {
+      var n = FL.state.nation, ec = cfg().economy; silver = Math.min(silver, n.treasury);
+      var rate = { grain: ec.grainBuyRate, wood: ec.woodBuyRate, ore: ec.oreBuyRate }[key];
+      if (silver <= 0 || !rate) return 0;
+      n.treasury -= silver; var g = U.r1(silver * rate); n[key] = U.r1((n[key] || 0) + g);
+      var rd = api.resource(key);
+      U.log('户部采买，花银 ' + silver + ' 万两，购' + rd.name + ' ' + g + ' ' + rd.unit + '。', 'economy');
       FL.Bus.emit('changed'); return g;
     },
+    buyGrain: function (silver) { return api.buyResource('grain', silver); },
+    resource: function (key) { return cfg().resources.filter(function (r) { return r.id === key; })[0] || { id: key, name: key, unit: '' }; },
     repayDebt: function (amount) {
       var n = FL.state.nation; amount = Math.min(amount, n.treasury, n.debt);
       if (amount <= 0) return 0;
       n.treasury -= amount; n.debt = U.r1(n.debt - amount);
-      U.log('偿还叶氏欠款 ' + amount + ' 万两，尚欠 ' + n.debt + ' 万两。', 'economy');
+      U.log('偿还' + cfg().start.debtCreditor + '欠款 ' + amount + ' 万两，尚欠 ' + n.debt + ' 万两。', 'economy');
       FL.Bus.emit('changed'); return amount;
     },
 
@@ -178,6 +205,8 @@ FL.Nation = (function () {
       var s = FL.state, n = s.nation, b = api.budget(), m = mods();
       n.treasury = U.r1(n.treasury + b.net);
       n.grain = U.r1(n.grain + b.grainNet);
+      n.wood = U.r1(Math.max(0, (n.wood || 0) + b.woodNet));
+      n.ore = U.r1(Math.max(0, (n.ore || 0) + b.oreNet));
       report.budget = b;
       // 国策每季效果
       if (m.prestige) n.prestige = U.clamp(n.prestige + m.prestige, 0, 100);
@@ -188,7 +217,7 @@ FL.Nation = (function () {
         n.debt = U.r1(n.debt + borrow); n.treasury = 0;
         n.prestige = U.clamp(n.prestige - 2, 0, 100);
         FL.Npc.list(function (x) { return !!x.office; }).forEach(function (x) { x.loyalty = U.clamp(x.loyalty - 3, 0, 100); });
-        report.lines.push({ t: '国库亏空，被迫向叶氏商号借银，欠款增加 ' + borrow + ' 万两，百官俸禄拖欠。', bad: true });
+        report.lines.push({ t: '国库亏空，被迫向' + cfg().start.debtCreditor + '借银，欠款增加 ' + borrow + ' 万两，百官俸禄拖欠。', bad: true });
       }
       // 饥荒
       if (n.grain < 0) {
@@ -198,8 +227,9 @@ FL.Nation = (function () {
         s.famine = true;
         report.lines.push({ t: '官仓见底，军中断粮！各州民心大跌，士卒逃亡。', bad: true });
       } else s.famine = false;
-      // 陈粮霉变：存粮超过一百五十万石的部分每季损耗 4%
-      if (n.grain > 150) { var rot = U.r1((n.grain - 150) * 0.04); n.grain = U.r1(n.grain - rot); }
+      // 仓储损耗：粮/木/矿超过上限的部分每季损耗 4%
+      var rotCap = cfg().economy.resourceRot || {};
+      Object.keys(rotCap).forEach(function (k) { if (n[k] > rotCap[k]) n[k] = U.r1(n[k] - (n[k] - rotCap[k]) * (cfg().economy.rotRate || 0.04)); });
       // 威望缓慢回归
       n.prestige = U.clamp(U.r1(n.prestige + (40 - n.prestige) * 0.02), 0, 100);
     }

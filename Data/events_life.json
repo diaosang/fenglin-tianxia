@@ -200,11 +200,11 @@
               "do": "recruit",
               "who": "actor",
               "role": "official",
-              "faction": "qingliu"
+              "faction": "neige"
             },
             {
               "do": "faction",
-              "id": "qingliu",
+              "id": "neige",
               "add": 3
             },
             {
@@ -248,7 +248,7 @@
               "do": "recruit",
               "who": "actor",
               "role": "general",
-              "faction": "jiangmen"
+              "faction": "junzheng"
             },
             {
               "do": "npc",
@@ -532,7 +532,7 @@
               "add": 3
             }
           ],
-          "result": "{actor.name}说起赤沙国的女王和绿洲，说那边的人都盼着和大昭通商。"
+          "result": "{actor.name}说起赤沙国的女王和绿洲，说那边的人都盼着和大梁通商。"
         },
         {
           "text": "走开",
@@ -648,7 +648,7 @@
               "do": "recruit",
               "who": "actor",
               "role": "general",
-              "faction": "jiangmen"
+              "faction": "junzheng"
             },
             {
               "do": "npc",
@@ -1855,7 +1855,7 @@
             },
             {
               "do": "faction",
-              "id": "qingliu",
+              "id": "neige",
               "add": -2
             }
           ],
@@ -1872,7 +1872,7 @@
             },
             {
               "do": "faction",
-              "id": "qingliu",
+              "id": "neige",
               "add": 2
             }
           ],
@@ -1930,7 +1930,7 @@
           "pick": "min:mood"
         }
       },
-      "presenter": "npc:su_wan",
+      "presenter": "reporter",
       "text": "{actor.name}这几日茶饭不思，宫人说，是想家了。前两天还看见他一个人对着宫墙外的方向站了很久。",
       "options": [
         {
@@ -1949,7 +1949,7 @@
               "reason": "回家省亲"
             }
           ],
-          "result": "{actor.name}回来时带了一包家乡的点心，说是母亲亲手做的，一定要你尝尝。"
+          "result": "{actor.name}回来时眼睛亮了许多，絮絮地说起家里院子的那棵老槐树，说今年开得比往年都好。"
         },
         {
           "text": "召他家人进宫一叙",
@@ -2281,7 +2281,7 @@
             },
             {
               "do": "faction",
-              "id": "qingliu",
+              "id": "neige",
               "add": 2
             }
           ],
@@ -2298,7 +2298,7 @@
             },
             {
               "do": "faction",
-              "id": "qingliu",
+              "id": "neige",
               "add": -4
             },
             {

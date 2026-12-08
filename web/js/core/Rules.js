@@ -41,8 +41,11 @@
     count: function (what) {
       var s = FL.state, n = 0, k;
       switch (what) {
-        case 'rebelProvinces': for (k in s.provinces) if (s.provinces[k].owner === 'rebels') n++; return n;
-        case 'ownedProvinces': for (k in s.provinces) if (s.provinces[k].owner === 'empire') n++; return n;
+        case 'rebelProvinces': for (k in s.provinces) if (s.provinces[k].owner === FL.K.rebel) n++; return n;
+        case 'ownedProvinces': for (k in s.provinces) if (s.provinces[k].owner === FL.K.player) n++; return n;
+        case 'wildProvinces': for (k in s.provinces) if (s.provinces[k].owner === FL.K.wild) n++; return n;
+        case 'developed': for (k in s.provinces) if (s.provinces[k].developedTurn) n++; return n;
+        case 'queen': return FL.Dynasty.queen() ? 1 : 0;
         case 'consorts': return FL.Npc.list(function (x) { return x.role === 'consort'; }).length;
         case 'children': return FL.Npc.list(function (x) { return x.isRulerChild; }).length;
         case 'atWar': for (k in s.nations) if (s.nations[k].treaty === 'war') n++; return n;
@@ -68,6 +71,8 @@
           case 'handmade': var hb = FL.Life.hobby(n); return hb ? hb.handmade : '一件小物';
           case 'label': return n.title || FL.Npc.title(n);
           case 'moodName': return FL.Life.moodInfo(n).name;
+          case 'romanceTier': return FL.Npc.romanceTier(n);
+          case 'courtesy': return n.courtesy || n.given;
         }
         return n[key];
       }
@@ -152,8 +157,8 @@
   }
   function provinceTargets(who, ctx) {
     var s = FL.state;
-    if (who === 'all') return Object.keys(s.provinces).filter(function (k) { return s.provinces[k].owner === 'empire'; });
-    if (who === 'rebels') return Object.keys(s.provinces).filter(function (k) { return s.provinces[k].owner === 'rebels'; });
+    if (who === 'all') return Object.keys(s.provinces).filter(function (k) { return s.provinces[k].owner === FL.K.player; });
+    if (who === 'rebels') return Object.keys(s.provinces).filter(function (k) { return s.provinces[k].owner === FL.K.rebel; });
     var ref = ctx.binds && ctx.binds[who];
     if (ref && ref.type === 'province') return [ref.id];
     if (s.provinces[who]) return [who];
@@ -197,7 +202,7 @@
     province: function (e, ctx) {
       provinceTargets(e.who, ctx).forEach(function (pid) {
         var p = FL.state.provinces[pid];
-        if (['farm', 'market', 'wall', 'school'].indexOf(e.key) >= 0) applyNum(p.buildings, e.key, e, ctx, 0, 5);
+        if (FL.Data.building[e.key]) applyNum(p.buildings, e.key, e, ctx, 0, 5);
         else if (e.key === 'support') applyNum(p, 'support', e, ctx, 0, 100);
         else if (e.key === 'taxLevel') applyNum(p, 'taxLevel', e, ctx, 0, 3);
         else applyNum(p, e.key, e, ctx, 0, 1e9);
@@ -210,6 +215,7 @@
         if (n.attrs[e.key] !== undefined) applyNum(n.attrs, e.key, e, ctx, 0, 100);
         else if (['loyalty', 'health', 'conspiracy'].indexOf(e.key) >= 0) applyNum(n, e.key, e, ctx, 0, e.key === 'conspiracy' ? 200 : 100);
         else if (e.key === 'affinity') applyNum(n, 'affinity', e, ctx, -100, 100);
+        else if (e.key === 'romance') { var before = FL.Npc.romanceTier(n); applyNum(n, 'romance', e, ctx, 0, 100); if (FL.Npc.romanceTier(n) > before) FL.Npc.onRomanceTier(n); }
         else applyNum(n, e.key, e, ctx, 0, 1e9);
       });
     },
@@ -249,7 +255,7 @@
       var s = FL.state;
       Object.keys(s.provinces).forEach(function (pid) {
         var p = s.provinces[pid];
-        if (p.owner !== 'rebels') return;
+        if (p.owner !== FL.K.rebel) return;
         if (e.who !== 'all' && provinceTargets(e.who, ctx).indexOf(pid) < 0) return;
         if (e.mul !== undefined) p.rebels = Math.round(p.rebels * e.mul);
         if (e.add !== undefined) p.rebels = Math.max(0, p.rebels + e.add);
@@ -268,10 +274,13 @@
     lifeEvent: function (e, ctx) { npcTargets(e.who, ctx).forEach(function (n) { FL.Life.lifeEvent(n, e.type); }); },
     item: function (e) { FL.Outing.ensure(); var s = FL.state; s.inventory[e.add] = (s.inventory[e.add] || 0) + (e.count || 1); },
     rumor: function (e, ctx) { for (var i = 0; i < (e.count || 1); i++) { var r = FL.Outing.rumor(); if (r) ctx.out.push('“' + r + '”'); } },
-    recruit: function (e, ctx) { npcTargets(e.who, ctx).forEach(function (n) { FL.Npc.joinCourt(n, e.role || 'official', e.faction !== undefined ? e.faction : n.faction); if (e.role === 'general') n.genes.outfit = 2; if (e.role === 'palace') n.genes.outfit = 0; FL.Life.mood(n, 25, '得了进身之阶'); }); },
+    recruit: function (e, ctx) { npcTargets(e.who, ctx).forEach(function (n) { FL.Npc.joinCourt(n, e.role || 'official', e.faction !== undefined ? e.faction : n.faction); FL.Life.mood(n, 25, '得了进身之阶'); }); },
     consortAdd: function (e, ctx) { npcTargets(e.who, ctx).forEach(function (n) { if (n.gender !== FL.Dynasty.ruler().gender) { FL.Dynasty.addConsort(n, 3); FL.Life.mood(n, 20, '入宫侍奉'); } }); },
+    setConsortRank: function (e, ctx) { npcTargets(e.who, ctx).forEach(function (n) { FL.Dynasty.setConsortRank(n, e.rank); }); },
+    develop: function (e, ctx) { provinceTargets(e.who, ctx).forEach(function (pid) { var r = FL.Map.develop(pid, true); if (r) ctx.out.push(r); }); },
+    resource: function (e) { var n = FL.state.nation; n[e.key] = Math.max(0, Math.round(((n[e.key] || 0) + e.add) * 10) / 10); },
     revealSecret: function (e, ctx) { npcTargets(e.who, ctx).forEach(function (n) { FL.Npc.revealSecret(n); }); },
-    spawnKin: function (e, ctx) { npcTargets(e.who, ctx).forEach(function (n) { var k = FL.Npc.spawnTalent(n.faction || 'shijia'); if (n.family) { k.family = n.family; k.surname = FL.Data.family[n.family].surname; k.name = k.surname + k.given; k.faction = FL.Data.family[n.family].faction || n.faction; } k.bio = n.name + '的族侄。' + k.bio; FL.Npc.changeRelation(k, n.id, 40); FL.Npc.changeRelation(n, k.id, 40); ctx.out.push(k.name + '入朝候补'); }); },
+    spawnKin: function (e, ctx) { npcTargets(e.who, ctx).forEach(function (n) { var k = FL.Npc.spawnTalent(n.faction || FL.Data.content.nobleFaction); if (n.family) { k.family = n.family; k.surname = FL.Data.family[n.family].surname; k.name = k.surname + k.given; k.faction = FL.Data.family[n.family].faction || n.faction; } k.bio = n.name + '的族侄。' + k.bio; FL.Npc.changeRelation(k, n.id, 40); FL.Npc.changeRelation(n, k.id, 40); ctx.out.push(k.name + '入朝候补'); }); },
     random: function (e, ctx) {
       var br = FL.Rng.weighted(e.branches, function (b) { return b.w; });
       if (!br) return;
@@ -292,12 +301,12 @@
     },
     /** 把效果列表转换成给玩家看的简短提示，例如 ["国库-15","民心+10"] */
     preview: function (list, ctx) {
-      var out = [], names = { treasury: '国库', grain: '粮食', prestige: '威望', stability: '稳定', debt: '欠款' };
+      var out = [], names = { treasury: '国库', grain: '粮食', wood: '木材', ore: '矿产', prestige: '威望', stability: '稳定', debt: '欠款' };
       (list || []).forEach(function (e) {
         var d = e['do'], v = e.add;
         if (d === 'stat' && names[e.key] && typeof v === 'number') out.push({ t: names[e.key] + U.sign(v), good: e.key === 'debt' ? v < 0 : v > 0 });
         else if (d === 'stat' && e.key === 'debt' && e.set === 0) out.push({ t: '欠款清零', good: true });
-        else if (d === 'province' && e.key === 'support' && typeof v === 'number') out.push({ t: (e.who === 'all' ? '各州' : '') + '民心' + U.sign(v), good: v > 0 });
+        else if (d === 'province' && e.key === 'support' && typeof v === 'number') { var pn = e.who === 'all' ? '各州' : provinceTargets(e.who, ctx).map(function (p) { return FL.Data.province[p].name; }).join(''); out.push({ t: pn + '民心' + U.sign(v), good: v > 0 }); }
         else if (d === 'province' && e.key === 'pop' && e.mul) out.push({ t: '人口' + U.sign((e.mul - 1) * 100) + '%', good: e.mul > 1 });
         else if (d === 'faction' && typeof v === 'number') {
           var fids = factionTarget(e.id, ctx);
@@ -315,8 +324,12 @@
         else if (d === 'npcStatus' && e.status === 'jailed') out.push({ t: '下狱', good: false });
         else if (d === 'npcStatus' && e.status === 'dead') out.push({ t: '处死', good: false });
         else if (d === 'confiscate') out.push({ t: '抄家', good: true });
-        else if (d === 'rebels' && e.mul) out.push({ t: '义军' + (e.mul > 1 ? '壮大' : '削弱'), good: e.mul < 1 });
-        else if (d === 'rebelsReturn') out.push({ t: '义军归顺', good: true });
+        else if (d === 'rebels' && e.mul) out.push({ t: '乱民' + (e.mul > 1 ? '壮大' : '削弱'), good: e.mul < 1 });
+        else if (d === 'rebelsReturn') out.push({ t: '乱民归顺', good: true });
+        else if (d === 'npc' && e.key === 'romance' && typeof v === 'number') { var rn = npcTargets(e.who, ctx)[0]; if (rn) out.push({ t: rn.name + '心意' + U.sign(v), good: v > 0, romance: true }); }
+        else if (d === 'setConsortRank') { var cn = npcTargets(e.who, ctx)[0]; out.push({ t: (cn ? cn.name : '') + '册为' + FL.Dynasty.rankInfo(e.rank).name, good: true }); }
+        else if (d === 'develop') out.push({ t: '开发' + provinceTargets(e.who, ctx).map(function (p) { return FL.Data.province[p].name; }).join(''), good: true });
+        else if (d === 'mood' && e.add) { var mn = npcTargets(e.who, ctx)[0]; if (mn) out.push({ t: mn.name + (e.add > 0 ? '心情转好' : '心情低落'), good: e.add > 0 }); }
         else if (d === 'random') out.push({ t: '结果难料', good: null });
         else if (d === 'garrison' && e.add) out.push({ t: '增兵' + U.troops(e.add), good: true });
         else if (d === 'spawnTalent') out.push({ t: '新人才+' + (e.count || 1), good: true });

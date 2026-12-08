@@ -24,7 +24,7 @@ FL.Life = (function () {
       // 成年人物多半已有家室（不在名册里的配偶），之后会随时间生儿育女
       if (n.spouseName === undefined) {
         n.spouseName = null;
-        if (!n.spouse && n.age >= 24 && n.age <= 58 && ['official', 'general', 'merchant', 'palace', 'royal'].indexOf(n.role) >= 0 && R().chance(0.5)) {
+        if (!n.spouse && n.age >= 24 && n.age <= 58 && ['official', 'general', 'merchant', 'palace', 'royal', 'noble'].indexOf(n.role) >= 0 && R().chance(0.5)) {
           n.spouseName = R().pick(FL.Data.names.commonSurnames) + '氏';
         }
       }
@@ -88,6 +88,7 @@ FL.Life = (function () {
       else if (n.governorOf) n.location = 'province';
       else if (role === 'commoner') n.location = rng.chance(0.75) ? (n.home || 'market') : rng.pick(hp);
       else if (role === 'npc_child') n.location = 'home';
+      else if (role === 'noble') n.location = rng.chance(0.55) ? 'mansions' : rng.pick(hp);
       else if (role === 'merchant') n.location = rng.chance(0.6) ? 'market' : rng.pick(hp);
       else if (role === 'palace') n.location = rng.chance(0.8) ? 'palace' : rng.pick(hp);
       else if (role === 'general') n.location = rng.chance(0.45) ? 'drill' : (rng.chance(0.5) ? rng.pick(hp) : 'office');
@@ -118,7 +119,6 @@ FL.Life = (function () {
         if (R().chance(td.inherit)) c.traits.push(t);
       });
       c.health = 85; c.loyalty = 55; c.affinity = 0; c.wealth = Math.round((mother.wealth + father.wealth) / 6);
-      c.genes = FL.Portrait.blendGenes(mother.genes, father.genes, c.gender);
       c.persona = FL.Npc.calcPersona(c);
       c.wish = R().pick(FL.Data.ws.randomWishPool);
       c.bio = (solo ? mother.name + '与' + (mother.spouseName || '其配偶') : father.name + '与' + mother.name) + '之' + (c.gender === 'f' ? '女' : '子') + '。';
@@ -172,7 +172,7 @@ FL.Life = (function () {
       // 3) 每年开春：人家的孩子长大了
       if (U.seasonIdx(s.turn + 1) === 0) {
         FL.Npc.list(function (n) { return n.role === 'npc_child' && n.age >= 15; }).forEach(function (c) {
-          c.role = 'official'; c.genes.outfit = 0;
+          c.role = c.family && FL.Data.family[c.family] && FL.Data.family[c.family].prestige >= 70 ? 'noble' : 'official';
           var par = c.parents.map(function (id) { return s.npcs[id]; }).filter(Boolean)[0];
           var t = U.fmt(L().lifeFeed.childAdult[0], { name: par ? par.name : c.surname + '家', child: c.name });
           api.feed(t, [c.id, par && par.id], 'family'); lines.push({ t: t + '（可在吏部授官，或在选秀时遇见）', bad: false });

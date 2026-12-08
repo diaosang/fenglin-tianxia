@@ -7,6 +7,7 @@ FL.Dynasty = (function () {
   var U = FL.U;
   function cfg() { return FL.Data.config; }
   function S() { return FL.state; }
+  function K() { return FL.Data.content; }
   var ERA_NAMES = ['承平', '永宁', '昭明', '天和', '元嘉', '景曜', '太初', '长庆', '咸安', '弘道', '泰和', '永熙'];
 
   var api = {
@@ -14,14 +15,14 @@ FL.Dynasty = (function () {
       var g = cfg().game, bgAttr = opts.background || 'de';
       var r = FL.Npc.blank();
       r.id = 'ruler_1'; r.role = 'ruler'; r.gender = opts.gender || 'f'; r.age = g.startRulerAge;
-      r.family = 'jiang'; r.surname = g.royalSurname; r.given = opts.name || g.defaultRulerName; r.name = r.surname + r.given;
+      r.family = K().royalFamily; r.surname = opts.surname || g.royalSurname; r.given = opts.name || g.defaultRulerName || '某'; r.name = r.surname + r.given;
       r.attrs = { wen: 55, wu: 45, de: 55, mei: 60, ambition: 60 };
       r.attrs[bgAttr] = Math.min(95, r.attrs[bgAttr] + 25);
       r.traits = { wen: ['learned'], wu: ['brave'], de: ['kind'], mei: ['beautiful'] }[bgAttr] || [];
       r.health = 88; r.loyalty = 100; r.affinity = 100; r.faction = null;
-      r.genes = opts.genes || FL.Portrait.randomGenes(r.gender, 'ruler', r.age);
+      r.portrait = opts.portrait || FL.Portrait.rulerOptions()[0];
       r.persona = FL.Npc.calcPersona(r);
-      r.bio = '大昭第' + '十一' + '位君主，先帝独女。十八岁骤登大宝。';
+      r.bio = g.rulerBio || (g.dynastyName + '先帝第九女，' + r.age + '岁即位。');
       state.npcs[r.id] = r;
       state.dynasty = { name: g.dynastyName, eraName: opts.eraName || g.defaultEraName, eraStartTurn: 1, generation: 1,
         rulerId: r.id, heir: null, lastSelectionTurn: 1, regentId: null, pregnancy: null,
@@ -49,8 +50,7 @@ FL.Dynasty = (function () {
       n.role = 'consort'; n.consortRank = rank; n.office = null; n.lastVisit = S().turn; n.met = Math.max(n.met, 1);
       if (n.family) { S().familyPrestige[n.family] = U.clamp((S().familyPrestige[n.family] || 0) + 5, 0, 100); }
       if (n.faction) FL.Faction.changeFavor(n.faction, 5);
-      FL.Faction.changeFavor('waiqi', 2);
-      n.genes.outfit = 0;
+      if (K().consortFaction && K().consortFaction !== n.faction) FL.Faction.changeFavor(K().consortFaction, 1);
       U.log(n.name + '入宫，封为' + rs[rank].name + '。', 'palace');
     },
     changeConsortRank: function (n, delta) {
@@ -64,6 +64,25 @@ FL.Dynasty = (function () {
       FL.Bus.emit('changed');
       return true;
     },
+    /** 直接册封到某一位份（如册立君后）。该位份已满时，原位份中好感最低者降一等让位。 */
+    setConsortRank: function (n, rank) {
+      if (!n || n.role !== 'consort') return false;
+      var rs = api.ranks(); rank = U.clamp(rank, 0, rs.length - 1);
+      if (n.consortRank === rank) return true;
+      var holders = api.consorts().filter(function (x) { return x.consortRank === rank && x.id !== n.id; });
+      if (holders.length >= rs[rank].max) {
+        var bump = holders.sort(function (a, b) { return a.affinity - b.affinity; })[0];
+        bump.consortRank = Math.min(rs.length - 1, rank + 1); bump.affinity = U.clamp(bump.affinity - 10, -100, 100);
+        U.log(bump.name + '让出位份，改封' + rs[bump.consortRank].name + '。', 'palace');
+      }
+      n.consortRank = rank; n.affinity = U.clamp(n.affinity + 8, -100, 100);
+      if (n.faction) FL.Faction.changeFavor(n.faction, rank === 0 ? 6 : 3);
+      if (n.family) S().familyPrestige[n.family] = U.clamp((S().familyPrestige[n.family] || 0) + (rank === 0 ? 10 : 4), 0, 100);
+      U.log('册封' + n.name + '为' + rs[rank].name + '。', 'palace');
+      FL.Bus.emit('changed');
+      return true;
+    },
+    queen: function () { return api.consorts().filter(function (n) { return n.consortRank === 0; })[0] || null; },
     releaseConsort: function (n) {
       if (!n || n.role !== 'consort') return;
       n.role = 'official'; n.consortRank = null;
@@ -95,7 +114,7 @@ FL.Dynasty = (function () {
       var s = S(), mo = s.npcs[motherId], fa = s.npcs[fatherId], r = api.ruler();
       var c = FL.Npc.blank();
       c.id = U.newId('royal'); c.gender = FL.Rng.chance(0.5) ? 'f' : 'm'; c.age = 0; c.birthTurn = s.turn;
-      c.family = 'jiang'; c.surname = cfg().game.royalSurname;
+      c.family = K().royalFamily; c.surname = r.surname || cfg().game.royalSurname;
       var used = {}; FL.Npc.listAll().forEach(function (n) { used[n.name] = 1; });
       var pool = c.gender === 'f' ? FL.Data.names.royalFemaleGiven : FL.Data.names.royalMaleGiven;
       for (var i = 0; i < 20; i++) { c.given = FL.Rng.pick(pool); c.name = c.surname + c.given; if (!used[c.name]) break; }
@@ -110,7 +129,6 @@ FL.Dynasty = (function () {
         if (FL.Rng.chance(td.inherit)) c.traits.push(t);
       });
       c.health = 85; c.loyalty = 80; c.affinity = 40; c.met = 2;
-      c.genes = FL.Portrait.blendGenes(mo.genes, fa.genes, c.gender);
       c.persona = FL.Npc.calcPersona(c);
       c.bio = FL.Npc.title(fa === r ? mo : fa) + '所出。';
       if (FL.Life) FL.Life.initNpc(c);
@@ -140,10 +158,10 @@ FL.Dynasty = (function () {
       var heir = d.heir && s.npcs[d.heir] && s.npcs[d.heir].status === 'active' ? d.heir : null;
       if (!heir) { var kids = api.children(); heir = kids.length ? kids[0].id : null; }
       if (!heir) {
-        var royals = FL.Npc.list(function (n) { return n.family === 'jiang' && n.role !== 'rebel' && n.age >= 10 && n.role !== 'ruler'; });
+        var royals = FL.Npc.list(function (n) { return n.family === K().royalFamily && n.role !== 'rebel' && n.age >= 10 && n.role !== 'ruler'; });
         if (royals.length) { heir = royals[0].id; U.log('先帝无嗣，宗室' + royals[0].name + '入继大统。', 'dynasty'); s.nation.prestige = U.clamp(s.nation.prestige - 10, 0, 100); }
       }
-      if (!heir) { s.gameOver = { reason: '无嗣', text: '君主驾崩，膝下无子，宗室凋零。大昭国祚，至此而绝。' }; return; }
+      if (!heir) { s.gameOver = { reason: '无嗣', text: '君主驾崩，膝下无子，宗室凋零。' + cfg().game.dynastyName + '国祚，至此而绝。' }; return; }
       api.succeed(heir, '驾崩');
     },
     /** 新君即位：继续同一个王朝 */
@@ -155,7 +173,6 @@ FL.Dynasty = (function () {
       FL.Npc.list(function (n) { return n.role === 'consort'; }).forEach(function (n) { n.role = 'former_consort'; n.consortRank = null; n.status = 'retired'; });
       FL.Npc.removeOffice(h, true);
       h.role = 'ruler'; h.isRulerChild = false; h.loyalty = 100; h.affinity = 100; h.faction = null;
-      h.genes.outfit = 3; h.genes.acc = h.gender === 'f' ? 2 : 2;
       d.rulerId = h.id; d.heir = null; d.generation++; d.pregnancy = null;
       d.eraName = ERA_NAMES[(d.generation - 2) % ERA_NAMES.length]; d.eraStartTurn = s.turn + 1;
       d.rulers.push({ id: h.id, name: h.name, gender: h.gender, start: s.turn, end: null });
@@ -165,10 +182,10 @@ FL.Dynasty = (function () {
       s.nation.prestige = U.clamp(30 + (h.attrs.wen + h.attrs.de + h.attrs.wu - 150) / 6, 10, 70);
       s.nation.stability = U.clamp(s.nation.stability - 10, 0, 100);
       if (h.age < cfg().dynasty.adultAge) {
-        var ch = FL.Npc.officeHolder('chancellor'); d.regentId = ch ? ch.id : null;
-        var jr = s.npcs.jiang_chengrui; if (jr && jr.status === 'active') jr.conspiracy = Math.min(200, jr.conspiracy + 30);
+        var ch = FL.Npc.officeHolder(K().regentOffice); d.regentId = ch ? ch.id : null;
+        if (ch && ch.attrs.ambition >= 60) ch.conspiracy = Math.min(200, ch.conspiracy + 20);
       } else d.regentId = null;
-      U.log('先帝' + why + '。' + h.name + '即位，改元' + d.eraName + '。大昭进入第 ' + d.generation + ' 代。', 'dynasty');
+      U.log('先帝' + why + '。' + h.name + '即位，改元' + d.eraName + '。' + cfg().game.dynastyName + '进入第 ' + d.generation + ' 代。', 'dynasty');
       s.pendingSuccession = { oldName: old ? old.name : '', newId: h.id, why: why };
       s.succeeding = false;
       FL.Bus.emit('changed');
@@ -186,19 +203,24 @@ FL.Dynasty = (function () {
         if (out.length >= count) return; n.prevRole = n.role; n.role = 'candidate'; n.standout = n.standout || '家世'; out.push(n);
       });
       var standouts = ['家世', '容貌', '才学', '武艺'];
-      var facs = ['shijia', 'qingliu', 'jiangmen', 'waiqi', null];
+      var facs = K().talentFactions.concat([null]);
       while (out.length < count) {
         var so = standouts[out.length % standouts.length];
         var fac = FL.Rng.pick(facs);
-        var fam = so === '家世' ? FL.Rng.pick(FL.Data.families.filter(function (f) { return f.prestige >= 70 && f.id !== 'jiang'; })).id : undefined;
-        var n = FL.Npc.generate({ gender: g, role: 'candidate', ageMin: 16, ageMax: 21, standout: so, family: fam, faction: fam ? undefined : (fac || undefined) });
+        var used = out.map(function (x) { return x.family; }).filter(Boolean);
+        var famPool = FL.Data.families.filter(function (f) { return f.prestige >= 70 && f.id !== K().royalFamily && used.indexOf(f.id) < 0; });
+        var famPick = so === '家世' ? FL.Rng.weighted(famPool, function (f) { return f.supplement ? 1 : 0.3; }) : null;
+        var fam = famPick ? famPick.id : undefined;
+        var n = FL.Npc.generate({ gender: g, role: 'candidate', ageMin: 16, ageMax: 21, standout: so, family: fam, faction: fam ? undefined : (fac || undefined), avoidFamilies: used });
         if (!n.family && !n.faction) n.bio = '出身寻常人家，' + { '容貌': '生得极好，乡里都叫他“玉郎”', '才学': '自幼聪慧，被县学先生举荐', '武艺': '能开三石弓，猎户之子', '家世': '' }[so] + '。';
         if (g === 'f') n.bio = n.bio.replace('玉郎', '玉娘').replace('猎户之子', '猎户之女').replace('他', '她');
         n.attrs.ambition = U.clamp(n.attrs.ambition - 15, 5, 90);
         FL.Npc.add(n);
         out.push(n);
       }
-      return out.slice(0, count);
+      out = out.slice(0, count);
+      FL.Portrait.assignUnique(out);
+      return out;
     },
     /** 完成选秀：picked 为选中 id 列表 */
     finishSelection: function (pickedIds, candidateIds) {
@@ -208,7 +230,7 @@ FL.Dynasty = (function () {
         if (pickedIds.indexOf(id) >= 0) return;
         var n = s.npcs[id]; if (!n) return;
         if (n.prevRole) { n.role = n.prevRole; delete n.prevRole; }
-        else if (FL.Data.npcDef[id]) { n.role = n.attrs.wu >= 70 ? 'general' : 'official'; }
+        else if (FL.Data.npcDef[id]) { n.role = n.family ? 'noble' : (n.attrs.wu >= 70 ? 'general' : 'official'); }
         else delete s.npcs[id];
       });
       s.flags.firstSelectionDone = s.turn; s.pendingSelection = false; s.dynasty.lastSelectionTurn = s.turn;
@@ -220,7 +242,6 @@ FL.Dynasty = (function () {
       n.surname = ''; n.family = null; n.faction = null;
       n.given = (nd.name.slice(0, 2)) + (n.gender === 'f' ? '公主' : '王子');
       n.name = n.given; n.title = nd.name + (n.gender === 'f' ? '公主' : '王子');
-      n.genes.eyeColor = FL.Rng.pick([3, 4]); n.genes.hairColor = FL.Rng.pick([1, 3]);
       n.bio = nd.name + '宗室，为两国修好远嫁而来，言语间还带着故乡的口音。';
       n.wish = 'favor'; n.secret = FL.Rng.chance(0.4) ? 'debt' : null; n.secretTarget = null;
       FL.Npc.add(n); api.addConsort(n, 2);

@@ -1,7 +1,6 @@
 [
-  { "id": "shijia", "name": "世家", "color": "#8e44ad", "favor": 50, "leader": "cui_yan", "rival": "qingliu", "desc": "累世公卿的门阀大族，掌握田产与选官之路。喜九品荐举，恶均田与科举。" },
-  { "id": "qingliu", "name": "清流", "color": "#2e86c1", "favor": 55, "leader": "shen_qinghe", "rival": "shijia", "desc": "以科举进身的士大夫，重名节、讲廉政。喜轻徭、科举与整饬吏治。" },
-  { "id": "jiangmen", "name": "将门", "color": "#c0392b", "favor": 50, "leader": "huo_changying", "rival": "waiqi", "desc": "世代从军的勋贵之家，主张收复失地，喜军费与征伐。" },
-  { "id": "waiqi", "name": "外戚", "color": "#d68910", "favor": 52, "leader": "xie_chong", "rival": "jiangmen", "desc": "后宫与先帝妃嫔的母族，靠恩宠立足，喜恩荫与后宫隆宠。" },
-  { "id": "zongshi", "name": "宗室", "color": "#b7950b", "favor": 45, "leader": "jiang_chengrui", "rival": null, "hidden": false, "desc": "姜姓皇族，晋王为首，觊觎大位者不乏其人。" }
+  { "id": "jiang", "name": "姜氏旧臣", "short": "姜党", "color": "#7d4a2a", "favor": 55, "leader": "jiang_yuying", "rival": "neige", "desc": "以太傅姜禹瀛为首的资深旧臣，维护既有秩序与祖制。能帮新帝稳住局面，也惯于替她做决定。" },
+  { "id": "ye", "name": "叶氏世家", "short": "叶家", "color": "#3f6f8f", "favor": 55, "leader": "ye_chengyun", "rival": "neige", "desc": "叶承筠执掌的世家势力，拥有家族资源、人脉与联姻筹码，支持新帝，也始终维护叶家的长期利益。" },
+  { "id": "neige", "name": "内阁文官", "short": "内阁", "color": "#2e7d6b", "favor": 50, "leader": "xu_zhiheng", "rival": "ye", "desc": "以首辅许知衡为首的文官集团，负责票拟政令、推行新政与地方治理；内部并非铁板一块。" },
+  { "id": "junzheng", "name": "地方军政", "short": "军政", "color": "#9a3030", "favor": 50, "leader": null, "rival": "jiang", "desc": "大都督府、边镇将领与各地方官，决定税赋、兵力与治安能否落到实处。" }
 ]

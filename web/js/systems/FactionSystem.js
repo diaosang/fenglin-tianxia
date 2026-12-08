@@ -48,6 +48,16 @@ FL.Faction = (function () {
           if (best) { f.leader = best.id; U.log(best.name + '成为' + FL.Data.faction[fid].name + '一系的新领袖。', 'faction'); }
         }
       });
+      // 积怨发作：被驳满 grudgeLimit 次的派系会闹事（抗旨、罢市、封还、哗变）
+      var pd = FL.Data.config.policyDebate; s.ledger = s.ledger || {};
+      Object.keys(s.factions).forEach(function (fid) {
+        var fd = FL.Data.faction[fid], led = s.ledger[fid] || 0, key = 'esc_' + fid;
+        if (!fd.escalation || led < pd.grudgeLimit || (s.cooldowns[key] && s.cooldowns[key] > s.turn)) return;
+        if (!api.leader(fid)) return;
+        FL.Events.enqueue(fd.escalation, 0, { faction: { type: 'faction', id: fid }, actor: { type: 'npc', id: api.leader(fid).id } }, { grudge: Math.floor(led) });
+        s.ledger[fid] = 1; s.cooldowns[key] = s.turn + (pd.grudgeCooldown || 6);
+        report && report.lines.push({ t: fd.name + '积怨已深，恐要生事。', bad: true });
+      });
       var n = s.nation;
       var target = c.base + api.avgFavor() * c.factionWeight + n.prestige * c.prestigeWeight
         - FL.Query.count('rebelProvinces') * c.rebelPenalty - FL.Query.count('atWar') * c.warPenalty + (m.stability || 0);

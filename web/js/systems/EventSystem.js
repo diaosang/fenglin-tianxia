@@ -49,7 +49,7 @@ FL.Events = (function () {
   }
 
   var api = {
-    MINOR: ['impeach', 'jealousy', 'letter', 'corruption_found', 'scandal', 'wedding_request', 'frame'],
+    MINOR: ['impeach', 'jealousy', 'letter', 'corruption_found', 'scandal', 'wedding_request', 'frame', 'drama_poison', 'drama_hairpin', 'drama_banquet', 'jealous_rival', 'npc_love_triangle', 'npc_feud', 'exec_sabotage'],
     /** 尝试为事件绑定全部角色；preset 为预先指定的绑定 */
     bind: function (ev, preset) {
       var binds = Object.assign({}, preset || {});
@@ -72,10 +72,12 @@ FL.Events = (function () {
     },
     makeVars: function (ev, binds, extra) {
       var vars = Object.assign({}, extra || {});
+      if (Array.isArray(ev.text)) vars._tv = FL.Rng.int(0, ev.text.length - 1);   // 多版本文本：随机选一版
       if (ev.vars) for (var k in ev.vars) vars[k] = Math.round(FL.Query.get(ev.vars[k], { binds: binds }) * 10) / 10;
       if (ev.id === 'birth' && binds.actor) { var c = S().npcs[binds.actor.id]; vars.gender = c && c.gender === 'f' ? '公主' : '皇子'; }
-      if (ev.text && ev.text.indexOf('{tale}') >= 0) vars.tale = FL.Outing.tale();
-      if (ev.text && ev.text.indexOf('{lakeScene}') >= 0) vars.lakeScene = FL.Data.life.seasonLake[U.seasonIdx(S().turn)];
+      var tx = JSON.stringify(ev.text || '');
+      if (tx.indexOf('{tale}') >= 0) vars.tale = FL.Outing.tale();
+      if (tx.indexOf('{lakeScene}') >= 0) vars.lakeScene = FL.Data.life.seasonLake[U.seasonIdx(S().turn)];
       if (binds.actor && S().npcs[binds.actor.id]) vars.moodReason = S().npcs[binds.actor.id].moodReason || '一些说不出口的烦心事';
       return vars;
     },
@@ -126,7 +128,8 @@ FL.Events = (function () {
       var pool = autos.filter(function (ev) { return (ev.priority || 0) < 50 && ev.category !== 'palace'; });
       // 宫中私事（人物求见、邀约等）单独配额，每季最多两件
       var ppool = autos.filter(function (ev) { return (ev.priority || 0) < 50 && ev.category === 'palace'; }), pg = 0;
-      while (palace.length < 2 && ppool.length && pg++ < 20) {
+      var palaceCap = g.maxPalacePerTurn || 3;
+      while (palace.length < palaceCap && ppool.length && pg++ < 30) {
         var pev = FL.Rng.weighted(ppool, function (e) { return e.weight || 10; }); ppool.splice(ppool.indexOf(pev), 1);
         var pt = pev.trigger || {}; if (pt.chance !== undefined && !FL.Rng.chance(pt.chance)) continue;
         var pb = api.bind(pev, {}); if (pb) push(pev, pb);
@@ -147,7 +150,8 @@ FL.Events = (function () {
     },
     ctxOf: function (item) { return { binds: item.binds, vars: item.vars, out: [] }; },
     title: function (item) { return FL.Data.event[item.event].title; },
-    text: function (item) { return FL.Rules.text(FL.Data.event[item.event].text, api.ctxOf(item)); },
+    rawText: function (ev, item) { return Array.isArray(ev.text) ? ev.text[(item.vars && item.vars._tv) || 0] : ev.text; },
+    text: function (item) { var ev = FL.Data.event[item.event]; return FL.Rules.text(api.rawText(ev, item), api.ctxOf(item)); },
     presenter: function (item) {
       var ev = FL.Data.event[item.event], p = ev.presenter || '', s = S();
       if (!p) return null;
@@ -165,9 +169,13 @@ FL.Events = (function () {
     /** 议策：各派对某方案的立场 → [{fid,name,v,leader}] */
     stanceOf: function (opt) {
       var st = opt.stance || {};
+      var led = S().ledger || {};
       return Object.keys(st).filter(function (fid) { return st[fid] && FL.Data.faction[fid]; }).map(function (fid) {
-        var l = FL.Faction.leader(fid);
-        return { fid: fid, name: FL.Data.faction[fid].name, color: FL.Data.faction[fid].color, v: st[fid], leader: l ? l.name : '' };
+        var l = FL.Faction.leader(fid), v = st[fid], soft = null;
+        // 领袖的私心会改变本派的态度：对陛下情深或极其信赖的，私下不愿作对；心怀怨望的，表面附和
+        if (l && v < 0 && ((l.romance || 0) >= 45 || (l.affinity >= 70 && l.loyalty >= 70))) soft = l.name + '私下不愿与陛下作对';
+        else if (l && v > 0 && l.affinity <= -20) soft = l.name + '表面附和，另有算盘';
+        return { fid: fid, name: FL.Data.faction[fid].name, color: FL.Data.faction[fid].color, v: v, leader: l ? l.name : '', soft: soft, grudge: led[fid] || 0 };
       });
     },
     /** 议策：执行官与收益倍率。倍率 = execBase + 能力 × execPerPoint；官缺则只有 execBase */
@@ -175,9 +183,13 @@ FL.Events = (function () {
       if (!opt.exec) return null;
       var pd = FL.Data.config.policyDebate, h = FL.Npc.officeHolder(opt.exec.office), attr = opt.exec.attr || FL.Data.office[opt.exec.office].attr;
       var v = h ? h.attrs[attr] : 0;
-      var mul = Math.round((pd.execBase + v * pd.execPerPoint) * 100) / 100;
-      if (h && (FL.Nation.mods().execBonus || 0)) mul = Math.round((mul + FL.Nation.mods().execBonus) * 100) / 100;
-      return { office: opt.exec.office, officeName: FL.Data.office[opt.exec.office].name, npc: h, attr: attr, value: v, mul: h ? mul : pd.execBase };
+      var mul = h ? pd.execBase + v * pd.execPerPoint + (h.loyalty - 50) * (pd.execPerLoyalty || 0) : pd.execBase;
+      if (h && (FL.Nation.mods().execBonus || 0)) mul += FL.Nation.mods().execBonus;
+      mul = Math.round(Math.max(0.3, mul) * 100) / 100;
+      var opposed = !!(h && h.faction && opt.stance && opt.stance[h.faction] < 0);
+      var risk = 0;
+      if (h) risk = U.clamp((opposed ? (pd.sabotageOpposed || 0) : 0) + Math.max(0, (pd.sabotageLoyalty || 0) - h.loyalty) / 100 - (h.affinity >= 60 ? 0.15 : 0) - ((h.romance || 0) >= 45 ? 0.2 : 0), 0, 0.8);
+      return { office: opt.exec.office, officeName: FL.Data.office[opt.exec.office].name, npc: h, attr: attr, value: v, mul: mul, loyalty: h ? Math.round(h.loyalty) : 0, opposed: opposed, risk: Math.round(risk * 100) / 100 };
     },
     options: function (item) {
       var ev = FL.Data.event[item.event], ctx = api.ctxOf(item);
@@ -196,14 +208,17 @@ FL.Events = (function () {
       });
     },
     /** 议策立场结算：支持方派系好感上升、其领袖好感上升；反对方相反 */
-    applyStance: function (opt, out) {
-      var pd = FL.Data.config.policyDebate;
+    applyStance: function (opt, out, title) {
+      var pd = FL.Data.config.policyDebate, s = S();
+      s.ledger = s.ledger || {};
       api.stanceOf(opt).forEach(function (st) {
-        var up = st.v > 0;
-        FL.Faction.changeFavor(st.fid, up ? pd.supporterFavor : pd.opposerFavor);
+        var up = st.v > 0, soft = !up && st.soft;
+        FL.Faction.changeFavor(st.fid, up ? pd.supporterFavor : Math.round(pd.opposerFavor / (soft ? 2 : 1)));
         var l = FL.Faction.leader(st.fid);
-        if (l) { l.affinity = U.clamp(l.affinity + (up ? pd.supporterAffinity : pd.opposerAffinity), -100, 100); FL.Npc.remember(l, up ? 'policyWin' : 'policyLose'); }
-        out.push(st.name + (up ? '称善' : '不满'));
+        if (l) { if (!soft) l.affinity = U.clamp(l.affinity + (up ? pd.supporterAffinity : pd.opposerAffinity), -100, 100); FL.Npc.remember(l, up ? 'policyWin' : 'policyLose', null, title); }
+        // 积怨账：被驳一次记一笔（领袖私心护着时记半笔），被采纳则消一笔；满 grudgeLimit 笔会发作
+        s.ledger[st.fid] = Math.max(0, (s.ledger[st.fid] || 0) + (up ? -1 : (soft ? 0.5 : 1)));
+        out.push(st.name + (up ? '称善' : (soft ? '不满（' + st.soft + '）' : '不满')) + (!up && s.ledger[st.fid] >= pd.grudgeLimit - 1 ? '·积怨已深' : ''));
       });
     },
     /** 玩家选择选项 → 结算效果，返回结果文本 */
@@ -212,14 +227,17 @@ FL.Events = (function () {
       if (!opt || item.done) return null;
       var ctx = api.ctxOf(item);
       if (!FL.Cond.test(opt.cond, ctx)) return null;
-      var ex = api.execOf(opt);
+      var ex = api.execOf(opt), sabotage = false;
+      if (ex && ex.npc && ex.risk > 0 && FL.Rng.chance(ex.risk)) { sabotage = true; ex.mul = Math.round(ex.mul * 0.35 * 100) / 100; }
       FL.Effects.run(ex ? api.scaleEffects(opt.effects, ex.mul) : opt.effects, ctx);
-      if (opt.stance) api.applyStance(opt, ctx.out);
+      if (opt.stance) api.applyStance(opt, ctx.out, ev.title);
       if (ex) ctx.out.push(ex.npc ? ('由' + ex.officeName + ex.npc.name + '督办，成效×' + ex.mul) : (ex.officeName + '空缺，执行打了折扣'));
+      if (sabotage) { ctx.out.push(ex.npc.name + '阳奉阴违，事情办得走了样'); FL.Npc.remember(ex.npc, 'sabotage', null, ev.title); api.enqueue('exec_sabotage', FL.Rng.int(1, 2), { actor: { type: 'npc', id: ex.npc.id } }, { policy: ev.title }); }
       item.done = true; item.choice = index;
       if (ev.once) s.firedOnce[ev.id] = s.turn;
       if (ev.cooldown) s.cooldowns[ev.id] = s.turn + ev.cooldown;
-      var res = opt.result ? FL.Rules.text(opt.result, ctx) : '';
+      var rr = Array.isArray(opt.result) ? FL.Rng.pick(opt.result) : opt.result;
+      var res = rr ? FL.Rules.text(rr, ctx) : '';
       var extra = ctx.out.filter(Boolean).join(' ');
       var text = [res, extra].filter(Boolean).join(' ');
       U.log('【' + ev.title + '】' + FL.Rules.text(opt.text, ctx) + (res ? ' —— ' + res : ''), 'event');

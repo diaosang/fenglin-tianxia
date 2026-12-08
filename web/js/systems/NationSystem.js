@@ -213,11 +213,19 @@ FL.Nation = (function () {
       s.policies.forEach(function (ap) { var p = FL.Data.policy[ap.id]; for (var f in p.factionPerTurn) FL.Faction.changeFavor(f, p.factionPerTurn[f]); });
       // 赤字：被迫向商号借贷
       if (n.treasury < 0) {
-        var borrow = U.r1(-n.treasury * cfg().economy.deficitBorrowRate);
-        n.debt = U.r1(n.debt + borrow); n.treasury = 0;
+        var cap = cfg().economy.debtCap || 300;
+        if (n.debt < cap) {
+          var borrow = U.r1(Math.min(-n.treasury * cfg().economy.deficitBorrowRate, cap - n.debt));
+          n.debt = U.r1(n.debt + borrow);
+          report.lines.push({ t: '国库亏空，被迫向' + cfg().start.debtCreditor + '借银，欠款增加 ' + borrow + ' 万两，百官俸禄拖欠。', bad: true });
+        } else {
+          // 借无可借：百官欠俸、军心浮动，但欠款不再滚雪球
+          n.stability = U.clamp(n.stability - 4, 0, 100);
+          report.lines.push({ t: cfg().start.debtCreditor + '不肯再借。百官欠俸，朝局动荡。', bad: true });
+        }
+        n.treasury = 0;
         n.prestige = U.clamp(n.prestige - 2, 0, 100);
         FL.Npc.list(function (x) { return !!x.office; }).forEach(function (x) { x.loyalty = U.clamp(x.loyalty - 3, 0, 100); });
-        report.lines.push({ t: '国库亏空，被迫向' + cfg().start.debtCreditor + '借银，欠款增加 ' + borrow + ' 万两，百官俸禄拖欠。', bad: true });
       }
       // 饥荒
       if (n.grain < 0) {

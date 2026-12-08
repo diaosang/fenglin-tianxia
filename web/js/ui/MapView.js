@@ -162,7 +162,7 @@ FL.MapView = (function () {
           return '<div class="bld">' + UI.icon(b.icon) + '<span data-tip="' + UI.esc(b.desc) + '">' + b.name + '<span class="pips">' + pips + '</span></span><button class="btn small" data-bld="' + b.id + '"' + (err ? ' disabled data-tip="' + UI.esc(err) + '"' : '') + '>' + (lv >= b.maxLevel ? '已满' : costTxt) + '</button></div>';
         }).join('') + '</div>' +
         '<div class="sec"><h4>政务</h4><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" data-act="relief"' + (FL.Map.canRelief(pid) ? ' disabled data-tip="' + UI.esc(FL.Map.canRelief(pid)) + '"' : '') + ' data-tip2="1">开仓赈济（粮' + FL.Map.reliefCost() + '，民心+8）</button>' +
-        '<button class="btn small" data-act="recruit"' + (FL.Map.canRecruit(pid) ? ' disabled data-tip="' + UI.esc(FL.Map.canRecruit(pid)) + '"' : '') + '>募兵 ' + U.troops(FL.Data.config.military.recruitAmount) + '（' + FL.Map.recruitCost() + '万两·矿' + FL.Map.recruitOre() + '）</button></div></div>';
+        '<button class="btn small" data-act="recruit"' + (FL.Map.canRecruit(pid) ? ' disabled data-tip="' + UI.esc(FL.Map.canRecruit(pid)) + '"' : '') + '>募兵 ' + U.troops(FL.Data.config.military.recruitAmount) + '（' + FL.Map.recruitCost() + '万两·矿' + FL.Map.recruitOre() + '）</button><button class="btn small paper" data-act="disband"' + (FL.Map.canDisband(pid) ? ' disabled data-tip="' + UI.esc(FL.Map.canDisband(pid)) + '"' : ' data-tip="裁撤 ' + U.troops(FL.Data.config.military.recruitAmount) + ' 兵员归农：每季省军饷约 ' + U.r1(FL.Data.config.military.recruitAmount / 1000 * FL.Data.config.economy.troopSilverPer1000) + ' 万两"') + '>裁军</button></div></div>';
       var adjOwn = FL.Map.adj(pid).filter(function (a) { return s.provinces[a].owner === FL.K.player; });
       if (adjOwn.length && adjOwn.indexOf(form.moveTo) < 0) form.moveTo = adjOwn[0];
       if (adjOwn.length) {
@@ -302,6 +302,7 @@ FL.MapView = (function () {
       act('close', function () { selected = null; api.renderHighlight(); api.renderPanel(); });
       act('relief', function () { if (FL.Map.relief(pid)) after('开仓赈济，民心回升'); });
       act('recruit', function () { if (FL.Map.recruit(pid)) after('募得新兵'); });
+      act('disband', function () { if (FL.Map.disband(pid)) after('裁撤兵员，遣散归农'); });
       act('develop', function () { if (FL.Map.develop(pid)) { freshForm(pid); after(FL.Map.name(pid) + '设治开发，纳入版图'); } });
       act('move', function () { if (FL.Map.move(pid, form.moveTo, form.moveAmt)) after('调兵完成'); });
       act('gov', function () {

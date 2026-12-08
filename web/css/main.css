@@ -228,6 +228,7 @@ h4.h { margin: 10px 0 4px; color: var(--crimson); font-size: 15px; letter-spacin
 .ev-opt .ot { font-size: 16px; font-weight: 600; letter-spacing: 1px; }
 .stance { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; font-family: var(--sans); font-size: 12px; }
 .stance span { padding: 0 7px; border-radius: 10px; color: #fff; }
+.stance span.soft { box-shadow: inset 0 0 0 2px rgba(255, 230, 160, .9); }
 .stance span.op { opacity: .85; text-decoration: none; background-image: repeating-linear-gradient(135deg, rgba(0, 0, 0, .18) 0 4px, transparent 4px 8px); }
 .exec { margin-top: 5px; font-size: 12px; font-family: var(--sans); color: var(--muted); }
 .exec b { color: var(--jade); }

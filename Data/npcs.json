@@ -1,5 +1,5 @@
 {
- "_doc": "预设人物（依据《女帝剧本设定总纲》）。provisional 列出该人物在总纲中尚未定稿、此处暂定的字段。其余官员、刺史、选秀者、各家子弟由 NpcSystem 按 families/names 随机生成（seedOffices 指定开局各官职由哪一派的人出任）。attrs：wen文 wu武 de德 mei魅 ambition野心。",
+ "_doc": "预设人物（依据《女帝剧本设定总纲》）。provisional 列出该人物在总纲中尚未定稿、此处暂定的字段。其余官员、刺史、选秀者、各家子弟由 NpcSystem 按 families/names 随机生成（seedOffices 指定开局各官职由哪一派的人出任）。attrs：wen文 wu武 de德 mei魅 ambition野心。 标注「总纲外补充角色」的人物为本版为增强宫斗与朝堂戏份而补充的原创角色，总纲定稿后可替换或删除。",
  "seedOffices": [
   {
    "office": "li_bu",
@@ -75,7 +75,8 @@
    "provisional": [
     "family",
     "hobby",
-    "attrs"
+    "attrs",
+    "许父旧案为补充剧情"
    ],
    "met": 2
   },
@@ -226,7 +227,7 @@
    ],
    "hobby": "flowers",
    "wish": "kin_queen",
-   "secret": null,
+   "secret": "old_flame",
    "wealth": 30,
    "spouse": "ye_chengyun",
    "children": [
@@ -249,8 +250,10 @@
     "age",
     "traits",
     "hobby",
-    "attrs"
-   ]
+    "attrs",
+    "旧婚约为补充剧情"
+   ],
+   "secretTarget": "jiang_yuying"
   },
   {
    "id": "ye_jin",
@@ -385,6 +388,350 @@
     "姓名",
     "traits",
     "在叶家内部的作用"
+   ]
+  },
+  {
+   "id": "cui_heng",
+   "given": "衡",
+   "gender": "m",
+   "age": 58,
+   "family": "cui",
+   "role": "official",
+   "office": "li_bu",
+   "attrs": {
+    "wen": 74,
+    "wu": 30,
+    "de": 38,
+    "mei": 52,
+    "ambition": 66
+   },
+   "loyalty": 52,
+   "affinity": 4,
+   "traits": [
+    "scheming",
+    "elitist"
+   ],
+   "hobby": "chess",
+   "wish": "promotion",
+   "secret": "framed_father",
+   "secretTarget": "xu_zhiheng",
+   "wealth": 45,
+   "portrait": "o_m_o1",
+   "goal": "守住吏部这块地盘，把姜氏门生一个个安插下去",
+   "bio": "吏部尚书，太傅姜禹瀛的同门师兄。管着天下官员的升迁，门生故吏遍布六部。说话慢条斯理，从不当面得罪人。",
+   "relations": {
+    "jiang_yuying": 45,
+    "xu_zhiheng": -30
+   },
+   "met": 0,
+   "speech": null,
+   "provisional": [
+    "总纲外补充角色"
+   ]
+  },
+  {
+   "id": "pei_yuanli",
+   "given": "元礼",
+   "gender": "m",
+   "age": 46,
+   "family": "pei",
+   "role": "official",
+   "office": "hu_bu",
+   "attrs": {
+    "wen": 70,
+    "wu": 25,
+    "de": 30,
+    "mei": 60,
+    "ambition": 62
+   },
+   "loyalty": 50,
+   "affinity": 6,
+   "traits": [
+    "greedy",
+    "smooth"
+   ],
+   "hobby": "wine",
+   "wish": "wealth",
+   "secret": "embezzle",
+   "wealth": 70,
+   "portrait": "o_m_m2",
+   "goal": "替叶家看好国库这扇门，顺手给自己留一把钥匙",
+   "bio": "户部尚书，叶承筠一手提拔的人。账目做得滴水不漏，京里都说户部的算盘珠子比他的心眼还多。",
+   "relations": {
+    "ye_chengyun": 50,
+    "xu_zhiheng": -15
+   },
+   "met": 0,
+   "speech": null,
+   "provisional": [
+    "总纲外补充角色"
+   ]
+  },
+  {
+   "id": "gu_yanzhi",
+   "given": "言之",
+   "gender": "m",
+   "age": 61,
+   "family": "gu",
+   "role": "official",
+   "office": "li_bu2",
+   "attrs": {
+    "wen": 80,
+    "wu": 15,
+    "de": 78,
+    "mei": 40,
+    "ambition": 30
+   },
+   "loyalty": 60,
+   "affinity": -5,
+   "traits": [
+    "upright",
+    "proud"
+   ],
+   "hobby": "reading",
+   "wish": "order",
+   "secret": "illness",
+   "wealth": 12,
+   "portrait": "o_m_o2",
+   "goal": "守住祖宗礼法，哪怕要以死相谏",
+   "bio": "礼部尚书，三朝老臣，最重礼法。对女帝立男后、近侍随行这些“新例”，心里一百个不痛快。",
+   "relations": {
+    "jiang_yuying": 30,
+    "xie_wujiu": -40
+   },
+   "met": 0,
+   "speech": null,
+   "provisional": [
+    "总纲外补充角色"
+   ]
+  },
+  {
+   "id": "shen_qingyan",
+   "given": "清晏",
+   "gender": "f",
+   "age": 22,
+   "family": "shen",
+   "role": "official",
+   "office": "yushi",
+   "attrs": {
+    "wen": 84,
+    "wu": 30,
+    "de": 82,
+    "mei": 78,
+    "ambition": 40
+   },
+   "loyalty": 64,
+   "affinity": 10,
+   "traits": [
+    "upright",
+    "learned"
+   ],
+   "hobby": "reading",
+   "wish": "reform",
+   "secret": null,
+   "wealth": 8,
+   "portrait": "o_f_1",
+   "goal": "整肃吏治；还有一件，她从没对人说过",
+   "bio": "左都御史，与许知衡是同年进士，当年在国子监一盏灯下熬过三年。弹章写得最狠，人却最怕欠人情。",
+   "relations": {
+    "xu_zhiheng": 60,
+    "cui_heng": -25,
+    "pei_yuanli": -30
+   },
+   "met": 0,
+   "speech": null,
+   "provisional": [
+    "总纲外补充角色"
+   ]
+  },
+  {
+   "id": "huo_xiao",
+   "given": "骁",
+   "gender": "m",
+   "age": 41,
+   "family": "huo",
+   "role": "general",
+   "office": "dadudu",
+   "attrs": {
+    "wen": 50,
+    "wu": 90,
+    "de": 40,
+    "mei": 66,
+    "ambition": 80
+   },
+   "loyalty": 42,
+   "affinity": 0,
+   "traits": [
+    "brave",
+    "ambitious"
+   ],
+   "hobby": "hunting",
+   "wish": "promotion",
+   "secret": "conspiracy",
+   "wealth": 40,
+   "portrait": "g_m_1",
+   "goal": "北境的兵只认他的旗；他要的不止是一个大都督",
+   "bio": "大都督，镇守北境十二年，朔漠人听见他的名字会勒马。先帝驾崩那夜他正在京中述职——这件事，他从不提起。",
+   "relations": {
+    "qin_yue": 20,
+    "ye_chengyun": 10
+   },
+   "met": 0,
+   "speech": null,
+   "provisional": [
+    "总纲外补充角色"
+   ]
+  },
+  {
+   "id": "qin_yue",
+   "given": "岳",
+   "gender": "m",
+   "age": 55,
+   "family": "qin",
+   "role": "official",
+   "office": "bing_bu",
+   "attrs": {
+    "wen": 62,
+    "wu": 70,
+    "de": 66,
+    "mei": 45,
+    "ambition": 35
+   },
+   "loyalty": 62,
+   "affinity": 6,
+   "traits": [
+    "loyal",
+    "diligent"
+   ],
+   "hobby": "tea",
+   "wish": "peace",
+   "secret": "debt",
+   "wealth": 10,
+   "portrait": "o_m_o3",
+   "goal": "别让北境出事，也别让霍骁出事",
+   "bio": "兵部尚书，霍骁的老上司。为人厚道，最怕夹在中间——偏偏总是夹在中间。",
+   "relations": {
+    "huo_xiao": 35
+   },
+   "met": 0,
+   "speech": null,
+   "provisional": [
+    "总纲外补充角色"
+   ]
+  },
+  {
+   "id": "wen_xubai",
+   "given": "叙白",
+   "gender": "m",
+   "age": 38,
+   "family": "wen",
+   "role": "official",
+   "office": "xing_bu",
+   "attrs": {
+    "wen": 78,
+    "wu": 35,
+    "de": 50,
+    "mei": 58,
+    "ambition": 60
+   },
+   "loyalty": 55,
+   "affinity": 2,
+   "traits": [
+    "harsh",
+    "witty"
+   ],
+   "hobby": "chess",
+   "wish": "promotion",
+   "secret": null,
+   "wealth": 15,
+   "portrait": "o_m_m3",
+   "goal": "把厂卫的刀收回刑部手里",
+   "bio": "刑部尚书，审案从不过夜，京里人背地里叫他“温阎王”。看谢无咎的眼神，像看一块挡路的石头。",
+   "relations": {
+    "xie_wujiu": -45,
+    "xu_zhiheng": 20
+   },
+   "met": 0,
+   "speech": null,
+   "provisional": [
+    "总纲外补充角色"
+   ]
+  },
+  {
+   "id": "lu_qiao",
+   "given": "巧",
+   "gender": "f",
+   "age": 44,
+   "family": "lu",
+   "role": "official",
+   "office": "gong_bu",
+   "attrs": {
+    "wen": 72,
+    "wu": 30,
+    "de": 64,
+    "mei": 50,
+    "ambition": 35
+   },
+   "loyalty": 60,
+   "affinity": 8,
+   "traits": [
+    "diligent",
+    "talented"
+   ],
+   "hobby": "painting",
+   "wish": "recognition",
+   "secret": null,
+   "wealth": 10,
+   "portrait": "o_f_2",
+   "goal": "修成一条能用一百年的河堤",
+   "bio": "工部尚书，匠户出身，靠一张河工图被先帝破格提拔。朝中那些世家子弟，到现在还背地里叫她“陆木匠”。",
+   "relations": {
+    "cui_heng": -20
+   },
+   "met": 0,
+   "speech": null,
+   "provisional": [
+    "总纲外补充角色"
+   ]
+  },
+  {
+   "id": "jiang_yu",
+   "given": "瑜",
+   "gender": "m",
+   "age": 18,
+   "family": "jiang",
+   "role": "candidate",
+   "office": null,
+   "attrs": {
+    "wen": 70,
+    "wu": 40,
+    "de": 45,
+    "mei": 92,
+    "ambition": 70
+   },
+   "loyalty": 45,
+   "affinity": 0,
+   "traits": [
+    "scheming",
+    "beautiful"
+   ],
+   "hobby": "music",
+   "wish": "consort_rank",
+   "secret": "planted",
+   "secretTarget": "jiang_yuying",
+   "wealth": 12,
+   "portrait": "y_m_3",
+   "standout": "容貌",
+   "goal": "进宫，压过叶家那个君后",
+   "bio": "太傅的远房侄子，生得极好，琴弹得更好。姜家送他来选秀，谁都知道是冲着叶家去的。",
+   "relations": {
+    "jiang_yuying": 30,
+    "ye_jin": -20
+   },
+   "met": 0,
+   "speech": null,
+   "provisional": [
+    "总纲外补充角色"
    ]
   }
  ]

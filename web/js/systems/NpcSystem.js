@@ -166,6 +166,42 @@ FL.Npc = (function () {
       for (var i = 0; i < ts.length; i++) if (v >= ts[i].min) t = ts[i].tier;
       return t;
     },
+    /** 心意变化统一入口：到达门槛（暧昧/情深）前必须经过一个剧情节点，否则停在门槛下 */
+    addRomance: function (n, d) {
+      var gates = cfg().npc.romanceGates || [45, 75], before = api.romanceTier(n), old = n.romance || 0;
+      var cap = n.romanceCap == null ? gates[0] - 1 : n.romanceCap, v = old + d;
+      if (d > 0 && v > cap) { v = cap; api.romanceBeat(n); }
+      n.romance = U.clamp(Math.round(v), 0, 100);
+      if (api.romanceTier(n) > before) api.onRomanceTier(n);
+      return n.romance - old;
+    },
+    romanceBeat: function (n) {
+      var s = S(), gates = cfg().npc.romanceGates || [45, 75];
+      if (n.beatPending || (n.beatCooldown && n.beatCooldown > s.turn)) return;
+      var cap = n.romanceCap == null ? gates[0] - 1 : n.romanceCap, tier = cap < gates[0] ? 2 : 3;
+      if (cap >= 100) return;
+      var id = 'rom_' + (n.speech || 'generic') + '_' + tier; if (!FL.Data.event[id]) id = 'rom_generic_' + tier;
+      if (!FL.Data.event[id]) return;
+      n.beatPending = true;
+      FL.Events.enqueue(id, 0, { actor: { type: 'npc', id: n.id } });
+    },
+    openGate: function (n, open) {
+      var gates = cfg().npc.romanceGates || [45, 75], cap = n.romanceCap == null ? gates[0] - 1 : n.romanceCap;
+      n.beatPending = false;
+      if (open) n.romanceCap = cap < gates[0] ? gates[1] - 1 : 100;
+      else n.beatCooldown = S().turn + 4;
+    },
+    /** 人物记得陛下的什么（用于剧情文本 {actor.recall}） */
+    recall: function (n) {
+      var s = S(), m = n.memory.slice().reverse().filter(function (x) { return s.turn - x.turn <= 8 && ['policyLose', 'policyWin', 'sabotage'].indexOf(x.type) >= 0; })[0];
+      if (m && m.type === 'policyLose') return '上回「' + (m.detail || '那件事') + '」，陛下没听' + (n.gender === 'f' ? '她' : '他') + '的。';
+      if (m && m.type === 'policyWin') return '「' + (m.detail || '那件事') + '」那回，陛下站在了' + (n.gender === 'f' ? '她' : '他') + '这边。';
+      var b = (n.bonds || []).filter(function (x) { return s.turn - x.turn <= 10; }).pop();
+      if (b && (b.type === 'gift' || b.type === 'giftLove')) return '陛下赏的东西，' + (n.gender === 'f' ? '她' : '他') + '一直收着。';
+      if (b && b.type === 'scold') return '前些日子挨的那顿训，' + (n.gender === 'f' ? '她' : '他') + '还记着。';
+      if (b && b.type === 'promote') return '是陛下提拔了' + (n.gender === 'f' ? '她' : '他') + '。';
+      return '';
+    },
     romanceTierName: function (t) { var ts = cfg().npc.romanceTiers; return (ts[t] || ts[0]).name; },
     onRomanceTier: function (n) {
       var t = api.romanceTier(n), nm = api.romanceTierName(t);
@@ -394,6 +430,7 @@ FL.Npc = (function () {
             var charge = foe.corruption > 15 ? '贪墨公帑，中饱私囊' : R().pick(['结党营私，欺上瞒下', '尸位素餐，政务废弛', '骄横跋扈，目无君上', '纵容家奴，强占民田']);
             FL.Events.enqueue('impeach', 0, { actor: { type: 'npc', id: n.id }, target: { type: 'npc', id: foe.id } }, { charge: charge });
           }
+          if (foe && api.rel(n, foe.id) < -45 && R().chance(0.18)) FL.Events.enqueue('npc_feud', 0, { actor: { type: 'npc', id: n.id }, target: { type: 'npc', id: foe.id } });
           api.remember(n, 'impeach', foe && foe.id); break;
         case 'befriend':
           var others = api.list(function (x) { return x.id !== n.id && x.role !== 'child' && x.role !== 'ruler' && x.role !== 'rebel'; });
@@ -403,6 +440,7 @@ FL.Npc = (function () {
         case 'romance':
           var cands = api.list(function (x) { return x.id !== n.id && x.gender !== n.gender && !x.spouse && x.age >= 18 && x.age <= 50 && x.role !== 'child' && x.role !== 'ruler' && x.role !== 'rebel' && (x.role !== 'consort' || n.role !== 'consort'); });
           var c = cands.sort(function (a, b) { return api.rel(n, b.id) - api.rel(n, a.id); })[0];
+          if (c && (c.romance || 0) >= 20 && n.role !== 'consort' && R().chance(0.12)) FL.Events.enqueue('npc_love_triangle', R().int(0, 1), { actor: { type: 'npc', id: n.id }, target: { type: 'npc', id: c.id } });
           if (c) {
             api.changeRelation(n, c.id, 10); api.changeRelation(c, n.id, 6 + c.attrs.mei / 20);
             if (api.rel(n, c.id) >= 55 && api.rel(c, n.id) >= 45) {
@@ -438,8 +476,13 @@ FL.Npc = (function () {
           var rv = rivals[0];
           if (rv) {
             api.changeRelation(n, rv.id, -8); api.changeRelation(rv, n.id, -4);
-            if (api.rel(n, rv.id) < -40 && (n.persona === 'yinchen' || n.traits.indexOf('scheming') >= 0) && R().chance(0.25)) FL.Events.enqueue('frame', 0, { actor: { type: 'npc', id: n.id }, target: { type: 'npc', id: rv.id } });
-            else if (R().chance(0.3)) FL.Events.enqueue('jealousy', 0, { actor: { type: 'npc', id: n.id }, target: { type: 'npc', id: rv.id } });
+            var vicious = n.persona === 'yinchen' || n.traits.indexOf('scheming') >= 0 || n.traits.indexOf('jealous') >= 0 || n.attrs.ambition >= 65;
+            var ab = { actor: { type: 'npc', id: n.id }, target: { type: 'npc', id: rv.id } };
+            if (api.rel(n, rv.id) < -30 && vicious && R().chance(0.35)) {
+              var plot = R().weighted([['frame', 2], ['drama_poison', 2], ['drama_hairpin', 3], ['drama_banquet', 3]], function (x) { return x[1]; })[0];
+              if (plot === 'drama_poison') FL.Events.enqueue(plot, 0, { actor: ab.target, target: ab.actor }); else FL.Events.enqueue(plot, 0, ab);
+            }
+            else if (R().chance(0.3)) FL.Events.enqueue('jealousy', 0, ab);
           }
           api.remember(n, 'jealousy', rv && rv.id); break;
         case 'lobby':
@@ -467,6 +510,8 @@ FL.Npc = (function () {
         var target = 50 + (fav - 50) * 0.5 + n.affinity * 0.25 + (n.office ? 5 : 0) + (n.wishDone ? 15 : 0) - (n.attrs.ambition - 50) * 0.3 + tl
           + (m.loyaltyAll || 0) + ((m.loyaltyFaction || {})[n.faction] || 0) + (m.loyaltyDrift || 0) * 5;
         n.loyalty = U.clamp(U.r1(n.loyalty + (target - n.loyalty) * nc.loyaltyDrift), 0, 100);
+        // 心意会淡：三季不闻不问，心意每季 -2
+        if ((n.romance || 0) > 0 && s.turn - (n.lastTalk || 0) >= 3) { n.romance = Math.max(0, n.romance - 2); if (n.romance >= 20 && FL.Life) FL.Life.mood(n, -4, '陛下许久不理'); }
         // 后宫冷落
         if (n.role === 'consort' && s.turn - n.lastVisit > nc.neglectTurns) n.affinity = U.clamp(n.affinity - 2 + (m.consortAffinity || 0), -100, 100);
         // 健康与寿数

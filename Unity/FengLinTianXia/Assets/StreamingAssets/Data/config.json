@@ -21,8 +21,9 @@
     "actionPoints": 4,
     "regencyActionPoints": 2,
     "maxPolicyPerTurn": 2,
-    "maxMemorialPerTurn": 2,
-    "maxAgendaPerTurn": 4
+    "maxMemorialPerTurn": 3,
+    "maxAgendaPerTurn": 5,
+    "maxPalacePerTurn": 3
   },
   "content": {
     "_doc": "逻辑层引用的内容 id 全部集中在这里（Unity 端读取同一份），代码中不再写死人物、官职、派系 id。",
@@ -115,7 +116,8 @@
     },
     "troopOrePer10k": 0.25,
     "woodUpkeep": 1,
-    "rotRate": 0.06
+    "rotRate": 0.1,
+    "debtCap": 300
   },
   "resources": [
     {
@@ -150,8 +152,8 @@
     }
   ],
   "province": {
-    "supportBase": 54,
-    "supportDrift": 0.25,
+    "supportBase": 48,
+    "supportDrift": 0.18,
     "schoolSupport": 2,
     "noGovernorPenalty": -5,
     "popGrowth": 0.006,
@@ -206,13 +208,18 @@
     "truceTurns": 8
   },
   "policyDebate": {
-    "_doc": "议策：两种方案。支持者/反对者按派系立场计算；采纳后支持者好感上升、反对者下降；执行官员的能力决定收益倍率。",
+    "_doc": "议策：两种方案。采纳后支持者好感上升、反对者下降，并记入积怨账（满 grudgeLimit 笔发作）；督办收益 = execBase + 能力×execPerPoint + (忠诚-50)×execPerLoyalty；督办者所属派系反对或忠诚低时可能阳奉阴违。",
     "supporterAffinity": 3,
     "opposerAffinity": -3,
     "supporterFavor": 3,
     "opposerFavor": -3,
     "execBase": 0.7,
-    "execPerPoint": 0.006
+    "execPerPoint": 0.006,
+    "execPerLoyalty": 0.004,
+    "sabotageOpposed": 0.3,
+    "sabotageLoyalty": 40,
+    "grudgeLimit": 3,
+    "grudgeCooldown": 6
   },
   "npc": {
     "loyaltyDrift": 0.15,
@@ -276,7 +283,12 @@
     "investigateBase": 25,
     "neglectTurns": 3,
     "memorySize": 8,
-    "moodCueChance": 0.3
+    "moodCueChance": 0.3,
+    "romanceGates": [
+      45,
+      75
+    ],
+    "flirtCooldown": 2
   },
   "dynasty": {
     "pregnancyBase": 0.14,

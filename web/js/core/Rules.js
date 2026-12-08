@@ -28,6 +28,7 @@
         case 'npc': return Query.field({ type: 'npc', id: rest[0] }, rest.slice(1));
         case 'policy': return FL.Nation.hasPolicy(rest[0]) ? 1 : 0;
         case 'flag': return s.flags[rest[0]] ? 1 : 0;
+        case 'ledger': return (s.ledger || {})[rest[0]] || 0;
         case 'dynasty':
           if (rest[0] === 'heir') return s.dynasty.heir || null;
           if (rest[0] === 'turnsSinceSelection') return s.turn - s.dynasty.lastSelectionTurn;
@@ -73,6 +74,8 @@
           case 'moodName': return FL.Life.moodInfo(n).name;
           case 'romanceTier': return FL.Npc.romanceTier(n);
           case 'courtesy': return n.courtesy || n.given;
+          case 'recall': return FL.Npc.recall(n);
+          case 'he': return n.gender === 'f' ? '她' : '他';
         }
         return n[key];
       }
@@ -215,7 +218,8 @@
         if (n.attrs[e.key] !== undefined) applyNum(n.attrs, e.key, e, ctx, 0, 100);
         else if (['loyalty', 'health', 'conspiracy'].indexOf(e.key) >= 0) applyNum(n, e.key, e, ctx, 0, e.key === 'conspiracy' ? 200 : 100);
         else if (e.key === 'affinity') applyNum(n, 'affinity', e, ctx, -100, 100);
-        else if (e.key === 'romance') { var before = FL.Npc.romanceTier(n); applyNum(n, 'romance', e, ctx, 0, 100); if (FL.Npc.romanceTier(n) > before) FL.Npc.onRomanceTier(n); }
+        else if (e.key === 'mood') FL.Life.mood(n, Cond.value(e.add, ctx) || 0, e.reason);
+        else if (e.key === 'romance') { if (e.add !== undefined) FL.Npc.addRomance(n, Cond.value(e.add, ctx)); else applyNum(n, 'romance', e, ctx, 0, 100); }
         else applyNum(n, e.key, e, ctx, 0, 1e9);
       });
     },
@@ -278,6 +282,14 @@
     consortAdd: function (e, ctx) { npcTargets(e.who, ctx).forEach(function (n) { if (n.gender !== FL.Dynasty.ruler().gender) { FL.Dynasty.addConsort(n, 3); FL.Life.mood(n, 20, '入宫侍奉'); } }); },
     setConsortRank: function (e, ctx) { npcTargets(e.who, ctx).forEach(function (n) { FL.Dynasty.setConsortRank(n, e.rank); }); },
     develop: function (e, ctx) { provinceTargets(e.who, ctx).forEach(function (pid) { var r = FL.Map.develop(pid, true); if (r) ctx.out.push(r); }); },
+    /** 剧情节点放开心意门槛：open=false 表示这次没接住，几季后才会再有机会 */
+    romanceGate: function (e, ctx) { npcTargets(e.who, ctx).forEach(function (n) { FL.Npc.openGate(n, e.open !== false); }); },
+    /** 派系积怨账 */
+    grudge: function (e, ctx) { var s = FL.state; s.ledger = s.ledger || {}; factionTarget(e.id, ctx).forEach(function (fid) { s.ledger[fid] = Math.max(0, (s.ledger[fid] || 0) + e.add); }); },
+    /** 民变：州郡守军压不住就易手 */
+    uprising: function (e, ctx) { provinceTargets(e.who, ctx).forEach(function (pid) { if (FL.state.provinces[pid].owner === FL.K.player) { FL.Map.uprising(pid, null); ctx.out.push(FL.Map.name(pid) + (FL.state.provinces[pid].owner === FL.K.rebel ? '失守' : '民变被弹压')); } }); },
+    /** 给人物安上隐情（剧情生成） */
+    setSecret: function (e, ctx) { var t = e.target ? npcTargets(e.target, ctx)[0] : null; npcTargets(e.who, ctx).forEach(function (n) { n.secret = e.secret; n.secretTarget = t ? t.id : null; n.secretProgress = 0; n.secretRevealed = false; }); },
     resource: function (e) { var n = FL.state.nation; n[e.key] = Math.max(0, Math.round(((n[e.key] || 0) + e.add) * 10) / 10); },
     revealSecret: function (e, ctx) { npcTargets(e.who, ctx).forEach(function (n) { FL.Npc.revealSecret(n); }); },
     spawnKin: function (e, ctx) { npcTargets(e.who, ctx).forEach(function (n) { var k = FL.Npc.spawnTalent(n.faction || FL.Data.content.nobleFaction); if (n.family) { k.family = n.family; k.surname = FL.Data.family[n.family].surname; k.name = k.surname + k.given; k.faction = FL.Data.family[n.family].faction || n.faction; } k.bio = n.name + '的族侄。' + k.bio; FL.Npc.changeRelation(k, n.id, 40); FL.Npc.changeRelation(n, k.id, 40); ctx.out.push(k.name + '入朝候补'); }); },
@@ -328,6 +340,9 @@
         else if (d === 'rebelsReturn') out.push({ t: '乱民归顺', good: true });
         else if (d === 'npc' && e.key === 'romance' && typeof v === 'number') { var rn = npcTargets(e.who, ctx)[0]; if (rn) out.push({ t: rn.name + '心意' + U.sign(v), good: v > 0, romance: true }); }
         else if (d === 'setConsortRank') { var cn = npcTargets(e.who, ctx)[0]; out.push({ t: (cn ? cn.name : '') + '册为' + FL.Dynasty.rankInfo(e.rank).name, good: true }); }
+        else if (d === 'grudge') out.push({ t: (e.add < 0 ? '积怨消解' : '积怨加深'), good: e.add < 0 });
+        else if (d === 'uprising') out.push({ t: '恐生民变', good: false });
+        else if (d === 'romanceGate' && e.open !== false) out.push({ t: '心意更进一步', good: true, romance: true });
         else if (d === 'develop') out.push({ t: '开发' + provinceTargets(e.who, ctx).map(function (p) { return FL.Data.province[p].name; }).join(''), good: true });
         else if (d === 'mood' && e.add) { var mn = npcTargets(e.who, ctx)[0]; if (mn) out.push({ t: mn.name + (e.add > 0 ? '心情转好' : '心情低落'), good: e.add > 0 }); }
         else if (d === 'random') out.push({ t: '结果难料', good: null });
@@ -361,7 +376,7 @@
   var Rules = {
     /** 文本占位符替换：{actor.name}{target.title}{amount} */
     text: function (tpl, ctx) {
-      return String(tpl || '').replace(/\{([\w.]+)\}/g, function (m, k) { var v = Query.display(k, ctx); return v === '' ? m : v; });
+      return String(tpl || '').replace(/\{([\w.]+)\}/g, function (m, k) { var v = Query.display(k, ctx); return v === '' && !/\.recall$/.test(k) ? m : v; });
     }
   };
 

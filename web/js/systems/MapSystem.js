@@ -122,6 +122,21 @@ FL.Map = (function () {
       U.log(api.name(pid) + '招募新兵 ' + U.troops(mc.recruitAmount) + '，花银 ' + cost + ' 万两。', 'military');
       FL.Bus.emit('changed'); return true;
     },
+    /** 裁军：遣散驻军归农，省军饷、添人口；边州与京师须留守军 */
+    canDisband: function (pid) {
+      var p = S().provinces[pid], mc = cfg().military, amt = mc.recruitAmount;
+      if (p.owner !== FL.K.player) return '非我疆土';
+      if (api.acted(pid, 'disband')) return '本季已裁过';
+      if (p.garrison - amt < (api.hostileNeighbors(pid).length ? 8000 : 2000)) return '守军已是底线';
+      return null;
+    },
+    disband: function (pid) {
+      if (api.canDisband(pid)) return false;
+      var p = S().provinces[pid], amt = cfg().military.recruitAmount;
+      p.garrison -= amt; p.pop = U.r1(p.pop + amt / 10000); p.support = U.clamp(p.support + 1, 0, 100); api.markActed(pid, 'disband');
+      U.log(api.name(pid) + '裁撤兵员 ' + U.troops(amt) + '，遣散归农。', 'military');
+      FL.Bus.emit('changed'); return true;
+    },
     canMove: function (from, to, amount) {
       var s = S(), a = s.provinces[from], b = s.provinces[to];
       if (!a || !b) return '请选择目标州郡';

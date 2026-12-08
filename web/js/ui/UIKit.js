@@ -38,7 +38,11 @@ FL.UI = (function () {
     /** 议策立场条：支持 / 反对的派系 */
     stance: function (list) {
       if (!list || !list.length) return '';
-      return '<div class="stance">' + list.map(function (st) { return '<span class="' + (st.v > 0 ? 'up' : 'op') + '" style="background:' + st.color + '" data-tip="' + api.esc(st.name + (st.leader ? '（' + st.leader + '）' : '') + (st.v > 0 ? '支持此议' : '反对此议')) + '">' + (st.v > 0 ? '▲' : '▼') + ' ' + api.esc(st.name) + '</span>'; }).join('') + '</div>';
+      var lim = FL.Data.config.policyDebate.grudgeLimit;
+      return '<div class="stance">' + list.map(function (st) {
+        var tip = st.name + (st.leader ? '（' + st.leader + '）' : '') + (st.v > 0 ? '支持此议' : '反对此议') + (st.soft ? '\n' + st.soft : '') + (st.v < 0 ? '\n积怨 ' + st.grudge + '/' + lim + (st.grudge + 1 >= lim ? '：再驳一次就要发作' : '') : '');
+        return '<span class="' + (st.v > 0 ? 'up' : 'op') + (st.soft ? ' soft' : '') + '" style="background:' + st.color + '" data-tip="' + api.esc(tip) + '">' + (st.v > 0 ? '▲' : '▼') + ' ' + api.esc(st.name) + (st.soft ? ' · 私心' : '') + (st.v < 0 && st.grudge + 1 >= lim ? ' · 积怨!' : '') + '</span>';
+      }).join('') + '</div>';
     },
     chips: function (list) {
       return '<div class="chips">' + (list || []).map(function (c) { return '<span class="chip ' + api.chipCls(c) + '">' + api.esc(c.t) + '</span>'; }).join('') + '</div>';

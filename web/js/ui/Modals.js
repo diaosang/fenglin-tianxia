@@ -12,7 +12,8 @@ FL.Modals = (function () {
       var art = FL.Assets.url(ev.art) || FL.Assets.url('evt_court');
       var kindTag = isPolicy ? '<span class="ev-kind">议策</span>' : (isPalace ? '<span class="ev-kind m">宫中</span>' : '<span class="ev-kind m">奏报</span>');
       function optHtml(o) {
-        var ex = o.exec ? '<div class="exec">督办：' + UI.esc(o.exec.officeName) + (o.exec.npc ? ' ' + UI.esc(o.exec.npc.name) + '（' + { wen: '文', wu: '武', de: '德', mei: '魅' }[o.exec.attr] + ' ' + o.exec.value + '）· 成效 <b>×' + o.exec.mul + '</b>' : ' <span class="bad">空缺 · 成效 ×' + o.exec.mul + '</span>') + '</div>' : '';
+        var ex = o.exec ? '<div class="exec">督办：' + UI.esc(o.exec.officeName) + (o.exec.npc ? ' ' + UI.esc(o.exec.npc.name) + '（' + { wen: '文', wu: '武', de: '德', mei: '魅' }[o.exec.attr] + o.exec.value + '·忠' + o.exec.loyalty + '）· 成效 <b>×' + o.exec.mul + '</b>' +
+          (o.exec.risk > 0 ? ' · <span class="bad">' + (o.exec.opposed ? '其派系反对，' : '') + '恐阳奉阴违 ' + Math.round(o.exec.risk * 100) + '%</span>' : '') : ' <span class="bad">空缺 · 成效 ×' + o.exec.mul + '</span>') + '</div>' : '';
         return '<button class="ev-opt" data-i="' + o.index + '"' + (o.ok ? '' : ' disabled') + '><span class="ot">' + UI.esc(o.text) + '</span>' + (o.ok ? '' : ' <span class="chip b">条件不足</span>') + UI.stance(o.stance) + UI.chips(o.chips) + ex + '</button>';
       }
       var html = '<div class="ev-modal"><div><div class="ev-art" style="background-image:url(' + art + ')"></div>' +
@@ -111,14 +112,15 @@ FL.Modals = (function () {
       var s = FL.state, sh = FL.Faction.shares();
       var rows = FL.Data.factions.map(function (f) {
         var l = FL.Faction.leader(f.id), fs = s.factions[f.id];
-        return '<div class="fac-row"><b style="color:' + f.color + ';font-size:18px">' + f.name + '</b><div><div class="muted" style="font-size:12px;margin-bottom:3px">' + UI.esc(f.desc) + '</div>' +
+        var gl = (s.ledger || {})[f.id] || 0, lim = FL.Data.config.policyDebate.grudgeLimit;
+        return '<div class="fac-row"><b style="color:' + f.color + ';font-size:18px">' + f.name + '<br><small style="font-size:12px;color:' + (gl + 1 >= lim ? 'var(--bad)' : 'var(--muted)') + '">积怨 ' + gl + '/' + lim + '</small></b><div><div class="muted" style="font-size:12px;margin-bottom:3px">' + UI.esc(f.desc) + '</div>' +
           '<div class="stat-row"><span>势力</span>' + UI.bar(sh[f.id] * 100, 100, 'red') + '<b>' + Math.round(sh[f.id] * 100) + '%</b></div><div class="stat-row"><span>好感</span>' + UI.bar(fs.favor, 100, 'jade') + '<b>' + fs.favor + '</b></div></div>' +
           '<div class="who-cell">' + (l ? UI.portrait(l, 0) + '<div><b>' + UI.esc(l.name) + '</b><br><small class="muted">' + UI.esc(FL.Npc.title(l)) + '</small></div>' : '<span class="muted">领袖空缺</span>') + '</div>' +
           '<div class="muted" style="font-size:12px;font-family:var(--sans)">成员 ' + FL.Faction.members(f.id).length + ' 人<br>' + (fs.favor < 25 ? '<span class="bad">怨气深重</span>' : fs.favor > 70 ? '<span class="good">感恩戴德</span>' : '尚可') + '</div></div>';
       }).join('');
       var c = FL.Data.config.stability;
       UI.modal('<div style="width:980px"><div class="title-bar">朝局 · 派系<span class="muted" style="font-size:14px">朝局稳定 ' + Math.round(s.nation.stability) + '</span></div>' + rows +
-        '<p class="muted" style="font-size:12px;font-family:var(--sans);margin-top:10px">稳定度会向「' + c.base + ' + 各派平均好感×' + c.factionWeight + ' + 威望×' + c.prestigeWeight + ' − 叛乱州数×' + c.rebelPenalty + ' − 战争数×' + c.warPenalty + '」靠拢。派系好感过低会联名上书甚至罢朝；任免官员、颁布国策都会影响各派好感。</p></div>');
+        '<p class="muted" style="font-size:12px;font-family:var(--sans);margin-top:10px">稳定度会向「' + c.base + ' + 各派平均好感×' + c.factionWeight + ' + 威望×' + c.prestigeWeight + ' − 叛乱州数×' + c.rebelPenalty + ' − 战争数×' + c.warPenalty + '」靠拢。派系好感过低会联名上书甚至罢朝；任免官员、颁布国策都会影响各派好感。议策中每驳回一派记一笔积怨（领袖对陛下情深或极其信赖时只记半笔），满 ' + FL.Data.config.policyDebate.grudgeLimit + ' 笔就会发作：太傅称病、叶家罢市、内阁封还、边军索饷。</p></div>');
     }
   };
   return api;

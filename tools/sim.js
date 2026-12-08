@@ -52,9 +52,10 @@ vm.runInContext(`
         if ((r.text + r.extra).indexOf('{') >= 0) console.log('!! 对白占位符', act, r.text, r.extra);
       }
       // 简单的地图操作：低民心州赈济/减税，有钱就修农田
-      FL.Nation.ownedIds().forEach(pid => { var p = s.provinces[pid]; if (p.support < 38) { FL.Map.setTax(pid, 0); FL.Map.relief(pid); } else if (p.taxLevel === 0 && p.support > 60) FL.Map.setTax(pid, 1); });
+      FL.Nation.ownedIds().forEach(pid => { var p = s.provinces[pid]; if (p.support < 30) { FL.Map.setTax(pid, 0); FL.Map.relief(pid); } else if (p.taxLevel === 0 && p.support > 45) FL.Map.setTax(pid, 1); });
       if (s.nation.treasury > 60 && FL.Nation.ownedIds().length) { var pid = FL.Rng.pick(FL.Nation.ownedIds()); FL.Map.build(pid, 'farm'); }
       if (s.nation.debt > 0 && s.nation.treasury > 80) FL.Nation.repayDebt(40);
+      if (FL.Nation.budget().net < 0 && FL.Nation.derived().army > 100000) FL.Nation.ownedIds().forEach(pid => { if (!FL.Map.hostileNeighbors(pid).length && pid !== FL.K.capital) FL.Map.disband(pid); });
       Object.keys(s.provinces).forEach(pid => { if (s.provinces[pid].owner === FL.K.wild && !FL.Map.canDevelop(pid) && s.nation.treasury > 60) { FL.Map.develop(pid); if (verbose) console.log('  开发', pid); } });
       if (s.nation.ore < 6 && s.nation.treasury > 50) FL.Nation.buyResource('ore', 8);
       // 守住京城与受威胁的边州

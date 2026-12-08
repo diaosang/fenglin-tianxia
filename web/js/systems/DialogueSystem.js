@@ -84,7 +84,7 @@ FL.Dialogue = (function () {
       if (s.ap < a.ap) return '精力不足';
       if (act === 'gift' && s.nation.treasury < NC().giftCost && !FL.Outing.inventoryList().length) return '国库不足';
       if ((act === 'chat' || act === 'care' || act === 'probe') && n.talkedTurn === s.turn && n.talkedAct === act) return '本季已' + a.name + '过';
-      if (act === 'flirt' && n.flirtTurn === s.turn) return '本季已暧昧过';
+      if (act === 'flirt' && n.flirtTurn && s.turn - n.flirtTurn < (NC().flirtCooldown || 2)) return '刚暧昧过，过些日子再说';
       if (act === 'bed' && n.romance < NC().bedMinRomance) return '心意未到（需「' + FL.Npc.romanceTierName(1) + '」）';
       return null;
     },
@@ -99,9 +99,16 @@ FL.Dialogue = (function () {
       function aff(d) { n.affinity = U.clamp(n.affinity + d, -100, 100); chips.push({ t: '好感' + U.sign(d), good: d > 0 }); }
       function loy(d) { n.loyalty = U.clamp(n.loyalty + d, 0, 100); chips.push({ t: '忠诚' + U.sign(d), good: d > 0 }); }
       function rom(d) {
-        var before = FL.Npc.romanceTier(n);
-        n.romance = U.clamp(Math.round(n.romance + d), 0, 100); chips.push({ t: '心意' + U.sign(d), good: d > 0, romance: true });
-        if (FL.Npc.romanceTier(n) > before) { FL.Npc.onRomanceTier(n); chips.push({ t: '「' + FL.Npc.romanceTierName(FL.Npc.romanceTier(n)) + '」', good: true, romance: true }); }
+        var before = FL.Npc.romanceTier(n), got = FL.Npc.addRomance(n, d);
+        if (got) chips.push({ t: '心意' + U.sign(got), good: got > 0, romance: true });
+        else if (d > 0) chips.push({ t: '心意停在门槛前，似有心事', good: null, romance: true });
+        if (FL.Npc.romanceTier(n) > before) chips.push({ t: '「' + FL.Npc.romanceTierName(FL.Npc.romanceTier(n)) + '」', good: true, romance: true });
+      }
+      /** 醋意：对陛下有意的旁人看在眼里 */
+      function jealousy() {
+        var rivals = FL.Npc.list(function (x) { return x.id !== n.id && (x.romance || 0) >= 20 && x.role !== 'ruler'; });
+        var rv = FL.Rng.pick(rivals);
+        if (rv && FL.Rng.chance(0.35)) { FL.Events.enqueue('jealous_rival', FL.Rng.int(0, 1), { actor: { type: 'npc', id: rv.id }, target: { type: 'npc', id: n.id } }); FL.Npc.changeRelation(rv, n.id, -6); }
       }
       switch (act) {
         case 'chat':
@@ -186,13 +193,13 @@ FL.Dialogue = (function () {
           }
           n.met++;
           text = cue(n) + say(n, 'flirt', String(FL.Npc.romanceTier(n)));
-          rom(Math.round(5 + r.attrs.mei / 25 + (st >= 3 ? 3 : 0)));
-          aff(2);
+          rom(Math.round(4 + r.attrs.mei / 30 + (st >= 3 ? 2 : 0)));
+          aff(2); jealousy();
           break;
         case 'bed':
           n.met++;
           text = cue(n) + say(n, 'bed', st >= 3 ? '3' : '0');
-          aff(5); rom(3); FL.Life.mood(n, 15, '承了陛下的恩宠');
+          aff(5); rom(3); FL.Life.mood(n, 15, '承了陛下的恩宠'); jealousy();
           if (FL.Dynasty.tryConceive(n)) chips.push({ t: '喜讯', good: true });
           break;
         case 'scold':

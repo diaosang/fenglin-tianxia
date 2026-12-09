@@ -19,7 +19,9 @@ namespace FengLin.Rules
     /// trade / flag / policy / queue / spawnTalent / spawnForeignConsort / reveal / investigate / relation / marry / release /
     /// consortRank / setConsortRank / tryConceive / confiscate / setOwner / rebels / rebelsReturn / princeRevolt / payDebt / selection /
     /// health / ap / log / if / random / develop / resource / recruit / consortAdd / revealSecret / spawnKin /
-    /// romanceGate（剧情放开心意门槛）/ grudge（派系积怨账）/ uprising（民变）/ setSecret（给人物安上隐情）
+    /// romanceGate（剧情放开心意门槛）/ grudge（派系积怨账）/ uprising（民变）/ setSecret（给人物安上隐情）/
+    /// cancelInvasion（取消预定的外敌来犯）/ invasionDefend（迎敌）/ relieveLowest（民心最低的几州民心上升）。
+    /// 人物目标另有 mostCorrupt / mostAmbitious，州郡目标另有 border（本国边州）。
     /// LifeSystem / OutingSystem 尚未移植：mood / bond / lifeEvent / item / rumor 在这里是空操作（保留分支以免告警）。
     /// </summary>
     public static class EffectExecutor
@@ -31,6 +33,13 @@ namespace FengLin.Rules
             if (who == "consorts") return NpcSystem.List(n => n.role == "consort");
             if (who == "officials") return NpcSystem.List(n => n.office != null);
             if (who == "ruler") return new List<NpcState> { s.npcs.Get(s.dynasty.rulerId) };
+            if (who == "mostCorrupt" || who == "mostAmbitious")
+            {
+                // 在任官员中贪腐 / 野心最高的一人
+                var l = NpcSystem.List(n => n.office != null);
+                if (who == "mostCorrupt") Js.StableSort(l, (a, b) => b.corruption - a.corruption); else Js.StableSort(l, (a, b) => b.Attr("ambition") - a.Attr("ambition"));
+                return l.Count > 0 ? new List<NpcState> { l[0] } : new List<NpcState>();
+            }
             var r = ctx.binds != null && who != null ? ctx.binds.Get(who) : null;
             if (r != null && r.type == "npc") { var n0 = s.npcs.Get(r.id); return n0 != null ? new List<NpcState> { n0 } : new List<NpcState>(); }
             var n1 = who != null ? s.npcs.Get(who) : null;
@@ -42,6 +51,7 @@ namespace FengLin.Rules
             var s = Game.State; var res = new List<string>();
             if (who == "all") { foreach (var kv in s.provinces) if (kv.Value.owner == K.Player) res.Add(kv.Key); return res; }
             if (who == "rebels") { foreach (var kv in s.provinces) if (kv.Value.owner == K.Rebel) res.Add(kv.Key); return res; }
+            if (who == "border") { foreach (var kv in s.provinces) if (kv.Value.owner == K.Player && MapSystem.IsBorder(kv.Key)) res.Add(kv.Key); return res; }
             var r = ctx.binds != null && who != null ? ctx.binds.Get(who) : null;
             if (r != null && r.type == "province") { res.Add(r.id); return res; }
             if (who != null && s.provinces.ContainsKey(who)) res.Add(who);
@@ -295,7 +305,7 @@ namespace FengLin.Rules
                 case "develop":
                     foreach (var pid in ProvinceTargets(Str(e, "who"), ctx))
                     {
-                        var r = MapSystem.Develop(pid);
+                        var r = MapSystem.Develop(pid, true);
                         if (!string.IsNullOrEmpty(r)) ctx.@out.Add(r);
                     }
                     break;
@@ -325,6 +335,30 @@ namespace FengLin.Rules
                     {
                         var t = Str(e, "target") != null ? FirstNpc(Str(e, "target"), ctx) : null;
                         foreach (var n in NpcTargets(Str(e, "who"), ctx)) { n.secret = Str(e, "secret"); n.secretTarget = t != null ? t.id : null; n.secretProgress = 0; n.secretRevealed = false; }
+                        break;
+                    }
+                case "cancelInvasion": if (s.invasionPlan != null) s.invasionPlan.cancelled = true; break;
+                case "invasionDefend":
+                    {
+                        // 外敌入侵迎战：mode = field / dudu / hold
+                        var t = ctx.binds != null ? ctx.binds.Get("target") : null; var nn = ctx.binds != null ? ctx.binds.Get("nation") : null;
+                        if (t == null || nn == null) break;
+                        object fv = null; if (ctx.vars != null) ctx.vars.TryGetValue("force", out fv);
+                        double force = Js.Or(Js.ToNumber(fv ?? Js.Undefined), 20000);
+                        var r = MilitarySystem.DefendInvasion(Str(e, "mode"), t.id, nn.id, force);
+                        ctx.@out.Add(r.text);
+                        if (ctx.vars == null) ctx.vars = new OrderedMap<object>();
+                        ctx.vars["battleWin"] = r.win;
+                        break;
+                    }
+                case "relieveLowest":
+                    {
+                        // 民心最低的若干州郡民心上升
+                        var owned = NationSystem.OwnedIds();
+                        Js.StableSort(owned, (a, b) => s.provinces[a].support - s.provinces[b].support);
+                        int cnt = (int)OrZero(Num(e, "count")); if (cnt == 0) cnt = 1;
+                        double add = Js.Or(OrZero(Num(e, "add")), 8);
+                        for (int i = 0; i < cnt && i < owned.Count; i++) s.provinces[owned[i]].support = Js.Clamp(s.provinces[owned[i]].support + add, 0, 100);
                         break;
                     }
                 case "resource":
@@ -399,7 +433,7 @@ namespace FengLin.Rules
                 else if (d == "npc" && (key == "loyalty" || key == "affinity") && vNum)
                 {
                     var ns = NpcTargets(who, ctx);
-                    string label = who == "consorts" ? "后宫" : (ns.Count > 0 && ns[0] != null ? ns[0].name : "");
+                    string label = who == "consorts" ? "后宫" : (who == "officials" ? "百官" : (ns.Count > 0 && ns[0] != null ? ns[0].name : ""));
                     if (!string.IsNullOrEmpty(label)) @out.Add(new Chip(label + (key == "loyalty" ? "忠诚" : "好感") + GameUtil.Sign(v), v > 0));
                 }
                 else if (d == "nation" && vNum) { var nid = NationTarget(who, ctx); if (nid != null) @out.Add(new Chip(Game.Data.nation[nid].name + "好感" + GameUtil.Sign(v), v > 0)); }
@@ -412,6 +446,11 @@ namespace FengLin.Rules
                 else if (d == "rebelsReturn") @out.Add(new Chip("乱民归顺", true));
                 else if (d == "npc" && key == "romance" && vNum) { var rn = FirstNpc(who, ctx); if (rn != null) @out.Add(new Chip(rn.name + "心意" + GameUtil.Sign(v), v > 0, true)); }
                 else if (d == "setConsortRank") { var cn = FirstNpc(who, ctx); @out.Add(new Chip((cn != null ? cn.name : "") + "册为" + DynastySystem.RankInfoOf((int)Num(e, "rank")).name, true)); }
+                else if (d == "invasionDefend")
+                {
+                    string md = Str(e, "mode");
+                    @out.Add(new Chip(md == "field" ? "遣将迎敌·胜负难料" : md == "dudu" ? "大都督出战·胜负难料" : md == "hold" ? "据城死守·胜负难料" : "undefined", null));
+                }
                 else if (d == "grudge") @out.Add(new Chip(Num(e, "add") < 0 ? "积怨消解" : "积怨加深", Num(e, "add") < 0));
                 else if (d == "uprising") @out.Add(new Chip("恐生民变", false));
                 else if (d == "romanceGate" && !(e["open"] != null && e["open"].Type == JTokenType.Boolean && !(bool)e["open"])) @out.Add(new Chip("心意更进一步", true, true));

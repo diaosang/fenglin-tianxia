@@ -103,11 +103,12 @@ namespace FengLin.Systems
             if (n.treasury < BuildCost(pid, bid)) return "国库不足";
             if (n.wood < r.wood) return "木材不足";
             if (n.ore < r.ore) return "矿产不足";
-            return null;
+            return TurnManager.CpErr(1);
         }
         public static bool Build(string pid, string bid)
         {
             if (CanBuild(pid, bid) != null) return false;
+            TurnManager.UseCP(1);
             double cost = BuildCost(pid, bid); var r = BuildRes(pid, bid); var p = S.provinces[pid]; var n = S.nation;
             n.treasury -= cost; n.wood = Js.R1(n.wood - r.wood); n.ore = Js.R1(n.ore - r.ore);
             p.buildings[bid] = p.B(bid) + 1; MarkActed(pid, "build");
@@ -129,11 +130,12 @@ namespace FengLin.Systems
             if (p.owner != K.Player) return "非我疆土";
             if (Acted(pid, "relief")) return "本季已赈济";
             if (S.nation.grain < ReliefCost()) return "粮食不足";
-            return null;
+            return TurnManager.CpErr(1);
         }
         public static bool Relief(string pid)
         {
             if (CanRelief(pid) != null) return false;
+            TurnManager.UseCP(1);
             var p = S.provinces[pid];
             S.nation.grain -= ReliefCost(); p.support = Js.Clamp(p.support + 8, 0, 100); MarkActed(pid, "relief");
             if (p.disaster != null) { p.disasterTurns = Math.Max(0, p.disasterTurns - 1); if (p.disasterTurns == 0) p.disaster = null; }
@@ -157,11 +159,12 @@ namespace FengLin.Systems
             if (p.pop < 10) return "人丁不足";
             if (S.nation.treasury < RecruitCost()) return "国库不足";
             if (S.nation.ore < RecruitOre()) return "矿产不足（兵甲）";
-            return null;
+            return TurnManager.CpErr(1);
         }
         public static bool Recruit(string pid)
         {
             if (CanRecruit(pid) != null) return false;
+            TurnManager.UseCP(1);
             var p = S.provinces[pid]; var mc = Cfg.military; double cost = RecruitCost();
             S.nation.treasury -= cost; S.nation.ore = Js.R1(S.nation.ore - RecruitOre()); p.garrison += mc.recruitAmount; p.pop = Js.R1(p.pop - mc.recruitPop);
             p.support = Js.Clamp(p.support + mc.recruitSupport, 0, 100); MarkActed(pid, "recruit");
@@ -175,11 +178,12 @@ namespace FengLin.Systems
             if (p.owner != K.Player) return "非我疆土";
             if (Acted(pid, "disband")) return "本季已裁过";
             if (p.garrison - amt < (HostileNeighbors(pid).Count > 0 ? 8000 : 2000)) return "守军已是底线";
-            return null;
+            return TurnManager.CpErr(1);
         }
         public static bool Disband(string pid)
         {
             if (CanDisband(pid) != null) return false;
+            TurnManager.UseCP(1);
             var p = S.provinces[pid]; double amt = Cfg.military.recruitAmount;
             p.garrison -= amt; p.pop = Js.R1(p.pop + amt / 10000); p.support = Js.Clamp(p.support + 1, 0, 100); MarkActed(pid, "disband");
             GameUtil.Log(Name(pid) + "裁撤兵员 " + GameUtil.Troops(amt) + "，遣散归农。", "military");
@@ -193,12 +197,13 @@ namespace FengLin.Systems
             if (!IsAdjacent(from, to)) return "两州不相邻";
             if (Acted(from, "move")) return "该州本季已调过兵";
             if (amount <= 0 || amount > a.garrison) return "兵力不足";
-            return null;
+            return TurnManager.CpErr(1);
         }
         public static bool Move(string from, string to, double amount)
         {
             amount = Js.Round(amount);
             if (CanMove(from, to, amount) != null) return false;
+            TurnManager.UseCP(1);
             var s = S; s.provinces[from].garrison -= amount; s.provinces[to].garrison += amount; MarkActed(from, "move");
             GameUtil.Log("自" + Name(from) + "调兵 " + GameUtil.Troops(amount) + " 至" + Name(to) + "。", "military");
             GameBus.Emit("changed"); return true;
@@ -206,7 +211,7 @@ namespace FengLin.Systems
 
         /* ---------- 开发未开发区域 ---------- */
         public static ProvinceDev DevInfo(string pid) { return Game.Data.province[pid].dev; }
-        public static string CanDevelop(string pid)
+        public static string CanDevelop(string pid, bool viaEvent = false)
         {
             var s = S; var p = s.provinces[pid]; var d = DevInfo(pid);
             if (p.owner != K.Wild || d == null) return "不是可开发区域";
@@ -215,16 +220,18 @@ namespace FengLin.Systems
             if (!adj) return "须与本国州郡相邻";
             if (s.nation.treasury < d.silver) return "国库不足";
             if (s.nation.wood < d.wood) return "木材不足";
-            return null;
+            return viaEvent ? null : TurnManager.CpErr(1);
         }
         /// <summary>
         /// 开发：花银两与木材设治，纳入版图。risk 为山民不服的概率（民心低、驻军少）。
         /// 成功返回结果文本，不可开发返回 null（网页版 develop(pid, viaEvent) 的两种返回值合一）。
+        /// viaEvent = 由剧情效果触发：不需要也不消耗朝政点。
         /// </summary>
-        public static string Develop(string pid)
+        public static string Develop(string pid, bool viaEvent = false)
         {
             var s = S; var p = s.provinces[pid]; var d = DevInfo(pid);
-            if (CanDevelop(pid) != null) return null;
+            if (CanDevelop(pid, viaEvent) != null) return null;
+            if (!viaEvent) TurnManager.UseCP(1);
             s.nation.treasury = Js.R1(s.nation.treasury - d.silver); s.nation.wood = Js.R1(s.nation.wood - d.wood);
             SetOwner(pid, K.Player);
             bool bad = GameRandom.Chance(d.risk);

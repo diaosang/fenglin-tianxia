@@ -100,6 +100,7 @@ namespace FengLin.Systems
             var s = S; var n = s.nations[nid]; var d = Game.Data.nation[nid]; var dc = Cfg.diplomacy; string @out = "";
             var a = Actions(nid).Find(x => x.id == act);
             if (a == null || a.err != null) return new ActionResult { error = a != null ? a.err : "不可用" };
+            var cpe = TurnManager.UseCP(1); if (cpe != null) return new ActionResult { error = cpe };   // 外交动作耗朝政点
             if (act != "war" && act != "stopPay") n.acted = s.turn;
             if (act == "envoy") { s.nation.treasury -= dc.envoyCost; ChangeAttitude(nid, EnvoyGain()); @out = "使臣带回了" + d.ruler + "的回礼，" + d.name + "对" + Cfg.game.dynastyName + "的态度好了些。"; }
             else if (act == "trade") { n.trade = !n.trade; ChangeAttitude(nid, n.trade ? 5 : -5); @out = n.trade ? "与" + d.name + "互市已开。" : "与" + d.name + "的互市已关闭。"; }

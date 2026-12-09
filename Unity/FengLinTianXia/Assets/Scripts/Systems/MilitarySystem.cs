@@ -29,7 +29,7 @@ namespace FengLin.Systems
     public class SuppressCostInfo { public double silver, grain; public bool privilege; }
 
     /// <summary>
-    /// MilitarySystem（MilitarySystem.js）：战斗结算、出征、镇压与招安、叛军与敌国 AI。
+    /// MilitarySystem（MilitarySystem.js）：战斗结算、出征、镇压与招安（均耗朝政点）、外敌入侵（探报 → 来犯 → 迎敌）、叛军与敌国 AI。
     /// </summary>
     public static class MilitarySystem
     {
@@ -95,12 +95,13 @@ namespace FengLin.Systems
             if (troops < 1000) return "至少派兵一千";
             if (troops > a.garrison) return "兵力不足";
             if (!string.IsNullOrEmpty(gid) && GeneralUsed(gid)) return "该将领本季已出战";
-            return null;
+            return TurnManager.CpErr(1);
         }
         /// <summary>出征（对外国或叛军州郡）</summary>
         public static AttackReport Attack(string from, string to, double troops, string gid, bool suppress = false)
         {
             var err = CanAttack(from, to, troops, gid); if (err != null) return new AttackReport { error = err };
+            TurnManager.UseCP(1);
             var s = S; var a = s.provinces[from]; var b = s.provinces[to]; var owner = b.owner;
             var general = !string.IsNullOrEmpty(gid) ? s.npcs.Get(gid) : null;
             if (owner != K.Rebel)
@@ -182,6 +183,7 @@ namespace FengLin.Systems
             list.Add(new CheckItem("出兵 ≥ " + GameUtil.Troops(sc.minTroops), troops >= sc.minTroops && from != null && troops <= s.provinces[from].garrison, GameUtil.Troops(troops)));
             list.Add(new CheckItem("军费 " + Js.NumToStr(cost.silver) + " 万两", s.nation.treasury >= cost.silver, Js.NumToStr(Js.Round(s.nation.treasury))));
             list.Add(new CheckItem("军粮 " + Js.NumToStr(cost.grain) + " 万石", s.nation.grain >= cost.grain, Js.NumToStr(Js.Round(s.nation.grain))));
+            list.Add(new CheckItem("朝政点 1（上朝时）", TurnManager.CpErr(1) == null, s.phase == "court" ? s.cp.ToString() : "已退朝"));
             return list;
         }
         public static AttackReport Suppress(string pid, string from, double troops, string gid)
@@ -208,13 +210,15 @@ namespace FengLin.Systems
             {
                 new CheckItem("威望 ≥ " + Js.NumToStr(ac.minPrestige), s.nation.prestige >= ac.minPrestige, Js.NumToStr(Js.Round(s.nation.prestige))),
                 new CheckItem("安抚银 " + Js.NumToStr(AmnestyCost(pid)) + " 万两", s.nation.treasury >= AmnestyCost(pid), Js.NumToStr(Js.Round(s.nation.treasury))),
-                new CheckItem("本季未招安过", !MapSystem.Acted(pid, "amnesty"), "")
+                new CheckItem("本季未招安过", !MapSystem.Acted(pid, "amnesty"), ""),
+                new CheckItem("朝政点 1（上朝时）", TurnManager.CpErr(1) == null, s.phase == "court" ? s.cp.ToString() : "已退朝")
             };
         }
         public static ActionResult Amnesty(string pid)
         {
             foreach (var c in AmnestyCheck(pid)) if (!c.ok) return new ActionResult { error = "条件不足" };
             var s = S; var p = s.provinces[pid]; double cost = AmnestyCost(pid);
+            TurnManager.UseCP(1);
             s.nation.treasury -= cost; MapSystem.MarkActed(pid, "amnesty");
             if (GameRandom.Chance(AmnestyChance(pid)))
             {
@@ -308,6 +312,130 @@ namespace FengLin.Systems
             }
         }
 
+        /* ---------- 外敌入侵：每隔 invasionEvery 季必有一国犯境 ---------- */
+        /// <summary>回合开始时调用：提前一季探报（invasion_warning），到期则排队 invasion 事件。返回本次来犯（无则 null）。</summary>
+        public static InvasionInfo CheckInvasion()
+        {
+            var s = S; var mc = Cfg.military;
+            if (!s.nextInvasion.HasValue) s.nextInvasion = mc.invasionFirst != 0 ? mc.invasionFirst : 5;
+            // 提前一季探报：预定来犯之国与目标，给陛下增兵或遣使的时间
+            if (s.turn == s.nextInvasion.Value - 1 && s.invasionPlan == null)
+            {
+                var pl = PickInvader();
+                if (pl != null)
+                {
+                    s.invasionPlan = pl;
+                    EventSystem.Enqueue("invasion_warning", 0, GameUtil.Binds("nation", BindRef.Nation(pl.nation), "target", BindRef.Province(pl.target)));
+                }
+            }
+            if (s.turn < s.nextInvasion.Value) return null;
+            var gap = mc.invasionEvery != null && mc.invasionEvery.Count >= 2 ? mc.invasionEvery : new List<int> { 4, 6 };
+            s.nextInvasion = s.turn + GameRandom.Int(gap[0], gap[1]);
+            var plan = s.invasionPlan; s.invasionPlan = null;
+            if (plan != null && plan.cancelled) { GameUtil.Log(Game.Data.nation[plan.nation].name + "的兵马在边境徘徊了几日，退走了。", "military"); return null; }
+            var iv = PlanInvasion(plan);
+            if (iv == null) return null;
+            var p = s.provinces[iv.target];
+            EventSystem.Enqueue("invasion", 0, GameUtil.Binds("nation", BindRef.Nation(iv.nation), "target", BindRef.Province(iv.target)),
+                GameUtil.Vars("force", iv.force, "forceText", GameUtil.Troops(iv.force), "garrisonText", GameUtil.Troops(p.garrison), "wave", (double)s.invasionCount));
+            return iv;
+        }
+        /// <summary>挑选来犯之国（按侵略性、敌意、是否交战加权）与目标州郡（守军最少的接壤本国州）</summary>
+        public static InvasionPlan PickInvader()
+        {
+            var s = S;
+            var cands = new List<string>();
+            foreach (var kv in s.nations)
+            {
+                var nd = Game.Data.nation[kv.Key];
+                if (!nd.offMap && kv.Value.treaty != "tributary" && kv.Value.treaty != "alliance" && DiplomacySystem.Borders(kv.Key)) cands.Add(kv.Key);
+            }
+            if (cands.Count == 0) return null;
+            var nid = GameRandom.Weighted(cands, id => Js.Or(Game.Data.nation[id].aggression, 0.3) * (1 + Math.Max(0, -s.nations[id].attitude) / 40) * (s.nations[id].treaty == "war" ? 1.5 : 1));
+            var targets = new List<string>();
+            foreach (var kv in s.provinces)
+            {
+                if (kv.Value.owner != K.Player) continue;
+                foreach (var a in Game.Data.province[kv.Key].adj) if (s.provinces[a].owner == nid) { targets.Add(kv.Key); break; }
+            }
+            if (targets.Count == 0) return null;
+            Js.StableSort(targets, (a, b) => s.provinces[a].garrison - s.provinces[b].garrison);
+            return new InvasionPlan { nation = nid, target = targets[0] };
+        }
+        /// <summary>确定来犯兵力并宣战（计划失效时重新挑选）</summary>
+        public static InvasionInfo PlanInvasion(InvasionPlan plan)
+        {
+            var s = S; var mc = Cfg.military;
+            if (plan == null || s.provinces[plan.target].owner != K.Player || s.nations[plan.nation].treaty == "alliance" || s.nations[plan.nation].treaty == "tributary") plan = PickInvader();
+            if (plan == null) return null;
+            string nid = plan.nation, tgt = plan.target;
+            s.invasionCount = s.invasionCount + 1;
+            double force = Js.Round((mc.invasionBase + s.turn * mc.invasionPerTurn) * (0.8 + GameRandom.Next() * 0.5) * (1 + Js.Or(Game.Data.nation[nid].aggression, 0.3) * 0.5) / 1000) * 1000;
+            if (s.nations[nid].treaty != "war") DiplomacySystem.SetTreaty(nid, "war");
+            s.invasion = new InvasionInfo { nation = nid, target = tgt, force = force, turn = s.turn };
+            GameUtil.Log(Game.Data.nation[nid].name + "大军" + GameUtil.Troops(force) + "犯境，兵锋直指" + MapSystem.Name(tgt) + "。", "military");
+            return s.invasion;
+        }
+        /// <summary>迎敌结果</summary>
+        public class DefendResult { public bool win; public string text; public NpcState gen; public double troops, loss; }
+        /// <summary>迎敌：mode = field 遣将迎战（抽调邻州兵马）/ dudu 交大都督 / hold 据城死守。胜则敌国停战 4 季。</summary>
+        public static DefendResult DefendInvasion(string mode, string pid, string nid, double force)
+        {
+            var s = S; var p = pid != null ? s.provinces.Get(pid) : null; var mc = Cfg.military; var nd = Game.Data.nation[nid];
+            s.invasion = null;
+            if (p == null || p.owner != K.Player) return new DefendResult { win = false, text = MapSystem.Name(pid) + "已不在我手中。" };
+            NpcState gen = null; double troops = p.garrison, reinf = 0;
+            if (mode == "field" || mode == "dudu")
+            {
+                if (mode == "dudu") gen = NpcSystem.OfficeHolder("dadudu");
+                else gen = Generals().Find(g => g.role != "ruler" && !GeneralUsed(g.id));
+                foreach (var a in Game.Data.province[pid].adj)
+                {
+                    var q = s.provinces[a]; if (q.owner != K.Player) continue;
+                    double take = Math.Max(0, Js.Round((q.garrison - 5000) * 0.4 / 1000) * 1000); q.garrison -= take; reinf += take;
+                }
+                troops += reinf;
+                if (gen != null) s.usedGenerals[gen.id] = s.turn;
+            }
+            double ourPow = mode == "hold" ? troops * (1 + p.B("wall") * mc.wallDefense) * TerrainDef(pid) * 1.1 * Math.Max(0.5, 1 + NationSystem.ModsNow()["armyPower"])
+                : AttackPower(troops, gen) * (mode == "dudu" ? 1.15 : 1);
+            double enemyPow = force * (1 + Js.Or(nd.aggression, 0.3) * 0.3);
+            var r = Resolve(ourPow, enemyPow);
+            double loss = Js.Round(troops * (r.win ? r.atkLossFrac * 0.6 : r.atkLossFrac)); string text;
+            string gname = gen != null ? gen.name : "守将";
+            if (r.win)
+            {
+                p.garrison = Math.Max(1000, troops - loss);
+                s.nation.prestige = Js.Clamp(s.nation.prestige + (mode == "hold" ? 2 : 5), 0, 100);
+                if (mode == "hold") p.support = Js.Clamp(p.support - 4, 0, 100);
+                DiplomacySystem.ChangeAttitude(nid, -8);
+                DiplomacySystem.SetTreaty(nid, "truce", 4);   // 敌军败退，暂且休兵
+                if (gen != null)
+                {
+                    gen.loyalty = Js.Clamp(gen.loyalty + 4, 0, 100);
+                    NpcSystem.Chron(gen, "率军" + GameUtil.Troops(troops) + "在" + MapSystem.Name(pid) + "击退" + nd.name + "大军" + GameUtil.Troops(force) + "。", "war");
+                }
+                // 网页版此处另有 Life.mood（将领与百官心情，LifeSystem 未移植）
+                text = (mode == "hold" ? MapSystem.Name(pid) + "守军据城死战，" : gname + "率军" + GameUtil.Troops(troops) + (reinf != 0 ? "（抽调邻州" + GameUtil.Troops(reinf) + "）" : "") + "迎敌，")
+                    + "击退" + nd.name + "大军，折兵" + GameUtil.Troops(loss) + "。捷报传进京城，满朝相贺。";
+                GameUtil.Log(text, "military");
+            }
+            else
+            {
+                double surv = Js.Round((troops - loss) * 0.5);
+                var back = new List<string>(); foreach (var a in Game.Data.province[pid].adj) if (s.provinces[a].owner == K.Player) back.Add(a);
+                if (back.Count > 0 && surv > 0) s.provinces[back[0]].garrison += surv;
+                MapSystem.SetOwner(pid, nid); p.garrison = Js.Round(force * 0.6); p.support = 15;
+                s.nation.prestige = Js.Clamp(s.nation.prestige - 6, 0, 100); s.nation.stability = Js.Clamp(s.nation.stability - 5, 0, 100);
+                if (gen != null) NpcSystem.Chron(gen, "在" + MapSystem.Name(pid) + "迎战" + nd.name + "失利，折兵" + GameUtil.Troops(loss) + "。", "war");
+                s.nextInvasion = Math.Max(s.turn + 2, (s.nextInvasion ?? 0) - 1);
+                text = gname + "迎战失利，" + MapSystem.Name(pid) + "失守，残部" + GameUtil.Troops(surv) + "退回" + (back.Count > 0 ? MapSystem.Name(back[0]) : "内地") + "。" + nd.name + "的旗子插上了城头。";
+                GameUtil.Log(text, "military");
+            }
+            GameBus.Emit("changed");
+            return new DefendResult { win = r.win, text = text, gen = gen, troops = troops, loss = loss };
+        }
+
         /// <summary>回合结算：交战国进攻边境</summary>
         public static void EnemyTurn(TurnReport report)
         {
@@ -326,7 +454,7 @@ namespace FengLin.Systems
                 var tgt = targets[0]; var q = s.provinces[tgt];
                 double force = p.garrison * 0.7;
                 double defP = q.garrison * (1 + q.B("wall") * mc.wallDefense) * TerrainDef(tgt) * Math.Max(0.5, 1 + NationSystem.ModsNow()["armyPower"]);
-                if (force * 1.1 < defP * mc.enemyAttackRatio || !GameRandom.Chance(0.2 * Js.Or(nd.aggression, 0.3) + 0.05)) continue;
+                if (force * 1.1 < defP * mc.enemyAttackRatio * 1.2 || !GameRandom.Chance(0.08 * Js.Or(nd.aggression, 0.3) + 0.02)) continue;
                 var r = Resolve(force * 1.1, defP);
                 if (r.win)
                 {

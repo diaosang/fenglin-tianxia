@@ -18,6 +18,8 @@ namespace FengLin.Core
     {
         public string title, subtitle, dynastyName, royalSurname, defaultRulerName, defaultEraName, rulerTitle, rulerBio;
         public List<string> seasons; public int turnsPerYear, startRulerAge, actionPoints, regencyActionPoints;
+        /// <summary>朝政点（上朝时处理前朝政务）；幼主摄政期的朝政点</summary>
+        public int courtPoints, regencyCourtPoints;
         public int maxPolicyPerTurn, maxMemorialPerTurn, maxAgendaPerTurn, maxPalacePerTurn;
     }
     /// <summary>
@@ -64,6 +66,8 @@ namespace FengLin.Core
     {
         public double recruitAmount, recruitCost, recruitOre, recruitPop, recruitSupport, wallDefense, generalBonusDiv,
             randomSpread, enemyRegen, enemyAttackRatio;
+        /// <summary>外敌入侵：首次来犯的回合、此后间隔 [最少, 最多] 季、来犯兵力基数与每季增量</summary>
+        public int invasionFirst; public List<int> invasionEvery; public double invasionBase, invasionPerTurn;
     }
     public class DiplomacyCfg { public double envoyCost, envoyAttitude, warAttitudeThreshold, warChancePerSeason, peaceAttitude; public int truceTurns; }
     /// <summary>
@@ -164,6 +168,8 @@ namespace FengLin.Core
     {
         public string id, name, dept; public int rank; public double power; public string column, attr;
         public OfficeEffect effect; public string desc; public bool perProvince;
+        /// <summary>召对“问策”时的实利（效果列表，同事件效果语法）</summary>
+        public JArray consult;
     }
     public class TraitDef
     {
@@ -189,6 +195,12 @@ namespace FengLin.Core
         public OrderedMap<double> factionOnEnact, factionPerTurn; public List<string> excludes; public string desc;
     }
     public class GoalDef { public string id, title, hint, failFlag; public JToken done, reward; public int order; }
+    /// <summary>圣旨（decrees.json）：上朝时耗朝政点下达的即时政令。cp 朝政点，cooldown 冷却季数，cond 前提（不满足时显示 condText）</summary>
+    public class DecreeDef
+    {
+        public string id, name; public int cp, cooldown; public JToken cond; public string condText, desc; public JArray effects; public string result;
+    }
+    public class DecreesFile { public List<DecreeDef> decrees; }
     #endregion
 
     #region 人物
@@ -274,12 +286,17 @@ namespace FengLin.Core
         [JsonIgnore] public JObject raw;
     }
     public class AgeBrackets { public int child, youth, old; }
+    /// <summary>女帝捏脸的一个选项（容貌 / 发式 / 服饰）</summary>
+    public class RulerPartOption { public int id; public string name, desc; }
+    /// <summary>女帝捏脸：key = pattern 中 {f}{h}{o} 替换为各项 id</summary>
+    public class RulerParts { public string pattern; public List<RulerPartOption> faces, hair, outfit; }
     /// <summary>立绘分配规则（portraits.json）：御容候选、按身份/性别/年龄段的立绘池</summary>
     public class PortraitsData
     {
         public List<string> ruler;
         public Dictionary<string, List<string>> pools;
         public AgeBrackets ageBrackets;
+        public RulerParts rulerParts;
     }
     /// <summary>资源清单项（StreamingAssets/Data/assets_manifest.json）：res 为 Resources.Load 路径（如 Art/portraits/p_xu_zhiheng）</summary>
     public class AssetEntry { public string res; public int w, h; }

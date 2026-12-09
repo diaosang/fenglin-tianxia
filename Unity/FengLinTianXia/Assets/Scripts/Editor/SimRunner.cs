@@ -13,6 +13,7 @@ namespace FengLin.EditorTools
 {
     /// <summary>
     /// 无界面回合模拟（与 tools/sim.js 的随机决策循环对应；sim.js 里微服出宫等 LifeSystem/OutingSystem 部分 Unity 端未移植，已省略）。
+    /// 每季顺序：上朝批奏报（外敌入侵固定选“迎敌”）→ 选秀 → 地图政令与镇压、圣旨（耗朝政点）→ 退朝 → 宫中事务 → 宫廷互动（耗精力）→ 结算。
     /// 用法：Unity.exe -batchmode -nographics -projectPath &lt;工程&gt; -executeMethod FengLin.EditorTools.SimRunner.Run
     ///        [-simSeeds 12345,777] [-simTurns 60] [-simOut &lt;目录&gt;] [-simReloadAt 30] [-simExt] -logFile &lt;日志&gt;
     /// 每回合输出一行摘要；捕获到异常则退出码为 1，否则为 0。
@@ -116,34 +117,13 @@ namespace FengLin.EditorTools
                         if (txt.IndexOf('{') >= 0) Print("!! 未替换占位符 " + it.@event + " " + txt);
                         if (ext) Print(OptLine(it, txt));
                         evCount[it.@event] = evCount.Get(it.@event, 0) + 1;
-                        if (opts.Count > 0) EventSystem.Choose(it, GameRandom.Pick(opts).index);
+                        if (opts.Count > 0) EventSystem.Choose(it, it.@event == "invasion" ? opts[0].index : GameRandom.Pick(opts).index);
                     }
                     // 选秀
                     if (s.pendingSelection)
                     {
                         var cs = DynastySystem.Candidates(6);
                         DynastySystem.FinishSelection(new List<string> { cs[0].id }, cs.Select(c => c.id).ToList());
-                    }
-                    TurnManager.EndCourt();
-                    for (int j = 0; j < s.palaceEvents.Count; j++)
-                    {
-                        var pe = s.palaceEvents[j]; if (pe.done) continue;
-                        var po = EventSystem.Options(pe).Where(o => o.ok).ToList();
-                        if (ext) Print(OptLine(pe, EventSystem.Text(pe)));
-                        evCount[pe.@event] = evCount.Get(pe.@event, 0) + 1;
-                        if (po.Count > 0) EventSystem.Choose(pe, po[0].index);
-                    }
-                    // （sim.js 此处有微服出宫：地点攀谈、奇遇、购物 —— OutingSystem 未移植，跳过）
-                    // 宫廷互动
-                    var people = NpcSystem.List(n => n.role != "ruler" && n.role != "child" && n.role != "rebel");
-                    while (s.ap > 0)
-                    {
-                        var n = GameRandom.Pick(people);
-                        if (n == null) { s.ap = 0; break; }   // sim.js 此处无保护（无人可互动时会抛异常）
-                        var act = GameRandom.Pick(DialogueSystem.Available(n));
-                        var r = DialogueSystem.Interact(n.id, act);
-                        if (r.error != null) { s.ap--; continue; }
-                        if ((r.text + r.extra).IndexOf('{') >= 0) Print("!! 对白占位符 " + act + " " + r.text + " " + r.extra);
                     }
                     // 简单的地图操作：低民心州赈济/减税，有钱就修农田
                     foreach (var pid in NationSystem.OwnedIds())
@@ -176,7 +156,31 @@ namespace FengLin.EditorTools
                         double tr = Js.Round(s.provinces[from].garrison * 0.7);
                         if (gens.Count > 0 && tr > s.provinces[pid].rebels * 1.2) MilitarySystem.Suppress(pid, from, tr, gens[0].id);
                     }
+                    // 圣旨：随机抽一道，能下就下
+                    var dk = GameRandom.Pick(Game.Data.decrees); if (dk != null && NationSystem.CanDecree(dk.id) == null) NationSystem.Decree(dk.id);
+                    // -simExt 的扩展操作多数要耗朝政点，也在上朝阶段做
                     if (ext) ExtendedActions(s);
+                    TurnManager.EndCourt();
+                    for (int j = 0; j < s.palaceEvents.Count; j++)
+                    {
+                        var pe = s.palaceEvents[j]; if (pe.done) continue;
+                        var po = EventSystem.Options(pe).Where(o => o.ok).ToList();
+                        if (ext) Print(OptLine(pe, EventSystem.Text(pe)));
+                        evCount[pe.@event] = evCount.Get(pe.@event, 0) + 1;
+                        if (po.Count > 0) EventSystem.Choose(pe, po[0].index);
+                    }
+                    // （sim.js 此处有微服出宫：地点攀谈、奇遇、购物 —— OutingSystem 未移植，跳过）
+                    // 宫廷互动
+                    var people = NpcSystem.List(n => n.role != "ruler" && n.role != "child" && n.role != "rebel");
+                    while (s.ap > 0)
+                    {
+                        var n = GameRandom.Pick(people);
+                        if (n == null) { s.ap = 0; break; }   // sim.js 此处无保护（无人可互动时会抛异常）
+                        var act = GameRandom.Pick(DialogueSystem.Available(n));
+                        var r = DialogueSystem.Interact(n.id, act);
+                        if (r.error != null) { s.ap--; continue; }
+                        if ((r.text + r.extra).IndexOf('{') >= 0) Print("!! 对白占位符 " + act + " " + r.text + " " + r.extra);
+                    }
                     if (s.pendingSuccession != null) { Print("  >> 继位 " + JsonConvert.SerializeObject(s.pendingSuccession)); s.pendingSuccession = null; }
                     var rep = TurnManager.EndTurn();
                     var d = NationSystem.Derived(); var b = rep.budget;
@@ -215,6 +219,7 @@ namespace FengLin.EditorTools
             var all = NpcSystem.ListAll();
             double avgChron = all.Count > 0 ? all.Average(n => n.chronicle != null ? n.chronicle.Count : 0) : 0;
             var top = all.OrderByDescending(n => n.chronicle != null ? n.chronicle.Count : 0).First();
+            Print("外敌入侵 " + Game.State.invasionCount + " 次  下次 T" + (Game.State.nextInvasion ?? 0) + "  当前朝政 " + Game.State.cp + "/" + DynastySystem.CpMax());
             Print("记事 平均 " + Js.NumToStr(Js.R1(avgChron)) + " 条/人  最多 " + top.name + " " + top.chronicle.Count + " 条  积怨 " + JsonConvert.SerializeObject(Game.State.ledger));
             // 存档往返校验：序列化 → 反序列化 → 再序列化必须一致
             try
@@ -238,7 +243,12 @@ namespace FengLin.EditorTools
         static void ExtendedActions(GameState s)
         {
             var rp = GameRandom.Pick(NpcSystem.List(x => x.office != null));
-            if (rp != null) { var rtxt = DialogueSystem.Report(rp); if (rtxt.IndexOf('{') >= 0) Print("!! 奏事占位符 " + rp.office + " " + rtxt); }
+            if (rp != null)
+            {
+                var rtxt = DialogueSystem.Report(rp); if (rtxt.IndexOf('{') >= 0) Print("!! 奏事占位符 " + rp.office + " " + rtxt);
+                var cm = GameRandom.Pick(DialogueSystem.CONSULT.KeyList());
+                if (DialogueSystem.CanConsult(rp) == null) { var cr = DialogueSystem.Consult(rp.id, cm); if (cr.text.IndexOf('{') >= 0) Print("!! 召对占位符 " + cm + " " + cr.text); }
+            }
             var nid = GameRandom.Pick(DiplomacySystem.List());
             if (nid != null)
             {
@@ -254,12 +264,12 @@ namespace FengLin.EditorTools
             foreach (var o in Game.Data.offices)
             {
                 if (o.perProvince || o.id == Game.Data.content.palaceOffice || NpcSystem.OfficeHolder(o.id) != null) continue;
-                var c = NpcSystem.EligibleFor(o.id).FirstOrDefault(); if (c != null) NpcSystem.Appoint(c.id, o.id);
+                var c = NpcSystem.EligibleFor(o.id).FirstOrDefault(); if (c != null && TurnManager.UseCP(1) == null) NpcSystem.Appoint(c.id, o.id);
             }
             foreach (var pid in NationSystem.OwnedIds())
             {
                 if (s.provinces[pid].governor != null) continue;
-                var c = NpcSystem.EligibleFor("governor").FirstOrDefault(x => x.office == null); if (c != null) NpcSystem.Appoint(c.id, "governor", pid);
+                var c = NpcSystem.EligibleFor("governor").FirstOrDefault(x => x.office == null); if (c != null && TurnManager.UseCP(1) == null) NpcSystem.Appoint(c.id, "governor", pid);
             }
             if (s.dynasty.heir == null) { var kids = DynastySystem.Children(); if (kids.Count > 0) DynastySystem.SetHeir(kids[0].id); }
             foreach (var pid in s.provinces.KeyList())

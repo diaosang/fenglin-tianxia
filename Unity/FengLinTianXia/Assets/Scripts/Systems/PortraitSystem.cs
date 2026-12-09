@@ -80,6 +80,15 @@ namespace FengLin.Systems
             }
         }
 
+        /// <summary>女帝捏脸：容貌 f / 发式 h / 服饰 o → 立绘 key（无 rulerParts 时回落到第一张御容）</summary>
+        public static string RulerKey(int f, int h, int o)
+        {
+            var rp = P.rulerParts;
+            if (rp == null || string.IsNullOrEmpty(rp.pattern)) return P.ruler != null && P.ruler.Count > 0 ? P.ruler[0] : null;
+            return Js.ReplaceFirst(Js.ReplaceFirst(Js.ReplaceFirst(rp.pattern, "{f}", f.ToString()), "{h}", h.ToString()), "{o}", o.ToString());
+        }
+        /// <summary>捏脸选项（容貌 / 发式 / 服饰）</summary>
+        public static RulerParts RulerPartsOf() { return P.rulerParts; }
         /// <summary>女帝御容候选（副本）</summary>
         public static List<string> RulerOptions() { return P.ruler != null ? new List<string>(P.ruler) : new List<string>(); }
 

@@ -140,6 +140,7 @@ namespace FengLin.Systems
         {
             var s = S; var a = ACTIONS[act];
             if (n == null || n.status != "active") return "此人不在宫中";
+            if (s.phase == "court") return "上朝中，退朝后再召见";
             if (s.ap < a.ap) return "精力不足";
             if (act == "gift" && s.nation.treasury < NC.giftCost) return "国库不足";   // 网页版另可用背包物品赏赐（OutingSystem 未移植）
             if ((act == "chat" || act == "care" || act == "probe") && n.talkedTurn == s.turn && n.talkedAct == act) return "本季已" + a.name + "过";
@@ -317,6 +318,51 @@ namespace FengLin.Systems
             else if (act == "bed") NpcSystem.Chron(n, "承召侍寝。", "heart");
             GameBus.Emit("changed");
             res.text = text; res.extra = extra; res.stage = NpcSystem.StageName(n);
+            return res;
+        }
+
+        /* ---------- 召对（上朝时，耗朝政点）：问策 / 嘉勉 / 申饬 ---------- */
+        public static readonly OrderedMap<string> CONSULT = new OrderedMap<string> { { "ask", "问策" }, { "praise", "嘉勉" }, { "rebuke", "申饬" } };
+        public static string CanConsult(NpcState n)
+        {
+            if (n == null || n.office == null || n.status != "active") return "不在任上";
+            if (n.consultTurn == S.turn) return "本季已召对过";
+            return TurnManager.CpErr(1);
+        }
+        /// <summary>召对：ask 听其详奏并按官职得实利（offices.json → consult）；praise 嘉勉；rebuke 申饬</summary>
+        public static InteractResult Consult(string npcId, string mode)
+        {
+            var s = S; var n = NpcSystem.Get(npcId); var err = CanConsult(n);
+            if (err != null) return new InteractResult { error = err };
+            TurnManager.UseCP(1); n.consultTurn = s.turn; n.met++;
+            var res = new InteractResult(); var chips = res.chips; string text;
+            OfficeDef o; Game.Data.office.TryGetValue(n.office, out o);
+            Action<double> aff = d => { n.affinity = Js.Clamp(n.affinity + d, -100, 100); chips.Add(new Chip("好感" + GameUtil.Sign(d), d > 0)); };
+            Action<double> loy = d => { n.loyalty = Js.Clamp(n.loyalty + d, 0, 100); chips.Add(new Chip("忠诚" + GameUtil.Sign(d), d > 0)); };
+            if (mode == "ask")
+            {
+                text = Report(n);
+                if (o != null && o.consult != null)
+                {
+                    var ctx = new RuleContext(GameUtil.Binds("actor", BindRef.Npc(n.id)), new OrderedMap<object>()) { @out = new List<string>() };
+                    EffectExecutor.Run(o.consult, ctx); chips.AddRange(EffectExecutor.Preview(o.consult, ctx));
+                }
+                aff(1); NpcSystem.Chron(n, "奉召奏对，献策" + (o != null ? "于" + o.name + "事务" : "") + "。", "office");
+            }
+            else if (mode == "praise")
+            {
+                text = Say(n, "gift", ""); loy(6); aff(4); n.praised++;   // 网页版另有 Life.mood（未移植）
+                NpcSystem.Chron(n, "当殿受陛下嘉勉。", "office");
+            }
+            else
+            {
+                text = Say(n, "scold", ""); if (string.IsNullOrEmpty(text)) text = "臣知罪。";
+                loy(-3); aff(-5); n.attrs["ambition"] = Js.Clamp(n.Attr("ambition") - 4, 0, 100);
+                if (n.corruption > 0) { n.corruption = Js.R1(n.corruption * 0.5); chips.Add(new Chip("有所收敛", true)); }
+                NpcSystem.Chron(n, "当殿挨了陛下申饬。", "office");
+            }
+            GameBus.Emit("changed");
+            res.text = text;
             return res;
         }
 

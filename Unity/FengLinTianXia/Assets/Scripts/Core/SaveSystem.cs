@@ -20,8 +20,24 @@ namespace FengLin.Core
             ContractResolver = new DefaultContractResolver(),
             NullValueHandling = NullValueHandling.Include,
             FloatParseHandling = FloatParseHandling.Double,
-            Formatting = Formatting.None
+            Formatting = Formatting.None,
+            Converters = { new NegativeZeroConverter() }
         };
+
+        /// <summary>
+        /// JSON.stringify(-0) 写作 0：存档里的 -0（Js.Round(-0.4) 等产生）也写成 0，读档后与网页版一致、存读往返不变。
+        /// </summary>
+        public sealed class NegativeZeroConverter : JsonConverter
+        {
+            public override bool CanConvert(Type t) { return t == typeof(double); }
+            public override bool CanRead { get { return false; } }
+            public override object ReadJson(JsonReader reader, Type t, object existing, JsonSerializer serializer) { throw new NotSupportedException(); }
+            public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)
+            {
+                double d = (double)value;
+                writer.WriteValue(d == 0 ? 0.0 : d);
+            }
+        }
 
         public static string SavePath
         {

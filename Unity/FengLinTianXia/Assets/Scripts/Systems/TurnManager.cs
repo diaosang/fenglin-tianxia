@@ -4,7 +4,8 @@ using FengLin.Core;
 namespace FengLin.Systems
 {
     /// <summary>
-    /// TurnManager（TurnManager.js 的 FL.Turn）：开局、回合阶段（上朝 → 下朝自由行动 → 结算）。
+    /// TurnManager（TurnManager.js 的 FL.Turn）：开局、回合阶段（上朝 → 下朝自由行动 → 结算）、朝政点（CpErr / UseCP）。
+    /// 两池点数：朝政点只在上朝时用（营建、募兵、调兵、出征、外交、国策、任免查办、召对、圣旨），退朝清零；精力在下朝后用于宫廷互动。
     /// 结算顺序：国库钱粮 → 州郡民心叛乱 → 叛军 → 敌国 → 外交 → 派系稳定 → NPC 行为 → 王朝生育寿数 → 目标 → 终局检查
     /// </summary>
     public static class TurnManager
@@ -26,7 +27,7 @@ namespace FengLin.Systems
                     treasury = c.start.treasury, grain = c.start.grain, wood = c.start.wood, ore = c.start.ore, prestige = c.start.prestige, stability = c.start.stability,
                     debt = c.start.debt, debtDue = c.start.debtDueTurn
                 },
-                ap = c.game.actionPoints, famine = false, gameOver = null, pendingSelection = true, pendingSuccession = null, lastReport = null
+                ap = c.game.actionPoints, cp = c.game.courtPoints, nextInvasion = null, invasionCount = 0, famine = false, gameOver = null, pendingSelection = true, pendingSuccession = null, lastReport = null
             };
             Game.State = s;
             MapSystem.Init(s);
@@ -38,13 +39,30 @@ namespace FengLin.Systems
             GameUtil.Log(s.dynasty.name + (!string.IsNullOrEmpty(s.dynasty.eraName) ? s.dynasty.eraName + "元年" : "新君即位之年") + "春，" + DynastySystem.Ruler().name + "即位。", "dynasty");
             return s;
         }
+        /// <summary>朝政点：只在上朝阶段可用。返回不可用原因（null = 可用）</summary>
+        public static string CpErr(int cost = 1)
+        {
+            var s = Game.State;
+            if (s == null) return "未开局";
+            if (s.phase != "court") return "已退朝，前朝政务需在上朝时处理";
+            if (s.cp < (cost != 0 ? cost : 1)) return "朝政点不足";
+            return null;
+        }
+        /// <summary>扣朝政点；不可用时返回原因且不扣</summary>
+        public static string UseCP(int cost = 1)
+        {
+            var e = CpErr(cost); if (e != null) return e;
+            Game.State.cp -= cost != 0 ? cost : 1;
+            return null;
+        }
         /// <summary>选秀结束后正式开始第一回合</summary>
         public static void Start() { BeginTurn(); }
         public static void BeginTurn()
         {
             var s = Game.State;
             s.phase = "court";
-            s.ap = DynastySystem.ApMax();
+            s.ap = DynastySystem.ApMax(); s.cp = DynastySystem.CpMax();
+            MilitarySystem.CheckInvasion();
             EventSystem.BuildAgenda();
             GameBus.Emit("turnBegin", s.turn);
             GameBus.Emit("changed");
@@ -54,7 +72,7 @@ namespace FengLin.Systems
             var s = Game.State;
             if (s.phase != "court") return 0;
             int n = EventSystem.DismissPending();
-            s.phase = "palace";
+            s.phase = "palace"; s.cp = 0;
             EventSystem.FlushImmediate();
             GameBus.Emit("phase", "palace"); GameBus.Emit("changed");
             return n;

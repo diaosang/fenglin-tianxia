@@ -28,6 +28,14 @@ namespace FengLin.Core
         public OrderedMap<int> usedGenerals = new OrderedMap<int>();
         public OrderedMap<int> goalsDone = new OrderedMap<int>();
         public int ap;
+        /// <summary>朝政点：只在上朝阶段可用，退朝清零（TurnManager.CpErr / UseCP）</summary>
+        public int cp;
+        /// <summary>下一次外敌入侵的回合（null = 未定，首次按 invasionFirst）；累计入侵次数</summary>
+        public int? nextInvasion; public int invasionCount;
+        /// <summary>提前一季探报的来犯计划（cancelled = 遣使后对方退兵）</summary>
+        public InvasionPlan invasionPlan;
+        /// <summary>当前来犯（迎敌结算后清空）</summary>
+        public InvasionInfo invasion;
         public bool famine;
         public GameOverInfo gameOver;
         public bool pendingSelection = true;
@@ -105,6 +113,8 @@ namespace FengLin.Core
     }
 
     [Serializable] public class ActivePolicy { public string id; public int since; }
+    [Serializable] public class InvasionPlan { public string nation, target; public bool cancelled; }
+    [Serializable] public class InvasionInfo { public string nation, target; public double force; public int turn; }
     [Serializable] public class LogEntry { public int turn; public string text, type; }
     [Serializable] public class GameOverInfo { public string reason, text; }
     [Serializable] public class SuccessionInfo { public string oldName, newId, why; }
@@ -261,6 +271,8 @@ namespace FengLin.Core
         public double? romanceCap;
         /// <summary>心意门槛剧情已排队待处理；没接住时在此回合前不再触发</summary>
         public bool beatPending; public int beatCooldown;
+        /// <summary>上次召对的回合（每季一次）</summary>
+        public int? consultTurn;
         /// <summary>编年记事（NpcSystem.Chron 写入）</summary>
         public List<ChronEntry> chronicle = new List<ChronEntry>();
 
@@ -296,6 +308,7 @@ namespace FengLin.Core
                 case "stanceKnown": return stanceKnown; case "wishKnown": return wishKnown;
                 case "romanceCap": return romanceCap.HasValue ? (object)romanceCap.Value : Js.Undefined;
                 case "beatPending": return beatPending; case "beatCooldown": return (double)beatCooldown;
+                case "consultTurn": return consultTurn.HasValue ? (object)(double)consultTurn.Value : Js.Undefined;
                 case "traits": return traits; case "parents": return parents; case "children": return children;
             }
             return Js.Undefined;

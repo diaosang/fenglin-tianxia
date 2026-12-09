@@ -17,7 +17,7 @@
 |---|---|---|
 | `core/Core.js` FL.Rng | `Core/GameRandom.cs` | mulberry32，逐位复刻（unchecked int 运算 + uint 移位），状态存于 `GameState.rng` |
 | `core/Core.js` FL.Bus | `Core/GameBus.cs` | 逻辑层发消息（changed / log / mapChanged / turnBegin / phase），UI 订阅 |
-| `core/Core.js` FL.Data | `Core/GameDatabase.cs` + `Core/DataModels.cs` | Newtonsoft 载入 StreamingAssets/Data/*.json，强类型模型；事件/目标的条件与效果保留为 `JToken`。事件表 = `events.json` + `events_drama.json` + `events_arcs.json`（与网页版 bundle 同序，只少 `events_life`）；事件 `text` 与选项 `result` 可为字符串或字符串数组 |
+| `core/Core.js` FL.Data | `Core/GameDatabase.cs` + `Core/DataModels.cs` | Newtonsoft 载入 StreamingAssets/Data/*.json，强类型模型；事件/目标的条件与效果保留为 `JToken`。事件表 = `events.json` + `events_drama.json` + `events_arcs.json` + `events_court.json` + `events_intrigue.json`（与网页版 bundle 同序，只少 `events_life`）；事件 `text` 与选项 `result` 可为字符串或字符串数组；圣旨表 `decrees.json`（`GameDatabase.decree` 索引） |
 | `core/Core.js` FL.U | `Core/GameUtil.cs`、`Core/Js.cs` | 日期、兵力显示、日志、ID；`Js` 提供 JS 语义（Math.round、比较、稳定排序、数字转字符串） |
 | FL.state | `Core/GameState.cs` | 字段名与 FL.state 完全一致（camelCase），存档 JSON 结构相同 |
 | JS 对象的键顺序 | `Core/OrderedMap.cs` | 按插入顺序遍历的字典（删除后再插入排到末尾），保证遍历顺序 = JS |
@@ -27,18 +27,18 @@
 | `core/Rules.js` Query | `Rules/QueryResolver.cs` | 路径解析（nation.treasury、actor.loyalty、province.yunzhou.owner…），含 `RuleText` 占位符渲染 |
 | `core/Rules.js` Cond | `Rules/ConditionEvaluator.cs` | all/any/not/flag/noFlag/season/chance/q-op-v，比较语义同 JS（undefined/null 区分） |
 | `core/Rules.js` Effects | `Rules/EffectExecutor.cs` | `do` 处理器名称完全相同（stat / province / npc / queue / random / if / romanceGate / grudge / uprising / setSecret …），含 `Preview` 效果预览 |
-| `systems/NationSystem.js` | `Systems/NationSystem.cs` | 修正汇总、税粮木矿、预算、国策、赤字（欠款上限 `debtCap` 后不再借贷、稳定 −4）、饥荒、仓储损耗 |
-| `systems/MapSystem.js` | `Systems/MapSystem.cs` | 州郡归属、营建、赋税、赈济、募兵裁军调兵、开发未治之地、民心漂移、叛乱风险与民变 |
-| `systems/MilitarySystem.js` | `Systems/MilitarySystem.cs` | 战斗结算、出征、镇压、招安、叛军与敌国 AI |
+| `systems/NationSystem.js` | `Systems/NationSystem.cs` | 修正汇总、税粮木矿、预算、国策、圣旨（`CanDecree` / `Decree`：耗朝政点、冷却、前提）、赤字（欠款上限 `debtCap` 后不再借贷、稳定 −4）、饥荒、仓储损耗 |
+| `systems/MapSystem.js` | `Systems/MapSystem.cs` | 州郡归属、营建、赋税、赈济、募兵裁军调兵、开发未治之地（剧情触发时不耗朝政点）、民心漂移、叛乱风险与民变 |
+| `systems/MilitarySystem.js` | `Systems/MilitarySystem.cs` | 战斗结算、出征、镇压、招安、叛军与敌国 AI；外敌入侵（`CheckInvasion` 提前一季探报 → `PlanInvasion` 来犯 → `DefendInvasion` 遣将 / 大都督 / 死守，胜则停战） |
 | `systems/DiplomacySystem.js` | `Systems/DiplomacySystem.cs` | 好感、条约、遣使互市议和索贡、AI 宣战求和 |
 | `systems/FactionSystem.js` | `Systems/FactionSystem.cs` | 派系势力、好感、领袖更替、积怨账满 `grudgeLimit` 时排队派系闹事事件（`factions.json → escalation`）、朝局稳定 |
 | `systems/NpcSystem.js` | `Systems/NpcSystem.cs` + `Systems/NpcAI.cs` | 人物生成/官职/关系/心愿/隐情；心意门槛（`AddRomance` / `RomanceBeat` / `OpenGate`）与心意衰减；人物编年记事（`Chron` / `ChronById`，预设 `history` 为开局前往事，上限 `chronicleSize` 且保留往事）；`Recall`（`{actor.recall}`）。NpcAI = 自主行为权重与执行（含宫斗设局、三角关系、结仇） |
 | `systems/EventSystem.js` | `Systems/EventSystem.cs` | 排队、朝议/议策/宫中事务分别配额、角色绑定、多版本文本（`_tv`）、议策立场（领袖私心 `soft`、积怨账）、督办倍率与阳奉阴违、选项结算与人物记事 |
-| `systems/DialogueSystem.js` | `Systems/DialogueSystem.cs` | 宫廷互动（闲谈/关心/赏赐/试探/暧昧/侍寝/训诫/查证）、心意值、人物专属台词、大臣奏事 |
+| `systems/DialogueSystem.js` | `Systems/DialogueSystem.cs` | 宫廷互动（闲谈/关心/赏赐/试探/暧昧/侍寝/训诫/查证，退朝后才能召见）、心意值、人物专属台词、大臣奏事；上朝召对（`CONSULT` 问策/嘉勉/申饬，问策按 `offices.json → consult` 得实利） |
 | `systems/DynastySystem.js` | `Systems/DynastySystem.cs` | 后宫位份、生育、子嗣、立储、驾崩继位、禅让、选秀 |
-| `systems/PortraitSystem.js` | `Systems/PortraitSystem.cs` | AI 立绘分配：专属 key → 立绘池（身份×性别×年龄段）+ FNV-1a 哈希；`AssignUnique` |
+| `systems/PortraitSystem.js` | `Systems/PortraitSystem.cs` | AI 立绘分配：专属 key → 立绘池（身份×性别×年龄段）+ FNV-1a 哈希；`AssignUnique`；女帝捏脸 `RulerKey(容貌, 发式, 服饰)` / `RulerPartsOf()`（`portraits.json → rulerParts`） |
 | `systems/LifeSystem.js` / `OutingSystem.js` | —（待移植） | 相关效果（mood/bond/lifeEvent/item/rumor）在 C# 中为空操作，随机数消耗位置已保留 |
-| `systems/TurnManager.js` FL.Turn | `Systems/TurnManager.cs` | 开局、上朝 → 下朝 → 结算 |
+| `systems/TurnManager.js` FL.Turn | `Systems/TurnManager.cs` | 开局、上朝 → 下朝 → 结算；两池点数：**朝政点**（`CpErr` / `UseCP`，上朝时用于营建募兵调兵出征、外交、国策、任免查办、召对、圣旨，退朝清零；`DynastySystem.CpMax`，威望 ≥ 70 时 +1）与**精力**（退朝后宫廷互动） |
 | `systems/TurnManager.js` FL.Goals | `Systems/GoalSystem.cs` | 引导目标 |
 | 网页 UI 各页面 | `UI/UIManager.cs`（`IScreen`、`ScreenBase`） | 界面注册与切换骨架 |
 | 天下地图 | `UI/MapView.cs` + `Assets/Shaders/ProvincePalette.shader` | ID 贴图拾取 + 调色板着色 |
@@ -70,9 +70,10 @@ Data/*.json + Data/map/province_id.png      ← 唯一数据源（策划只改�
 2. 打开 `Assets/Scenes/Main.unity`（若不存在：菜单 **FengLin → Build Main Scene**）。
 3. 点 Play：出现 **DebugPlayGUI**。流程：输入名讳/出身/种子 → 新开一局 → 选秀（勾选入宫者）→（议策显示各派立场与督办倍率，顶栏含木材/矿产）
    - **朝堂**：逐条处理奏报，选项按条件置灰，按钮后附效果预览（如 国库-15 民心+3）；处理完点“退朝”；
-   - **宫廷**：左侧选人，右侧执行 闲谈/关心近况/赏赐/侍寝/训诫/查证（耗精力），有官职者可“听其奏事”；
-   - **天下**：州郡加减税、营建（农/市/城/学）、赈济、募兵；叛军州郡可镇压（自动选出兵州与将领）或招安；外国州郡可出征；
-   - **国策 / 外交 / 吏部 / 后宫**：推行废止国策、外交动作、任免官员与刺史、晋降位份、立储禅让；
+   - **宫廷**：左侧选人，右侧执行 闲谈/关心/赏赐/试探/暧昧/侍寝/训诫/查证（退朝后、耗精力）；有官职者可“听其奏事”，上朝时可召对 问策/嘉勉/申饬（耗朝政点）；
+   - **天下**：州郡加减税、营建、赈济、募兵、裁军、开发；叛军州郡可镇压（自动选出兵州与将领）或招安；外国州郡可出征（以上均在上朝时耗朝政点）；
+   - **国策 / 外交 / 吏部 / 后宫**：下圣旨、推行废止国策、外交动作、任免官员与刺史（耗朝政点）、晋降位份、立储禅让、更衣（换发式与服饰）；
+   - 顶栏显示朝政点 / 精力与外敌边警；开局可捏脸（容貌 × 发式 × 服饰）。外敌入侵以奏报形式出现在朝堂，选项即迎敌方式；
    - 右上角 **结束本季** → 自动跳到 **季报**（收支明细、数值变化、本季大事）。每季自动存档，标题页可读档。
 4. 菜单 **FengLin → Run Simulation (60 turns)** 可在编辑器里直接跑一遍模拟（输出到 Console）。
 
@@ -153,6 +154,9 @@ Data/*.json + Data/map/province_id.png      ← 唯一数据源（策划只改�
 - 只有 IMGUI 调试界面，没有 UGUI 预制体（逻辑、数据、美术与资源清单都已就绪，按第 7.1 节搬运网页布局）。
 - LifeSystem / OutingSystem（心情、行踪、往事、人生大事、宫外地点与奇遇、产业）未移植；`events_life.json`、`life.json`、`city.json`、`items.json` 暂不载入。
   因此人物记事里没有网页版的“见闻”（`Life.feed` → `chronById`）条目，`{actor.recall}` 只回忆议策往事（不含赏赐/训诫等往事 bonds），效果里的 `mood` 为空操作。
+- 宫中风声（`LifeSystem.gossip`：按关系/心情/宠爱/秘密生成流言并写入见闻与记事）依赖 LifeSystem 的见闻、心情与爱好数据，随 LifeSystem 一并未移植。
+- 前朝玩法（朝政点/精力两池、圣旨、召对、外敌入侵与探报、捏脸与更衣、宗室随女帝改姓）已移植，与网页版对拍的确定性单测逐行一致；
+  存档里的 -0 与 `JSON.stringify` 一样写成 0（`SaveSystem.NegativeZeroConverter`）。
 - 剧情强化（积怨账与派系闹事、阳奉阴违、心意门槛、宫斗设局、`events_drama` / `events_arcs` 的随机故事与长线收束、人物记事）已全部移植，
   与网页版对拍的确定性单测（门槛、记事上限与去重、积怨发作、欠款上限、裁军、立场/督办风险、多版本文本与结果的随机数顺序）逐行一致。
 - `GameDatabase.LoadFromStreamingAssets` 直接读文件，适用于编辑器与 PC；Android / WebGL 的 StreamingAssets 需先用 `UnityWebRequest` 读成文本，

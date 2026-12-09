@@ -37,11 +37,12 @@ namespace FengLin.Core
             if (Game.Data == null) Game.Data = GameDatabase.LoadFromStreamingAssets();
         }
 
-        public GameState NewGame(string name = null, string bg = null, int seedOverride = 0)
+        /// <param name="portrait">女帝御容 key（捏脸：PortraitSystem.RulerKey(容貌, 发式, 服饰)），空则用默认</param>
+        public GameState NewGame(string name = null, string bg = null, int seedOverride = 0, string portrait = null)
         {
             EnsureData();
             TurnManager.AutoSave = autoSave;
-            var s = TurnManager.NewGame(new NewGameOptions { name = name ?? rulerName, background = bg ?? background, seed = seedOverride != 0 ? seedOverride : seed });
+            var s = TurnManager.NewGame(new NewGameOptions { name = name ?? rulerName, background = bg ?? background, seed = seedOverride != 0 ? seedOverride : seed, portrait = portrait });
             GameBus.Emit("changed");
             return s;
         }

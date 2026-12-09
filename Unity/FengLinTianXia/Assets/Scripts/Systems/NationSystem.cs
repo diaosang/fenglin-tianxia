@@ -30,7 +30,7 @@ namespace FengLin.Systems
     }
 
     /// <summary>
-    /// NationSystem（NationSystem.js）：国家数值 —— 国库/粮食/木材/矿产/威望/稳定/欠款、税收与开支结算、国策。
+    /// NationSystem（NationSystem.js）：国家数值 —— 国库/粮食/木材/矿产/威望/稳定/欠款、税收与开支结算、国策、圣旨。
     /// </summary>
     public static class NationSystem
     {
@@ -230,13 +230,13 @@ namespace FengLin.Systems
             foreach (var x in p.excludes) if (HasPolicy(x)) return "与「" + Game.Data.policy[x].name + "」冲突";
             foreach (var ap in s.policies) { var o = Game.Data.policy[ap.id]; if (o.excludes.IndexOf(id) >= 0) return "与「" + o.name + "」冲突"; }
             if (s.nation.treasury < p.cost) return "国库不足";
-            return null;
+            return TurnManager.CpErr(1);
         }
         public static bool EnactPolicy(string id, bool free = false)
         {
             var p = Game.Data.policy[id]; var s = S;
             if (HasPolicy(id)) return false;
-            if (!free) { if (CanEnact(id) != null) return false; s.nation.treasury -= p.cost; }
+            if (!free) { if (CanEnact(id) != null) return false; TurnManager.UseCP(1); s.nation.treasury -= p.cost; }
             else
             {
                 // 由事件强制推行时，先撤掉冲突项
@@ -258,6 +258,32 @@ namespace FengLin.Systems
             if (!silent) GameUtil.Log("废止国策「" + p.name + "」。", "policy");
             GameBus.Emit("changed");
             return true;
+        }
+
+        /* ---------- 圣旨：耗朝政点的即时政令（Data/decrees.json） ---------- */
+        /// <summary>能否下旨：返回 null 表示可以，否则返回原因（冷却、前提、朝政点）</summary>
+        public static string CanDecree(string id)
+        {
+            DecreeDef d; var s = S;
+            if (id == null || !Game.Data.decree.TryGetValue(id, out d)) return "无此旨意";
+            int cd; string key = "decree_" + id;
+            if (s.cooldowns.TryGetValue(key, out cd) && cd != 0 && cd > s.turn) return "近期已下过此旨（" + (cd - s.turn) + " 季后可再下）";
+            if (d.cond != null && d.cond.Type != JTokenType.Null && !Rules.ConditionEvaluator.Test(d.cond, new Rules.RuleContext())) return !string.IsNullOrEmpty(d.condText) ? d.condText : "时机未到";
+            return TurnManager.CpErr(d.cp != 0 ? d.cp : 1);
+        }
+        /// <summary>下旨：扣朝政点、执行效果、记冷却。返回结果文本（失败时 error 非空）</summary>
+        public static ActionResult Decree(string id)
+        {
+            var err = CanDecree(id);
+            if (err != null) return new ActionResult { error = err };
+            var d = Game.Data.decree[id]; var s = S;
+            TurnManager.UseCP(d.cp != 0 ? d.cp : 1);
+            var ctx = new Rules.RuleContext(new OrderedMap<BindRef>(), new OrderedMap<object>()) { @out = new List<string>() };
+            Rules.EffectExecutor.Run(d.effects, ctx);
+            if (d.cooldown != 0) s.cooldowns["decree_" + id] = s.turn + d.cooldown;
+            GameUtil.Log("下旨「" + d.name + "」。" + (d.result ?? ""), "policy");
+            GameBus.Emit("changed");
+            return new ActionResult { ok = true, text = (!string.IsNullOrEmpty(d.result) ? d.result : "旨意已下。") + (ctx.@out.Count > 0 ? " " + string.Join("；", ctx.@out.ToArray()) : "") };
         }
 
         /// <summary>资源显示信息（config.resources），找不到时用 id 作名称</summary>

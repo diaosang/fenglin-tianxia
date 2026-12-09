@@ -26,6 +26,8 @@ namespace FengLin.UI
         Vector2 scroll, scroll2;
         string newName = "明鸾", seedText = "0";
         int bgIdx = 2;
+        /// <summary>女帝捏脸：容貌 / 发式 / 服饰（下标，对应 portraits.json → rulerParts 的 id-1）</summary>
+        int faceIdx, hairIdx, outfitIdx;
         string message = "";
         string errorText;
         bool needStart;
@@ -117,6 +119,15 @@ namespace FengLin.UI
             GUILayout.BeginHorizontal(); GUILayout.Label("女帝名讳：" + Game.Data.config.game.royalSurname, GUILayout.Width(110)); newName = GUILayout.TextField(newName, 8); GUILayout.EndHorizontal();
             GUILayout.Label("出身：");
             bgIdx = GUILayout.SelectionGrid(bgIdx, BgNames, 2);
+            var rp = PortraitSystem.RulerPartsOf();
+            if (rp != null)
+            {
+                GUILayout.Label("捏脸 · 御容（容貌 × 发式 × 服饰）：", small);
+                faceIdx = GUILayout.SelectionGrid(faceIdx, rp.faces.Select(x => x.name).ToArray(), rp.faces.Count);
+                hairIdx = GUILayout.SelectionGrid(hairIdx, rp.hair.Select(x => x.name).ToArray(), rp.hair.Count);
+                outfitIdx = GUILayout.SelectionGrid(outfitIdx, rp.outfit.Select(x => x.name).ToArray(), rp.outfit.Count);
+                GUILayout.Label("立绘 key：" + PortraitSystem.RulerKey(rp.faces[faceIdx].id, rp.hair[hairIdx].id, rp.outfit[outfitIdx].id), small);
+            }
             GUILayout.BeginHorizontal(); GUILayout.Label("随机种子（0=随机）", GUILayout.Width(150)); seedText = GUILayout.TextField(seedText, 10); GUILayout.EndHorizontal();
             GUILayout.Space(10);
             if (GUILayout.Button("新开一局", GUILayout.Height(36)))
@@ -124,7 +135,9 @@ namespace FengLin.UI
                 Do(() =>
                 {
                     int seed; int.TryParse(seedText, out seed);
-                    GetManager().NewGame(newName, BgKeys[bgIdx], seed);
+                    var rpp = PortraitSystem.RulerPartsOf();
+                    string face = rpp != null ? PortraitSystem.RulerKey(rpp.faces[faceIdx].id, rpp.hair[hairIdx].id, rpp.outfit[outfitIdx].id) : null;
+                    GetManager().NewGame(newName, BgKeys[bgIdx], seed, face);
                     needStart = true; selCands = null; selPicked.Clear(); tab = 0; message = "新君即位。先选秀，再上朝。";
                 });
             }
@@ -151,7 +164,8 @@ namespace FengLin.UI
             var s = S; var d = NationSystem.Derived(); var r = DynastySystem.Ruler();
             GUILayout.BeginArea(new Rect(10, 6, W - 20, 54), boxStyle);
             GUILayout.BeginHorizontal();
-            GUILayout.Label("<b>" + GameUtil.DateText(s.turn) + "</b>  " + (s.phase == "court" ? "【上朝】" : "【下朝】") + "  精力 " + s.ap + "/" + DynastySystem.ApMax(), wrap, GUILayout.Width(330));
+            GUILayout.Label("<b>" + GameUtil.DateText(s.turn) + "</b>  " + (s.phase == "court" ? "【上朝】" : "【下朝】") + "  朝政 " + (s.phase == "court" ? s.cp : 0) + "/" + DynastySystem.CpMax() + "  精力 " + s.ap + "/" + DynastySystem.ApMax()
+                + (s.nextInvasion.HasValue && s.nextInvasion.Value - s.turn <= 1 ? "  <color=#ff8c80>边警：" + (s.nextInvasion.Value - s.turn <= 0 ? "犯境" : "下季") + "</color>" : ""), wrap, GUILayout.Width(360));
             GUILayout.Label(string.Format("国库 {0}  粮 {1}  木 {2}  矿 {3}  欠款 {4}  威望 {5}  稳定 {6}  民心 {7}  兵 {8}",
                 N(s.nation.treasury), N(s.nation.grain), N(s.nation.wood), N(s.nation.ore), N(s.nation.debt), N(s.nation.prestige), N(s.nation.stability), N(d.support), GameUtil.Troops(d.army)), wrap);
             GUILayout.FlexibleSpace();
@@ -275,6 +289,18 @@ namespace FengLin.UI
                     GUI.enabled = true;
                 }
                 if (sel.office != null && GUILayout.Button("听其奏事", GUILayout.MinHeight(34))) { var id2 = sel.id; Do(() => { lastReportText = DialogueSystem.Report(s.npcs[id2]); lastInteract = null; }); }
+                // 召对（上朝时、耗朝政点）：问策 / 嘉勉 / 申饬
+                if (sel.office != null)
+                {
+                    var cerr = DialogueSystem.CanConsult(sel);
+                    foreach (var kv in DialogueSystem.CONSULT)
+                    {
+                        GUI.enabled = cerr == null; var mode = kv.Key; var id3 = sel.id;
+                        if (GUILayout.Button(kv.Value + (cerr != null ? "\n" + cerr : "\n朝政1"), GUILayout.MinHeight(34)))
+                            Do(() => { var cr = DialogueSystem.Consult(id3, mode); lastInteract = cr; lastReportText = null; });
+                        GUI.enabled = true;
+                    }
+                }
                 GUILayout.EndHorizontal();
                 if (lastInteract != null)
                 {
@@ -422,6 +448,18 @@ namespace FengLin.UI
         {
             var s = S;
             scroll = GUILayout.BeginScrollView(scroll);
+            // 圣旨：上朝时耗朝政点的即时政令
+            GUILayout.Label("圣旨 · 即时政令（本季朝政 " + (s.phase == "court" ? s.cp : 0) + "/" + DynastySystem.CpMax() + "，下旨后有冷却）", title);
+            foreach (var dc in Game.Data.decrees)
+            {
+                GUILayout.BeginHorizontal(boxStyle);
+                GUILayout.Label("<b>" + dc.name + "</b>［朝政 " + (dc.cp != 0 ? dc.cp : 1) + "］ " + dc.desc + "  " + Chips(EffectExecutor.Preview(dc.effects, new RuleContext())), wrap);
+                var err = NationSystem.CanDecree(dc.id); GUI.enabled = err == null; var did = dc.id;
+                if (GUILayout.Button(err ?? "下旨", GUILayout.Width(170), GUILayout.Height(36))) Do(() => { var r = NationSystem.Decree(did); message = r.error ?? r.text; });
+                GUI.enabled = true;
+                GUILayout.EndHorizontal();
+            }
+            GUILayout.Space(8);
             GUILayout.Label("国策栏位 " + s.policies.Count + "/" + NationSystem.PolicySlots() + "（威望每 25 点 +1 栏）", title);
             foreach (var p in Game.Data.policies)
             {
@@ -483,11 +521,11 @@ namespace FengLin.UI
                 if (selOffice == o.id)
                 {
                     GUILayout.BeginHorizontal();
-                    if (h != null && GUILayout.Button("罢免", GUILayout.Width(60))) { var hid = h.id; Do(() => NpcSystem.RemoveOffice(s.npcs[hid])); }
+                    if (h != null && GUILayout.Button("罢免（朝政1）", GUILayout.Width(100))) { var hid = h.id; Do(() => { var ce = TurnManager.UseCP(1); if (ce != null) { message = ce; return; } NpcSystem.RemoveOffice(s.npcs[hid]); }); }
                     foreach (var c in NpcSystem.EligibleFor(o.id).Take(5))
                     {
                         var cid = c.id;
-                        if (GUILayout.Button(c.name + " " + AttrName(o.attr) + N(c.Attr(o.attr)) + (c.office != null ? "(现任" + NpcSystem.Title(c) + ")" : ""))) Do(() => NpcSystem.Appoint(cid, oid));
+                        if (GUILayout.Button(c.name + " " + AttrName(o.attr) + N(c.Attr(o.attr)) + (c.office != null ? "(现任" + NpcSystem.Title(c) + ")" : ""))) Do(() => { var ce = TurnManager.UseCP(1); if (ce != null) { message = ce; return; } NpcSystem.Appoint(cid, oid); });
                     }
                     GUILayout.EndHorizontal();
                 }
@@ -502,7 +540,7 @@ namespace FengLin.UI
                 foreach (var c in NpcSystem.EligibleFor("governor").Where(x => x.office == null).Take(4))
                 {
                     var cid = c.id;
-                    if (GUILayout.Button(c.name + " 文" + N(c.Attr("wen")))) Do(() => NpcSystem.Appoint(cid, "governor", id));
+                    if (GUILayout.Button(c.name + " 文" + N(c.Attr("wen")))) Do(() => { var ce = TurnManager.UseCP(1); if (ce != null) { message = ce; return; } NpcSystem.Appoint(cid, "governor", id); });
                 }
                 GUILayout.EndHorizontal();
             }
@@ -551,6 +589,23 @@ namespace FengLin.UI
             GUI.enabled = true;
             GUILayout.Space(6);
             GUILayout.Label("历代君主：" + string.Join(" → ", s.dynasty.rulers.Select(r => r.name).ToArray()), small);
+            // 更衣：容貌固定，发式与服饰可换（御容 key 形如 p_ruler_f1_h2_o3）
+            var rp = PortraitSystem.RulerPartsOf(); var ruler = DynastySystem.Ruler();
+            if (rp != null && ruler != null)
+            {
+                var mm = System.Text.RegularExpressions.Regex.Match(ruler.portrait ?? "", @"f(\d)_h(\d)_o(\d)");
+                int f = mm.Success ? int.Parse(mm.Groups[1].Value) : 1, hh = mm.Success ? int.Parse(mm.Groups[2].Value) : 1, oo = mm.Success ? int.Parse(mm.Groups[3].Value) : 1;
+                GUILayout.Label("更衣 · 御容（当前 " + (ruler.portrait ?? "默认") + "）", small);
+                GUILayout.BeginHorizontal();
+                foreach (var hx in rp.hair) { var hv = hx.id; GUI.enabled = hv != hh; if (GUILayout.Button(hx.name)) Do(() => { ruler.portrait = PortraitSystem.RulerKey(f, hv, oo); }); }
+                foreach (var ox in rp.outfit)
+                {
+                    var ov = ox.id; var oname = ox.name; GUI.enabled = ov != oo;
+                    if (GUILayout.Button(oname)) Do(() => { ruler.portrait = PortraitSystem.RulerKey(f, hh, ov); NpcSystem.Chron(ruler, "换了一身" + oname + "。", "life"); });
+                }
+                GUI.enabled = true;
+                GUILayout.EndHorizontal();
+            }
             GUILayout.EndScrollView();
         }
 

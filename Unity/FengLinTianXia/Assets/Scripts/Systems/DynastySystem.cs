@@ -48,6 +48,9 @@ namespace FengLin.Systems
             r.persona = NpcSystem.CalcPersona(r);
             r.bio = !string.IsNullOrEmpty(g.rulerBio) ? g.rulerBio : g.dynastyName + "先帝第九女，" + r.age + "岁即位。";
             state.npcs[r.id] = r;
+            // 宗室随女帝改姓（皇族姓氏总纲待定，玩家可改）
+            foreach (var x in state.npcs.Values)
+                if (x.id != r.id && x.family == KC.royalFamily) { x.surname = r.surname; if (string.IsNullOrEmpty(x.displayName)) x.name = x.surname + x.given; }
             state.dynasty = new DynastyState
             {
                 name = g.dynastyName, eraName = string.IsNullOrEmpty(opts.eraName) ? g.defaultEraName : opts.eraName, eraStartTurn = 1, generation = 1,
@@ -58,6 +61,14 @@ namespace FengLin.Systems
         public static NpcState Ruler() { return S.npcs.Get(S.dynasty.rulerId); }
         public static string RulerTitle(NpcState n = null) { n = n ?? Ruler(); return n != null && n.gender == "m" ? "皇帝" : "女帝"; }
         public static bool IsRegency() { var r = Ruler(); return r != null && r.age < Cfg.dynasty.adultAge; }
+        /// <summary>朝政点上限：上朝时处理前朝政务；摄政期较少，威望 ≥ 70 时 +1</summary>
+        public static int CpMax()
+        {
+            var g = Cfg.game; int cp = IsRegency() ? (g.regencyCourtPoints != 0 ? g.regencyCourtPoints : 2) : (g.courtPoints != 0 ? g.courtPoints : 4);
+            if (S.nation.prestige >= 70) cp += 1;
+            return cp;
+        }
+        /// <summary>精力上限：退朝后用于宫廷互动</summary>
         public static int ApMax()
         {
             var g = Cfg.game; var r = Ruler();

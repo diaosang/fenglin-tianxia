@@ -222,6 +222,11 @@ FL.Dialogue = (function () {
           if (n.persona === 'aoqi' || n.persona === 'yinchen') { if (FL.Rng.chance(0.3)) { n.affinity = U.clamp(n.affinity - 5, -100, 100); chips.push({ t: n.name + '察觉被查', good: false }); } }
           break;
       }
+      var st2 = FL.Npc.stage(n);
+      if (st2 > st) FL.Npc.chron(n, '与陛下渐渐' + FL.Npc.stageName(n) + '。', 'heart');
+      if (act === 'gift') FL.Npc.chron(n, '受陛下赏赐' + (itemId && FL.Data.item[itemId] ? '「' + FL.Data.item[itemId].name + '」' : '金帛') + '。', 'heart');
+      else if (act === 'scold') FL.Npc.chron(n, '挨了陛下一顿训诫。', 'heart');
+      else if (act === 'bed') FL.Npc.chron(n, '承召侍寝。', 'heart');
       FL.Bus.emit('changed');
       return { text: text, extra: extra, chips: chips, stage: FL.Npc.stageName(n) };
     },

@@ -288,7 +288,8 @@
       45,
       75
     ],
-    "flirtCooldown": 2
+    "flirtCooldown": 2,
+    "chronicleSize": 80
   },
   "dynasty": {
     "pregnancyBase": 0.14,

@@ -52,6 +52,7 @@ FL.Dynasty = (function () {
       if (n.faction) FL.Faction.changeFavor(n.faction, 5);
       if (K().consortFaction && K().consortFaction !== n.faction) FL.Faction.changeFavor(K().consortFaction, 1);
       U.log(n.name + '入宫，封为' + rs[rank].name + '。', 'palace');
+      FL.Npc.chron(n, '入宫，封为' + rs[rank].name + '。', 'heart');
     },
     changeConsortRank: function (n, delta) {
       if (!n || n.role !== 'consort') return false;
@@ -59,8 +60,8 @@ FL.Dynasty = (function () {
       if (nr === n.consortRank) return false;
       if (nr < rs.length - 1 && api.rankCount(nr) >= rs[nr].max) return false;
       n.consortRank = nr;
-      if (delta < 0) { n.affinity = U.clamp(n.affinity + 8, -100, 100); if (n.faction) FL.Faction.changeFavor(n.faction, 3); U.log(n.name + '晋封为' + rs[nr].name + '。', 'palace'); }
-      else { n.affinity = U.clamp(n.affinity - 10, -100, 100); U.log(n.name + '被降为' + rs[nr].name + '。', 'palace'); }
+      if (delta < 0) { n.affinity = U.clamp(n.affinity + 8, -100, 100); if (n.faction) FL.Faction.changeFavor(n.faction, 3); U.log(n.name + '晋封为' + rs[nr].name + '。', 'palace'); FL.Npc.chron(n, '晋封为' + rs[nr].name + '。', 'heart'); }
+      else { n.affinity = U.clamp(n.affinity - 10, -100, 100); U.log(n.name + '被降为' + rs[nr].name + '。', 'palace'); FL.Npc.chron(n, '被降为' + rs[nr].name + '。', 'fate'); }
       FL.Bus.emit('changed');
       return true;
     },
@@ -79,6 +80,7 @@ FL.Dynasty = (function () {
       if (n.faction) FL.Faction.changeFavor(n.faction, rank === 0 ? 6 : 3);
       if (n.family) S().familyPrestige[n.family] = U.clamp((S().familyPrestige[n.family] || 0) + (rank === 0 ? 10 : 4), 0, 100);
       U.log('册封' + n.name + '为' + rs[rank].name + '。', 'palace');
+      FL.Npc.chron(n, '册封为' + rs[rank].name + '。', 'heart');
       FL.Bus.emit('changed');
       return true;
     },
@@ -86,7 +88,7 @@ FL.Dynasty = (function () {
     releaseConsort: function (n) {
       if (!n || n.role !== 'consort') return;
       n.role = 'official'; n.consortRank = null;
-      U.log(n.name + '出宫。', 'palace');
+      U.log(n.name + '出宫。', 'palace'); FL.Npc.chron(n, '奉旨出宫。', 'fate');
     },
     /* ---------- 生育 ---------- */
     fertility: function (n) {
@@ -134,6 +136,8 @@ FL.Dynasty = (function () {
       if (FL.Life) FL.Life.initNpc(c);
       s.npcs[c.id] = c;
       mo.children.push(c.id); fa.children.push(c.id);
+      c.chronicle = [{ turn: s.turn, text: '降生于宫中，' + FL.Npc.title(fa === r ? mo : fa) + '所出。', kind: 'family' }];
+      FL.Npc.chron(fa === r ? mo : fa, '诞下皇嗣' + c.name + '。', 'family');
       FL.Events.enqueue('birth', 0, { actor: { type: 'npc', id: c.id } });
       return c;
     },
@@ -143,6 +147,7 @@ FL.Dynasty = (function () {
       if (!c || !c.isRulerChild || c.status !== 'active') return false;
       s.dynasty.heir = id; s.nation.stability = U.clamp(s.nation.stability + 3, 0, 100);
       U.log('册立' + c.name + '为' + (c.gender === 'f' ? '皇太女' : '皇太子') + '。', 'dynasty');
+      FL.Npc.chron(c, '被册立为' + (c.gender === 'f' ? '皇太女' : '皇太子') + '。', 'fate');
       FL.Bus.emit('changed'); return true;
     },
     canAbdicate: function () { var h = S().dynasty.heir && S().npcs[S().dynasty.heir]; return h && h.age >= cfg().dynasty.adultAge ? null : '须有已成年的储君'; },
@@ -229,6 +234,7 @@ FL.Dynasty = (function () {
       candidateIds.forEach(function (id) {
         if (pickedIds.indexOf(id) >= 0) return;
         var n = s.npcs[id]; if (!n) return;
+        FL.Npc.chron(n, '参加选秀，落选。', 'heart');
         if (n.prevRole) { n.role = n.prevRole; delete n.prevRole; }
         else if (FL.Data.npcDef[id]) { n.role = n.family ? 'noble' : (n.attrs.wu >= 70 ? 'general' : 'official'); }
         else delete s.npcs[id];

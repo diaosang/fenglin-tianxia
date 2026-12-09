@@ -102,11 +102,24 @@ FL.Modals = (function () {
         }).join('') : '<p class="muted">还没有什么新鲜事。过一季再来看看。</p>') + '</div></div>';
       UI.modal(html);
     },
+    /** 起居注：本朝编年，按年分组、按类别筛选 */
     log: function () {
-      var items = FL.state.log.slice().reverse().slice(0, 200);
-      var html = '<div style="width:820px"><div class="title-bar">起居注 · 记事</div><div class="log-list">' +
-        items.map(function (l) { return '<div><span class="t">' + UI.esc(U.dateText(l.turn)) + '</span>' + UI.esc(l.text) + '</div>'; }).join('') + '</div></div>';
-      UI.modal(html);
+      var GROUP = { all: null, court: ['event', 'policy', 'faction', 'goal'], palace: ['palace', 'dynasty', 'family', 'wish'], people: ['office', 'death', 'secret'], realm: ['military', 'rebel', 'diplomacy', 'economy', 'build'] };
+      var TABS = [['all', '全部'], ['court', '朝政'], ['palace', '宫闱'], ['people', '人事'], ['realm', '军国']], cur = 'all';
+      var m = UI.modal('<div style="width:880px"><div class="title-bar">起居注<span class="muted">本朝编年 · 点人物名去名册看其记事</span></div><div class="tabs lg-tabs"></div><div class="log-list"></div></div>');
+      function render() {
+        var g = GROUP[cur], items = FL.state.log.filter(function (l) { return !g || g.indexOf(l.type) >= 0; }).slice(-300).reverse();
+        var html = '', lastY = null;
+        items.forEach(function (l) {
+          var parts = U.dateText(l.turn).split(' · ');
+          if (parts[0] !== lastY) { html += '<div class="chr-year">' + UI.esc(parts[0]) + '</div>'; lastY = parts[0]; }
+          html += '<div><span class="t">' + UI.esc(parts[1] || '') + '</span>' + UI.esc(l.text) + '</div>';
+        });
+        m.el.querySelector('.log-list').innerHTML = html || '<p class="muted">暂无。</p>';
+        m.el.querySelector('.lg-tabs').innerHTML = TABS.map(function (t) { return '<button class="tab' + (cur === t[0] ? ' on' : '') + '" data-lg="' + t[0] + '">' + t[1] + '</button>'; }).join('');
+        UI.$$('[data-lg]', m.el).forEach(function (b) { b.onclick = function () { cur = b.getAttribute('data-lg'); render(); }; });
+      }
+      render();
     },
     factions: function () {
       var s = FL.state, sh = FL.Faction.shares();

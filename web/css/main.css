@@ -423,3 +423,17 @@ table.t tr:hover td { background: rgba(255, 255, 255, .4); }
 #rotate-hint { display: none; position: fixed; inset: 0; z-index: 999; background: #120b09; color: var(--gold2); font-size: 22px; letter-spacing: 4px; text-align: center; padding-top: 40vh; line-height: 1.8; }
 #rotate-hint small { font-size: 13px; color: #c8b08a; letter-spacing: 1px; }
 @media (orientation: portrait) and (max-width: 900px) { #rotate-hint { display: block; } }
+
+/* ---------- 人物记事 ---------- */
+.chr-modal { width: min(1080px, calc(var(--W) - 60px)); display: grid; grid-template-columns: 220px 1fr; gap: 18px; }
+.chr-side .portrait-frame { width: 220px; height: 330px; }
+.chr-side h3 { margin: 8px 0 2px; font-size: 24px; letter-spacing: 4px; color: var(--crimson); text-align: center; }
+.chr-side .sub { text-align: center; font-size: 12px; color: var(--muted); font-family: var(--sans); }
+.chr-main { min-width: 0; display: flex; flex-direction: column; }
+.chr-body { max-height: calc(var(--H) - 170px); overflow-y: auto; padding-right: 6px; }
+.chr-year { margin: 10px 0 4px; font-size: 15px; color: var(--crimson); letter-spacing: 3px; border-bottom: 1px solid rgba(138, 28, 36, .25); }
+.chr-row { display: grid; grid-template-columns: 54px 52px 1fr; gap: 8px; align-items: baseline; padding: 4px 2px; border-bottom: 1px dashed rgba(154, 115, 48, .22); font-size: 14px; line-height: 1.65; }
+.chr-when { font-size: 12px; color: var(--muted); font-family: var(--sans); }
+.chr-kind { font-size: 11px; color: #fff; border-radius: 9px; padding: 0 6px; text-align: center; font-family: var(--sans); }
+.rcard .lastc { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; }
+

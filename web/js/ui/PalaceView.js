@@ -94,7 +94,7 @@ FL.Palace = (function () {
           '<div class="life-row"><span>性情：「' + FL.Data.dialogue.personaNames[n.persona] + '」' + n.traits.map(function (t) { return FL.Data.trait[t] ? FL.Data.trait[t].name : t; }).join(' ') + '</span></div>' +
           api.lifeRow(n, st) + api.knownRow(n, st) +
           '<div class="muted" style="font-size:12px;margin-top:4px;line-height:1.55">' + UI.esc(n.bio) + ((n.provisional || []).length ? '<span class="prov" data-tip="' + UI.esc('总纲尚未定稿、此处暂定：' + UI.provText(n.provisional)) + '">部分设定暂定</span>' : '') + '</div>' +
-          '<div style="margin-top:6px;display:flex;gap:6px">' + (n.role === 'consort' ? '<button class="btn small paper" data-rank="-1">晋封</button><button class="btn small paper" data-rank="1">降位</button>' : '') + '<button class="btn small paper" data-detail>详情</button></div></div>' +
+          '<div style="margin-top:6px;display:flex;gap:6px">' + (n.role === 'consort' ? '<button class="btn small paper" data-rank="-1">晋封</button><button class="btn small paper" data-rank="1">降位</button>' : '') + '<button class="btn small paper" data-detail>详情</button><button class="btn small" data-chron>记事（' + (n.chronicle || []).length + '）</button></div></div>' +
           '<div class="pl-dialog paper frame">' + (replies[sel] ? '<div>' + UI.esc(replies[sel].text) + '</div>' + (replies[sel].extra ? '<div class="extra">' + UI.esc(replies[sel].extra) + '</div>' : '') + UI.chips(replies[sel].chips) : '<span class="muted">召见' + UI.esc(n.name) + '。闲谈、关心、试探……想与' + (n.gender === 'f' ? '她' : '他') + '说些什么？</span>') + '</div>' +
           '<div class="pl-actions">' + FL.Dialogue.available(n).map(function (a) {
             var info = FL.Dialogue.ACTIONS[a], err = FL.Dialogue.canDo(n, a);
@@ -121,6 +121,7 @@ FL.Palace = (function () {
       var sb = el.querySelector('[data-sel]'); if (sb) sb.onclick = function () { FL.Screens.selection(false); };
       UI.$$('[data-rank]', el).forEach(function (b) { b.onclick = function () { var ok = FL.Dynasty.changeConsortRank(s.npcs[sel], +b.getAttribute('data-rank')); UI.toast(ok ? '位份已改' : '无法调整（位份已满或已到头）'); FL.App.refresh(true); api.render(); }; });
       var db = el.querySelector('[data-detail]'); if (db) db.onclick = function () { FL.Roster.detail(s.npcs[sel]); };
+      var cb = el.querySelector('[data-chron]'); if (cb) cb.onclick = function () { FL.Roster.chronicle(s.npcs[sel]); };
       UI.$$('[data-heir]', el).forEach(function (b) { b.onclick = function () { FL.Dynasty.setHeir(b.getAttribute('data-heir')); FL.App.refresh(true); api.render(); }; });
       UI.$$('[data-edu]', el).forEach(function (b) {
         b.onclick = function () {

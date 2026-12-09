@@ -65,7 +65,7 @@ bundle = {
     'npcSeedOffices': npcs_file.get('seedOffices', []),
     'names': load('names.json'),
     'wishesSecrets': load('wishes_secrets.json'),
-    'events': load('events.json')['events'] + load('events_life.json')['events'] + load('events_drama.json')['events'],
+    'events': load('events.json')['events'] + load('events_life.json')['events'] + load('events_drama.json')['events'] + load('events_arcs.json')['events'],
     'dialogue': load('dialogue.json'),
     'portraits': load('portraits.json'),
     'life': load('life.json'),

@@ -38,6 +38,8 @@ FL.Npc = (function () {
       n.health = 75 + R().int(0, 20) - Math.max(0, n.age - 50);
       api.applyTraitAttrs(n);
       n.persona = api.calcPersona(n);
+      n.chronicle = (def.history || []).map(function (h) { return { turn: 0, when: h.when, text: h.text, kind: 'past' }; });
+      delete n.history;
       return n;
     },
     applyTraitAttrs: function (n) {
@@ -146,6 +148,21 @@ FL.Npc = (function () {
       });
     },
 
+    /* ---------- 记事：每人一本编年记事（Unity: NpcSystem.Chron） ----------
+     * kind: event 朝政剧情 / office 官职 / family 婚育家事 / fate 生死荣辱 / heart 与陛下 / feed 见闻 / past 开局前往事 / war 军功 */
+    chron: function (n, text, kind) {
+      if (!n || !text) return;
+      var s = S(); n.chronicle = n.chronicle || [];
+      var last = n.chronicle[n.chronicle.length - 1];
+      if (last && last.turn === s.turn && (last.text === text || (kind === 'fate' && last.kind === 'fate' && text === '身故。'))) return;
+      // 见闻类的日常不重复记：最近 8 条里出现过同一句就跳过
+      if (kind === 'feed' && n.chronicle.slice(-8).some(function (x) { return x.text === text; })) return;
+      n.chronicle.push({ turn: s.turn, text: text, kind: kind || 'life' });
+      var cap = cfg().npc.chronicleSize || 80;
+      if (n.chronicle.length > cap) { var keep = n.chronicle.filter(function (x) { return x.kind === 'past'; }); n.chronicle = keep.concat(n.chronicle.filter(function (x) { return x.kind !== 'past'; }).slice(-(cap - keep.length))); }
+    },
+    chronById: function (id, text, kind) { api.chron(S().npcs[id], text, kind); },
+
     /* ---------- 查询 ---------- */
     list: function (filter) {
       var s = S(), out = [];
@@ -208,6 +225,7 @@ FL.Npc = (function () {
       if (!t) return;
       api.remember(n, 'romanceTier', null, nm);
       U.log(n.name + '对陛下的心意，到了「' + nm + '」。', 'palace');
+      api.chron(n, '对陛下的心意，到了「' + nm + '」。', 'heart');
       if (FL.Life) FL.Life.mood(n, 10, '心事被陛下看见了');
     },
     title: function (n) {
@@ -266,6 +284,7 @@ FL.Npc = (function () {
       if (FL.Life) { FL.Life.mood(n, 30, '升任' + api.title(n)); FL.Life.bond(n, 'promote', { office: api.title(n) }); FL.Life.lifeEvent(n, 'promoted'); }
       if (n.faction) FL.Faction.changeFavor(n.faction, o.rank === 1 ? 6 : 3);
       U.log('任命' + n.name + '为' + api.title(n) + '。', 'office');
+      api.chron(n, '受命为' + api.title(n) + '。', 'office');
       FL.Bus.emit('changed');
       return true;
     },
@@ -275,7 +294,7 @@ FL.Npc = (function () {
       if (n.office === 'governor') { if (n.governorOf && s.provinces[n.governorOf] && s.provinces[n.governorOf].governor === n.id) s.provinces[n.governorOf].governor = null; n.governorOf = null; }
       else if (s.offices[n.office] === n.id) delete s.offices[n.office];
       n.office = null;
-      if (!silent) { n.loyalty = U.clamp(n.loyalty - 10, 0, 100); if (n.faction) FL.Faction.changeFavor(n.faction, -4); U.log(n.name + '被免去' + t + '之职。', 'office'); if (FL.Life) { FL.Life.mood(n, -35, '被免去' + t); FL.Life.bond(n, 'dismissed'); FL.Life.lifeEvent(n, 'dismissed'); } }
+      if (!silent) { api.chron(n, '被免去' + t + '之职。', 'office'); n.loyalty = U.clamp(n.loyalty - 10, 0, 100); if (n.faction) FL.Faction.changeFavor(n.faction, -4); U.log(n.name + '被免去' + t + '之职。', 'office'); if (FL.Life) { FL.Life.mood(n, -35, '被免去' + t); FL.Life.bond(n, 'dismissed'); FL.Life.lifeEvent(n, 'dismissed'); } }
       FL.Bus.emit('changed');
     },
     joinCourt: function (n, role, faction) {
@@ -283,6 +302,7 @@ FL.Npc = (function () {
       if (n.role === 'general' && !n.office) n.loyalty = Math.max(n.loyalty, 45);
       Object.keys(S().provinces).forEach(function (pid) { if (S().provinces[pid].rebelLeader === n.id) S().provinces[pid].rebelLeader = null; });
       U.log(n.name + '入朝听用。', 'office');
+      api.chron(n, '入朝听用，为' + ({ general: '武将', official: '官员', palace: '近侍' }[n.role] || '朝臣') + '。', 'office');
     },
     setStatus: function (n, status) {
       var s = S(); if (!n) return;
@@ -292,7 +312,7 @@ FL.Npc = (function () {
       n.status = status;
       if (status === 'jailed' && FL.Life) { FL.Life.lifeEvent(n, 'jailed'); n.mood = -60; n.moodReason = '身陷囹圄'; }
       var label = { jailed: '被打入天牢', exiled: '被流放', dead: '身故', retired: '告老还乡', abroad: '远嫁他国', active: '恢复自由' }[status];
-      if (label) U.log(n.name + label + '。', status === 'dead' ? 'death' : 'office');
+      if (label) { U.log(n.name + label + '。', status === 'dead' ? 'death' : 'office'); api.chron(n, label + '。', 'fate'); }
       if (status === 'dead' && n.role === 'ruler') FL.Dynasty.onRulerDeath();
       FL.Bus.emit('changed');
     },
@@ -300,6 +320,7 @@ FL.Npc = (function () {
       a.spouse = b.id; b.spouse = a.id; a.lover = b.id; b.lover = a.id;
       api.changeRelation(a, b.id, 30); api.changeRelation(b, a.id, 30);
       U.log(a.name + '与' + b.name + '结为夫妇。', 'family');
+      api.chron(a, '与' + b.name + '结为夫妇。', 'family'); api.chron(b, '与' + a.name + '结为夫妇。', 'family');
       if (FL.Life) { [a, b].forEach(function (x) { var o = x === a ? b : a; FL.Life.mood(x, 30, '与' + o.name + '成亲'); FL.Life.lifeEvent(x, 'married', { spouse: o.name }); }); FL.Life.feed(U.fmt(FL.Data.life.lifeFeed.married[0], { name: a.name, other: b.name }), [a.id, b.id], 'family'); }
     },
     spawnTalent: function (faction) {
@@ -311,6 +332,7 @@ FL.Npc = (function () {
       if (FL.Life) FL.Life.initNpc(n);
       api.add(n);
       U.log(n.name + '入朝候补，可在吏部授官。', 'office');
+      api.chron(n, '入朝候补。' + n.bio, 'office');
       return n;
     },
 
@@ -334,6 +356,7 @@ FL.Npc = (function () {
       var binds = { actor: { type: 'npc', id: n.id } };
       if (n.secretTarget && S().npcs[n.secretTarget]) binds.target = { type: 'npc', id: n.secretTarget };
       var vars = { amount: Math.max(5, Math.round(n.corruption + n.wealth * 0.3)) };
+      api.chron(n, '隐情败露：' + U.fmt(sd.reveal, { name: n.name, target: binds.target ? S().npcs[n.secretTarget].name : '' }), 'fate');
       U.log('隐情揭开：' + U.fmt(sd.reveal, { name: n.name, target: binds.target ? S().npcs[n.secretTarget].name : '' }), 'secret');
       FL.Events.enqueue(sd.revealEvent, 0, binds, vars);
     },
@@ -369,6 +392,7 @@ FL.Npc = (function () {
           n.wishDone = true; n.loyalty = U.clamp(n.loyalty + 20, 0, 100); n.affinity = U.clamp(n.affinity + 12, -100, 100);
           var w = FL.Data.wishes[n.wish];
           U.log(n.name + '的心愿「' + w.name + '」达成了，对陛下感激涕零。', 'wish');
+          api.chron(n, '多年的心愿「' + w.name + '」终于成了。', 'heart');
           report && report.lines.push({ t: n.name + '心愿「' + w.name + '」达成，忠诚大增。', bad: false });
         }
       });
@@ -429,6 +453,7 @@ FL.Npc = (function () {
           if (foe && R().chance(0.55)) {
             var charge = foe.corruption > 15 ? '贪墨公帑，中饱私囊' : R().pick(['结党营私，欺上瞒下', '尸位素餐，政务废弛', '骄横跋扈，目无君上', '纵容家奴，强占民田']);
             FL.Events.enqueue('impeach', 0, { actor: { type: 'npc', id: n.id }, target: { type: 'npc', id: foe.id } }, { charge: charge });
+            api.chron(n, '上疏弹劾' + foe.name + '：' + charge + '。', 'event'); api.chron(foe, '被' + n.name + '参了一本：' + charge + '。', 'event');
           }
           if (foe && api.rel(n, foe.id) < -45 && R().chance(0.18)) FL.Events.enqueue('npc_feud', 0, { actor: { type: 'npc', id: n.id }, target: { type: 'npc', id: foe.id } });
           api.remember(n, 'impeach', foe && foe.id); break;
@@ -450,6 +475,7 @@ FL.Npc = (function () {
                 if (R().chance(0.3)) FL.Events.enqueue('scandal', 0, { actor: { type: 'npc', id: cons.id }, target: { type: 'npc', id: other.id } });
               } else if (!n.lover && !c.lover) {
                 n.lover = c.id; c.lover = n.id;
+                api.chron(n, '与' + c.name + '情投意合。', 'family'); api.chron(c, '与' + n.name + '情投意合。', 'family');
                 FL.Events.enqueue('wedding_request', R().int(0, 1), { actor: { type: 'npc', id: n.id }, target: { type: 'npc', id: c.id } });
               }
             }
@@ -521,6 +547,7 @@ FL.Npc = (function () {
         if (R().chance(dch)) {
           var notable = n.office && FL.Data.office[n.office].rank <= 2;
           var title = api.title(n);
+          api.chron(n, '以' + title + '之身病逝，享年' + n.age + '岁。', 'fate');
           api.setStatus(n, 'dead');
           report.lines.push({ t: title + n.name + '病逝。', bad: true });
           if (notable) FL.Events.enqueue('funeral', 0, { actor: { type: 'npc', id: n.id } }, { 'actor.title': title });

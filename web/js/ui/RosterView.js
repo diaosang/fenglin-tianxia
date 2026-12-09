@@ -5,7 +5,7 @@
 FL.Roster = (function () {
   var UI = FL.UI, U = FL.U;
   var filter = 'all';
-  var FILTERS = [['all', '全部'], ['office', '在任官员'], ['general', '武将'], ['consort', '后宫'], ['noble', '世家'], ['royal', '宗室'], ['idle', '候补在野'], ['folk', '宫外故人'], ['kids', '各家子女'], ['other', '狱中/离去']];
+  var FILTERS = [['all', '全部'], ['office', '在任官员'], ['general', '武将'], ['consort', '后宫'], ['noble', '世家'], ['royal', '宗室'], ['idle', '候补在野'], ['folk', '宫外故人'], ['kids', '各家子女'], ['other', '狱中/离去'], ['dead', '已故']];
   function match(n) {
     switch (filter) {
       case 'office': return n.status === 'active' && !!n.office;
@@ -15,6 +15,7 @@ FL.Roster = (function () {
       case 'noble': return n.status === 'active' && n.role === 'noble';
       case 'idle': return n.status === 'active' && !n.office && ['official', 'merchant', 'rebel'].indexOf(n.role) >= 0;
       case 'other': return n.status !== 'active' && n.status !== 'dead';
+      case 'dead': return n.status === 'dead' && (n.chronicle || []).length > 1;
       case 'folk': return n.status === 'active' && n.role === 'commoner';
       case 'kids': return n.status === 'active' && n.role === 'npc_child';
     }
@@ -23,7 +24,34 @@ FL.Roster = (function () {
   var MEM = { diligent: '勤于政务', embezzle: '（行踪隐秘）', clique: '与同党往来', impeach: '在写弹章', befriend: '结交朋友', romance: '似有心上人', train: '操练兵马', idle: '闲居', seekFavor: '盼陛下召见', jealousy: '心中不平', lobby: '为家族奔走', study: '读书习艺', sick: '卧病', scheme: '（闭门谢客）', victory: '打了胜仗', defeat: '吃了败仗' };
 
   var BOND = { gift: '受过陛下赏赐', giftLove: '收到过称心的礼物', promote: '被陛下提拔', scold: '挨过陛下训诫', saved: '家中危难时得陛下相助', refused: '有所求被陛下回绝', visit: '陛下曾亲临其府', outing: '陪陛下出游过', helped: '曾在街头被陛下所救', dismissed: '被陛下罢官', married: '成亲', child: '添丁时得陛下赏赐' };
+  var KIND = { event: ['朝事', '#8a1c24'], office: ['仕途', '#9a7330'], family: ['家事', '#2f7d6b'], fate: ['荣辱', '#3a2a24'], heart: ['与陛下', '#c2456a'], feed: ['见闻', '#8b7b6a'], past: ['往事', '#6b4a2a'], war: ['军功', '#3a6fc0'] };
+  var cfilter = 'all';
   var api = {
+    /** 人物记事：编年体，按年分组；可按类别筛选 */
+    chronicle: function (n) {
+      var s = FL.state;
+      function render() {
+        var list = (n.chronicle || []).filter(function (e) { return cfilter === 'all' || e.kind === cfilter || (cfilter === 'event' && e.kind === 'war'); });
+        var html = '', lastY = null;
+        list.forEach(function (e) {
+          var y = e.kind === 'past' ? '开局之前' : U.dateText(e.turn).split(' · ')[0];
+          if (y !== lastY) { html += '<div class="chr-year">' + UI.esc(y) + '</div>'; lastY = y; }
+          var k = KIND[e.kind] || ['记事', '#888'];
+          html += '<div class="chr-row"><span class="chr-when">' + UI.esc(e.kind === 'past' ? e.when : U.seasonName(e.turn)) + '</span><span class="chr-kind" style="background:' + k[1] + '">' + k[0] + '</span><span class="chr-text">' + UI.esc(e.text) + '</span></div>';
+        });
+        var tabs = [['all', '全部'], ['event', '朝事'], ['heart', '与陛下'], ['family', '家事'], ['office', '仕途'], ['fate', '荣辱'], ['feed', '见闻']];
+        m.el.querySelector('.chr-body').innerHTML = html || '<p class="muted">这一类还没有记事。</p>';
+        m.el.querySelector('.chr-tabs').innerHTML = tabs.map(function (t) { return '<button class="tab' + (cfilter === t[0] ? ' on' : '') + '" data-cf="' + t[0] + '">' + t[1] + '</button>'; }).join('');
+        UI.$$('[data-cf]', m.el).forEach(function (b) { b.onclick = function () { cfilter = b.getAttribute('data-cf'); render(); }; });
+        var body = m.el.querySelector('.chr-body'); body.scrollTop = body.scrollHeight;
+      }
+      var m = UI.modal('<div class="chr-modal"><div class="chr-side">' + UI.portrait(n, 0, { full: true }) + '<h3>' + UI.esc(n.name) + '</h3><div class="sub">' + UI.esc(FL.Npc.title(n)) + ' · ' + n.age + '岁</div><div class="sub">' + UI.factionName(n.faction) + ' · ' + FL.Npc.stageName(n) + '</div>' +
+        '<p class="muted" style="font-size:12px;line-height:1.6;margin-top:8px">' + UI.esc(n.bio) + '</p></div><div class="chr-main"><div class="title-bar">' + UI.esc(n.name) + ' · 记事<span class="muted">共 ' + (n.chronicle || []).length + ' 条</span></div><div class="tabs chr-tabs"></div><div class="chr-body"></div></div></div>');
+      render();
+    },
+    lastChron: function (n, k) {
+      return (n.chronicle || []).filter(function (e) { return e.kind !== 'past'; }).slice(-(k || 3)).reverse();
+    },
     bondsHtml: function (n) {
       var b = (n.bonds || []).slice(-4).reverse();
       return b.length ? '<div style="margin-top:4px;font-size:13px">' + b.map(function (x) { return '<div class="rel-row"><span>' + U.dateText(x.turn) + '</span><span>' + (BOND[x.type] || x.type) + (x.place ? '（' + x.place + '）' : '') + '</span></div>'; }).join('') + '</div>' : '';
@@ -35,7 +63,7 @@ FL.Roster = (function () {
         FILTERS.map(function (f) { return '<button class="tab' + (filter === f[0] ? ' on' : '') + '" data-f="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '</div><div class="grid">' +
         list.map(function (n) {
           return '<div class="rcard" data-id="' + n.id + '"><span class="fac" style="background:' + UI.factionColor(n.faction) + '" title="' + UI.factionName(n.faction) + '"></span>' + UI.portrait(n, 0) +
-            '<div><b>' + UI.esc(n.name) + '</b><small>' + UI.esc(FL.Npc.title(n)) + '</small><small>' + FL.Life.moodInfo(n).name + ' · ' + FL.Life.locName(n.location) + '</small>' + UI.hearts(n) + '</div></div>';
+            '<div><b>' + UI.esc(n.name) + '</b><small>' + UI.esc(FL.Npc.title(n)) + '</small><small class="lastc">' + UI.esc((api.lastChron(n, 1)[0] || { text: FL.Life.moodInfo(n).name + ' · ' + FL.Life.locName(n.location) }).text) + '</small>' + UI.hearts(n) + '</div></div>';
         }).join('') + '</div></div>';
       UI.$$('[data-f]', el).forEach(function (b) { b.onclick = function () { filter = b.getAttribute('data-f'); api.render(); }; });
       UI.$$('.rcard', el).forEach(function (c) { c.onclick = function () { api.detail(FL.state.npcs[c.getAttribute('data-id')]); }; });
@@ -63,7 +91,7 @@ FL.Roster = (function () {
         '<div class="blk"><h4>隐情</h4>' + secHtml + '</div>' +
         '<div class="blk"><h4>日子</h4>' + FL.Palace.lifeRow(n, st) + api.bondsHtml(n) + '</div>' +
         '<div class="blk"><h4>人际</h4>' + (rels.length ? rels.map(function (k) { var v = n.relations[k]; return '<div class="rel-row"><span>' + UI.esc(s.npcs[k].name) + ' <small class="muted">' + UI.esc(FL.Npc.title(s.npcs[k])) + '</small></span><span class="' + (v > 0 ? 'good' : 'bad') + '">' + (n.spouse === k ? '配偶 ' : n.lover === k ? '心上人 ' : '') + (v > 0 ? '交好 ' : '交恶 ') + v + '</span></div>'; }).join('') : '<span class="muted">没什么深交。</span>') + '</div>' +
-        '<div class="blk"><h4>近况</h4>' + (mem || '<span class="muted">无</span>') + (st < 1 ? '<div class="muted" style="font-size:12px">（还不熟，看不清他在忙什么）</div>' : '') + '</div></div></div>';
+        '<div class="blk"><h4 style="display:flex;justify-content:space-between">记事<button class="btn small" data-x="chron">全部记事（' + (n.chronicle || []).length + '）</button></h4>' + (api.lastChron(n, 4).map(function (e) { return '<div class="rel-row"><span style="flex:none">' + U.dateText(e.turn) + '</span><span style="text-align:right">' + UI.esc(e.text.length > 42 ? e.text.slice(0, 41) + '…' : e.text) + '</span></div>'; }).join('') || '<span class="muted">暂无</span>') + '</div></div></div>';
       var m = UI.modal(html);
       function done(msg) { m.close(); if (msg) UI.toast(msg); FL.App.refresh(); }
       var x = function (k, fn) { var b = m.el.querySelector('[data-x=' + k + ']'); if (b) b.onclick = fn; };
@@ -75,6 +103,7 @@ FL.Roster = (function () {
         UI.$$('tr[data-o]', m2.el).forEach(function (tr) { tr.onclick = function () { FL.Npc.appoint(n.id, tr.getAttribute('data-o')); m2.close(); done('已授官'); }; });
         UI.$$('tr[data-g]', m2.el).forEach(function (tr) { tr.onclick = function () { FL.Npc.appoint(n.id, 'governor', tr.getAttribute('data-g')); m2.close(); done('已授官'); }; });
       });
+      x('chron', function () { api.chronicle(n); });
       x('dismiss', function () { FL.Npc.removeOffice(n); done(); });
       x('jail', function () { UI.confirm('将' + n.name + '下狱？无罪下狱会让其派系与家族怨恨。', function () { if (!(n.secretRevealed || n.corruption > 10)) { if (n.faction) FL.Faction.changeFavor(n.faction, -10); s.nation.stability = U.clamp(s.nation.stability - 3, 0, 100); } FL.Npc.setStatus(n, 'jailed'); done(); }, '下狱'); });
       x('free', function () { FL.Npc.setStatus(n, 'active'); done(n.name + '获释'); });

@@ -68,6 +68,7 @@ FL.Life = (function () {
     feed: function (text, ids, kind) {
       var s = S(); if (!s.feed) s.feed = [];
       s.feed.push({ turn: s.turn, text: text, ids: (ids || []).filter(Boolean), kind: kind || 'life' });
+      (ids || []).filter(Boolean).forEach(function (id) { FL.Npc.chronById(id, text, kind === 'family' ? 'family' : 'feed'); });
       if (s.feed.length > 160) s.feed.splice(0, s.feed.length - 160);
     },
 
@@ -124,6 +125,7 @@ FL.Life = (function () {
       c.bio = (solo ? mother.name + '与' + (mother.spouseName || '其配偶') : father.name + '与' + mother.name) + '之' + (c.gender === 'f' ? '女' : '子') + '。';
       c.spouseName = null; api.initNpc(c); c.location = 'home';
       s.npcs[c.id] = c; mother.children.push(c.id); if (!solo) father.children.push(c.id);
+      c.chronicle = [{ turn: s.turn, text: '出生。' + c.bio, kind: 'family' }];
       return c;
     },
 

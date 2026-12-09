@@ -1,0 +1,329 @@
+{
+  "_doc": "人物长线收束（arc_*：在关键人物的情感/仕途走到一定程度后触发，带分支结局）与第二批随机故事模板（st_*）。标注补充剧情的内容在总纲定稿后可替换。",
+  "events": [
+    {
+      "id": "arc_xu_end", "title": "只做一人的首辅", "art": "evt_night_memo", "category": "palace", "auto": true, "once": true, "weight": 40,
+      "trigger": { "cond": [{ "q": "npc.xu_zhiheng.romance", "op": ">=", "v": 75 }, { "q": "npc.xu_zhiheng.spouse", "op": "==", "v": null }] },
+      "bind": { "actor": { "type": "npc", "id": "xu_zhiheng" } },
+      "presenter": "actor",
+      "text": "辞呈烧了之后，许知衡再没提过走。这一夜他在御书房留到最晚，收拾好笔墨，忽然说：“陛下想让臣做什么，臣想了很久。”他抬起头，“臣不入后宫。可臣这一生，只做陛下一个人的首辅。”",
+      "options": [
+        { "text": "那便如此", "effects": [{ "do": "flag", "set": "xu_partner" }, { "do": "npc", "who": "actor", "key": "loyalty", "add": 20 }, { "do": "npc", "who": "actor", "key": "romance", "add": 5 }, { "do": "faction", "id": "neige", "add": 8 }, { "do": "mood", "who": "actor", "add": 30, "reason": "说出了一生的打算" }], "result": "从那以后，内阁的灯和御书房的灯，总是一起灭。很多年后，史官在《许知衡传》末尾写了一行：首辅终身未娶。" },
+        { "text": "朕要你做皇夫", "effects": [{ "do": "random", "branches": [
+            { "w": 0.8, "effects": [{ "do": "npc", "who": "actor", "key": "romance", "add": -8 }, { "do": "mood", "who": "actor", "add": -20, "reason": "陛下要他入后宫" }, { "do": "flag", "set": "xu_refused" }], "result": "他把官帽摘下来，放在案上：“陛下若一定要，臣辞官。”两人对着那顶官帽坐了一夜，谁也没有再开口。天亮时，陛下把官帽戴回了他头上。" },
+            { "w": 0.2, "effects": [{ "do": "consortAdd", "who": "actor" }, { "do": "setConsortRank", "who": "actor", "rank": 1 }, { "do": "faction", "id": "neige", "add": -10 }], "result": "他跪了很久，最后说：“臣愿意。”内阁当天就换了首辅。他搬进宫的那天，什么都没带，只带了那盏陪了他十年的灯。" }
+          ] }], "result": "" },
+        { "text": "朕放你走", "effects": [{ "do": "removeOffice", "who": "actor" }, { "do": "npcStatus", "who": "actor", "status": "retired" }, { "do": "stat", "key": "stability", "add": -3 }], "result": "他走的那天是个晴天。出城时他回头看了一眼宫墙，没有停。听说他回了岭南，在父亲坟前结了一座草庐。" }
+      ]
+    },
+    {
+      "id": "arc_yejin_choice", "title": "叶锦与叶家", "art": "evt_family", "category": "palace", "auto": true, "once": true, "weight": 40,
+      "trigger": { "cond": [{ "q": "npc.ye_jin.romance", "op": ">=", "v": 75 }, { "q": "npc.ye_jin.role", "op": "==", "v": "consort" }] },
+      "bind": { "actor": { "type": "npc", "id": "ye_jin" }, "target": { "type": "npc", "id": "ye_chengyun" } },
+      "presenter": "actor",
+      "text": "叶家托叶夫人捎了话进来：要叶锦在陛下面前替叶家要回江东漕运。叶锦第一次没有答应。叶夫人走后，他坐在灯下，把家书一封一封地烧了。“陛下，”他说，“臣是不是很不孝？”",
+      "options": [
+        { "text": "站在叶锦这边", "effects": [{ "do": "faction", "id": "ye", "add": -10 }, { "do": "npc", "who": "target", "key": "affinity", "add": -10 }, { "do": "npc", "who": "actor", "key": "romance", "add": 5 }, { "do": "npc", "who": "actor", "key": "loyalty", "add": 15 }, { "do": "flag", "set": "yejin_free" }], "result": "叶承筠递了三回牌子，陛下一回也没见。叶锦再没收到过家书，却在那年冬天，第一次自己出宫去看了一场雪。" },
+        { "text": "让他回家一趟，两边说和（精力1）", "cond": [{ "q": "ap", "op": ">=", "v": 1 }], "effects": [{ "do": "ap", "add": -1 }, { "do": "faction", "id": "ye", "add": 5 }, { "do": "mood", "who": "actor", "add": 10, "reason": "回了一趟家" }, { "do": "relation", "a": "actor", "b": "target", "add": 15 }], "result": "叶锦回来时眼睛是红的，可脸上在笑。他说，父亲老了，头发白了一半。" },
+        { "text": "劝他顺着家里", "effects": [{ "do": "mood", "who": "actor", "add": -30, "reason": "陛下也要他听家里的" }, { "do": "npc", "who": "actor", "key": "romance", "add": -10 }, { "do": "faction", "id": "ye", "add": 8 }], "result": "“臣知道了。”他把剩下的家书收进匣子里，锁上了。" }
+      ]
+    },
+    {
+      "id": "arc_xie_name", "title": "本名", "art": "evt_cat", "category": "palace", "auto": true, "once": true, "weight": 40,
+      "trigger": { "cond": [{ "flag": "xie_kept" }, { "q": "npc.xie_wujiu.romance", "op": ">=", "v": 60 }] },
+      "bind": { "actor": { "type": "npc", "id": "xie_wujiu" } },
+      "presenter": "actor",
+      "text": "那只瘸腿的猫老死了。谢无咎把它埋在暖阁后的海棠树下，回来时站了很久，忽然说：“谢无咎这个名字，是先帝给的。奴才原本姓什么，只记得一个字——娘临死前在奴才手心里写的。”他摊开手，掌心里什么也没有。",
+      "options": [
+        { "text": "问他那是什么字", "effects": [{ "do": "npc", "who": "actor", "key": "romance", "add": 6 }, { "do": "mood", "who": "actor", "add": 20, "reason": "第一次有人问" }, { "do": "flag", "set": "xie_name_told" }], "result": "他在陛下掌心里，一笔一笔地写了。写完，他把陛下的手合上：“陛下替奴才记着。奴才自己，怕记不住了。”" },
+        { "text": "名字不重要，你在就好", "effects": [{ "do": "npc", "who": "actor", "key": "loyalty", "add": 15 }, { "do": "npc", "who": "actor", "key": "affinity", "add": 8 }], "result": "他笑了一下，很淡：“是。奴才在。”" },
+        { "text": "赐你一个新名字", "effects": [{ "do": "npc", "who": "actor", "key": "romance", "add": 4 }, { "do": "npc", "who": "actor", "key": "loyalty", "add": 10 }, { "do": "flag", "set": "xie_renamed" }], "result": "陛下写了两个字给他。他看了很久，没有谢恩，只把那张纸贴身收着。后来宫里的人发现，他再听见“谢无咎”三个字时，会愣一下。" }
+      ]
+    },
+    {
+      "id": "arc_jiang_farewell", "title": "太傅致仕", "art": "evt_mentor", "auto": true, "once": true, "weight": 30,
+      "trigger": { "chance": 0.5, "cond": [{ "q": "turn", "op": ">=", "v": 14 }, { "flag": "rule_resolved" }] },
+      "bind": { "actor": { "type": "npc", "id": "jiang_yuying", "where": [{ "q": "self.office", "op": "!=", "v": null }] } },
+      "presenter": "actor",
+      "text": [
+        "太傅递了致仕的折子。他在殿上说：“老臣把陛下送上了这个位子，如今陛下坐稳了。老臣再站在这里，只会挡着陛下的光。”满朝寂然。",
+        "姜禹瀛在讲完最后一卷书后，合上书，没有再翻开：“陛下早就不需要老臣讲书了。老臣想回乡，看看家里那几亩梅林。”"
+      ],
+      "options": [
+        { "text": "准，加封太师，荣归故里", "effects": [{ "do": "removeOffice", "who": "actor" }, { "do": "npcStatus", "who": "actor", "status": "retired" }, { "do": "stat", "key": "prestige", "add": 3 }, { "do": "faction", "id": "jiang", "add": 6 }, { "do": "stat", "key": "stability", "add": 3 }], "result": ["出京那天，他的轿子在城西梅林停了很久。这一次，叶府的马车没有来。", "他走时只带了一箱书。书里夹着一张小字条，是九公主十岁时写的：“先生，我背不出来。”"] },
+        { "text": "挽留：朕还需要先生", "effects": [{ "do": "npc", "who": "actor", "key": "loyalty", "add": 10 }, { "do": "npc", "who": "actor", "key": "affinity", "add": 8 }, { "do": "npc", "who": "actor", "key": "ambition", "add": -10 }], "result": "他沉默了很久，终于把折子收回袖中：“那老臣就再站几年。只是陛下记住，是陛下要老臣留下的。”" },
+        { "text": "准了", "effects": [{ "do": "removeOffice", "who": "actor" }, { "do": "npcStatus", "who": "actor", "status": "retired" }, { "do": "faction", "id": "jiang", "add": -6 }], "result": "他叩首谢恩，起身，退出大殿，一步也没有回头。" }
+      ]
+    },
+    {
+      "id": "arc_shen_leave", "title": "岭南", "art": "evt_court", "auto": true, "once": true, "weight": 30,
+      "trigger": { "cond": [{ "flag": "shen_confessed" }, { "q": "npc.xu_zhiheng.romance", "op": ">=", "v": 60 }] },
+      "bind": { "actor": { "type": "npc", "id": "shen_qingyan", "where": [{ "q": "self.office", "op": "!=", "v": null }] }, "target": { "type": "npc", "id": "xu_zhiheng" } },
+      "presenter": "actor",
+      "text": "沈清晏递了一道折子，请求外放岭南——那是许知衡父亲病死的地方。“岭南吏治最坏，臣去最合适。”她说得很平静，“京里，已经没有臣要留的理由了。”",
+      "options": [
+        { "text": "准", "effects": [{ "do": "removeOffice", "who": "actor" }, { "do": "npcStatus", "who": "actor", "status": "retired" }, { "do": "mood", "who": "target", "add": -10, "reason": "同年远行" }], "result": "她走的那天，许知衡去城外送了。两人在长亭里站了一炷香，只说了一句话。没人知道是什么。" },
+        { "text": "不准，都察院离不开你", "effects": [{ "do": "npc", "who": "actor", "key": "loyalty", "add": 8 }, { "do": "mood", "who": "actor", "add": -10, "reason": "没能走成" }], "result": "她领旨退下。从那以后，她的弹章写得更狠了，好像要把什么东西一并写进去。" },
+        { "text": "准，再给她指一门亲事", "effects": [{ "do": "removeOffice", "who": "actor" }, { "do": "npc", "who": "actor", "key": "affinity", "add": -6 }, { "do": "stat", "key": "prestige", "add": -1 }], "result": "她跪着听完，叩首：“陛下的好意，臣心领。臣此去岭南，不嫁。”" }
+      ]
+    },
+    {
+      "id": "arc_huo_night", "title": "那一夜", "art": "evt_war", "auto": true, "once": true, "weight": 30,
+      "trigger": { "chance": 0.4, "cond": [{ "q": "turn", "op": ">=", "v": 10 }, { "q": "npc.huo_xiao.conspiracy", "op": "<", "v": 30 }, { "q": "npc.huo_xiao.loyalty", "op": ">=", "v": 50 }] },
+      "bind": { "actor": { "type": "npc", "id": "huo_xiao", "where": [{ "q": "self.status", "op": "==", "v": "active" }] } },
+      "presenter": "actor",
+      "text": "霍骁大破朔漠，献俘阙下。当夜他求见，屏退左右，说起了先帝驾崩那一夜：“宫门落锁前，臣看见太傅和叶承筠一前一后从先帝寝殿出来。太傅的袖子上，有一块湿痕。”他顿了顿，“臣只说看见的。是什么，臣不知道。”",
+      "options": [
+        { "text": "信他，命人暗查", "effects": [{ "do": "investigate", "who": "jiang_yuying", "add": 30 }, { "do": "investigate", "who": "ye_chengyun", "add": 30 }, { "do": "flag", "set": "huo_claim" }, { "do": "npc", "who": "actor", "key": "affinity", "add": 8 }], "result": "谢无咎接了密旨，什么也没问。只是那天夜里，他在先帝的寝殿外站了很久。" },
+        { "text": "赏功，这话到此为止", "effects": [{ "do": "stat", "key": "prestige", "add": 5 }, { "do": "npc", "who": "actor", "key": "loyalty", "add": 10 }], "result": "霍骁领了赏，叩首退下。临走他说：“臣明白了。”他明白了什么，他没说。" },
+        { "text": "你为何今日才说？", "effects": [{ "do": "npc", "who": "actor", "key": "conspiracy", "add": 15 }, { "do": "npc", "who": "actor", "key": "affinity", "add": -6 }], "result": "“因为今日，臣才确定陛下坐得稳。”他说完，自己先笑了，笑得让人心里发凉。" }
+      ]
+    },
+    {
+      "id": "arc_jiangyu_turn", "title": "棋子的选择", "art": "evt_romance", "category": "palace", "auto": true, "once": true, "weight": 30,
+      "trigger": { "cond": [{ "q": "npc.jiang_yu.secretRevealed", "op": "==", "v": true }, { "q": "npc.jiang_yu.role", "op": "==", "v": "consort" }] },
+      "bind": { "actor": { "type": "npc", "id": "jiang_yu" } },
+      "presenter": "actor",
+      "text": "{actor.name}跪在殿中，把一沓信放在地上——都是姜家这些年让他递出去、或递进来的。“臣是被送进来的棋子。”他抬起头，眼睛很亮，“可棋子也想选一回，站在哪一边。”",
+      "options": [
+        { "text": "留你在宫中，往后你只听朕的", "effects": [{ "do": "npc", "who": "actor", "key": "loyalty", "add": 20 }, { "do": "npc", "who": "actor", "key": "romance", "add": 6 }, { "do": "investigate", "who": "jiang_yuying", "add": 20 }, { "do": "faction", "id": "jiang", "add": -5 }], "result": "那以后，姜家递进宫的每一封信，都先放在了御案上。" },
+        { "text": "送你回姜家", "effects": [{ "do": "release", "who": "actor" }, { "do": "faction", "id": "jiang", "add": -3 }, { "do": "mood", "who": "actor", "add": -30, "reason": "被送回了家" }], "result": "他出宫那天，抱着琴，一步一步走得很慢。姜家的人在宫门口等着，谁也没跟他说话。" },
+        { "text": "你选错了，朕不需要棋子", "effects": [{ "do": "consortRank", "who": "actor", "add": 1 }, { "do": "npc", "who": "actor", "key": "affinity", "add": -15 }], "result": "他磕了一个头，收起那些信，退了出去。后来再没人听见他的琴声。" }
+      ]
+    },
+    {
+      "id": "arc_yezhen_war", "title": "雪夜军报", "art": "evt_war", "auto": true, "once": true, "weight": 25,
+      "trigger": { "chance": 0.4, "cond": [{ "q": "npc.ye_zhen.role", "op": "==", "v": "general" }, { "q": "turn", "op": ">=", "v": 8 }] },
+      "bind": { "actor": { "type": "npc", "id": "ye_zhen" }, "target": { "type": "npc", "id": "ye_furen" } },
+      "presenter": "office:bing_bu",
+      "text": "北境军报：朔漠夜袭粮道，押粮的叶桢带着三十个人守了一夜，粮车一辆没丢。天亮时援军赶到，他靠在车辕上，已经冻得说不出话了。",
+      "options": [
+        { "text": "派太医连夜北上", "effects": [{ "do": "stat", "key": "treasury", "add": -3 }, { "do": "random", "branches": [
+            { "w": 0.75, "effects": [{ "do": "npc", "who": "actor", "key": "wu", "add": 5 }, { "do": "npc", "who": "actor", "key": "affinity", "add": 10 }, { "do": "faction", "id": "ye", "add": 5 }, { "do": "mood", "who": "target", "add": 20, "reason": "儿子保住了" }], "result": "太医赶到时他已经醒了，第一句话是问粮车。叶夫人收到信，在佛堂里跪了一夜。" },
+            { "w": 0.25, "effects": [{ "do": "npc", "who": "actor", "key": "health", "add": -40 }, { "do": "mood", "who": "target", "add": -40, "reason": "叶桢冻伤了腿" }], "result": "命保住了，左腿冻坏了，往后骑不了马。他在信里说：“娘别哭，我守住了。”" }
+          ] }], "result": "" },
+        { "text": "记功，升任校尉", "effects": [{ "do": "npc", "who": "actor", "key": "loyalty", "add": 10 }, { "do": "stat", "key": "prestige", "add": 2 }, { "do": "relation", "a": "actor", "b": "huo_xiao", "add": 15 }], "result": "升任的文书送到燕州，叶桢正在雪地里给马刷毛。他看完，把文书揣进怀里，接着刷。" },
+        { "text": "召他回京养伤", "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": -4 }, { "do": "npc", "who": "target", "key": "affinity", "add": 10 }], "result": "叶桢被抬回了京城。他躺在床上，望着窗外，一句话也不说。" }
+      ]
+    },
+    {
+      "id": "arc_younv_grown", "title": "及笄", "art": "evt_family", "category": "palace", "auto": true, "once": true, "weight": 30,
+      "trigger": { "cond": [{ "q": "npc.ye_younv.age", "op": ">=", "v": 15 }] },
+      "bind": { "actor": { "type": "npc", "id": "ye_younv" }, "target": { "type": "npc", "id": "ye_chengyun" } },
+      "presenter": "actor",
+      "text": "叶家的小女儿及笄了。她进宫谢恩，磕完头没有起来：“臣女不想嫁人。臣女想进宫做女官，像陛下一样，自己做主一回。”叶承筠在后面，脸色变了几变。",
+      "options": [
+        { "text": "准她入宫做女官", "effects": [{ "do": "joinCourt", "who": "actor", "role": "palace" }, { "do": "npc", "who": "actor", "key": "affinity", "add": 15 }, { "do": "npc", "who": "target", "key": "affinity", "add": -6 }], "result": "她进宫那天穿了一身素净的青衣，把那只陪了她十年的布老虎，留在了叶府。" },
+        { "text": "婚事由叶家做主", "effects": [{ "do": "npc", "who": "target", "key": "affinity", "add": 5 }, { "do": "mood", "who": "actor", "add": -25, "reason": "没能自己做主" }], "result": "她谢了恩，起身时没有哭。叶夫人后来说，这孩子长大了——长大得让人心疼。" },
+        { "text": "先送她去国子监读两年书", "effects": [{ "do": "npc", "who": "actor", "key": "wen", "add": 8 }, { "do": "npc", "who": "actor", "key": "affinity", "add": 8 }], "result": "国子监第一次来了个姑娘。头一个月，有三个学子被她辩得当场哑口。" }
+      ]
+    },
+    {
+      "id": "st_poetry", "title": "诗会", "art": "evt_scholar", "auto": true, "cooldown": 8, "weight": 8,
+      "trigger": { "chance": 0.35, "season": [1, 3] },
+      "bind": { "actor": { "type": "npc", "where": [{ "q": "self.wen", "op": ">=", "v": 70 }, { "q": "self.speech", "op": "==", "v": null }], "pick": "random" }, "target": { "type": "npc", "where": [{ "q": "self.wen", "op": ">=", "v": 60 }, { "q": "self.speech", "op": "==", "v": null }], "pick": "random" } },
+      "presenter": "reporter",
+      "text": [
+        "曲江诗会上，{actor.name}一首《春望》压倒全场，{target.name}的诗排在第二。散会时，{target.name}当着众人把自己的诗稿撕了。",
+        "京中才子斗诗，{actor.name}和{target.name}对了三十联，联联工整。最后一联，{target.name}对不上来，脸涨得通红。"
+      ],
+      "options": [
+        { "text": "两首都抄来看看", "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": 5 }, { "do": "npc", "who": "target", "key": "affinity", "add": 5 }, { "do": "relation", "a": "actor", "b": "target", "add": 10 }], "result": ["陛下在{target.name}的诗稿上批了一句“各有千秋”。两人从此成了诗友。", "陛下看完说，第二首其实更好。{target.name}听说后，把撕碎的诗稿一片片拼了回来。"] },
+        { "text": "赏魁首", "effects": [{ "do": "npc", "who": "actor", "key": "praised", "add": 1 }, { "do": "npc", "who": "actor", "key": "affinity", "add": 6 }, { "do": "relation", "a": "target", "b": "actor", "add": -15 }], "result": "{actor.name}的诗被刻在了曲江池边的石碑上。{target.name}从那块碑前经过时，总要绕着走。" },
+        { "text": "文人雅事，不必过问", "effects": [], "result": "" }
+      ]
+    },
+    {
+      "id": "st_fortune", "title": "相士之言", "art": "evt_omen", "auto": true, "cooldown": 12, "weight": 7,
+      "trigger": { "chance": 0.3 },
+      "bind": { "actor": { "type": "npc", "role": ["official", "general", "noble"], "where": [{ "q": "self.speech", "op": "==", "v": null }], "pick": "random" } },
+      "presenter": "reporter",
+      "text": [
+        "城南一个瞎眼相士逢人便说：{actor.name}眉间有紫气，“贵不可言”。这话传了半个京城，{actor.name}吓得三天没出门。",
+        "大相国寺的老和尚给{actor.name}算了一卦，算完不肯说，只把卦签折断了扔进香炉。{actor.name}的家人四处打听，越打听越怕。"
+      ],
+      "options": [
+        { "text": "把相士抓来问问", "effects": [{ "do": "random", "branches": [
+            { "w": 0.6, "effects": [{ "do": "npc", "who": "actor", "key": "loyalty", "add": 6 }], "result": "相士招了：是{actor.name}的政敌花钱让他这么说的，想借陛下的手除掉{actor.name}。" },
+            { "w": 0.4, "effects": [{ "do": "npc", "who": "actor", "key": "ambition", "add": 10 }], "result": "相士咬死不改口，说天机如此。{actor.name}听说了，那一夜，书房的灯亮到天明。" }
+          ] }], "result": "" },
+        { "text": "召{actor.name}来，笑着提一句", "effects": [{ "do": "npc", "who": "actor", "key": "loyalty", "add": 8 }, { "do": "npc", "who": "actor", "key": "ambition", "add": -10 }], "result": "{actor.name}扑通跪下，汗湿了后背。陛下说：“朕不信这些。你呢？”" },
+        { "text": "不理会", "effects": [{ "do": "npc", "who": "actor", "key": "ambition", "add": 5 }], "result": "" }
+      ]
+    },
+    {
+      "id": "st_kidnap", "title": "公子不见了", "art": "evt_intrigue", "auto": true, "cooldown": 10, "weight": 7,
+      "trigger": { "chance": 0.3 },
+      "bind": { "actor": { "type": "npc", "role": ["official", "noble", "general"], "where": [{ "q": "self.wealth", "op": ">=", "v": 15 }, { "q": "self.speech", "op": "==", "v": null }], "pick": "random" } },
+      "presenter": "office:xing_bu",
+      "text": [
+        "{actor.name}家的小公子上元节看灯，被人从人堆里抱走了。第二天，府门上钉了一张纸：五万两，三日内，不许报官。{actor.name}还是报了。",
+        "{actor.name}的独子在城外踏青时失踪，只留下一只鞋。有人说看见一伙山贼往西山去了。"
+      ],
+      "options": [
+        { "text": "命刑部全力追查", "effects": [{ "do": "random", "branches": [
+            { "w": 0.65, "effects": [{ "do": "npc", "who": "actor", "key": "loyalty", "add": 12 }, { "do": "npc", "who": "actor", "key": "affinity", "add": 10 }], "result": "刑部的人第三天在城西一座破庙里找到了孩子，饿得直哭，一根头发都没少。{actor.name}抱着孩子，冲宫门的方向磕了三个头。" },
+            { "w": 0.35, "effects": [{ "do": "mood", "who": "actor", "add": -40, "reason": "孩子没能找回来" }, { "do": "npc", "who": "actor", "key": "loyalty", "add": 4 }], "result": "找到的时候已经晚了。{actor.name}告了三个月的假，回来时两鬓全白。" }
+          ] }], "result": "" },
+        { "text": "让他自己出钱赎人", "effects": [{ "do": "npc", "who": "actor", "key": "wealth", "add": -15 }, { "do": "npc", "who": "actor", "key": "affinity", "add": -6 }], "result": "钱送去了，孩子回来了。只是京城里，又多了几伙专挑官宦人家下手的人。" }
+      ]
+    },
+    {
+      "id": "st_wedding_crash", "title": "抢亲", "art": "evt_wedding", "auto": true, "cooldown": 12, "weight": 7,
+      "trigger": { "chance": 0.3 },
+      "bind": { "actor": { "type": "npc", "where": [{ "q": "self.spouse", "op": "==", "v": null }, { "q": "self.age", "op": ">=", "v": 18 }, { "q": "self.age", "op": "<", "v": 32 }, { "q": "self.speech", "op": "==", "v": null }], "pick": "random" }, "target": { "type": "npc", "where": [{ "q": "self.spouse", "op": "==", "v": null }, { "q": "self.age", "op": ">=", "v": 18 }, { "q": "self.age", "op": "<", "v": 32 }, { "q": "self.speech", "op": "==", "v": null }], "pick": "random" } },
+      "presenter": "reporter",
+      "text": [
+        "{target.name}的议亲宴上，{actor.name}骑着马闯了进来，当着两家长辈的面说：“这门亲事我不认。”满堂宾客，鸦雀无声。",
+        "{target.name}订亲那天，{actor.name}在门外淋着雨站了一夜。第二天，{target.name}把订亲的玉佩退了回去。"
+      ],
+      "options": [
+        { "text": "成全他们", "effects": [{ "do": "marry", "a": "actor", "b": "target" }, { "do": "stat", "key": "prestige", "add": -1 }], "result": "两家吵了半个月，最后还是办了喜事。说书的把这段编成了《雨夜退亲》，场场爆满。" },
+        { "text": "依礼法，责罚{actor.name}", "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": -8 }, { "do": "mood", "who": "actor", "add": -30, "reason": "心上人另嫁" }, { "do": "mood", "who": "target", "add": -20, "reason": "被迫嫁人" }], "result": "{target.name}出嫁那天，{actor.name}在城楼上看着花轿一路远去。" },
+        { "text": "小儿女的事，让他们自己闹去", "effects": [{ "do": "relation", "a": "actor", "b": "target", "add": 20 }], "result": "" }
+      ]
+    },
+    {
+      "id": "st_fire", "title": "走水", "art": "evt_intrigue", "auto": true, "cooldown": 10, "weight": 7,
+      "trigger": { "chance": 0.3 },
+      "bind": { "actor": { "type": "npc", "hasOffice": true, "where": [{ "q": "self.speech", "op": "==", "v": null }], "pick": "random" } },
+      "presenter": "office:xing_bu",
+      "text": [
+        "{actor.name}府上半夜走水，书房烧得只剩四堵墙。{actor.name}站在火场外，一句话也不说。有人说火是从书房里面烧起来的。",
+        "户部的档房起了火，烧掉了三年的账册。管档房的，正是{actor.name}的门生。"
+      ],
+      "options": [
+        { "text": "查查是谁放的火", "effects": [{ "do": "random", "branches": [
+            { "w": 0.5, "effects": [{ "do": "investigate", "who": "actor", "add": 40 }], "result": "火是{actor.name}自己放的——书房里有些东西，他不想让任何人看见。" },
+            { "w": 0.5, "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": 6 }, { "do": "relation", "a": "actor", "b": "cui_heng", "add": -10 }], "result": "放火的是个被{actor.name}革退的书吏，被抓时还在骂：“你断我活路，我就烧你的命根子！”" }
+          ] }], "result": "" },
+        { "text": "拨银帮他重修", "effects": [{ "do": "stat", "key": "treasury", "add": -3 }, { "do": "npc", "who": "actor", "key": "loyalty", "add": 8 }], "result": "{actor.name}谢恩时说：“书没了可以再抄，陛下这份情，臣一辈子记着。”" }
+      ]
+    },
+    {
+      "id": "st_letter_misdelivered", "title": "送错的信", "art": "evt_romance", "category": "palace", "auto": true, "cooldown": 8, "weight": 8,
+      "trigger": { "chance": 0.35 },
+      "bind": { "actor": { "type": "npc", "where": [{ "q": "self.speech", "op": "==", "v": null }, { "q": "self.age", "op": ">=", "v": 18 }, { "q": "self.age", "op": "<", "v": 40 }], "pick": "random" }, "target": { "type": "npc", "where": [{ "q": "self.age", "op": ">=", "v": 18 }, { "q": "self.age", "op": "<", "v": 40 }], "pick": "random" } },
+      "presenter": "reporter",
+      "text": [
+        "{actor.name}写给心上人的一封情书，被送信的小厮送错了门，落到了{target.name}手里。{target.name}拆开一看，第一句是：“见字如面，夜不能寐。”",
+        "宫里传开了一封没署名的情诗，写得缠绵悱恻。查来查去，是{actor.name}写的——可收信人，谁也说不准是不是{target.name}。"
+      ],
+      "options": [
+        { "text": "看{target.name}怎么回", "effects": [{ "do": "random", "branches": [
+            { "w": 0.45, "effects": [{ "do": "relation", "a": "actor", "b": "target", "add": 30 }, { "do": "relation", "a": "target", "b": "actor", "add": 30 }], "result": "{target.name}回了一封：“见字如面，同。”这一错，倒错成了一段缘分。" },
+            { "w": 0.55, "effects": [{ "do": "relation", "a": "actor", "b": "target", "add": -10 }, { "do": "mood", "who": "actor", "add": -20, "reason": "情书被人当众念了" }], "result": "{target.name}在茶楼里把信当众念了。{actor.name}半个月没敢出门。" }
+          ] }], "result": "" },
+        { "text": "让人把信悄悄收回来", "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": 6 }], "result": "信回到了{actor.name}手里。{actor.name}来谢恩时，从耳根红到了脖子。" }
+      ]
+    },
+    {
+      "id": "st_sworn", "title": "结义", "art": "evt_court", "auto": true, "cooldown": 10, "weight": 6,
+      "trigger": { "chance": 0.3 },
+      "bind": { "actor": { "type": "npc", "role": ["official", "general"], "where": [{ "q": "self.speech", "op": "==", "v": null }], "pick": "random" }, "target": { "type": "npc", "role": ["official", "general"], "where": [{ "q": "self.speech", "op": "==", "v": null }], "pick": "random" } },
+      "presenter": "office:yushi",
+      "text": "都察院密报：{actor.name}和{target.name}在城外关帝庙里斩鸡头、烧黄纸，结为异姓兄弟。两人一个在{actor.title}任上，一个在{target.title}任上——御史说，这不是结义，是结党。",
+      "options": [
+        { "text": "随他们去，兄弟情义而已", "effects": [{ "do": "relation", "a": "actor", "b": "target", "add": 40 }, { "do": "relation", "a": "target", "b": "actor", "add": 40 }], "result": "两人从此同进同出。朝议的时候，一个开口，另一个必定附和。" },
+        { "text": "把其中一个调出京城", "effects": [{ "do": "removeOffice", "who": "target" }, { "do": "npc", "who": "target", "key": "loyalty", "add": -10 }, { "do": "npc", "who": "actor", "key": "affinity", "add": -6 }], "result": "{target.name}离京那天，{actor.name}送出了三十里。回来后，他的话少了很多。" },
+        { "text": "敲打：为官者不可私结", "effects": [{ "do": "npc", "who": "actor", "key": "loyalty", "add": -3 }, { "do": "npc", "who": "target", "key": "loyalty", "add": -3 }, { "do": "stat", "key": "prestige", "add": 1 }], "result": "两人谢罪退下，见面时客气得像陌生人。私下里怎样，就没人知道了。" }
+      ]
+    },
+    {
+      "id": "st_old_friend", "title": "故人", "art": "evt_merchant", "auto": true, "cooldown": 10, "weight": 7,
+      "trigger": { "chance": 0.3 },
+      "bind": { "actor": { "type": "npc", "hasOffice": true, "where": [{ "q": "self.speech", "op": "==", "v": null }], "pick": "random" } },
+      "presenter": "reporter",
+      "text": [
+        "一个衣衫褴褛的老汉在{actor.name}府门口坐了三天，说是{actor.name}的同乡，当年赶考的盘缠是他借的。门房说老爷不在，可老爷明明天天在家。",
+        "{actor.name}年少时的结发妻子找上了门。她说，{actor.name}中举后一纸休书寄回老家，从此再没音信。她手里攥着那张休书，纸都磨毛了。"
+      ],
+      "options": [
+        { "text": "传{actor.name}来，当面说清", "effects": [{ "do": "random", "branches": [
+            { "w": 0.5, "effects": [{ "do": "npc", "who": "actor", "key": "de", "add": 3 }, { "do": "npc", "who": "actor", "key": "affinity", "add": 4 }], "result": "{actor.name}认了，当场给故人磕了个头，把人接进了府里。他说：“是我对不住。”" },
+            { "w": 0.5, "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": -8 }, { "do": "stat", "key": "prestige", "add": -1 }, { "do": "faction", "id": "$actor", "add": -2 }], "result": "{actor.name}咬死不认，说是刁民讹诈。满朝都在看笑话，看的是他，也是陛下用的人。" }
+          ] }], "result": "" },
+        { "text": "赏故人一笔银子，送回乡", "effects": [{ "do": "stat", "key": "treasury", "add": -1 }, { "do": "npc", "who": "actor", "key": "loyalty", "add": 5 }], "result": "故人走了。{actor.name}后来知道了，在家里坐了很久。" }
+      ]
+    },
+    {
+      "id": "st_quack", "title": "献药", "art": "evt_plague", "category": "palace", "auto": true, "cooldown": 12, "weight": 6,
+      "trigger": { "chance": 0.3, "cond": [{ "q": "ruler.health", "op": "<", "v": 75 }] },
+      "bind": { "actor": { "type": "npc", "role": ["official", "noble"], "where": [{ "q": "self.speech", "op": "==", "v": null }], "pick": "random" } },
+      "presenter": "actor",
+      "text": [
+        "{actor.name}引荐了一位江湖郎中，说他的丹丸能“固本培元，延年益寿”。太医院的院判在旁边，脸色很难看。",
+        "{actor.name}献上一支三百年的老参，说是家传的宝贝。参须上还系着一根红绳——那是辽东参农防它“跑了”的。"
+      ],
+      "options": [
+        { "text": "试一试", "effects": [{ "do": "random", "branches": [
+            { "w": 0.55, "effects": [{ "do": "health", "add": 12 }, { "do": "npc", "who": "actor", "key": "affinity", "add": 8 }], "result": "服了半月，气色果然好了。{actor.name}从此在朝上说话都硬气了几分。" },
+            { "w": 0.45, "effects": [{ "do": "health", "add": -15 }, { "do": "npc", "who": "actor", "key": "loyalty", "add": -5 }, { "do": "investigate", "who": "actor", "add": 25 }], "result": "服了三天，夜里心悸得睡不着。太医验出丹丸里有朱砂和铅。郎中连夜跑了。" }
+          ] }], "result": "" },
+        { "text": "交太医院查验", "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": -3 }], "result": ["太医院验了：东西是好东西，就是贵了点。", "太医院验了：丹丸里有朱砂。{actor.name}吓得当场跪下，说自己也被骗了。"] }
+      ]
+    },
+    {
+      "id": "st_usury", "title": "印子钱", "art": "evt_merchant", "auto": true, "cooldown": 10, "weight": 7,
+      "trigger": { "chance": 0.3 },
+      "bind": { "actor": { "type": "npc", "where": [{ "q": "self.wealth", "op": ">=", "v": 25 }, { "q": "self.speech", "op": "==", "v": null }], "pick": "random" } },
+      "presenter": "office:yushi",
+      "text": [
+        "城南有个卖菜的被印子钱逼得上了吊，遗书上写着债主的名字——是{actor.name}府上的管家。都察院查下去，那笔钱的东家，正是{actor.name}。",
+        "顺天府递上一本账：{actor.name}的家人在京郊放贷，九出十三归，三年间逼得十几户卖儿卖女。"
+      ],
+      "options": [
+        { "text": "抄没不义之财，赔给苦主", "effects": [{ "do": "confiscate", "who": "actor", "mul": 0.4 }, { "do": "province", "who": "jingji", "key": "support", "add": 4 }, { "do": "npc", "who": "actor", "key": "loyalty", "add": -10 }], "result": "苦主们在顺天府门口跪了一地，哭着喊陛下圣明。" },
+        { "text": "只办管家，给{actor.name}留个面子", "effects": [{ "do": "npc", "who": "actor", "key": "loyalty", "add": 6 }, { "do": "stat", "key": "prestige", "add": -1 }], "result": "管家被判了流放。{actor.name}上了一道请罪折，说自己“失察”。" },
+        { "text": "罢官问罪", "effects": [{ "do": "removeOffice", "who": "actor" }, { "do": "faction", "id": "$actor", "add": -5 }, { "do": "stat", "key": "prestige", "add": 2 }], "result": "{actor.name}的官帽摘了。京城里放印子钱的，一夜之间都收了摊。" }
+      ]
+    },
+    {
+      "id": "st_mentor_feast", "title": "恩师寿宴", "art": "evt_festival", "category": "palace", "auto": true, "cooldown": 8, "weight": 8,
+      "trigger": { "chance": 0.35 },
+      "bind": { "actor": { "type": "npc", "hasOffice": true, "where": [{ "q": "self.age", "op": ">=", "v": 50 }], "pick": "random" } },
+      "presenter": "actor",
+      "text": [
+        "{actor.name}六十大寿，门生故吏摆了八十桌。请帖也递进了宫，写得很恭敬：“若蒙圣驾，蓬荜生辉。”谁都知道，陛下去不去，满朝都会看在眼里。",
+        "{actor.name}做寿，各派的人都去了，唯独{actor.name}的老对头送了一副寿联，上联是“松鹤延年”，下联是“好自为之”。"
+      ],
+      "options": [
+        { "text": "亲临寿宴（精力1）", "cond": [{ "q": "ap", "op": ">=", "v": 1 }], "effects": [{ "do": "ap", "add": -1 }, { "do": "npc", "who": "actor", "key": "affinity", "add": 12 }, { "do": "npc", "who": "actor", "key": "loyalty", "add": 8 }, { "do": "faction", "id": "$actor", "add": 4 }, { "do": "bond", "who": "actor", "type": "visit" }], "result": "陛下进门时，满堂的人跪了一地。{actor.name}颤巍巍地起身敬酒，敬到一半，哭了。" },
+        { "text": "赐寿礼", "effects": [{ "do": "stat", "key": "treasury", "add": -2 }, { "do": "npc", "who": "actor", "key": "affinity", "add": 5 }], "result": "御赐的寿桃摆在正中，比八十桌酒菜都体面。" },
+        { "text": "不去", "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": -4 }], "result": "" }
+      ]
+    },
+    {
+      "id": "st_lost_sibling", "title": "失散的手足", "art": "evt_family", "auto": true, "cooldown": 12, "weight": 6,
+      "trigger": { "chance": 0.25 },
+      "bind": { "actor": { "type": "npc", "where": [{ "q": "self.age", "op": ">=", "v": 25 }, { "q": "self.speech", "op": "==", "v": null }], "pick": "random" }, "target": { "type": "npc", "where": [{ "q": "self.age", "op": ">=", "v": 20 }, { "q": "self.speech", "op": "==", "v": null }], "pick": "random" } },
+      "presenter": "reporter",
+      "text": [
+        "{actor.name}和{target.name}在一次宴席上，发现彼此手腕上有一模一样的胎记。一问，两人都是那年荆州大水时被冲散的孩子——同一个村，同一条船。",
+        "{target.name}的老娘临终前说，当年逃荒时把一个孩子留在了渡口。她描述的那个孩子，左耳后有一颗红痣——{actor.name}的左耳后，就有一颗。"
+      ],
+      "options": [
+        { "text": "让他们相认", "effects": [{ "do": "relation", "a": "actor", "b": "target", "add": 50 }, { "do": "relation", "a": "target", "b": "actor", "add": 50 }, { "do": "mood", "who": "actor", "add": 30, "reason": "找到了失散的亲人" }, { "do": "mood", "who": "target", "add": 30, "reason": "找到了失散的亲人" }], "result": "两人在宫门外抱头痛哭。这件事很快传遍京城，连说书先生都改了戏本。" },
+        { "text": "先查清楚，别是有人设局", "effects": [{ "do": "random", "branches": [
+            { "w": 0.6, "effects": [{ "do": "relation", "a": "actor", "b": "target", "add": 40 }], "result": "查实了，确是骨肉。只是隔了二十年，两人见面时客客气气，像两个陌生人。" },
+            { "w": 0.4, "effects": [{ "do": "relation", "a": "actor", "b": "target", "add": -30 }, { "do": "investigate", "who": "target", "add": 25 }], "result": "查出来了：胎记是画的，红痣是点的。有人想借“亲情”攀附{actor.name}。" }
+          ] }], "result": "" }
+      ]
+    },
+    {
+      "id": "st_painter", "title": "御容图", "art": "evt_scholar", "category": "palace", "auto": true, "cooldown": 12, "weight": 6,
+      "trigger": { "chance": 0.3 },
+      "bind": { "actor": { "type": "npc", "where": [{ "q": "self.speech", "op": "==", "v": null }, { "q": "self.mei", "op": ">=", "v": 55 }], "pick": "random" } },
+      "presenter": "reporter",
+      "text": [
+        "画院新画了一幅御容图，市面上却流出了上百份摹本，画上的陛下眉眼含情，跟宫里那幅端庄的一点都不像。据说摹本最初是从{actor.name}那里流出去的。",
+        "{actor.name}私藏了一幅陛下的小像，被人在他书房的夹墙里翻了出来。画得很好，画角题着一行小字：“不可说。”"
+      ],
+      "options": [
+        { "text": "召{actor.name}来问", "effects": [{ "do": "npc", "who": "actor", "key": "romance", "add": 5 }, { "do": "npc", "who": "actor", "key": "met", "add": 1 }], "result": ["{actor.name}跪着说不出话。陛下看了很久，说：“画得不错。”{actor.name}的耳朵红透了。", "{actor.name}低着头：“臣该死。可臣……画的是心里的样子。”"] },
+        { "text": "收缴摹本，不许流传", "effects": [{ "do": "stat", "key": "prestige", "add": 1 }, { "do": "npc", "who": "actor", "key": "affinity", "add": -4 }], "result": "摹本收上来一百多幅。有一幅陛下没让烧，留在了御书房。" },
+        { "text": "一笑了之", "effects": [{ "do": "npc", "who": "actor", "key": "romance", "add": 3 }], "result": "" }
+      ]
+    }
+  ]
+}

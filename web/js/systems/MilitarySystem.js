@@ -83,7 +83,7 @@ FL.Military = (function () {
         b.support = owner === FL.K.rebel ? cfg().rebellion.suppress.recoveredSupport : (wasOurs ? 45 : 25);
         b.pop = U.r1(b.pop * 0.96);
         S().nation.prestige = U.clamp(S().nation.prestige + (wasOurs ? 6 : 4), 0, 100);
-        if (general) { general.loyalty = U.clamp(general.loyalty + 3, 0, 100); FL.Npc.remember(general, 'victory', null, FL.Map.name(to)); }
+        if (general) { general.loyalty = U.clamp(general.loyalty + 3, 0, 100); FL.Npc.remember(general, 'victory', null, FL.Map.name(to)); FL.Npc.chron(general, '率军' + U.troops(troops) + '攻克' + FL.Map.name(to) + '。', 'war'); }
         U.log((general ? general.name + '率' : '') + '大军攻克' + FL.Map.name(to) + '！', 'military');
         if (owner === FL.K.rebel && leaderId) api.leaderFallen(leaderId);
         if (s.flags.army_drilled) delete s.flags.army_drilled;
@@ -91,7 +91,7 @@ FL.Military = (function () {
         a.garrison += troops - atkLoss;
         if (owner === FL.K.rebel) b.rebels = Math.max(0, b.rebels - defLoss); else b.garrison = Math.max(0, b.garrison - defLoss);
         S().nation.prestige = U.clamp(S().nation.prestige - 3, 0, 100);
-        if (general) FL.Npc.remember(general, 'defeat', null, FL.Map.name(to));
+        if (general) { FL.Npc.remember(general, 'defeat', null, FL.Map.name(to)); FL.Npc.chron(general, '进攻' + FL.Map.name(to) + '失利，折兵' + U.troops(atkLoss) + '。', 'war'); }
         U.log('进攻' + FL.Map.name(to) + '失利，折兵' + U.troops(atkLoss) + '。', 'military');
       }
       FL.Bus.emit('changed');

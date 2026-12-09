@@ -218,6 +218,7 @@ FL.Events = (function () {
         if (l) { if (!soft) l.affinity = U.clamp(l.affinity + (up ? pd.supporterAffinity : pd.opposerAffinity), -100, 100); FL.Npc.remember(l, up ? 'policyWin' : 'policyLose', null, title); }
         // 积怨账：被驳一次记一笔（领袖私心护着时记半笔），被采纳则消一笔；满 grudgeLimit 笔会发作
         s.ledger[st.fid] = Math.max(0, (s.ledger[st.fid] || 0) + (up ? -1 : (soft ? 0.5 : 1)));
+        if (l) FL.Npc.chron(l, '「' + title + '」议上，陛下' + (up ? '采纳了' : '驳回了') + st.name + '的主张。', 'event');
         out.push(st.name + (up ? '称善' : (soft ? '不满（' + st.soft + '）' : '不满')) + (!up && s.ledger[st.fid] >= pd.grudgeLimit - 1 ? '·积怨已深' : ''));
       });
     },
@@ -241,6 +242,7 @@ FL.Events = (function () {
       var extra = ctx.out.filter(Boolean).join(' ');
       var text = [res, extra].filter(Boolean).join(' ');
       U.log('【' + ev.title + '】' + FL.Rules.text(opt.text, ctx) + (res ? ' —— ' + res : ''), 'event');
+      api.chronicle(item, '陛下：' + FL.Rules.text(opt.text, ctx) + '。' + (res || ''));
       // 同回合内追加的 delay=0 排队事件，立刻插入当前朝议
       api.flushImmediate();
       FL.Bus.emit('changed');
@@ -258,6 +260,14 @@ FL.Events = (function () {
       });
       s.queue = rest;
     },
+    /** 把一次剧情写进所有相关人物的记事（呈报人与绑定人物） */
+    chronicle: function (item, line) {
+      var s = S(), ev = FL.Data.event[item.event], seen = {}, who = [];
+      Object.keys(item.binds || {}).forEach(function (k) { var r = item.binds[k]; if (r && r.type === 'npc' && s.npcs[r.id] && !seen[r.id]) { seen[r.id] = 1; who.push(s.npcs[r.id]); } });
+      var p = api.presenter(item); if (p && !seen[p.id] && p.role !== 'ruler' && who.length === 0) who.push(p);
+      if (line.length > 120) line = line.slice(0, 118) + '……';
+      who.forEach(function (n) { FL.Npc.chron(n, '「' + ev.title + '」' + line, 'event'); });
+    },
     /** 退朝时未处理的奏报：按“留中不发”处理，相关派系与威望小降 */
     dismissPending: function () {
       var s = S(), n = 0;
@@ -265,6 +275,7 @@ FL.Events = (function () {
         if (item.done) return;
         item.done = true; item.choice = -1; n++;
         var ev = FL.Data.event[item.event];
+        api.chronicle(item, '奏报被留中不发。');
         if (ev.once) s.firedOnce[ev.id] = s.turn;
         if (ev.cooldown) s.cooldowns[ev.id] = s.turn + ev.cooldown;
       });

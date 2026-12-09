@@ -888,7 +888,7 @@
    "secret": "planted",
    "secretTarget": "jiang_yuying",
    "wealth": 12,
-   "portrait": "y_m_3",
+   "portrait": "y_m_6",
    "standout": "容貌",
    "goal": "进宫，压过叶家那个君后",
    "bio": "太傅的远房侄子，生得极好，琴弹得更好。姜家送他来选秀，谁都知道是冲着叶家去的。",
@@ -910,6 +910,167 @@
      "when": "今年春",
      "text": "姜家把他送去选秀。临走前，族里的长辈交代了很多话，他一句也没忘。"
     }
+   ]
+  },
+  {
+   "id": "liu_taifei",
+   "given": "婉仪",
+   "displayName": "柳太妃",
+   "title": "太妃",
+   "gender": "f",
+   "age": 42,
+   "family": "liu",
+   "role": "royal",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 75,
+    "wu": 20,
+    "de": 35,
+    "mei": 85,
+    "ambition": 88
+   },
+   "loyalty": 30,
+   "affinity": -10,
+   "met": 2,
+   "traits": [
+    "scheming",
+    "proud"
+   ],
+   "hobby": "buddhism",
+   "wish": "family",
+   "secret": "conspiracy",
+   "wealth": 60,
+   "portrait": "p_liu_taifei",
+   "speech": null,
+   "goal": "让儿子坐上那把椅子",
+   "bio": "先帝贵妃，宁王生母。先帝在时宠冠六宫，如今住在寿康宫里礼佛。佛珠捻得很慢，眼睛却一刻也没闲着。",
+   "relations": {
+    "xiao_chengyu": 90,
+    "jiang_yuying": -20,
+    "ye_chengyun": 10
+   },
+   "history": [
+    {
+     "when": "二十年前",
+     "text": "以盐商之女入宫，三年封妃，五年封贵妃。宫里的人都说，柳家是靠她一个人抬起来的。"
+    },
+    {
+     "when": "先帝驾崩那夜",
+     "text": "她在寿康宫等了一整夜，等来的诏书上，写的不是她儿子的名字。"
+    }
+   ],
+   "provisional": [
+    "总纲外补充角色"
+   ]
+  },
+  {
+   "id": "xiao_chengyu",
+   "given": "承煜",
+   "title": "宁王",
+   "gender": "m",
+   "age": 21,
+   "family": "royal",
+   "role": "royal",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 78,
+    "wu": 74,
+    "de": 45,
+    "mei": 88,
+    "ambition": 60
+   },
+   "loyalty": 40,
+   "affinity": 5,
+   "met": 2,
+   "traits": [
+    "witty",
+    "smooth"
+   ],
+   "hobby": "hunting",
+   "wish": "peace",
+   "secret": null,
+   "wealth": 35,
+   "portrait": "p_xiao_chengyu",
+   "speech": null,
+   "conspiracy": 10,
+   "goal": "活下去——在这座宫里，先帝的儿子不好活",
+   "bio": "先帝第八子，柳太妃所出，京中童谣里的“八郎”。诗酒风流，骑射极好。谁也看不透他想不想要那把椅子——也许他自己也不知道。",
+   "relations": {
+    "liu_taifei": 60,
+    "huo_xiao": 30,
+    "ye_jin": 10
+   },
+   "history": [
+    {
+     "when": "十年前",
+     "text": "和九公主一起在上书房读书。他背书总比她快，可每回先生问话，他都故意答错一句。"
+    },
+    {
+     "when": "三年前",
+     "text": "就藩江东，走的那天只带了一张弓、一坛酒。"
+    },
+    {
+     "when": "先帝驾崩时",
+     "text": "他在封地，诏书到时已是七日之后。他没有哭，只问了一句：“是九妹？”"
+    }
+   ],
+   "provisional": [
+    "总纲外补充角色"
+   ]
+  },
+  {
+   "id": "gu_huaijin",
+   "given": "怀瑾",
+   "gender": "m",
+   "age": 22,
+   "family": "gu",
+   "role": "general",
+   "office": null,
+   "attrs": {
+    "wen": 60,
+    "wu": 85,
+    "de": 80,
+    "mei": 84,
+    "ambition": 25
+   },
+   "loyalty": 82,
+   "affinity": 30,
+   "met": 4,
+   "romance": 15,
+   "traits": [
+    "brave",
+    "loyal"
+   ],
+   "hobby": "riding",
+   "wish": "favor",
+   "secret": null,
+   "wealth": 12,
+   "portrait": "p_gu_huaijin",
+   "speech": "gu_huaijin",
+   "goal": "守着她——哪怕只能站在殿下",
+   "bio": "礼部尚书顾言之的孙儿。少时做过九公主三年伴读，十五岁去北境从军。如今回来了，京里都说，他是陛下心里的那个人。",
+   "relations": {
+    "gu_yanzhi": 60,
+    "huo_xiao": 20
+   },
+   "history": [
+    {
+     "when": "十二年前",
+     "text": "入宫给九公主做伴读。第一天就因为替她挨了先生的戒尺，手肿了三天。"
+    },
+    {
+     "when": "九年前",
+     "text": "给她削了一把木剑。她说：“等我长大了，你就做我的大将军。”"
+    },
+    {
+     "when": "七年前",
+     "text": "十五岁，去了北境。走的那天她没来送，他在城门口等到了天黑。"
+    }
+   ],
+   "provisional": [
+    "总纲外补充角色"
    ]
   }
  ]

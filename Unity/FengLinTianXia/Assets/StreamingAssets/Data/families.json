@@ -1,15 +1,196 @@
 [
-  { "id": "royal", "surname": "萧", "faction": null, "prestige": 100, "seat": "jingji", "trait": null, "background": "大梁皇族", "flavors": ["宗室旁支"], "provisional": "皇族姓氏待定，以 config.game.royalSurname 为准" },
-  { "id": "jiang", "surname": "姜", "faction": "jiang", "prestige": 85, "seat": "jingji", "trait": null, "background": "累世仕宦的旧臣之家，门生故吏遍布六部", "flavors": ["姜太傅的族侄，自幼被当作接班人教养", "姜家旁支，在族中说不上话", "姜太傅的门生，名义上是同族"], "provisional": "姜禹瀛的家族成员与门生故吏待定，此处族人均为暂定" },
-  { "id": "ye", "surname": "叶", "faction": "ye", "prestige": 90, "seat": "jiangdong", "trait": null, "background": "江东世家，家资深厚，善经营人脉", "flavors": ["叶家旁支，被安排在京中打理人情往来", "叶家姻亲之子，前途系于叶家"] },
-  { "id": "xu", "surname": "许", "faction": "neige", "prestige": 40, "seat": "yuzhou", "trait": null, "background": "（家世待定）", "flavors": ["许家远亲"], "provisional": "许知衡的家世待定" },
-  { "id": "shen", "surname": "沈", "faction": "neige", "prestige": 55, "seat": "jiangdong", "trait": null, "background": "书香门第，三代翰林", "flavors": ["少年中举，诗名满江东", "家规森严，从未踏出书斋一步"], "supplement": true },
-  { "id": "lu", "surname": "陆", "faction": "neige", "prestige": 45, "seat": "huaiyang", "trait": "寒门", "background": "寒门新贵，靠科举翻身", "flavors": ["父亲是落第秀才，把一生指望寄于他", "做过县衙小吏，熟知民间疾苦"], "supplement": true },
-  { "id": "wen", "surname": "温", "faction": "neige", "prestige": 35, "seat": "yuzhou", "trait": "寒门", "background": "耕读人家", "flavors": ["家中田地曾被豪强侵占", "乡里公推的孝廉"], "supplement": true },
-  { "id": "gu", "surname": "顾", "faction": "jiang", "prestige": 60, "seat": "jingji", "trait": null, "background": "与姜家世代交好的官宦人家", "flavors": ["拜在姜太傅门下多年", "靠姜家举荐入仕"], "supplement": true },
-  { "id": "cui", "surname": "崔", "faction": "jiang", "prestige": 70, "seat": "hedong", "trait": "门阀", "background": "河东旧族，重礼法门第", "flavors": ["嫡出长房", "庶出旁支，在嫡兄阴影下长大"], "supplement": true },
-  { "id": "pei", "surname": "裴", "faction": "ye", "prestige": 65, "seat": "hedong", "trait": "门阀", "background": "与叶家联姻多年的富户", "flavors": ["掌管家中冶铁生意", "不愿经商，只想读书入仕"], "supplement": true },
-  { "id": "lin", "surname": "林", "faction": "ye", "prestige": 50, "seat": "minzhou", "trait": null, "background": "闽地海商之家，与叶家生意往来密切", "flavors": ["跟着父亲跑过海船", "精于算计，账目过目不忘"], "supplement": true },
-  { "id": "huo", "surname": "霍", "faction": "junzheng", "prestige": 75, "seat": "yanzhou", "trait": "将种", "background": "世镇北疆的将门", "flavors": ["父兄皆战死边关", "十四岁随军出塞"], "supplement": true },
-  { "id": "qin", "surname": "秦", "faction": "junzheng", "prestige": 55, "seat": "longxi", "trait": "将种", "background": "陇西军户，以战功封侯", "flavors": ["家中兄弟七人皆在军中", "想证明秦家不只会打仗"], "supplement": true }
+ {
+  "id": "royal",
+  "surname": "萧",
+  "faction": null,
+  "prestige": 100,
+  "seat": "jingji",
+  "trait": null,
+  "background": "大梁皇族",
+  "flavors": [
+   "宗室旁支"
+  ],
+  "provisional": "皇族姓氏待定，以 config.game.royalSurname 为准"
+ },
+ {
+  "id": "jiang",
+  "surname": "姜",
+  "faction": "jiang",
+  "prestige": 85,
+  "seat": "jingji",
+  "trait": null,
+  "background": "累世仕宦的旧臣之家，门生故吏遍布六部",
+  "flavors": [
+   "姜太傅的族侄，自幼被当作接班人教养",
+   "姜家旁支，在族中说不上话",
+   "姜太傅的门生，名义上是同族"
+  ],
+  "provisional": "姜禹瀛的家族成员与门生故吏待定，此处族人均为暂定"
+ },
+ {
+  "id": "ye",
+  "surname": "叶",
+  "faction": "ye",
+  "prestige": 90,
+  "seat": "jiangdong",
+  "trait": null,
+  "background": "江东世家，家资深厚，善经营人脉",
+  "flavors": [
+   "叶家旁支，被安排在京中打理人情往来",
+   "叶家姻亲之子，前途系于叶家"
+  ]
+ },
+ {
+  "id": "xu",
+  "surname": "许",
+  "faction": "neige",
+  "prestige": 40,
+  "seat": "yuzhou",
+  "trait": null,
+  "background": "（家世待定）",
+  "flavors": [
+   "许家远亲"
+  ],
+  "provisional": "许知衡的家世待定"
+ },
+ {
+  "id": "shen",
+  "surname": "沈",
+  "faction": "neige",
+  "prestige": 55,
+  "seat": "jiangdong",
+  "trait": null,
+  "background": "书香门第，三代翰林",
+  "flavors": [
+   "少年中举，诗名满江东",
+   "家规森严，从未踏出书斋一步"
+  ],
+  "supplement": true
+ },
+ {
+  "id": "lu",
+  "surname": "陆",
+  "faction": "neige",
+  "prestige": 45,
+  "seat": "huaiyang",
+  "trait": "寒门",
+  "background": "寒门新贵，靠科举翻身",
+  "flavors": [
+   "父亲是落第秀才，把一生指望寄于他",
+   "做过县衙小吏，熟知民间疾苦"
+  ],
+  "supplement": true
+ },
+ {
+  "id": "wen",
+  "surname": "温",
+  "faction": "neige",
+  "prestige": 35,
+  "seat": "yuzhou",
+  "trait": "寒门",
+  "background": "耕读人家",
+  "flavors": [
+   "家中田地曾被豪强侵占",
+   "乡里公推的孝廉"
+  ],
+  "supplement": true
+ },
+ {
+  "id": "gu",
+  "surname": "顾",
+  "faction": "jiang",
+  "prestige": 60,
+  "seat": "jingji",
+  "trait": null,
+  "background": "与姜家世代交好的官宦人家",
+  "flavors": [
+   "拜在姜太傅门下多年",
+   "靠姜家举荐入仕"
+  ],
+  "supplement": true
+ },
+ {
+  "id": "cui",
+  "surname": "崔",
+  "faction": "jiang",
+  "prestige": 70,
+  "seat": "hedong",
+  "trait": "门阀",
+  "background": "河东旧族，重礼法门第",
+  "flavors": [
+   "嫡出长房",
+   "庶出旁支，在嫡兄阴影下长大"
+  ],
+  "supplement": true
+ },
+ {
+  "id": "pei",
+  "surname": "裴",
+  "faction": "ye",
+  "prestige": 65,
+  "seat": "hedong",
+  "trait": "门阀",
+  "background": "与叶家联姻多年的富户",
+  "flavors": [
+   "掌管家中冶铁生意",
+   "不愿经商，只想读书入仕"
+  ],
+  "supplement": true
+ },
+ {
+  "id": "lin",
+  "surname": "林",
+  "faction": "ye",
+  "prestige": 50,
+  "seat": "minzhou",
+  "trait": null,
+  "background": "闽地海商之家，与叶家生意往来密切",
+  "flavors": [
+   "跟着父亲跑过海船",
+   "精于算计，账目过目不忘"
+  ],
+  "supplement": true
+ },
+ {
+  "id": "huo",
+  "surname": "霍",
+  "faction": "junzheng",
+  "prestige": 75,
+  "seat": "yanzhou",
+  "trait": "将种",
+  "background": "世镇北疆的将门",
+  "flavors": [
+   "父兄皆战死边关",
+   "十四岁随军出塞"
+  ],
+  "supplement": true
+ },
+ {
+  "id": "qin",
+  "surname": "秦",
+  "faction": "junzheng",
+  "prestige": 55,
+  "seat": "longxi",
+  "trait": "将种",
+  "background": "陇西军户，以战功封侯",
+  "flavors": [
+   "家中兄弟七人皆在军中",
+   "想证明秦家不只会打仗"
+  ],
+  "supplement": true
+ },
+ {
+  "id": "liu",
+  "surname": "柳",
+  "faction": null,
+  "prestige": 72,
+  "seat": "huaiyang",
+  "trait": "外戚",
+  "background": "先帝贵妃柳氏的母家，淮扬盐商起家",
+  "flavors": [
+   "靠着宫里的贵人一步登天",
+   "在淮扬有半条街的盐铺"
+  ],
+  "supplement": true
+ }
 ]

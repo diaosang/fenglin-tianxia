@@ -142,6 +142,59 @@ FL.Life = (function () {
       return { text: text, ids: [n.id, other && other.id] };
     },
 
+    /** 宫中风声：依真实关系/心情/宠爱/秘密生成流言（每季 1~3 条，近 8 季不重复同一人同一类） */
+    gossip: function () {
+      var s = S(), G = L().gossip; if (!G) return [];
+      var people = FL.Npc.list(function (n) { return n.role !== 'ruler' && n.role !== 'child' && n.role !== 'npc_child' && n.role !== 'commoner' && (n.met > 0 || n.office || n.role === 'consort' || n.role === 'royal'); });
+      var recent = {}; s.feed.forEach(function (f) { if (f.kind === 'gossip' && s.turn - f.turn < 8 && f.key) recent[f.key] = 1; });
+      var cands = [];
+      function add(cat, a, b, extra) {
+        var key = cat + ':' + a.id + (b ? ':' + b.id : ''); if (recent[key]) return;
+        cands.push({ cat: cat, a: a, b: b, extra: extra || {}, key: key });
+      }
+      people.forEach(function (a) {
+        Object.keys(a.relations || {}).forEach(function (bid) {
+          var b = s.npcs[bid], v = a.relations[bid]; if (!b || b.status !== 'active' || b.role === 'ruler' || a.id > bid && (b.relations || {})[a.id] !== undefined) return;
+          if (v <= -40) add('feud', a, b);
+          else if (a.lover === bid && a.spouse !== bid) add('lover', a, b);
+          else if (v >= 60 && a.spouse !== bid && FL.Npc.rel(b, a.id) >= 40) {
+            var kin = (a.family && a.family === b.family) || (a.parents || []).indexOf(bid) >= 0 || (a.children || []).indexOf(bid) >= 0;
+            if (!kin || R().chance(0.2)) add(kin ? 'kin' : (a.gender !== b.gender && !a.spouse && !b.spouse && a.role !== 'consort' && b.role !== 'consort' ? 'close' : 'ally'), a, b);
+          }
+        });
+        if (a.role === 'consort') {
+          if (s.turn - (a.lastVisit || 0) <= 1 && a.lastVisit) add('favored', a);
+          else if (s.turn - (a.lastVisit || 0) >= 4) add('neglected', a, null, { n: s.turn - (a.lastVisit || 0) });
+        }
+        if ((a.mood || 0) <= -30 && a.moodReason) add('sad', a, null, { reason: a.moodReason });
+        else if ((a.mood || 0) >= 30 && a.moodReason) add('happy', a, null, { reason: a.moodReason });
+        if (a.office && (a.corruption || 0) >= 45) add('corrupt', a);
+        if ((a.conspiracy || 0) >= 30) add('scheme', a);
+        if (a.role !== 'consort' && (a.romance || 0) >= 35) add('admirer', a);
+      });
+      var out = [], used = {};
+      R().shuffle(cands).forEach(function (c) {
+        if (out.length >= 2 || used[c.cat] || used[c.a.id] || (c.b && used[c.b.id])) return;
+        used[c.cat] = used[c.a.id] = 1; if (c.b) used[c.b.id] = 1;
+        var h = api.hobby(c.a), fam = c.a.family && FL.Data.family[c.a.family];
+        var t = U.fmt(R().pick(G[c.cat]), { a: c.a.name, b: c.b ? c.b.name : '', ah: c.a.gender === 'f' ? '她' : '他', home: c.a.role === 'consort' || c.a.title === '太妃' ? '宫里' : '府上', asur: c.a.surname || (fam ? fam.surname : '某'), reason: c.extra.reason || '', n: !c.extra.n ? '' : (c.extra.n > 8 || s.turn === c.extra.n ? '入宫以来就没怎么' : '已经' + U.cnNum(c.extra.n).replace('元', '一') + '季'), doing: h ? U.fmt(R().pick(h.doing), { other: c.b ? c.b.name : '友人' }) : '下棋喝茶' });
+        if (t.indexOf('{') >= 0) return;
+        out.push({ text: t, ids: [c.a.id, c.b && c.b.id], key: c.key });
+      });
+      // 坊间议论：国事
+      var w = G.world, st = s.nation || {}, pool = null;
+      if (s.invasionPlan) pool = w.war;
+      else if ((st.stability || 50) < 35) pool = w.lowStab;
+      else if (s.turn >= 8 && FL.Npc.listAll(function (n) { return n.role === 'child'; }).length === 0 && R().chance(0.4)) pool = w.noHeir;
+      else if ((st.prestige || 0) >= 70 && R().chance(0.3)) pool = w.highPrestige;
+      if (pool && R().chance(0.6)) out.push({ text: R().pick(pool), ids: [], key: 'world:' + s.turn });
+      out.forEach(function (g) {
+        s.feed.push({ turn: s.turn, text: g.text, ids: g.ids.filter(Boolean), kind: 'gossip', key: g.key });
+        g.ids.filter(Boolean).forEach(function (id) { FL.Npc.chronById(id, '【风声】' + g.text, 'feed'); });
+      });
+      return out;
+    },
+
     /** 回合结算 */
     applyTurn: function (report) {
       var s = S(); api.ensure();
@@ -202,7 +255,9 @@ FL.Life = (function () {
         var h = api.hobby(n);
         api.feed(U.fmt(L().lifeFeed.commonerLife[0], { name: n.title + n.name, doing: h ? U.fmt(R().pick(h.doing), { other: '街坊' }) : '照常过日子' }), [n.id], 'news');
       });
-      report.feed = s.feed.filter(function (x) { return x.turn === s.turn; }).slice(-6);
+      api.gossip();
+      var cur = s.feed.filter(function (x) { return x.turn === s.turn; });
+      report.feed = cur.filter(function (x) { return x.kind === 'gossip'; }).concat(cur.filter(function (x) { return x.kind !== 'gossip'; }).slice(-5)).slice(0, 7);
       lines.forEach(function (l) { report.lines.push(l); });
     }
   };

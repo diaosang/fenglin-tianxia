@@ -45,7 +45,7 @@ FL.Modals = (function () {
         '<div class="delta">' + d('treasury', '国库', '') + d('grain', '粮食', '') + d('wood', '木材', '') + d('ore', '矿产', '') + d('stability', '稳定') + d('support', '民心') + '</div>' +
         '<div style="font-size:12px;font-family:var(--sans);line-height:1.6" class="muted">收入：' + (inc || '无') + '（共 ' + U.r1(b.totalIncome) + '）　支出：' + (exp || '无') + '（共 ' + U.r1(b.totalExpense) + '）<br>粮食：产出 ' + U.r1(b.grainIn) + '，军粮 ' + U.r1(b.grainOut) + '　木材 +' + U.r1(b.woodIn) + '　矿产 +' + U.r1(b.oreIn) + '，军械 -' + U.r1(b.oreOut) + '</div>' +
         '<div class="report-cols"><div><h4 class="h">本季大事</h4><ul class="rlines">' + lines + '</ul></div>' +
-        '<div><h4 class="h">朝野见闻</h4><ul class="rlines feedl">' + ((rep.feed && rep.feed.length) ? rep.feed.slice(0, 6).map(function (f) { return '<li>' + UI.esc(f.text) + '</li>'; }).join('') : '<li>京中无甚新闻。</li>') + '</ul></div></div>' +
+        '<div><h4 class="h">朝野见闻</h4><ul class="rlines feedl">' + ((rep.feed && rep.feed.length) ? rep.feed.slice(0, 7).map(function (f) { return '<li' + (f.kind === 'gossip' ? ' class="gossip"' : '') + '>' + (f.kind === 'gossip' ? '<b class="gs">风声</b>' : '') + UI.esc(f.text) + '</li>'; }).join('') : '<li>京中无甚新闻。</li>') + '</ul></div></div>' +
         '<div style="text-align:right;margin-top:8px"><button class="btn big">上 朝</button></div></div>';
       var m = UI.modal(html, { closable: false });
       m.el.querySelector('.btn').onclick = function () { m.close(); if (onClose) onClose(); };
@@ -97,7 +97,7 @@ FL.Modals = (function () {
         (order.length ? order.slice(0, 12).map(function (t) {
           return '<div class="feed-turn">' + UI.esc(U.dateText(t)) + '</div>' + byTurn[t].map(function (f) {
             var ps = f.ids.map(function (id) { return s.npcs[id]; }).filter(Boolean).slice(0, 3);
-            return '<div class="feed-row ' + f.kind + '"><span class="feed-faces">' + ps.map(function (n) { return UI.portrait(n, 0); }).join('') + '</span><span>' + UI.esc(f.text) + '</span></div>';
+            return '<div class="feed-row ' + f.kind + '"><span class="feed-faces">' + ps.map(function (n) { return UI.portrait(n, 0); }).join('') + '</span><span>' + (f.kind === 'gossip' ? '<b class="gs">风声</b>' : '') + UI.esc(f.text) + '</span></div>';
           }).join('');
         }).join('') : '<p class="muted">还没有什么新鲜事。过一季再来看看。</p>') + '</div></div>';
       UI.modal(html);

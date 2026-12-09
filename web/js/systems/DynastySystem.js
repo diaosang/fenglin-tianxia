@@ -24,6 +24,8 @@ FL.Dynasty = (function () {
       r.persona = FL.Npc.calcPersona(r);
       r.bio = g.rulerBio || (g.dynastyName + '先帝第九女，' + r.age + '岁即位。');
       state.npcs[r.id] = r;
+      // 宗室随女帝改姓（皇族姓氏总纲待定，玩家可改）
+      Object.keys(state.npcs).forEach(function (k) { var x = state.npcs[k]; if (x.id !== r.id && x.family === K().royalFamily) { x.surname = r.surname; if (!x.displayName) x.name = x.surname + x.given; } });
       state.dynasty = { name: g.dynastyName, eraName: opts.eraName || g.defaultEraName, eraStartTurn: 1, generation: 1,
         rulerId: r.id, heir: null, lastSelectionTurn: 1, regentId: null, pregnancy: null,
         rulers: [{ id: r.id, name: r.name, gender: r.gender, start: 1, end: null }] };

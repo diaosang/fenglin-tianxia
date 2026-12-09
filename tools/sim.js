@@ -82,6 +82,7 @@ vm.runInContext(`
   if (FL.state.gameOver) console.log('GAME OVER', JSON.stringify(FL.state.gameOver));
   console.log('事件统计', JSON.stringify(evCount));
   console.log('目标', JSON.stringify(FL.state.goalsDone));
+  if (${process.env.GOSSIP ? 1 : 0}) FL.state.feed.filter(f => f.kind === 'gossip').forEach(f => console.log('风声 T' + f.turn, f.text));
   console.log('见闻条数', FL.state.feed.length, '平民', FL.Npc.list(n => n.role === 'commoner').length, '人家子女', FL.Npc.listAll(n => n.parents && n.parents.length && !n.isRulerChild).length, '产业', JSON.stringify(FL.state.properties));
   FL.state.feed.slice(-8).forEach(f => console.log('  见闻:', f.text));
   var badPt = FL.Npc.listAll().filter(n => !FL.Assets.has(FL.Portrait.key(n))).map(n => n.id + ':' + FL.Portrait.poolOf(n));

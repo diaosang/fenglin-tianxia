@@ -454,8 +454,18 @@
   "w": 480,
   "h": 720
  },
+ "p_gu_huaijin": {
+  "res": "Art/portraits/p_gu_huaijin",
+  "w": 480,
+  "h": 720
+ },
  "p_jiang_yuying": {
   "res": "Art/portraits/p_jiang_yuying",
+  "w": 480,
+  "h": 720
+ },
+ "p_liu_taifei": {
+  "res": "Art/portraits/p_liu_taifei",
   "w": 480,
   "h": 720
  },
@@ -656,6 +666,11 @@
  },
  "p_ruler_f4_h3_o3": {
   "res": "Art/portraits/p_ruler_f4_h3_o3",
+  "w": 480,
+  "h": 720
+ },
+ "p_xiao_chengyu": {
+  "res": "Art/portraits/p_xiao_chengyu",
   "w": 480,
   "h": 720
  },

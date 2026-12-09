@@ -17,7 +17,7 @@
 |---|---|---|
 | `core/Core.js` FL.Rng | `Core/GameRandom.cs` | mulberry32，逐位复刻（unchecked int 运算 + uint 移位），状态存于 `GameState.rng` |
 | `core/Core.js` FL.Bus | `Core/GameBus.cs` | 逻辑层发消息（changed / log / mapChanged / turnBegin / phase），UI 订阅 |
-| `core/Core.js` FL.Data | `Core/GameDatabase.cs` + `Core/DataModels.cs` | Newtonsoft 载入 StreamingAssets/Data/*.json，强类型模型；事件/目标的条件与效果保留为 `JToken` |
+| `core/Core.js` FL.Data | `Core/GameDatabase.cs` + `Core/DataModels.cs` | Newtonsoft 载入 StreamingAssets/Data/*.json，强类型模型；事件/目标的条件与效果保留为 `JToken`。事件表 = `events.json` + `events_drama.json` + `events_arcs.json`（与网页版 bundle 同序，只少 `events_life`）；事件 `text` 与选项 `result` 可为字符串或字符串数组 |
 | `core/Core.js` FL.U | `Core/GameUtil.cs`、`Core/Js.cs` | 日期、兵力显示、日志、ID；`Js` 提供 JS 语义（Math.round、比较、稳定排序、数字转字符串） |
 | FL.state | `Core/GameState.cs` | 字段名与 FL.state 完全一致（camelCase），存档 JSON 结构相同 |
 | JS 对象的键顺序 | `Core/OrderedMap.cs` | 按插入顺序遍历的字典（删除后再插入排到末尾），保证遍历顺序 = JS |
@@ -26,14 +26,14 @@
 | （启动） | `Core/GameManager.cs` | MonoBehaviour：载数据、开局、读档、结束回合 |
 | `core/Rules.js` Query | `Rules/QueryResolver.cs` | 路径解析（nation.treasury、actor.loyalty、province.yunzhou.owner…），含 `RuleText` 占位符渲染 |
 | `core/Rules.js` Cond | `Rules/ConditionEvaluator.cs` | all/any/not/flag/noFlag/season/chance/q-op-v，比较语义同 JS（undefined/null 区分） |
-| `core/Rules.js` Effects | `Rules/EffectExecutor.cs` | `do` 处理器名称完全相同（stat / province / npc / queue / random / if …），含 `Preview` 效果预览 |
-| `systems/NationSystem.js` | `Systems/NationSystem.cs` | 修正汇总、税粮、预算、国策、赤字饥荒 |
-| `systems/MapSystem.js` | `Systems/MapSystem.cs` | 州郡归属、营建、赋税、赈济、募兵调兵、民心漂移、民变 |
+| `core/Rules.js` Effects | `Rules/EffectExecutor.cs` | `do` 处理器名称完全相同（stat / province / npc / queue / random / if / romanceGate / grudge / uprising / setSecret …），含 `Preview` 效果预览 |
+| `systems/NationSystem.js` | `Systems/NationSystem.cs` | 修正汇总、税粮木矿、预算、国策、赤字（欠款上限 `debtCap` 后不再借贷、稳定 −4）、饥荒、仓储损耗 |
+| `systems/MapSystem.js` | `Systems/MapSystem.cs` | 州郡归属、营建、赋税、赈济、募兵裁军调兵、开发未治之地、民心漂移、叛乱风险与民变 |
 | `systems/MilitarySystem.js` | `Systems/MilitarySystem.cs` | 战斗结算、出征、镇压、招安、叛军与敌国 AI |
 | `systems/DiplomacySystem.js` | `Systems/DiplomacySystem.cs` | 好感、条约、遣使互市议和索贡、AI 宣战求和 |
-| `systems/FactionSystem.js` | `Systems/FactionSystem.cs` | 派系势力、好感、领袖更替、朝局稳定 |
-| `systems/NpcSystem.js` | `Systems/NpcSystem.cs` + `Systems/NpcAI.cs` | 人物生成/官职/关系/心愿/隐情；NpcAI = 自主行为权重与执行 |
-| `systems/EventSystem.js` | `Systems/EventSystem.cs` | 排队、朝议抽取、角色绑定、选项结算 |
+| `systems/FactionSystem.js` | `Systems/FactionSystem.cs` | 派系势力、好感、领袖更替、积怨账满 `grudgeLimit` 时排队派系闹事事件（`factions.json → escalation`）、朝局稳定 |
+| `systems/NpcSystem.js` | `Systems/NpcSystem.cs` + `Systems/NpcAI.cs` | 人物生成/官职/关系/心愿/隐情；心意门槛（`AddRomance` / `RomanceBeat` / `OpenGate`）与心意衰减；人物编年记事（`Chron` / `ChronById`，预设 `history` 为开局前往事，上限 `chronicleSize` 且保留往事）；`Recall`（`{actor.recall}`）。NpcAI = 自主行为权重与执行（含宫斗设局、三角关系、结仇） |
+| `systems/EventSystem.js` | `Systems/EventSystem.cs` | 排队、朝议/议策/宫中事务分别配额、角色绑定、多版本文本（`_tv`）、议策立场（领袖私心 `soft`、积怨账）、督办倍率与阳奉阴违、选项结算与人物记事 |
 | `systems/DialogueSystem.js` | `Systems/DialogueSystem.cs` | 宫廷互动（闲谈/关心/赏赐/试探/暧昧/侍寝/训诫/查证）、心意值、人物专属台词、大臣奏事 |
 | `systems/DynastySystem.js` | `Systems/DynastySystem.cs` | 后宫位份、生育、子嗣、立储、驾崩继位、禅让、选秀 |
 | `systems/PortraitSystem.js` | `Systems/PortraitSystem.cs` | AI 立绘分配：专属 key → 立绘池（身份×性别×年龄段）+ FNV-1a 哈希；`AssignUnique` |
@@ -152,6 +152,9 @@ Data/*.json + Data/map/province_id.png      ← 唯一数据源（策划只改�
 
 - 只有 IMGUI 调试界面，没有 UGUI 预制体（逻辑、数据、美术与资源清单都已就绪，按第 7.1 节搬运网页布局）。
 - LifeSystem / OutingSystem（心情、行踪、往事、人生大事、宫外地点与奇遇、产业）未移植；`events_life.json`、`life.json`、`city.json`、`items.json` 暂不载入。
+  因此人物记事里没有网页版的“见闻”（`Life.feed` → `chronById`）条目，`{actor.recall}` 只回忆议策往事（不含赏赐/训诫等往事 bonds），效果里的 `mood` 为空操作。
+- 剧情强化（积怨账与派系闹事、阳奉阴违、心意门槛、宫斗设局、`events_drama` / `events_arcs` 的随机故事与长线收束、人物记事）已全部移植，
+  与网页版对拍的确定性单测（门槛、记事上限与去重、积怨发作、欠款上限、裁军、立场/督办风险、多版本文本与结果的随机数顺序）逐行一致。
 - `GameDatabase.LoadFromStreamingAssets` 直接读文件，适用于编辑器与 PC；Android / WebGL 的 StreamingAssets 需先用 `UnityWebRequest` 读成文本，
   再调用 `GameDatabase.Init(name => text)`（接口已预留）。
 - IMGUI 中文依赖系统字体回退（Windows 正常）；正式 UI 请配中文 TMP/字体资源。

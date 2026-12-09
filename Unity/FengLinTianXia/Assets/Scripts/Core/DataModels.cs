@@ -18,7 +18,7 @@ namespace FengLin.Core
     {
         public string title, subtitle, dynastyName, royalSurname, defaultRulerName, defaultEraName, rulerTitle, rulerBio;
         public List<string> seasons; public int turnsPerYear, startRulerAge, actionPoints, regencyActionPoints;
-        public int maxPolicyPerTurn, maxMemorialPerTurn, maxAgendaPerTurn;
+        public int maxPolicyPerTurn, maxMemorialPerTurn, maxAgendaPerTurn, maxPalacePerTurn;
     }
     /// <summary>
     /// 内容常量（config.content）：逻辑层引用的人物/官职/派系/州郡 id 全部集中在这里，代码中不再写死。
@@ -47,6 +47,8 @@ namespace FengLin.Core
         /// <summary>仓储上限：超出部分每季按 rotRate 损耗（键 = grain/wood/ore）</summary>
         public OrderedMap<double> resourceRot;
         public double troopOrePer10k, woodUpkeep, rotRate;
+        /// <summary>欠款上限：达到后国库亏空不再借贷，改为稳定度下降</summary>
+        public double debtCap;
     }
     /// <summary>资源显示信息（config.resources）</summary>
     public class ResourceDef { public string id, name, unit, icon; }
@@ -64,8 +66,15 @@ namespace FengLin.Core
             randomSpread, enemyRegen, enemyAttackRatio;
     }
     public class DiplomacyCfg { public double envoyCost, envoyAttitude, warAttitudeThreshold, warChancePerSeason, peaceAttitude; public int truceTurns; }
-    /// <summary>议策：立场好感变化与执行官收益倍率（倍率 = execBase + 能力 × execPerPoint）</summary>
-    public class PolicyDebateCfg { public double supporterAffinity, opposerAffinity, supporterFavor, opposerFavor, execBase, execPerPoint; }
+    /// <summary>
+    /// 议策：立场好感变化、积怨账与督办。督办倍率 = execBase + 能力 × execPerPoint + (忠诚-50) × execPerLoyalty；
+    /// 督办者所属派系反对（sabotageOpposed）或忠诚低于 sabotageLoyalty 时可能阳奉阴违；被驳满 grudgeLimit 笔积怨发作，冷却 grudgeCooldown 季。
+    /// </summary>
+    public class PolicyDebateCfg
+    {
+        public double supporterAffinity, opposerAffinity, supporterFavor, opposerFavor, execBase, execPerPoint;
+        public double execPerLoyalty, sabotageOpposed, sabotageLoyalty, grudgeLimit; public int grudgeCooldown;
+    }
     public class StageThreshold { public int stage; public string name; public double affinity; public int met; }
     /// <summary>心意档位（与好感/亲疏分开）</summary>
     public class RomanceTier { public int tier; public string name; public double min; }
@@ -75,6 +84,10 @@ namespace FengLin.Core
         public int flirtMinStage; public double bedMinRomance;
         public double giftCost, investigateBase, moodCueChance;
         public int neglectTurns, memorySize;
+        /// <summary>心意门槛（暧昧 / 情深）：到达前须经过一个剧情节点（NpcSystem.AddRomance / RomanceBeat / OpenGate）</summary>
+        public List<double> romanceGates;
+        /// <summary>暧昧冷却季数；人物记事条数上限（'past' 开局前往事始终保留）</summary>
+        public int flirtCooldown, chronicleSize;
     }
     public class RankInfo { public int rank; public string name; public int max; public double upkeep, power; }
     public class ConsortRanks { public List<RankInfo> female, male; }
@@ -128,12 +141,14 @@ namespace FengLin.Core
     public class FactionDef
     {
         public string id, name, @short, color; public double favor; public string leader, rival, desc;
+        /// <summary>积怨发作时排队的事件 id（FactionSystem.ApplyTurn）</summary>
+        public string escalation;
         public object GetField(string key)
         {
             switch (key)
             {
                 case "id": return id; case "name": return name; case "short": return @short; case "color": return color; case "favor": return favor;
-                case "leader": return leader; case "rival": return rival; case "desc": return desc;
+                case "leader": return leader; case "rival": return rival; case "desc": return desc; case "escalation": return escalation;
             }
             return Js.Undefined;
         }
@@ -184,9 +199,13 @@ namespace FengLin.Core
         public string wish, wishTarget, secret, secretTarget; public double wealth; public string bio, standout;
         public string portrait, speech, goal, hobby, spouse; public List<string> parents, children; public int met;
         public OrderedMap<double> relations;
+        /// <summary>开局前的往事（转为人物记事里 kind=past 的条目）</summary>
+        public List<HistoryEntry> history;
         /// <summary>原始 JSON：fromDef 需要“把 def 的每个键都拷给人物”，以及判断 faction 键是否存在。</summary>
         [JsonIgnore] public JObject raw;
     }
+    /// <summary>人物预设里的往事：when 为“十年前”之类的时间描述</summary>
+    public class HistoryEntry { public string when, text; }
     /// <summary>开局各部堂官的生成规格（npcs.json → seedOffices，网页版 bundle 键 npcSeedOffices）</summary>
     public class SeedOffice
     {
@@ -217,7 +236,9 @@ namespace FengLin.Core
     public class ExecSpec { public string office, attr; }
     public class EventOption
     {
-        public string text; public JToken cond; public JArray effects; public string result;
+        public string text; public JToken cond; public JArray effects;
+        /// <summary>结果文本：字符串，或字符串数组（结算时随机取一句，见 EventSystem.Choose）</summary>
+        public JToken result;
         /// <summary>议策立场：派系 id → 正数支持 / 负数反对</summary>
         public OrderedMap<double> stance;
         public ExecSpec exec;
@@ -227,7 +248,9 @@ namespace FengLin.Core
         public string id, title, art; public bool auto, once; public double priority, weight; public int cooldown;
         /// <summary>policy=议策 / memorial=奏报（缺省 memorial），朝议分别配额</summary>
         public string kind;
-        public string category; public EventTrigger trigger; public OrderedMap<BindSpec> bind; public string presenter, text;
+        public string category; public EventTrigger trigger; public OrderedMap<BindSpec> bind; public string presenter;
+        /// <summary>正文：字符串，或多版本字符串数组（生成奏报时随机取一版，序号存于 vars._tv，见 EventSystem.RawText）</summary>
+        public JToken text;
         public List<EventOption> options; public OrderedMap<string> vars;
     }
     public class EventsFile { public List<EventDef> events; }

@@ -149,12 +149,15 @@ namespace FengLin.EditorTools
                     foreach (var pid in NationSystem.OwnedIds())
                     {
                         var p = s.provinces[pid];
-                        if (p.support < 38) { MapSystem.SetTax(pid, 0); MapSystem.Relief(pid); }
-                        else if (p.taxLevel == 0 && p.support > 60) MapSystem.SetTax(pid, 1);
+                        if (p.support < 30) { MapSystem.SetTax(pid, 0); MapSystem.Relief(pid); }
+                        else if (p.taxLevel == 0 && p.support > 45) MapSystem.SetTax(pid, 1);
                     }
                     // sim.js 此处无保护：本国一州不剩（京师陷落后的两季内）时 pick 返回空，build 抛异常。随机数消耗不变。
                     if (s.nation.treasury > 60) { var pid = GameRandom.Pick(NationSystem.OwnedIds()); if (pid != null) MapSystem.Build(pid, "farm"); }
                     if (s.nation.debt > 0 && s.nation.treasury > 80) NationSystem.RepayDebt(40);
+                    // 入不敷出且兵多：内地州郡裁军
+                    if (NationSystem.BudgetNow().net < 0 && NationSystem.Derived().army > 100000)
+                        foreach (var pid in NationSystem.OwnedIds()) if (MapSystem.HostileNeighbors(pid).Count == 0 && pid != K.Capital) MapSystem.Disband(pid);
                     // 开发未治之地；矿产不足时采买
                     foreach (var pid in s.provinces.KeyList())
                         if (s.provinces[pid].owner == K.Wild && MapSystem.CanDevelop(pid) == null && s.nation.treasury > 60) MapSystem.Develop(pid);
@@ -209,6 +212,10 @@ namespace FengLin.EditorTools
             var queen = DynastySystem.Queen();
             Print("事件类别 " + JsonConvert.SerializeObject(kinds) + " 君后 " + (queen != null ? queen.name : "无")
                 + " 心意 " + JsonConvert.SerializeObject(NpcSystem.ListAll(n => n.romance > 0).Select(n => n.name + Js.NumToStr(n.romance)).ToList()));
+            var all = NpcSystem.ListAll();
+            double avgChron = all.Count > 0 ? all.Average(n => n.chronicle != null ? n.chronicle.Count : 0) : 0;
+            var top = all.OrderByDescending(n => n.chronicle != null ? n.chronicle.Count : 0).First();
+            Print("记事 平均 " + Js.NumToStr(Js.R1(avgChron)) + " 条/人  最多 " + top.name + " " + top.chronicle.Count + " 条  积怨 " + JsonConvert.SerializeObject(Game.State.ledger));
             // 存档往返校验：序列化 → 反序列化 → 再序列化必须一致
             try
             {

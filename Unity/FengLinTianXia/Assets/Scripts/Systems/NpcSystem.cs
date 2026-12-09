@@ -57,6 +57,9 @@ namespace FengLin.Systems
             n.health = 75 + GameRandom.Int(0, 20) - Math.Max(0, n.age - 50);
             ApplyTraitAttrs(n);
             n.persona = CalcPersona(n);
+            // 预设里的往事 → 记事 past 条目（开局前，turn = 0）
+            n.chronicle = new List<ChronEntry>();
+            if (def.history != null) foreach (var h in def.history) n.chronicle.Add(new ChronEntry { turn = 0, when = h.when, text = h.text, kind = "past" });
             return n;
         }
         public static void ApplyTraitAttrs(NpcState n)
@@ -201,6 +204,33 @@ namespace FengLin.Systems
             }
         }
 
+        /* ---------- 记事：每人一本编年记事 ----------
+         * kind: event 朝政剧情 / office 官职 / family 婚育家事 / fate 生死荣辱 / heart 与陛下 / feed 见闻 / past 开局前往事 / war 军功 */
+        public static void Chron(NpcState n, string text, string kind = null)
+        {
+            if (n == null || string.IsNullOrEmpty(text)) return;
+            var s = S; if (n.chronicle == null) n.chronicle = new List<ChronEntry>();
+            var last = n.chronicle.Count > 0 ? n.chronicle[n.chronicle.Count - 1] : null;
+            if (last != null && last.turn == s.turn && (last.text == text || (kind == "fate" && last.kind == "fate" && text == "身故。"))) return;
+            // 见闻类的日常不重复记：最近 8 条里出现过同一句就跳过
+            if (kind == "feed")
+                for (int i = Math.Max(0, n.chronicle.Count - 8); i < n.chronicle.Count; i++) if (n.chronicle[i].text == text) return;
+            n.chronicle.Add(new ChronEntry { turn = s.turn, text = text, kind = kind ?? "life" });
+            int cap = Cfg.npc.chronicleSize != 0 ? Cfg.npc.chronicleSize : 80;
+            if (n.chronicle.Count > cap)
+            {
+                // 超出上限：开局前往事（past）全部保留，其余只留最近的
+                var keep = n.chronicle.FindAll(x => x.kind == "past");
+                var rest = n.chronicle.FindAll(x => x.kind != "past");
+                int take = cap - keep.Count;
+                // 同 JS rest.slice(-take)：take ≤ 0 时 slice(-take) 从第 -take 条起取
+                int start = take > 0 ? Math.Max(0, rest.Count - take) : Math.Min(rest.Count, -take);
+                keep.AddRange(rest.GetRange(start, rest.Count - start));
+                n.chronicle = keep;
+            }
+        }
+        public static void ChronById(string id, string text, string kind = null) { Chron(id != null ? S.npcs.Get(id) : null, text, kind); }
+
         /* ---------- 查询 ---------- */
         /// <summary>在世（status=active）的人物，按加入顺序</summary>
         public static List<NpcState> List(Func<NpcState, bool> filter = null)
@@ -231,6 +261,53 @@ namespace FengLin.Systems
             if (ts != null) for (int i = 0; i < ts.Count; i++) if (n.romance >= ts[i].min) t = ts[i].tier;
             return t;
         }
+        static List<double> Gates { get { var g = Cfg.npc.romanceGates; return g != null && g.Count >= 2 ? g : new List<double> { 45, 75 }; } }
+        static double RomanceCap(NpcState n) { return n.romanceCap ?? Gates[0] - 1; }
+        /// <summary>心意变化统一入口：到达门槛（暧昧/情深）前必须经过一个剧情节点，否则停在门槛下。返回实际变化量。</summary>
+        public static double AddRomance(NpcState n, double d)
+        {
+            int before = RomanceTier(n); double old = n.romance;
+            double cap = RomanceCap(n), v = old + d;
+            if (d > 0 && v > cap) { v = cap; RomanceBeat(n); }
+            n.romance = Js.Clamp(Js.Round(v), 0, 100);
+            if (RomanceTier(n) > before) OnRomanceTier(n);
+            return n.romance - old;
+        }
+        /// <summary>心意顶到门槛：排队一个剧情节点（rom_&lt;speech&gt;_&lt;档位&gt;，无专属则 rom_generic_&lt;档位&gt;）</summary>
+        public static void RomanceBeat(NpcState n)
+        {
+            var s = S; var gates = Gates;
+            if (n.beatPending || (n.beatCooldown != 0 && n.beatCooldown > s.turn)) return;
+            double cap = RomanceCap(n); int tier = cap < gates[0] ? 2 : 3;
+            if (cap >= 100) return;
+            string id = "rom_" + (!string.IsNullOrEmpty(n.speech) ? n.speech : "generic") + "_" + tier;
+            if (!Game.Data.@event.ContainsKey(id)) id = "rom_generic_" + tier;
+            if (!Game.Data.@event.ContainsKey(id)) return;
+            n.beatPending = true;
+            EventSystem.Enqueue(id, 0, GameUtil.Binds("actor", BindRef.Npc(n.id)));
+        }
+        /// <summary>剧情节点结算：open=true 放宽到下一道门槛（或 100），false 则 4 季内不再触发</summary>
+        public static void OpenGate(NpcState n, bool open)
+        {
+            var gates = Gates; double cap = RomanceCap(n);
+            n.beatPending = false;
+            if (open) n.romanceCap = cap < gates[0] ? gates[1] - 1 : 100;
+            else n.beatCooldown = S.turn + 4;
+        }
+        /// <summary>人物记得陛下的什么（剧情文本 {actor.recall}）；网页版另有往事 bonds（LifeSystem 未移植）</summary>
+        public static string Recall(NpcState n)
+        {
+            var s = S; string he = n.gender == "f" ? "她" : "他";
+            MemoryEntry m = null;
+            for (int i = n.memory.Count - 1; i >= 0; i--)
+            {
+                var x = n.memory[i];
+                if (s.turn - x.turn <= 8 && (x.type == "policyLose" || x.type == "policyWin" || x.type == "sabotage")) { m = x; break; }
+            }
+            if (m != null && m.type == "policyLose") return "上回「" + (!string.IsNullOrEmpty(m.detail) ? m.detail : "那件事") + "」，陛下没听" + he + "的。";
+            if (m != null && m.type == "policyWin") return "「" + (!string.IsNullOrEmpty(m.detail) ? m.detail : "那件事") + "」那回，陛下站在了" + he + "这边。";
+            return "";
+        }
         public static string RomanceTierName(int t)
         {
             var ts = Cfg.npc.romanceTiers;
@@ -244,6 +321,7 @@ namespace FengLin.Systems
             if (t == 0) return;
             Remember(n, "romanceTier", null, nm);
             GameUtil.Log(n.name + "对陛下的心意，到了「" + nm + "」。", "palace");
+            Chron(n, "对陛下的心意，到了「" + nm + "」。", "heart");
         }
 
         static NpcState NpcAt(List<string> ids, int i) { return ids != null && i < ids.Count && ids[i] != null ? S.npcs.Get(ids[i]) : null; }
@@ -333,6 +411,7 @@ namespace FengLin.Systems
             n.loyalty = Js.Clamp(n.loyalty + 8, 0, 100); n.affinity = Js.Clamp(n.affinity + 5, -100, 100);
             if (n.faction != null) FactionSystem.ChangeFavor(n.faction, o.rank == 1 ? 6 : 3);
             GameUtil.Log("任命" + n.name + "为" + Title(n) + "。", "office");
+            Chron(n, "受命为" + Title(n) + "。", "office");
             GameBus.Emit("changed");
             return true;
         }
@@ -349,6 +428,7 @@ namespace FengLin.Systems
             n.office = null;
             if (!silent)
             {
+                Chron(n, "被免去" + t + "之职。", "office");
                 n.loyalty = Js.Clamp(n.loyalty - 10, 0, 100); if (n.faction != null) FactionSystem.ChangeFavor(n.faction, -4);
                 GameUtil.Log(n.name + "被免去" + t + "之职。", "office");
             }
@@ -361,6 +441,7 @@ namespace FengLin.Systems
             if (n.role == "general" && n.office == null) n.loyalty = Math.Max(n.loyalty, 45);
             foreach (var kv in S.provinces) if (kv.Value.rebelLeader == n.id) kv.Value.rebelLeader = null;
             GameUtil.Log(n.name + "入朝听用。", "office");
+            Chron(n, "入朝听用，为" + (n.role == "general" ? "武将" : n.role == "official" ? "官员" : n.role == "palace" ? "近侍" : "朝臣") + "。", "office");
         }
         public static void SetStatus(NpcState n, string status)
         {
@@ -375,7 +456,7 @@ namespace FengLin.Systems
                 case "jailed": label = "被打入天牢"; break; case "exiled": label = "被流放"; break; case "dead": label = "身故"; break;
                 case "retired": label = "告老还乡"; break; case "abroad": label = "远嫁他国"; break; case "active": label = "恢复自由"; break;
             }
-            if (label != null) GameUtil.Log(n.name + label + "。", status == "dead" ? "death" : "office");
+            if (label != null) { GameUtil.Log(n.name + label + "。", status == "dead" ? "death" : "office"); Chron(n, label + "。", "fate"); }
             if (status == "dead" && n.role == "ruler") DynastySystem.OnRulerDeath();
             GameBus.Emit("changed");
         }
@@ -384,6 +465,8 @@ namespace FengLin.Systems
             a.spouse = b.id; b.spouse = a.id; a.lover = b.id; b.lover = a.id;
             ChangeRelation(a, b.id, 30); ChangeRelation(b, a.id, 30);
             GameUtil.Log(a.name + "与" + b.name + "结为夫妇。", "family");
+            Chron(a, "与" + b.name + "结为夫妇。", "family"); Chron(b, "与" + a.name + "结为夫妇。", "family");
+            // 网页版另有 FL.Life.feed（见闻，会同时写入记事 feed 条目）——LifeSystem 未移植
         }
         public static NpcState SpawnTalent(string faction)
         {
@@ -397,6 +480,7 @@ namespace FengLin.Systems
             n.attrs["de"] = Js.Clamp(n.attrs["de"] + GameRandom.Int(0, 12), 0, 95);
             Add(n);
             GameUtil.Log(n.name + "入朝候补，可在吏部授官。", "office");
+            Chron(n, "入朝候补。" + n.bio, "office");
             return n;
         }
 
@@ -429,6 +513,7 @@ namespace FengLin.Systems
             var binds = GameUtil.Binds("actor", BindRef.Npc(n.id));
             if (n.secretTarget != null && s.npcs.ContainsKey(n.secretTarget)) binds["target"] = BindRef.Npc(n.secretTarget);
             var vars = GameUtil.Vars("amount", Math.Max(5, Js.Round(n.corruption + n.wealth * 0.3)));
+            Chron(n, "隐情败露：" + Js.Fmt(sd.reveal, GameUtil.Vars("name", n.name, "target", binds.ContainsKey("target") ? s.npcs[n.secretTarget].name : "")), "fate");
             GameUtil.Log("隐情揭开：" + Js.Fmt(sd.reveal, GameUtil.Vars("name", n.name, "target", binds.ContainsKey("target") ? s.npcs[n.secretTarget].name : "")), "secret");
             EventSystem.Enqueue(sd.revealEvent, 0, binds, vars);
         }
@@ -474,6 +559,7 @@ namespace FengLin.Systems
                     n.wishDone = true; n.loyalty = Js.Clamp(n.loyalty + 20, 0, 100); n.affinity = Js.Clamp(n.affinity + 12, -100, 100);
                     var w = Game.Data.wishes[n.wish];
                     GameUtil.Log(n.name + "的心愿「" + w.name + "」达成了，对陛下感激涕零。", "wish");
+                    Chron(n, "多年的心愿「" + w.name + "」终于成了。", "heart");
                     if (report != null) report.lines.Add(new ReportLine(n.name + "心愿「" + w.name + "」达成，忠诚大增。", false));
                 }
             }
@@ -493,6 +579,8 @@ namespace FengLin.Systems
                 double target = 50 + (fav - 50) * 0.5 + n.affinity * 0.25 + (n.office != null ? 5 : 0) + (n.wishDone ? 15 : 0) - (n.Attr("ambition") - 50) * 0.3 + tl
                     + m["loyaltyAll"] + m.LoyaltyFaction(n.faction) + m["loyaltyDrift"] * 5;
                 n.loyalty = Js.Clamp(Js.R1(n.loyalty + (target - n.loyalty) * nc.loyaltyDrift), 0, 100);
+                // 心意会淡：三季不闻不问，心意每季 -2（网页版另有 Life.mood，未移植）
+                if (n.romance > 0 && s.turn - n.lastTalk >= 3) n.romance = Math.Max(0, n.romance - 2);
                 // 后宫冷落
                 if (n.role == "consort" && s.turn - n.lastVisit > nc.neglectTurns) n.affinity = Js.Clamp(n.affinity - 2 + m["consortAffinity"], -100, 100);
                 // 健康与寿数
@@ -507,6 +595,7 @@ namespace FengLin.Systems
                 {
                     bool notable = n.office != null && Game.Data.office[n.office].rank <= 2;
                     var title = Title(n);
+                    Chron(n, "以" + title + "之身病逝，享年" + n.age + "岁。", "fate");
                     SetStatus(n, "dead");
                     report.lines.Add(new ReportLine(title + n.name + "病逝。", true));
                     if (notable) EventSystem.Enqueue("funeral", 0, GameUtil.Binds("actor", BindRef.Npc(n.id)), GameUtil.Vars("actor.title", title));

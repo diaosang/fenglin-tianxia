@@ -10,6 +10,7 @@ namespace FengLin.Core
     /// <summary>
     /// 数据注册表（FL.Data）。从 StreamingAssets/Data/*.json 载入全部配置并建索引。
     /// Data/*.json 是唯一数据源，由 tools/build_data.py 同步到 StreamingAssets，请勿手改副本。
+    /// 事件表 = events.json + events_drama.json（宫斗与随机故事）+ events_arcs.json（长线收束），顺序与网页版 bundle 相同，只少 events_life。
     /// 注：网页版另打包 events_life / life / city / items（LifeSystem、OutingSystem），Unity 端尚未移植这两个系统，故不载入。
     /// </summary>
     public class GameDatabase
@@ -63,8 +64,8 @@ namespace FengLin.Core
             Func<string, string> read = name =>
             {
                 var p = Path.Combine(dir, name);
-                // 可选文件（资源清单）不存在时返回 null
-                if (name == "assets_manifest.json" && !File.Exists(p)) return null;
+                // 可选文件（资源清单、追加事件表）不存在时返回 null
+                if ((name == "assets_manifest.json" || name == "events_drama.json" || name == "events_arcs.json") && !File.Exists(p)) return null;
                 return File.ReadAllText(p, System.Text.Encoding.UTF8);
             };
             db.Init(read);
@@ -88,6 +89,15 @@ namespace FengLin.Core
             names = Parse<NamesData>(read("names.json"));
             ws = Parse<WishesSecrets>(read("wishes_secrets.json"));
             events = Parse<EventsFile>(read("events.json")).events;
+            // 追加事件表（网页版顺序：events + events_life + events_drama + events_arcs；Unity 端不含 events_life）
+            foreach (var extraFile in new[] { "events_drama.json", "events_arcs.json" })
+            {
+                string extraText = null;
+                try { extraText = read(extraFile); } catch (FileNotFoundException) { }
+                if (extraText == null) continue;
+                var ef = Parse<EventsFile>(extraText);
+                if (ef != null && ef.events != null) events.AddRange(ef.events);
+            }
             var dlgText = read("dialogue.json");
             dialogue = Parse<DialogueData>(dlgText);
             dialogue.raw = JObject.Parse(dlgText);
@@ -163,6 +173,10 @@ namespace FengLin.Core
                 }
             foreach (var s in ws.secrets)
                 if (!@event.ContainsKey(s.revealEvent)) problems.Add("秘密 " + s.id + " 的揭示事件不存在 " + s.revealEvent);
+            foreach (var f in factions)
+                if (!string.IsNullOrEmpty(f.escalation) && !@event.ContainsKey(f.escalation)) problems.Add("派系 " + f.id + " 的积怨事件不存在 " + f.escalation);
+            var seen = new HashSet<string>();
+            foreach (var ev in events) if (!seen.Add(ev.id)) problems.Add("事件 id 重复: " + ev.id);
             foreach (var so in npcSeedOffices)
                 if (so.office == null || !office.ContainsKey(so.office) || so.faction == null || !faction.ContainsKey(so.faction)) problems.Add("seedOffices 引用错误 " + so.office + "/" + so.faction);
             var ct = config.content;

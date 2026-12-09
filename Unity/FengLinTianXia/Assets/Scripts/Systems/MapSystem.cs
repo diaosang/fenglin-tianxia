@@ -15,7 +15,7 @@ namespace FengLin.Systems
     public class ResCost { public double wood, ore; }
 
     /// <summary>
-    /// MapSystem（MapSystem.js）：州郡 —— 归属、邻接、建设、赋税、募兵、调兵、赈济、开发未治之地、民心与叛乱。
+    /// MapSystem（MapSystem.js）：州郡 —— 归属、邻接、建设、赋税、募兵、裁军、调兵、赈济、开发未治之地、民心与叛乱。
     /// 地图渲染见 UI/MapView（province_id.png 作 ID 贴图）。
     /// </summary>
     public static class MapSystem
@@ -166,6 +166,23 @@ namespace FengLin.Systems
             S.nation.treasury -= cost; S.nation.ore = Js.R1(S.nation.ore - RecruitOre()); p.garrison += mc.recruitAmount; p.pop = Js.R1(p.pop - mc.recruitPop);
             p.support = Js.Clamp(p.support + mc.recruitSupport, 0, 100); MarkActed(pid, "recruit");
             GameUtil.Log(Name(pid) + "招募新兵 " + GameUtil.Troops(mc.recruitAmount) + "，花银 " + Js.NumToStr(cost) + " 万两。", "military");
+            GameBus.Emit("changed"); return true;
+        }
+        /// <summary>裁军：遣散驻军归农，省军饷、添人口；边州须留 8000、其余留 2000 守军</summary>
+        public static string CanDisband(string pid)
+        {
+            var p = S.provinces[pid]; double amt = Cfg.military.recruitAmount;
+            if (p.owner != K.Player) return "非我疆土";
+            if (Acted(pid, "disband")) return "本季已裁过";
+            if (p.garrison - amt < (HostileNeighbors(pid).Count > 0 ? 8000 : 2000)) return "守军已是底线";
+            return null;
+        }
+        public static bool Disband(string pid)
+        {
+            if (CanDisband(pid) != null) return false;
+            var p = S.provinces[pid]; double amt = Cfg.military.recruitAmount;
+            p.garrison -= amt; p.pop = Js.R1(p.pop + amt / 10000); p.support = Js.Clamp(p.support + 1, 0, 100); MarkActed(pid, "disband");
+            GameUtil.Log(Name(pid) + "裁撤兵员 " + GameUtil.Troops(amt) + "，遣散归农。", "military");
             GameBus.Emit("changed"); return true;
         }
         public static string CanMove(string from, string to, double amount)

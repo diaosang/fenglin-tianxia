@@ -58,6 +58,7 @@ namespace FengLin.Rules
                 case "npc": return Field(BindRef.Npc(At(rest, 0)), Skip(rest, 1));
                 case "policy": return NationSystem.HasPolicy(At(rest, 0)) ? 1.0 : 0.0;
                 case "flag": return s.Flag(At(rest, 0)) ? 1.0 : 0.0;
+                case "ledger": return s.ledger != null ? s.ledger.Get(At(rest, 0) ?? "", 0) : 0.0;
                 case "dynasty":
                     if (At(rest, 0) == "heir") return string.IsNullOrEmpty(s.dynasty.heir) ? null : s.dynasty.heir;
                     if (At(rest, 0) == "turnsSinceSelection") return (double)(s.turn - s.dynasty.lastSelectionTurn);
@@ -109,6 +110,8 @@ namespace FengLin.Rules
                     case "label": return !string.IsNullOrEmpty(n.title) ? n.title : NpcSystem.Title(n);
                     case "romanceTier": return (double)NpcSystem.RomanceTier(n);
                     case "courtesy": return !string.IsNullOrEmpty(n.courtesy) ? n.courtesy : n.given;
+                    case "recall": return NpcSystem.Recall(n);
+                    case "he": return n.gender == "f" ? "她" : "他";
                     // handmade / moodName 依赖 LifeSystem（未移植），取不到时回落为 undefined
                 }
                 return n.GetField(key);
@@ -160,15 +163,16 @@ namespace FengLin.Rules
         }
     }
 
-    /// <summary>文本渲染（Rules.text）：替换 {actor.name}{target.title}{amount} 等占位符，取不到值时保留原样。</summary>
+    /// <summary>文本渲染（Rules.text）：替换 {actor.name}{target.title}{amount} 等占位符，取不到值时保留原样（{xxx.recall} 为空时渲染为空串）。</summary>
     public static class RuleText
     {
         public static string Text(string tpl, RuleContext ctx)
         {
             return Js.Placeholder.Replace(tpl ?? "", m =>
             {
-                var v = QueryResolver.Display(m.Groups[1].Value, ctx);
-                if (v is string && (string)v == "") return m.Value;
+                var key = m.Groups[1].Value;
+                var v = QueryResolver.Display(key, ctx);
+                if (v is string && (string)v == "" && !key.EndsWith(".recall", System.StringComparison.Ordinal)) return m.Value;
                 return Js.ToStr(v);
             });
         }

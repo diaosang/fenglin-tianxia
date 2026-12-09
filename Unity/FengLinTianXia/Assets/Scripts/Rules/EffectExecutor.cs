@@ -18,7 +18,8 @@ namespace FengLin.Rules
     /// stat / province / disaster / garrison / npc / npcStatus / removeOffice / appoint / joinCourt / faction / nation / treaty /
     /// trade / flag / policy / queue / spawnTalent / spawnForeignConsort / reveal / investigate / relation / marry / release /
     /// consortRank / setConsortRank / tryConceive / confiscate / setOwner / rebels / rebelsReturn / princeRevolt / payDebt / selection /
-    /// health / ap / log / if / random / develop / resource / recruit / consortAdd / revealSecret / spawnKin
+    /// health / ap / log / if / random / develop / resource / recruit / consortAdd / revealSecret / spawnKin /
+    /// romanceGate（剧情放开心意门槛）/ grudge（派系积怨账）/ uprising（民变）/ setSecret（给人物安上隐情）
     /// LifeSystem / OutingSystem 尚未移植：mood / bond / lifeEvent / item / rumor 在这里是空操作（保留分支以免告警）。
     /// </summary>
     public static class EffectExecutor
@@ -165,12 +166,12 @@ namespace FengLin.Rules
                         else if (key == "loyalty" || key == "health" || key == "conspiracy")
                             ApplyNum(() => OrZero(n.GetField(key)), v => n.SetNum(key, v), e, ctx, 0, key == "conspiracy" ? 200 : 100);
                         else if (key == "affinity") ApplyNum(() => n.affinity, v => n.affinity = v, e, ctx, -100, 100);
+                        else if (key == "mood") { }   // 网页版 FL.Life.mood（LifeSystem 未移植）：空操作
                         else if (key == "romance")
                         {
-                            // 心意升档时触发回调（记忆 + 日志）
-                            int before = NpcSystem.RomanceTier(n);
-                            ApplyNum(() => n.romance, v => n.romance = v, e, ctx, 0, 100);
-                            if (NpcSystem.RomanceTier(n) > before) NpcSystem.OnRomanceTier(n);
+                            // 心意增减统一走 AddRomance（门槛前要经剧情节点）；set/mul 等直接写数
+                            if (Has(e, "add")) NpcSystem.AddRomance(n, Js.ToNumber(ConditionEvaluator.Value(e["add"], ctx)));
+                            else ApplyNum(() => n.romance, v => n.romance = v, e, ctx, 0, 100);
                         }
                         else ApplyNum(() => OrZero(n.GetField(key)), v => n.SetNum(key, v), e, ctx, 0, 1e9);
                     }
@@ -298,6 +299,34 @@ namespace FengLin.Rules
                         if (!string.IsNullOrEmpty(r)) ctx.@out.Add(r);
                     }
                     break;
+                case "romanceGate":
+                    {
+                        // 剧情节点放开心意门槛：open=false 表示这次没接住，几季后才会再有机会
+                        bool open = !(e["open"] != null && e["open"].Type == JTokenType.Boolean && !(bool)e["open"]);
+                        foreach (var n in NpcTargets(Str(e, "who"), ctx)) NpcSystem.OpenGate(n, open);
+                        break;
+                    }
+                case "grudge":
+                    {
+                        if (s.ledger == null) s.ledger = new OrderedMap<double>();
+                        double add = Num(e, "add");
+                        foreach (var fid in FactionTarget(e["id"], ctx)) s.ledger[fid] = Math.Max(0, s.ledger.Get(fid, 0) + add);
+                        break;
+                    }
+                case "uprising":
+                    foreach (var pid in ProvinceTargets(Str(e, "who"), ctx))
+                    {
+                        if (s.provinces[pid].owner != K.Player) continue;
+                        MapSystem.Uprising(pid, null);
+                        ctx.@out.Add(MapSystem.Name(pid) + (s.provinces[pid].owner == K.Rebel ? "失守" : "民变被弹压"));
+                    }
+                    break;
+                case "setSecret":
+                    {
+                        var t = Str(e, "target") != null ? FirstNpc(Str(e, "target"), ctx) : null;
+                        foreach (var n in NpcTargets(Str(e, "who"), ctx)) { n.secret = Str(e, "secret"); n.secretTarget = t != null ? t.id : null; n.secretProgress = 0; n.secretRevealed = false; }
+                        break;
+                    }
                 case "resource":
                     {
                         var n = s.nation; string key = Str(e, "key");
@@ -383,6 +412,9 @@ namespace FengLin.Rules
                 else if (d == "rebelsReturn") @out.Add(new Chip("乱民归顺", true));
                 else if (d == "npc" && key == "romance" && vNum) { var rn = FirstNpc(who, ctx); if (rn != null) @out.Add(new Chip(rn.name + "心意" + GameUtil.Sign(v), v > 0, true)); }
                 else if (d == "setConsortRank") { var cn = FirstNpc(who, ctx); @out.Add(new Chip((cn != null ? cn.name : "") + "册为" + DynastySystem.RankInfoOf((int)Num(e, "rank")).name, true)); }
+                else if (d == "grudge") @out.Add(new Chip(Num(e, "add") < 0 ? "积怨消解" : "积怨加深", Num(e, "add") < 0));
+                else if (d == "uprising") @out.Add(new Chip("恐生民变", false));
+                else if (d == "romanceGate" && !(e["open"] != null && e["open"].Type == JTokenType.Boolean && !(bool)e["open"])) @out.Add(new Chip("心意更进一步", true, true));
                 else if (d == "develop")
                 {
                     var names = new List<string>(); foreach (var pid in ProvinceTargets(who, ctx)) names.Add(Game.Data.province[pid].name);

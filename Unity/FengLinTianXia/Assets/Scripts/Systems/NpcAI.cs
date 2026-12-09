@@ -12,6 +12,13 @@ namespace FengLin.Systems
     {
         static GameState S { get { return Game.State; } }
 
+        /// <summary>宫斗设局的候选事件与权重（顺序同网页版）</summary>
+        static readonly List<KeyValuePair<string, double>> Plots = new List<KeyValuePair<string, double>>
+        {
+            new KeyValuePair<string, double>("frame", 2), new KeyValuePair<string, double>("drama_poison", 2),
+            new KeyValuePair<string, double>("drama_hairpin", 3), new KeyValuePair<string, double>("drama_banquet", 3)
+        };
+
         public static OrderedMap<double> ActionWeights(NpcState n)
         {
             var w = new OrderedMap<double>(); var m = NationSystem.ModsNow();
@@ -92,7 +99,11 @@ namespace FengLin.Systems
                         {
                             string charge = foe.corruption > 15 ? "贪墨公帑，中饱私囊" : GameRandom.Pick(new[] { "结党营私，欺上瞒下", "尸位素餐，政务废弛", "骄横跋扈，目无君上", "纵容家奴，强占民田" });
                             EventSystem.Enqueue("impeach", 0, GameUtil.Binds("actor", BindRef.Npc(n.id), "target", BindRef.Npc(foe.id)), GameUtil.Vars("charge", charge));
+                            NpcSystem.Chron(n, "上疏弹劾" + foe.name + "：" + charge + "。", "event"); NpcSystem.Chron(foe, "被" + n.name + "参了一本：" + charge + "。", "event");
                         }
+                        // 积怨太深的两人，私下结成死对头
+                        if (foe != null && NpcSystem.Rel(n, foe.id) < -45 && GameRandom.Chance(0.18))
+                            EventSystem.Enqueue("npc_feud", 0, GameUtil.Binds("actor", BindRef.Npc(n.id), "target", BindRef.Npc(foe.id)));
                         NpcSystem.Remember(n, "impeach", foe != null ? foe.id : null); break;
                     }
                 case "befriend":
@@ -108,6 +119,9 @@ namespace FengLin.Systems
                             && x.role != "ruler" && x.role != "rebel" && (x.role != "consort" || n.role != "consort"));
                         Js.StableSort(cands, (a, b) => NpcSystem.Rel(n, b.id) - NpcSystem.Rel(n, a.id));
                         var c = cands.Count > 0 ? cands[0] : null;
+                        // 心仪的人恰好也被陛下看上：三角关系
+                        if (c != null && c.romance >= 20 && n.role != "consort" && GameRandom.Chance(0.12))
+                            EventSystem.Enqueue("npc_love_triangle", GameRandom.Int(0, 1), GameUtil.Binds("actor", BindRef.Npc(n.id), "target", BindRef.Npc(c.id)));
                         if (c != null)
                         {
                             NpcSystem.ChangeRelation(n, c.id, 10); NpcSystem.ChangeRelation(c, n.id, 6 + c.Attr("mei") / 20);
@@ -122,6 +136,7 @@ namespace FengLin.Systems
                                 else if (n.lover == null && c.lover == null)
                                 {
                                     n.lover = c.id; c.lover = n.id;
+                                    NpcSystem.Chron(n, "与" + c.name + "情投意合。", "family"); NpcSystem.Chron(c, "与" + n.name + "情投意合。", "family");
                                     EventSystem.Enqueue("wedding_request", GameRandom.Int(0, 1), GameUtil.Binds("actor", BindRef.Npc(n.id), "target", BindRef.Npc(c.id)));
                                 }
                             }
@@ -159,8 +174,14 @@ namespace FengLin.Systems
                         if (rv != null)
                         {
                             NpcSystem.ChangeRelation(n, rv.id, -8); NpcSystem.ChangeRelation(rv, n.id, -4);
-                            if (NpcSystem.Rel(n, rv.id) < -40 && (n.persona == "yinchen" || n.traits.IndexOf("scheming") >= 0) && GameRandom.Chance(0.25))
-                                EventSystem.Enqueue("frame", 0, GameUtil.Binds("actor", BindRef.Npc(n.id), "target", BindRef.Npc(rv.id)));
+                            bool vicious = n.persona == "yinchen" || n.traits.IndexOf("scheming") >= 0 || n.traits.IndexOf("jealous") >= 0 || n.Attr("ambition") >= 65;
+                            if (NpcSystem.Rel(n, rv.id) < -30 && vicious && GameRandom.Chance(0.35))
+                            {
+                                // 狠毒的会设局：构陷 / 下毒（被害者反咬为主角）/ 簪子 / 宴席
+                                var plot = GameRandom.Weighted(Plots, x => x.Value).Key;
+                                if (plot == "drama_poison") EventSystem.Enqueue(plot, 0, GameUtil.Binds("actor", BindRef.Npc(rv.id), "target", BindRef.Npc(n.id)));
+                                else EventSystem.Enqueue(plot, 0, GameUtil.Binds("actor", BindRef.Npc(n.id), "target", BindRef.Npc(rv.id)));
+                            }
                             else if (GameRandom.Chance(0.3))
                                 EventSystem.Enqueue("jealousy", 0, GameUtil.Binds("actor", BindRef.Npc(n.id), "target", BindRef.Npc(rv.id)));
                         }

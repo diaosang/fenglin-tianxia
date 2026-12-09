@@ -301,14 +301,25 @@ namespace FengLin.Systems
             // 国策每季效果
             if (m["prestige"] != 0) n.prestige = Js.Clamp(n.prestige + m["prestige"], 0, 100);
             foreach (var ap in s.policies) { var p = Game.Data.policy[ap.id]; foreach (var kv in p.factionPerTurn) FactionSystem.ChangeFavor(kv.Key, kv.Value); }
-            // 赤字：被迫向商号借贷
+            // 赤字：被迫向商号借贷；欠款到上限（debtCap）后借无可借，朝局动荡
             if (n.treasury < 0)
             {
-                double borrow = Js.R1(-n.treasury * Cfg.economy.deficitBorrowRate);
-                n.debt = Js.R1(n.debt + borrow); n.treasury = 0;
+                double cap = Js.Or(Cfg.economy.debtCap, 300);
+                if (n.debt < cap)
+                {
+                    double borrow = Js.R1(Math.Min(-n.treasury * Cfg.economy.deficitBorrowRate, cap - n.debt));
+                    n.debt = Js.R1(n.debt + borrow);
+                    report.lines.Add(new ReportLine("国库亏空，被迫向" + Cfg.start.debtCreditor + "借银，欠款增加 " + Js.NumToStr(borrow) + " 万两，百官俸禄拖欠。", true));
+                }
+                else
+                {
+                    // 借无可借：百官欠俸、军心浮动，但欠款不再滚雪球
+                    n.stability = Js.Clamp(n.stability - 4, 0, 100);
+                    report.lines.Add(new ReportLine(Cfg.start.debtCreditor + "不肯再借。百官欠俸，朝局动荡。", true));
+                }
+                n.treasury = 0;
                 n.prestige = Js.Clamp(n.prestige - 2, 0, 100);
                 foreach (var x in NpcSystem.List(x => x.office != null)) x.loyalty = Js.Clamp(x.loyalty - 3, 0, 100);
-                report.lines.Add(new ReportLine("国库亏空，被迫向" + Cfg.start.debtCreditor + "借银，欠款增加 " + Js.NumToStr(borrow) + " 万两，百官俸禄拖欠。", true));
             }
             // 饥荒
             if (n.grain < 0)

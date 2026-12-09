@@ -90,6 +90,7 @@ namespace FengLin.Systems
             if (n.faction != null) FactionSystem.ChangeFavor(n.faction, 5);
             if (!string.IsNullOrEmpty(KC.consortFaction) && KC.consortFaction != n.faction) FactionSystem.ChangeFavor(KC.consortFaction, 1);
             GameUtil.Log(n.name + "入宫，封为" + rs[rank].name + "。", "palace");
+            NpcSystem.Chron(n, "入宫，封为" + rs[rank].name + "。", "heart");
         }
         public static bool ChangeConsortRank(NpcState n, int delta)
         {
@@ -101,9 +102,9 @@ namespace FengLin.Systems
             if (delta < 0)
             {
                 n.affinity = Js.Clamp(n.affinity + 8, -100, 100); if (n.faction != null) FactionSystem.ChangeFavor(n.faction, 3);
-                GameUtil.Log(n.name + "晋封为" + rs[nr].name + "。", "palace");
+                GameUtil.Log(n.name + "晋封为" + rs[nr].name + "。", "palace"); NpcSystem.Chron(n, "晋封为" + rs[nr].name + "。", "heart");
             }
-            else { n.affinity = Js.Clamp(n.affinity - 10, -100, 100); GameUtil.Log(n.name + "被降为" + rs[nr].name + "。", "palace"); }
+            else { n.affinity = Js.Clamp(n.affinity - 10, -100, 100); GameUtil.Log(n.name + "被降为" + rs[nr].name + "。", "palace"); NpcSystem.Chron(n, "被降为" + rs[nr].name + "。", "fate"); }
             GameBus.Emit("changed");
             return true;
         }
@@ -125,6 +126,7 @@ namespace FengLin.Systems
             if (n.faction != null) FactionSystem.ChangeFavor(n.faction, rank == 0 ? 6 : 3);
             if (n.family != null) S.familyPrestige[n.family] = Js.Clamp(S.familyPrestige.Get(n.family, 0) + (rank == 0 ? 10 : 4), 0, 100);
             GameUtil.Log("册封" + n.name + "为" + rs[rank].name + "。", "palace");
+            NpcSystem.Chron(n, "册封为" + rs[rank].name + "。", "heart");
             GameBus.Emit("changed");
             return true;
         }
@@ -134,7 +136,7 @@ namespace FengLin.Systems
         {
             if (n == null || n.role != "consort") return;
             n.role = "official"; n.consortRank = null;
-            GameUtil.Log(n.name + "出宫。", "palace");
+            GameUtil.Log(n.name + "出宫。", "palace"); NpcSystem.Chron(n, "奉旨出宫。", "fate");
         }
 
         /* ---------- 生育 ---------- */
@@ -187,6 +189,9 @@ namespace FengLin.Systems
             c.bio = NpcSystem.Title(fa == r ? mo : fa) + "所出。";
             s.npcs[c.id] = c;
             mo.children.Add(c.id); fa.children.Add(c.id);
+            var bearer = fa == r ? mo : fa;
+            c.chronicle = new List<ChronEntry> { new ChronEntry { turn = s.turn, text = "降生于宫中，" + NpcSystem.Title(bearer) + "所出。", kind = "family" } };
+            NpcSystem.Chron(bearer, "诞下皇嗣" + c.name + "。", "family");
             EventSystem.Enqueue("birth", 0, GameUtil.Binds("actor", BindRef.Npc(c.id)));
             return c;
         }
@@ -202,6 +207,7 @@ namespace FengLin.Systems
             if (c == null || !c.isRulerChild || c.status != "active") return false;
             s.dynasty.heir = id; s.nation.stability = Js.Clamp(s.nation.stability + 3, 0, 100);
             GameUtil.Log("册立" + c.name + "为" + (c.gender == "f" ? "皇太女" : "皇太子") + "。", "dynasty");
+            NpcSystem.Chron(c, "被册立为" + (c.gender == "f" ? "皇太女" : "皇太子") + "。", "fate");
             GameBus.Emit("changed"); return true;
         }
         public static string CanAbdicate()
@@ -324,6 +330,7 @@ namespace FengLin.Systems
             {
                 if (pickedIds.IndexOf(id) >= 0) continue;
                 var n = s.npcs.Get(id); if (n == null) continue;
+                NpcSystem.Chron(n, "参加选秀，落选。", "heart");
                 if (n.prevRole != null) { n.role = n.prevRole; n.prevRole = null; }
                 else if (Game.Data.npcDef.ContainsKey(id)) n.role = n.family != null ? "noble" : (n.Attr("wu") >= 70 ? "general" : "official");
                 else s.npcs.Remove(id);

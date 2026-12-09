@@ -6083,7 +6083,7 @@
       {
        "q": "self.family",
        "op": "!=",
-       "v": null
+       "v": ""
       },
       {
        "q": "self.speech",

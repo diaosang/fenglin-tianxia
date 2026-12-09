@@ -143,7 +143,7 @@ namespace FengLin.Systems
             if (s.ap < a.ap) return "精力不足";
             if (act == "gift" && s.nation.treasury < NC.giftCost) return "国库不足";   // 网页版另可用背包物品赏赐（OutingSystem 未移植）
             if ((act == "chat" || act == "care" || act == "probe") && n.talkedTurn == s.turn && n.talkedAct == act) return "本季已" + a.name + "过";
-            if (act == "flirt" && n.flirtTurn == s.turn) return "本季已暧昧过";
+            if (act == "flirt" && n.flirtTurn.HasValue && n.flirtTurn.Value != 0 && s.turn - n.flirtTurn.Value < (NC.flirtCooldown != 0 ? NC.flirtCooldown : 2)) return "刚暧昧过，过些日子再说";
             if (act == "bed" && n.romance < NC.bedMinRomance) return "心意未到（需「" + NpcSystem.RomanceTierName(1) + "」）";
             return null;
         }
@@ -160,9 +160,22 @@ namespace FengLin.Systems
             Action<double> loy = d => { n.loyalty = Js.Clamp(n.loyalty + d, 0, 100); chips.Add(new Chip("忠诚" + GameUtil.Sign(d), d > 0)); };
             Action<double> rom = d =>
             {
-                int before = NpcSystem.RomanceTier(n);
-                n.romance = Js.Clamp(Js.Round(n.romance + d), 0, 100); chips.Add(new Chip("心意" + GameUtil.Sign(d), d > 0, true));
-                if (NpcSystem.RomanceTier(n) > before) { NpcSystem.OnRomanceTier(n); chips.Add(new Chip("「" + NpcSystem.RomanceTierName(NpcSystem.RomanceTier(n)) + "」", true, true)); }
+                // 心意走 AddRomance：到门槛前停住，等剧情节点
+                int before = NpcSystem.RomanceTier(n); double got = NpcSystem.AddRomance(n, d);
+                if (got != 0) chips.Add(new Chip("心意" + GameUtil.Sign(got), got > 0, true));
+                else if (d > 0) chips.Add(new Chip("心意停在门槛前，似有心事", null, true));
+                if (NpcSystem.RomanceTier(n) > before) chips.Add(new Chip("「" + NpcSystem.RomanceTierName(NpcSystem.RomanceTier(n)) + "」", true, true));
+            };
+            // 醋意：对陛下有意的旁人看在眼里
+            Action jealousy = () =>
+            {
+                var rivals = NpcSystem.List(x => x.id != n.id && x.romance >= 20 && x.role != "ruler");
+                var rv = GameRandom.Pick(rivals);
+                if (rv != null && GameRandom.Chance(0.35))
+                {
+                    EventSystem.Enqueue("jealous_rival", GameRandom.Int(0, 1), GameUtil.Binds("actor", BindRef.Npc(rv.id), "target", BindRef.Npc(n.id)));
+                    NpcSystem.ChangeRelation(rv, n.id, -6);
+                }
             };
             switch (act)
             {
@@ -262,14 +275,14 @@ namespace FengLin.Systems
                         }
                         n.met++;
                         text = Cue(n) + Say(n, "flirt", NpcSystem.RomanceTier(n).ToString());
-                        rom(Js.Round(5 + r.Attr("mei") / 25 + (st >= 3 ? 3 : 0)));
-                        aff(2);
+                        rom(Js.Round(4 + r.Attr("mei") / 30 + (st >= 3 ? 2 : 0)));
+                        aff(2); jealousy();
                         break;
                     }
                 case "bed":
                     n.met++;
                     text = Cue(n) + Say(n, "bed", st >= 3 ? "3" : "0");
-                    aff(5); rom(3);
+                    aff(5); rom(3); jealousy();
                     if (DynastySystem.TryConceive(n)) chips.Add(new Chip("喜讯", true));
                     break;
                 case "scold":
@@ -297,6 +310,11 @@ namespace FengLin.Systems
                         break;
                     }
             }
+            // 记事：亲疏升档、赏赐、训诫、侍寝
+            if (NpcSystem.Stage(n) > st) NpcSystem.Chron(n, "与陛下渐渐" + NpcSystem.StageName(n) + "。", "heart");
+            if (act == "gift") NpcSystem.Chron(n, "受陛下赏赐金帛。", "heart");   // 网页版赏赐物品时写物品名（OutingSystem 未移植）
+            else if (act == "scold") NpcSystem.Chron(n, "挨了陛下一顿训诫。", "heart");
+            else if (act == "bed") NpcSystem.Chron(n, "承召侍寝。", "heart");
             GameBus.Emit("changed");
             res.text = text; res.extra = extra; res.stage = NpcSystem.StageName(n);
             return res;

@@ -40,6 +40,8 @@ namespace FengLin.Core
         public OrderedMap<string> offices = new OrderedMap<string>();
         public OrderedMap<double> familyPrestige = new OrderedMap<double>();
         public DynastyState dynasty;
+        /// <summary>派系积怨账：被驳一次记一笔（领袖私心护着记半笔），被采纳消一笔；满 grudgeLimit 笔发作</summary>
+        public OrderedMap<double> ledger = new OrderedMap<double>();
         public bool succeeding;
         public double corruptionThisTurn;
 
@@ -209,6 +211,12 @@ namespace FengLin.Core
 
     [Serializable] public class MemoryEntry { public int turn; public string type, target, detail; }
 
+    /// <summary>
+    /// 人物记事一条。kind：event 朝政剧情 / office 官职 / family 婚育家事 / fate 生死荣辱 / heart 与陛下 / feed 见闻 / past 开局前往事 / war 军功。
+    /// when 只有 past 条目才有（如“十年前”）。
+    /// </summary>
+    [Serializable] public class ChronEntry { public int turn; public string when, text, kind; }
+
     /// <summary>人物（NPC 与君主共用）。字段与网页版 FL.Npc.blank() 一致。</summary>
     [Serializable]
     public class NpcState
@@ -249,6 +257,12 @@ namespace FengLin.Core
         public string talkedAct; public int? flirtTurn;
         /// <summary>试探后已知其立场 / 心愿</summary>
         public bool stanceKnown, wishKnown;
+        /// <summary>心意上限（null = 第一道门槛前；剧情节点 OpenGate 后放宽到下一道门槛 / 100）</summary>
+        public double? romanceCap;
+        /// <summary>心意门槛剧情已排队待处理；没接住时在此回合前不再触发</summary>
+        public bool beatPending; public int beatCooldown;
+        /// <summary>编年记事（NpcSystem.Chron 写入）</summary>
+        public List<ChronEntry> chronicle = new List<ChronEntry>();
 
         public double Attr(string k) { return attrs.Get(k, 0); }
         public bool HasAttr(string k) { return k != null && attrs.ContainsKey(k); }
@@ -280,6 +294,8 @@ namespace FengLin.Core
                 case "talkedAct": return talkedAct ?? Js.Undefined;
                 case "flirtTurn": return flirtTurn.HasValue ? (object)(double)flirtTurn.Value : Js.Undefined;
                 case "stanceKnown": return stanceKnown; case "wishKnown": return wishKnown;
+                case "romanceCap": return romanceCap.HasValue ? (object)romanceCap.Value : Js.Undefined;
+                case "beatPending": return beatPending; case "beatCooldown": return (double)beatCooldown;
                 case "traits": return traits; case "parents": return parents; case "children": return children;
             }
             return Js.Undefined;
@@ -296,7 +312,7 @@ namespace FengLin.Core
                 case "conspiracy": conspiracy = v; break; case "wealth": wealth = v; break; case "lastVisit": lastVisit = (int)v; break;
                 case "consortRank": consortRank = (int)v; break; case "birthTurn": birthTurn = (int)v; break;
                 case "lastTalk": lastTalk = (int)v; break; case "rumorsHeard": rumorsHeard = (int)v; break;
-                case "romance": romance = v; break;
+                case "romance": romance = v; break; case "beatCooldown": beatCooldown = (int)v; break;
                 default: GameLog.Warn("NpcState 未知数值字段 " + key); break;
             }
         }
@@ -329,6 +345,7 @@ namespace FengLin.Core
                 case "goal": goal = isNull ? "" : (string)v; break;
                 case "hobby": hobby = isNull ? null : (string)v; break;
                 case "provisional": break;   // 仅标注总纲待定的字段，逻辑层不用
+                case "history": break;       // 开局前往事：FromDef 里转成 chronicle 的 past 条目
                 case "consortRank": consortRank = isNull ? (int?)null : (int)v; break;
                 default:
                     if (v != null && (v.Type == JTokenType.Integer || v.Type == JTokenType.Float)) SetNum(key, v.Value<double>());

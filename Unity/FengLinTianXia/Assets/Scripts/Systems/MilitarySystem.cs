@@ -128,7 +128,11 @@ namespace FengLin.Systems
                 b.support = owner == K.Rebel ? Cfg.rebellion.suppress.recoveredSupport : (wasOurs ? 45 : 25);
                 b.pop = Js.R1(b.pop * 0.96);
                 S.nation.prestige = Js.Clamp(S.nation.prestige + (wasOurs ? 6 : 4), 0, 100);
-                if (general != null) { general.loyalty = Js.Clamp(general.loyalty + 3, 0, 100); NpcSystem.Remember(general, "victory", null, MapSystem.Name(to)); }
+                if (general != null)
+                {
+                    general.loyalty = Js.Clamp(general.loyalty + 3, 0, 100); NpcSystem.Remember(general, "victory", null, MapSystem.Name(to));
+                    NpcSystem.Chron(general, "率军" + GameUtil.Troops(troops) + "攻克" + MapSystem.Name(to) + "。", "war");
+                }
                 GameUtil.Log((general != null ? general.name + "率" : "") + "大军攻克" + MapSystem.Name(to) + "！", "military");
                 if (owner == K.Rebel && leaderId != null) LeaderFallen(leaderId);
                 if (s.Flag("army_drilled")) s.flags.Remove("army_drilled");
@@ -138,7 +142,7 @@ namespace FengLin.Systems
                 a.garrison += troops - atkLoss;
                 if (owner == K.Rebel) b.rebels = Math.Max(0, b.rebels - defLoss); else b.garrison = Math.Max(0, b.garrison - defLoss);
                 S.nation.prestige = Js.Clamp(S.nation.prestige - 3, 0, 100);
-                if (general != null) NpcSystem.Remember(general, "defeat", null, MapSystem.Name(to));
+                if (general != null) { NpcSystem.Remember(general, "defeat", null, MapSystem.Name(to)); NpcSystem.Chron(general, "进攻" + MapSystem.Name(to) + "失利，折兵" + GameUtil.Troops(atkLoss) + "。", "war"); }
                 GameUtil.Log("进攻" + MapSystem.Name(to) + "失利，折兵" + GameUtil.Troops(atkLoss) + "。", "military");
             }
             GameBus.Emit("changed");

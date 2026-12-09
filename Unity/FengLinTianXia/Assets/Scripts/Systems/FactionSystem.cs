@@ -5,7 +5,7 @@ using FengLin.Core;
 namespace FengLin.Systems
 {
     /// <summary>
-    /// FactionSystem（FactionSystem.js）：朝堂派系 —— 势力、好感、领袖更替；朝局稳定度。
+    /// FactionSystem（FactionSystem.js）：朝堂派系 —— 势力、好感、领袖更替、积怨发作；朝局稳定度。
     /// </summary>
     public static class FactionSystem
     {
@@ -79,6 +79,18 @@ namespace FengLin.Systems
                         f.leader = best.id; GameUtil.Log(best.name + "成为" + Game.Data.faction[fid].name + "一系的新领袖。", "faction");
                     }
                 }
+            }
+            // 积怨发作：被驳满 grudgeLimit 次的派系会闹事（抗旨、罢市、封还、哗变）
+            var pd = Game.Data.config.policyDebate; if (s.ledger == null) s.ledger = new OrderedMap<double>();
+            foreach (var fid in s.factions.KeyList())
+            {
+                var fd = Game.Data.faction[fid]; double led = s.ledger.Get(fid, 0); string key = "esc_" + fid;
+                int cd; bool cooling = s.cooldowns.TryGetValue(key, out cd) && cd != 0 && cd > s.turn;
+                if (string.IsNullOrEmpty(fd.escalation) || led < pd.grudgeLimit || cooling) continue;
+                var leader = Leader(fid); if (leader == null) continue;
+                EventSystem.Enqueue(fd.escalation, 0, GameUtil.Binds("faction", BindRef.Faction(fid), "actor", BindRef.Npc(leader.id)), GameUtil.Vars("grudge", Math.Floor(led)));
+                s.ledger[fid] = 1; s.cooldowns[key] = s.turn + (pd.grudgeCooldown != 0 ? pd.grudgeCooldown : 6);
+                if (report != null) report.lines.Add(new ReportLine(fd.name + "积怨已深，恐要生事。", true));
             }
             var nat = s.nation;
             double target = c.@base + AvgFavor() * c.factionWeight + nat.prestige * c.prestigeWeight

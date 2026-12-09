@@ -224,9 +224,11 @@ namespace FengLin.UI
         {
             var parts = new List<string>();
             if (o.stance != null && o.stance.Count > 0)
-                parts.Add("立场：" + string.Join(" ", o.stance.Select(st => (st.v > 0 ? "<color=#8be28b>" : "<color=#ff8c80>") + st.name + (st.v > 0 ? "支持" : "反对") + "</color>").ToArray()));
+                parts.Add("立场：" + string.Join(" ", o.stance.Select(st => (st.v > 0 ? "<color=#8be28b>" : "<color=#ff8c80>") + st.name + (st.v > 0 ? "支持" : "反对") + "</color>"
+                    + (st.soft != null ? "（" + st.soft + "）" : "") + (st.grudge > 0 ? "·积怨" + Js.NumToStr(st.grudge) : "")).ToArray()));
             if (o.exec != null)
-                parts.Add("执行：" + o.exec.officeName + (o.exec.npc != null ? o.exec.npc.name + "（" + AttrName(o.exec.attr) + N(o.exec.value) + "）" : "空缺") + " 成效×" + Js.NumToStr(o.exec.mul));
+                parts.Add("执行：" + o.exec.officeName + (o.exec.npc != null ? o.exec.npc.name + "（" + AttrName(o.exec.attr) + N(o.exec.value) + " 忠" + N(o.exec.loyalty) + "）" : "空缺") + " 成效×" + Js.NumToStr(o.exec.mul)
+                    + (o.exec.risk > 0 ? "  <color=#ff8c80>阳奉阴违风险 " + N(o.exec.risk * 100) + "%" + (o.exec.opposed ? "（其派系反对）" : "") + "</color>" : ""));
             return string.Join("  ", parts.ToArray());
         }
 
@@ -285,6 +287,17 @@ namespace FengLin.UI
                     }
                 }
                 if (lastReportText != null) GUILayout.Label("「" + lastReportText + "」", wrap);
+                // 人物记事（最近 8 条，开局前往事显示时间）
+                if (sel.chronicle != null && sel.chronicle.Count > 0)
+                {
+                    GUILayout.Space(6);
+                    GUILayout.Label("记事（共 " + sel.chronicle.Count + " 条）", small);
+                    for (int i = sel.chronicle.Count - 1; i >= 0 && i >= sel.chronicle.Count - 8; i--)
+                    {
+                        var ce = sel.chronicle[i];
+                        GUILayout.Label((ce.kind == "past" ? (ce.when ?? "往昔") : GameUtil.DateText(Math.Max(1, ce.turn))) + "  " + ce.text, small);
+                    }
+                }
             }
             GUILayout.EndScrollView();
             GUILayout.EndHorizontal();
@@ -335,6 +348,7 @@ namespace FengLin.UI
                     }
                     GUI.enabled = MapSystem.CanRelief(pid) == null; if (GUILayout.Button("赈济", GUILayout.Width(50))) Do(() => MapSystem.Relief(id));
                     GUI.enabled = MapSystem.CanRecruit(pid) == null; if (GUILayout.Button("募兵", GUILayout.Width(50))) Do(() => MapSystem.Recruit(id));
+                    GUI.enabled = MapSystem.CanDisband(pid) == null; if (GUILayout.Button("裁军", GUILayout.Width(50))) Do(() => MapSystem.Disband(id));
                     GUI.enabled = true;
                 }
                 else if (p.owner == K.Wild)

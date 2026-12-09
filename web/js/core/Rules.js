@@ -153,6 +153,7 @@
     if (who === 'consorts') return FL.Npc.list(function (n) { return n.role === 'consort'; });
     if (who === 'officials') return FL.Npc.list(function (n) { return !!n.office; });
     if (who === 'ruler') return [s.npcs[s.dynasty.rulerId]];
+    if (who === 'mostCorrupt' || who === 'mostAmbitious') { var key = who === 'mostCorrupt' ? 'corruption' : 'ambition'; var c = FL.Npc.list(function (n) { return !!n.office; }).sort(function (a, b) { return (key === 'corruption' ? b.corruption - a.corruption : b.attrs.ambition - a.attrs.ambition); })[0]; return c ? [c] : []; }
     var ref = ctx.binds && ctx.binds[who];
     if (ref && ref.type === 'npc') return s.npcs[ref.id] ? [s.npcs[ref.id]] : [];
     if (s.npcs[who]) return [s.npcs[who]];
@@ -162,6 +163,7 @@
     var s = FL.state;
     if (who === 'all') return Object.keys(s.provinces).filter(function (k) { return s.provinces[k].owner === FL.K.player; });
     if (who === 'rebels') return Object.keys(s.provinces).filter(function (k) { return s.provinces[k].owner === FL.K.rebel; });
+    if (who === 'border') return Object.keys(s.provinces).filter(function (k) { return s.provinces[k].owner === FL.K.player && FL.Map.isBorder(k); });
     var ref = ctx.binds && ctx.binds[who];
     if (ref && ref.type === 'province') return [ref.id];
     if (s.provinces[who]) return [who];
@@ -290,6 +292,11 @@
     uprising: function (e, ctx) { provinceTargets(e.who, ctx).forEach(function (pid) { if (FL.state.provinces[pid].owner === FL.K.player) { FL.Map.uprising(pid, null); ctx.out.push(FL.Map.name(pid) + (FL.state.provinces[pid].owner === FL.K.rebel ? '失守' : '民变被弹压')); } }); },
     /** 给人物安上隐情（剧情生成） */
     setSecret: function (e, ctx) { var t = e.target ? npcTargets(e.target, ctx)[0] : null; npcTargets(e.who, ctx).forEach(function (n) { n.secret = e.secret; n.secretTarget = t ? t.id : null; n.secretProgress = 0; n.secretRevealed = false; }); },
+    cancelInvasion: function () { if (FL.state.invasionPlan) FL.state.invasionPlan.cancelled = true; },
+    /** 外敌入侵迎战：mode = field / dudu / hold */
+    invasionDefend: function (e, ctx) { var t = ctx.binds.target, nn = ctx.binds.nation; if (!t || !nn) return; var r = FL.Military.defendInvasion(e.mode, t.id, nn.id, Number(ctx.vars.force) || 20000); ctx.out.push(r.text); ctx.vars.battleWin = r.win; },
+    /** 民心最低的若干州郡民心上升 */
+    relieveLowest: function (e) { var s = FL.state; FL.Nation.ownedIds().sort(function (a, b) { return s.provinces[a].support - s.provinces[b].support; }).slice(0, e.count || 1).forEach(function (pid) { s.provinces[pid].support = U.clamp(s.provinces[pid].support + (e.add || 8), 0, 100); }); },
     resource: function (e) { var n = FL.state.nation; n[e.key] = Math.max(0, Math.round(((n[e.key] || 0) + e.add) * 10) / 10); },
     revealSecret: function (e, ctx) { npcTargets(e.who, ctx).forEach(function (n) { FL.Npc.revealSecret(n); }); },
     spawnKin: function (e, ctx) { npcTargets(e.who, ctx).forEach(function (n) { var k = FL.Npc.spawnTalent(n.faction || FL.Data.content.nobleFaction); if (n.family) { k.family = n.family; k.surname = FL.Data.family[n.family].surname; k.name = k.surname + k.given; k.faction = FL.Data.family[n.family].faction || n.faction; } k.bio = n.name + '的族侄。' + k.bio; FL.Npc.changeRelation(k, n.id, 40); FL.Npc.changeRelation(n, k.id, 40); ctx.out.push(k.name + '入朝候补'); }); },
@@ -327,7 +334,7 @@
         }
         else if (d === 'npc' && (e.key === 'loyalty' || e.key === 'affinity') && typeof v === 'number') {
           var ns = npcTargets(e.who, ctx);
-          var label = e.who === 'consorts' ? '后宫' : (ns[0] ? ns[0].name : '');
+          var label = e.who === 'consorts' ? '后宫' : (e.who === 'officials' ? '百官' : (ns[0] ? ns[0].name : ''));
           if (label) out.push({ t: label + (e.key === 'loyalty' ? '忠诚' : '好感') + U.sign(v), good: v > 0 });
         }
         else if (d === 'nation' && typeof v === 'number') { var nid = nationTarget(e.who, ctx); if (nid) out.push({ t: FL.Data.nation[nid].name + '好感' + U.sign(v), good: v > 0 }); }
@@ -340,6 +347,7 @@
         else if (d === 'rebelsReturn') out.push({ t: '乱民归顺', good: true });
         else if (d === 'npc' && e.key === 'romance' && typeof v === 'number') { var rn = npcTargets(e.who, ctx)[0]; if (rn) out.push({ t: rn.name + '心意' + U.sign(v), good: v > 0, romance: true }); }
         else if (d === 'setConsortRank') { var cn = npcTargets(e.who, ctx)[0]; out.push({ t: (cn ? cn.name : '') + '册为' + FL.Dynasty.rankInfo(e.rank).name, good: true }); }
+        else if (d === 'invasionDefend') out.push({ t: { field: '遣将迎敌·胜负难料', dudu: '大都督出战·胜负难料', hold: '据城死守·胜负难料' }[e.mode], good: null });
         else if (d === 'grudge') out.push({ t: (e.add < 0 ? '积怨消解' : '积怨加深'), good: e.add < 0 });
         else if (d === 'uprising') out.push({ t: '恐生民变', good: false });
         else if (d === 'romanceGate' && e.open !== false) out.push({ t: '心意更进一步', good: true, romance: true });

@@ -65,12 +65,13 @@ bundle = {
     'npcSeedOffices': npcs_file.get('seedOffices', []),
     'names': load('names.json'),
     'wishesSecrets': load('wishes_secrets.json'),
-    'events': load('events.json')['events'] + load('events_life.json')['events'] + load('events_drama.json')['events'] + load('events_arcs.json')['events'],
+    'events': load('events.json')['events'] + load('events_life.json')['events'] + load('events_drama.json')['events'] + load('events_arcs.json')['events'] + load('events_court.json')['events'],
     'dialogue': load('dialogue.json'),
     'portraits': load('portraits.json'),
     'life': load('life.json'),
     'city': load('city.json'),
     'items': load('items.json')['items'],
+    'decrees': load('decrees.json')['decrees'],
     'assets': manifest,
 }
 with open(os.path.join(DATA, 'map', 'province_id.png'), 'rb') as f:
@@ -120,6 +121,10 @@ for ev in bundle['events']:
         if op.get('exec') and op['exec'].get('office') not in off_ids: problems.append(f'{w}#{i}: exec 官职不存在')
 for p in bundle['policies']:
     walk(p.get('effects'), 'policy:' + p['id'])
+for d in bundle['decrees']:
+    walk(d.get('effects'), 'decree:' + d['id'])
+for o in bundle['offices']:
+    walk(o.get('consult'), 'consult:' + o['id'])
 ids = [e['id'] for e in bundle['events']]
 dup = set([i for i in ids if ids.count(i) > 1])
 if dup: problems.append('事件 id 重复: ' + ','.join(dup))

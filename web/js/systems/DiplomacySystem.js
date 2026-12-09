@@ -63,6 +63,7 @@ FL.Diplomacy = (function () {
       var s = S(), n = s.nations[nid], d = FL.Data.nation[nid], dc = cfg().diplomacy, out = '';
       var a = api.actions(nid).find(function (x) { return x.id === act; });
       if (!a || a.err) return { error: a ? a.err : '不可用' };
+      var cpe = FL.Turn.useCP(1); if (cpe) return { error: cpe };
       if (act !== 'war' && act !== 'stopPay') n.acted = s.turn;
       if (act === 'envoy') { s.nation.treasury -= dc.envoyCost; api.changeAttitude(nid, api.envoyGain()); out = '使臣带回了' + d.ruler + '的回礼，' + d.name + '对' + cfg().game.dynastyName + '的态度好了些。'; }
       else if (act === 'trade') { n.trade = !n.trade; api.changeAttitude(nid, n.trade ? 5 : -5); out = n.trade ? '与' + d.name + '互市已开。' : '与' + d.name + '的互市已关闭。'; }

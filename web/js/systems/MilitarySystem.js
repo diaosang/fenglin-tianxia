@@ -56,12 +56,13 @@ FL.Military = (function () {
       if (troops < 1000) return '至少派兵一千';
       if (troops > a.garrison) return '兵力不足';
       if (gid && api.generalUsed(gid)) return '该将领本季已出战';
-      return null;
+      return FL.Turn.cpErr(1);
     },
     /** 出征（对外国或叛军州郡） */
     attack: function (from, to, troops, gid, opts) {
       opts = opts || {};
       var err = api.canAttack(from, to, troops, gid); if (err) return { error: err };
+      FL.Turn.useCP(1);
       var s = S(), a = s.provinces[from], b = s.provinces[to], owner = b.owner, general = gid && s.npcs[gid];
       if (owner !== FL.K.rebel) {
         var ns = s.nations[owner];
@@ -121,6 +122,7 @@ FL.Military = (function () {
       list.push({ label: '出兵 ≥ ' + U.troops(sc.minTroops), ok: troops >= sc.minTroops && from && troops <= s.provinces[from].garrison, cur: U.troops(troops || 0) });
       list.push({ label: '军费 ' + cost.silver + ' 万两', ok: s.nation.treasury >= cost.silver, cur: Math.round(s.nation.treasury) });
       list.push({ label: '军粮 ' + cost.grain + ' 万石', ok: s.nation.grain >= cost.grain, cur: Math.round(s.nation.grain) });
+      list.push({ label: '朝政点 1（上朝时）', ok: !FL.Turn.cpErr(1), cur: s.phase === 'court' ? s.cp : '已退朝' });
       return list;
     },
     suppress: function (pid, from, troops, gid) {
@@ -142,12 +144,14 @@ FL.Military = (function () {
       return [
         { label: '威望 ≥ ' + ac.minPrestige, ok: s.nation.prestige >= ac.minPrestige, cur: Math.round(s.nation.prestige) },
         { label: '安抚银 ' + api.amnestyCost(pid) + ' 万两', ok: s.nation.treasury >= api.amnestyCost(pid), cur: Math.round(s.nation.treasury) },
-        { label: '本季未招安过', ok: !FL.Map.acted(pid, 'amnesty'), cur: '' }
+        { label: '本季未招安过', ok: !FL.Map.acted(pid, 'amnesty'), cur: '' },
+        { label: '朝政点 1（上朝时）', ok: !FL.Turn.cpErr(1), cur: s.phase === 'court' ? s.cp : '已退朝' }
       ];
     },
     amnesty: function (pid) {
       if (api.amnestyCheck(pid).some(function (c) { return !c.ok; })) return { error: '条件不足' };
       var s = S(), p = s.provinces[pid], cost = api.amnestyCost(pid);
+      FL.Turn.useCP(1);
       s.nation.treasury -= cost; FL.Map.markActed(pid, 'amnesty');
       if (FL.Rng.chance(api.amnestyChance(pid))) {
         var leader = p.rebelLeader, rb = p.rebels;
@@ -218,6 +222,99 @@ FL.Military = (function () {
         });
       });
     },
+    /* ---------- 外敌入侵：每隔 invasionEvery 季必有一国犯境（Unity: MilitarySystem.CheckInvasion） ---------- */
+    checkInvasion: function () {
+      var s = S(), mc = cfg().military;
+      if (s.nextInvasion == null) s.nextInvasion = mc.invasionFirst || 5;
+      // 提前一季探报：预定来犯之国与目标，给陛下增兵或遣使的时间
+      if (s.turn === s.nextInvasion - 1 && !s.invasionPlan) {
+        var pl = api.pickInvader();
+        if (pl) { s.invasionPlan = pl; FL.Events.enqueue('invasion_warning', 0, { nation: { type: 'nation', id: pl.nation }, target: { type: 'province', id: pl.target } }); }
+      }
+      if (s.turn < s.nextInvasion) return null;
+      var gap = mc.invasionEvery || [4, 6];
+      s.nextInvasion = s.turn + FL.Rng.int(gap[0], gap[1]);
+      var plan = s.invasionPlan; s.invasionPlan = null;
+      if (plan && plan.cancelled) { U.log(FL.Data.nation[plan.nation].name + '的兵马在边境徘徊了几日，退走了。', 'military'); return null; }
+      var iv = api.planInvasion(plan);
+      if (!iv) return null;
+      var p = s.provinces[iv.target];
+      FL.Events.enqueue('invasion', 0, { nation: { type: 'nation', id: iv.nation }, target: { type: 'province', id: iv.target } },
+        { force: iv.force, forceText: U.troops(iv.force), garrisonText: U.troops(p.garrison), wave: s.invasionCount });
+      return iv;
+    },
+    /** 挑选来犯之国与目标州郡 */
+    pickInvader: function () {
+      var s = S();
+      var cands = Object.keys(s.nations).filter(function (nid) {
+        var ns = s.nations[nid], nd = FL.Data.nation[nid];
+        return !nd.offMap && ns.treaty !== 'tributary' && ns.treaty !== 'alliance' && FL.Diplomacy.borders(nid);
+      });
+      if (!cands.length) return null;
+      var nid = FL.Rng.weighted(cands, function (id) { return (FL.Data.nation[id].aggression || 0.3) * (1 + Math.max(0, -s.nations[id].attitude) / 40) * (s.nations[id].treaty === 'war' ? 1.5 : 1); });
+      var targets = Object.keys(s.provinces).filter(function (pid) { return s.provinces[pid].owner === FL.K.player && FL.Data.province[pid].adj.some(function (a) { return s.provinces[a].owner === nid; }); });
+      if (!targets.length) return null;
+      var tgt = targets.sort(function (a, b) { return s.provinces[a].garrison - s.provinces[b].garrison; })[0];
+      return { nation: nid, target: tgt };
+    },
+    planInvasion: function (plan) {
+      var s = S(), mc = cfg().military;
+      if (!plan || s.provinces[plan.target].owner !== FL.K.player || s.nations[plan.nation].treaty === 'alliance' || s.nations[plan.nation].treaty === 'tributary') plan = api.pickInvader();
+      if (!plan) return null;
+      var nid = plan.nation, tgt = plan.target;
+      s.invasionCount = (s.invasionCount || 0) + 1;
+      var force = Math.round((mc.invasionBase + s.turn * mc.invasionPerTurn) * (0.8 + FL.Rng.next() * 0.5) * (1 + (FL.Data.nation[nid].aggression || 0.3) * 0.5) / 1000) * 1000;
+      if (s.nations[nid].treaty !== 'war') FL.Diplomacy.setTreaty(nid, 'war');
+      s.invasion = { nation: nid, target: tgt, force: force, turn: s.turn };
+      U.log(FL.Data.nation[nid].name + '大军' + U.troops(force) + '犯境，兵锋直指' + FL.Map.name(tgt) + '。', 'military');
+      return s.invasion;
+    },
+    /** 迎敌：mode = field 遣将迎战（抽调邻州兵马）/ dudu 交大都督 / hold 据城死守 */
+    defendInvasion: function (mode, pid, nid, force) {
+      var s = S(), p = s.provinces[pid], mc = cfg().military, nd = FL.Data.nation[nid];
+      s.invasion = null;
+      if (!p || p.owner !== FL.K.player) return { win: false, text: FL.Map.name(pid) + '已不在我手中。' };
+      var gen = null, troops = p.garrison, reinf = 0;
+      if (mode === 'field' || mode === 'dudu') {
+        gen = mode === 'dudu' ? FL.Npc.officeHolder('dadudu') : api.generals().filter(function (g) { return g.role !== 'ruler' && !api.generalUsed(g.id); })[0];
+        FL.Data.province[pid].adj.forEach(function (a) {
+          var q = s.provinces[a]; if (q.owner !== FL.K.player) return;
+          var take = Math.max(0, Math.round((q.garrison - 5000) * 0.4 / 1000) * 1000); q.garrison -= take; reinf += take;
+        });
+        troops += reinf;
+        if (gen) s.usedGenerals[gen.id] = s.turn;
+      }
+      var ourPow = mode === 'hold' ? troops * (1 + p.buildings.wall * mc.wallDefense) * terrainDef(pid) * 1.1 * Math.max(0.5, 1 + FL.Nation.mods().armyPower)
+        : api.attackPower(troops, gen) * (mode === 'dudu' ? 1.15 : 1);
+      var enemyPow = force * (1 + (nd.aggression || 0.3) * 0.3);
+      var r = api.resolve(ourPow, enemyPow);
+      var loss = Math.round(troops * (r.win ? r.atkLossFrac * 0.6 : r.atkLossFrac)), text;
+      var gname = gen ? gen.name : '守将';
+      if (r.win) {
+        p.garrison = Math.max(1000, troops - loss);
+        s.nation.prestige = U.clamp(s.nation.prestige + (mode === 'hold' ? 2 : 5), 0, 100);
+        if (mode === 'hold') p.support = U.clamp(p.support - 4, 0, 100);
+        FL.Diplomacy.changeAttitude(nid, -8);
+        FL.Diplomacy.setTreaty(nid, 'truce', 4);   // 敌军败退，暂且休兵
+        if (gen) { gen.loyalty = U.clamp(gen.loyalty + 4, 0, 100); FL.Npc.chron(gen, '率军' + U.troops(troops) + '在' + FL.Map.name(pid) + '击退' + nd.name + '大军' + U.troops(force) + '。', 'war'); if (FL.Life) FL.Life.mood(gen, 25, '大破' + nd.name); }
+        FL.Npc.list(function (x) { return !!x.office; }).forEach(function (x) { if (FL.Life) FL.Life.mood(x, 5); });
+        text = (mode === 'hold' ? FL.Map.name(pid) + '守军据城死战，' : gname + '率军' + U.troops(troops) + (reinf ? '（抽调邻州' + U.troops(reinf) + '）' : '') + '迎敌，') + '击退' + nd.name + '大军，折兵' + U.troops(loss) + '。捷报传进京城，满朝相贺。';
+        U.log(text, 'military');
+      } else {
+        var surv = Math.round((troops - loss) * 0.5);
+        var back = FL.Data.province[pid].adj.filter(function (a) { return s.provinces[a].owner === FL.K.player; });
+        if (back.length && surv > 0) s.provinces[back[0]].garrison += surv;
+        FL.Map.setOwner(pid, nid); p.garrison = Math.round(force * 0.6); p.support = 15;
+        s.nation.prestige = U.clamp(s.nation.prestige - 6, 0, 100); s.nation.stability = U.clamp(s.nation.stability - 5, 0, 100);
+        if (gen) { FL.Npc.chron(gen, '在' + FL.Map.name(pid) + '迎战' + nd.name + '失利，折兵' + U.troops(loss) + '。', 'war'); if (FL.Life) FL.Life.mood(gen, -30, FL.Map.name(pid) + '兵败'); }
+        FL.Npc.list(function (x) { return !!x.office; }).forEach(function (x) { if (FL.Life) FL.Life.mood(x, -6, '边关失利'); });
+        s.nextInvasion = Math.max(s.turn + 2, s.nextInvasion - 1);
+        text = gname + '迎战失利，' + FL.Map.name(pid) + '失守，残部' + U.troops(surv) + '退回' + (back.length ? FL.Map.name(back[0]) : '内地') + '。' + nd.name + '的旗子插上了城头。';
+        U.log(text, 'military');
+      }
+      FL.Bus.emit('changed');
+      return { win: r.win, text: text, gen: gen, troops: troops, loss: loss };
+    },
     /** 回合结算：交战国进攻边境 */
     enemyTurn: function (report) {
       var s = S(), mc = cfg().military;
@@ -232,7 +329,7 @@ FL.Military = (function () {
         var tgt = targets.sort(function (x, y) { return s.provinces[x].garrison - s.provinces[y].garrison; })[0], q = s.provinces[tgt];
         var force = p.garrison * 0.7;
         var defP = q.garrison * (1 + q.buildings.wall * mc.wallDefense) * terrainDef(tgt) * Math.max(0.5, 1 + FL.Nation.mods().armyPower);
-        if (force * 1.1 < defP * mc.enemyAttackRatio || !FL.Rng.chance(0.2 * (nd.aggression || 0.3) + 0.05)) return;
+        if (force * 1.1 < defP * mc.enemyAttackRatio * 1.2 || !FL.Rng.chance(0.08 * (nd.aggression || 0.3) + 0.02)) return;
         var r = api.resolve(force * 1.1, defP);
         if (r.win) {
           var surv = Math.round(force * (1 - r.atkLossFrac));

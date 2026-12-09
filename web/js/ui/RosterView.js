@@ -96,15 +96,16 @@ FL.Roster = (function () {
       function done(msg) { m.close(); if (msg) UI.toast(msg); FL.App.refresh(); }
       var x = function (k, fn) { var b = m.el.querySelector('[data-x=' + k + ']'); if (b) b.onclick = fn; };
       x('appoint', function () {
+        var ce = FL.Turn.cpErr(1); if (ce) return UI.toast(ce);
         var offices = FL.Data.offices.filter(function (o) { return !o.perProvince && (o.id !== FL.Data.content.palaceOffice || n.role === 'palace'); });
         var opts = offices.map(function (o) { var h = FL.Npc.officeHolder(o.id); return '<tr data-o="' + o.id + '" style="cursor:pointer"><td><b>' + o.name + '</b></td><td>' + (h ? UI.esc(h.name) : '<span class="muted">空缺</span>') + '</td><td>' + { wen: '文', wu: '武', de: '德', mei: '魅' }[o.attr] + ' ' + n.attrs[o.attr] + '</td></tr>'; }).join('') +
           FL.Nation.ownedIds().map(function (pid) { var g = s.provinces[pid].governor && s.npcs[s.provinces[pid].governor]; return '<tr data-g="' + pid + '" style="cursor:pointer"><td><b>' + FL.Map.name(pid) + '刺史</b></td><td>' + (g ? UI.esc(g.name) : '<span class="muted">空缺</span>') + '</td><td>文 ' + n.attrs.wen + '</td></tr>'; }).join('');
         var m2 = UI.modal('<div style="width:620px"><div class="title-bar">为' + UI.esc(n.name) + '授官</div><div class="pscroll"><table class="t"><tbody>' + opts + '</tbody></table></div></div>');
-        UI.$$('tr[data-o]', m2.el).forEach(function (tr) { tr.onclick = function () { FL.Npc.appoint(n.id, tr.getAttribute('data-o')); m2.close(); done('已授官'); }; });
-        UI.$$('tr[data-g]', m2.el).forEach(function (tr) { tr.onclick = function () { FL.Npc.appoint(n.id, 'governor', tr.getAttribute('data-g')); m2.close(); done('已授官'); }; });
+        UI.$$('tr[data-o]', m2.el).forEach(function (tr) { tr.onclick = function () { if (FL.Turn.useCP(1)) return; FL.Npc.appoint(n.id, tr.getAttribute('data-o')); m2.close(); done('已授官'); }; });
+        UI.$$('tr[data-g]', m2.el).forEach(function (tr) { tr.onclick = function () { if (FL.Turn.useCP(1)) return; FL.Npc.appoint(n.id, 'governor', tr.getAttribute('data-g')); m2.close(); done('已授官'); }; });
       });
       x('chron', function () { api.chronicle(n); });
-      x('dismiss', function () { FL.Npc.removeOffice(n); done(); });
+      x('dismiss', function () { var ce = FL.Turn.useCP(1); if (ce) return UI.toast(ce); FL.Npc.removeOffice(n); done(); });
       x('jail', function () { UI.confirm('将' + n.name + '下狱？无罪下狱会让其派系与家族怨恨。', function () { if (!(n.secretRevealed || n.corruption > 10)) { if (n.faction) FL.Faction.changeFavor(n.faction, -10); s.nation.stability = U.clamp(s.nation.stability - 3, 0, 100); } FL.Npc.setStatus(n, 'jailed'); done(); }, '下狱'); });
       x('free', function () { FL.Npc.setStatus(n, 'active'); done(n.name + '获释'); });
       x('summon', function () { m.close(); FL.Palace.focus(n.id); FL.App.show('palace'); });

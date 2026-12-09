@@ -31,6 +31,13 @@ FL.Dynasty = (function () {
     ruler: function () { return S().npcs[S().dynasty.rulerId]; },
     rulerTitle: function (n) { n = n || api.ruler(); return n && n.gender === 'm' ? '皇帝' : '女帝'; },
     isRegency: function () { var r = api.ruler(); return r && r.age < cfg().dynasty.adultAge; },
+    /** 朝政点：上朝时处理前朝政务（营建、募兵、调兵、出征、外交、国策、任免、召对、圣旨） */
+    cpMax: function () {
+      var g = cfg().game, cp = api.isRegency() ? (g.regencyCourtPoints || 2) : (g.courtPoints || 4);
+      if (S().nation.prestige >= 70) cp += 1;
+      return cp;
+    },
+    /** 精力：退朝后用于宫廷互动与微服出宫 */
     apMax: function () {
       var g = cfg().game, r = api.ruler();
       var ap = api.isRegency() ? g.regencyActionPoints : g.actionPoints;

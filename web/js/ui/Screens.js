@@ -34,12 +34,12 @@ FL.Screens = (function () {
   var BGS = [['wen', '文治', '自幼随太傅读书，处事有章法。文+25，带「博学」。'], ['wu', '武略', '少时偷偷习过骑射。武+25，带「勇武」，可御驾亲征。'], ['de', '仁德', '宽厚待人，更易招安乱民。德+25，带「仁厚」。'], ['mei', '风仪', '仪态端华，令人难以移目。魅+25，带「姿容绝世」。']];
   function create() {
     var g = G(), opts = FL.Portrait.rulerOptions();
-    cr = { portrait: opts[0], surname: g.royalSurname, name: g.defaultRulerName || '', era: g.defaultEraName || '', bg: 'de' };
+    cr = { f: 1, h: 1, o: 1, surname: g.royalSurname, name: g.defaultRulerName || '', era: g.defaultEraName || '', bg: 'de' };
     var el = document.getElementById('screen-create');
     el.innerHTML = '<div class="create-wrap"><div class="create-left paper frame"><div class="title-bar" style="justify-content:center;width:100%">御 容</div><div class="pv"></div><div class="nm"></div>' +
       '<div class="muted" style="font-size:13px;margin-top:2px">' + UI.esc(g.dynastyName) + ' · ' + UI.esc(g.rulerTitle) + ' · 年' + U.cnNum(g.startRulerAge).replace('元', '一') + '</div></div>' +
-      '<div class="create-right paper frame"><div class="title-bar">择御容<span class="muted">四幅 AI 立绘任选其一（Unity 端为 Resources/Art/portraits 下同名图）</span></div>' +
-      '<div class="yr-grid" data-yr></div>' +
+      '<div class="create-right paper frame"><div class="title-bar">捏脸 · 御容<span class="muted">容貌 × 发式 × 服饰 共 36 种组合，均为同一张脸的 AI 立绘<button class="btn small paper" data-rand style="margin-left:10px">随机</button></span></div>' +
+      '<div class="face-rows" data-yr></div>' +
       '<div style="border-top:1px solid rgba(138,28,36,.2);margin-top:10px;padding-top:8px">' +
       '<div class="form-row">姓 <input data-sur maxlength="2" style="width:60px">' + (g.royalSurnameProvisional ? '<span class="prov">皇族姓氏总纲待定</span>' : '') +
       '　名讳 <input data-name maxlength="3" placeholder="可留空">　年号 <input data-era maxlength="2" placeholder="可留空" style="width:80px">' + (g.eraNameProvisional ? '<span class="prov">年号待定</span>' : '') + '</div>' +
@@ -50,6 +50,7 @@ FL.Screens = (function () {
     el.querySelector('[data-sur]').oninput = function (e) { cr.surname = e.target.value.trim() || g.royalSurname; refresh(); };
     el.querySelector('[data-name]').oninput = function (e) { cr.name = e.target.value.trim(); refresh(); };
     el.querySelector('[data-era]').oninput = function (e) { cr.era = e.target.value.trim(); };
+    el.querySelector('[data-rand]').onclick = function () { cr.f = FL.Rng.int(1, 4); cr.h = FL.Rng.int(1, 3); cr.o = FL.Rng.int(1, 3); refresh(); };
     el.querySelector('[data-go]').onclick = function () {
       FL.Turn.newGame({ surname: cr.surname, name: cr.name, eraName: cr.era, portrait: cr.portrait, background: cr.bg, gender: 'f' });
       selection(true);
@@ -60,12 +61,40 @@ FL.Screens = (function () {
     var el = document.getElementById('screen-create');
     el.querySelector('.pv').innerHTML = FL.Assets.img(cr.portrait, '', '御容');
     el.querySelector('.nm').textContent = cr.surname + (cr.name || '□□');
-    el.querySelector('[data-yr]').innerHTML = FL.Portrait.rulerOptions().map(function (k, i) {
-      return '<button class="yr' + (cr.portrait === k ? ' on' : '') + '" data-k="' + k + '"><div class="portrait-frame full">' + FL.Assets.img(k, 'pt-img') + '</div><span>御容 ' + '一二三四'[i] + '</span></button>';
-    }).join('');
-    UI.$$('[data-k]', el).forEach(function (b) { b.onclick = function () { cr.portrait = b.getAttribute('data-k'); refresh(); }; });
+    cr.portrait = FL.Portrait.rulerKey(cr.f, cr.h, cr.o);
+    el.querySelector('.pv').innerHTML = FL.Assets.img(cr.portrait, '', '御容');
+    el.querySelector('[data-yr]').innerHTML = faceRows(cr);
+    bindFaceRows(el, cr, refresh);
     el.querySelector('[data-bgs]').innerHTML = BGS.map(function (b) { return '<button class="bg-card' + (cr.bg === b[0] ? ' on' : '') + '" data-b="' + b[0] + '"><b>' + b[1] + '</b>' + b[2] + '</button>'; }).join('');
     UI.$$('[data-b]', el).forEach(function (b) { b.onclick = function () { cr.bg = b.getAttribute('data-b'); refresh(); }; });
+  }
+
+  /** 捏脸三行：每个选项的缩略图都用“只换这一项”后的组合图 */
+  function faceRows(c) {
+    var rp = FL.Portrait.rulerParts();
+    function row(label, key, list) {
+      return '<div class="face-row"><div class="fr-label">' + label + '</div><div class="fr-opts">' + list.map(function (x) {
+        var t = { f: c.f, h: c.h, o: c.o }; t[key] = x.id;
+        return '<button class="fopt' + (c[key] === x.id ? ' on' : '') + '" data-fk="' + key + ':' + x.id + '"' + (x.desc ? ' data-tip="' + UI.esc(x.desc) + '"' : '') + '><div class="portrait-frame">' + FL.Assets.img(FL.Portrait.rulerKey(t.f, t.h, t.o), 'pt-img') + '</div><span>' + x.name + '</span></button>';
+      }).join('') + '</div></div>';
+    }
+    return row('容貌', 'f', rp.faces) + row('发式', 'h', rp.hair) + row('服饰', 'o', rp.outfit);
+  }
+  function bindFaceRows(el, c, cb) {
+    UI.$$('[data-fk]', el).forEach(function (b) { b.onclick = function () { var p = b.getAttribute('data-fk').split(':'); c[p[0]] = +p[1]; cb(); }; });
+  }
+  /** 游戏中更换御容（发式与服饰可随时换，容貌固定） */
+  function dress() {
+    var r = FL.Dynasty.ruler(), m0 = /f(\d)_h(\d)_o(\d)/.exec(r.portrait || '') || [0, 1, 1, 1];
+    var c = { f: +m0[1], h: +m0[2], o: +m0[3] };
+    var m = UI.modal('<div class="dress-modal"><div class="pv"></div><div><div class="title-bar">更衣 · 御容<span class="muted">容貌不可改，发式与服饰随心</span></div><div class="face-rows" data-yr></div><div style="text-align:right;margin-top:10px"><button class="btn gold" data-ok>就这样</button></div></div></div>');
+    function draw() {
+      m.el.querySelector('.pv').innerHTML = FL.Assets.img(FL.Portrait.rulerKey(c.f, c.h, c.o), '', '御容');
+      var html = faceRows(c); m.el.querySelector('[data-yr]').innerHTML = html.slice(html.indexOf('<div class="face-row"><div class="fr-label">发式'));
+      bindFaceRows(m.el, c, draw);
+    }
+    draw();
+    m.el.querySelector('[data-ok]').onclick = function () { r.portrait = FL.Portrait.rulerKey(c.f, c.h, c.o); FL.Npc.chron(r, '换了一身' + FL.Portrait.rulerParts().outfit[c.o - 1].name + '。', 'life'); m.close(); FL.App.refresh(); };
   }
 
   /* ---------- 选秀 ---------- */
@@ -104,5 +133,5 @@ FL.Screens = (function () {
     render();
   }
 
-  return { title: title, create: create, selection: selection, help: help };
+  return { title: title, create: create, selection: selection, help: help, dress: dress };
 })();

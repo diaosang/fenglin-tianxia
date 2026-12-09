@@ -18,12 +18,14 @@
     ],
     "turnsPerYear": 4,
     "startRulerAge": 19,
-    "actionPoints": 4,
-    "regencyActionPoints": 2,
+    "actionPoints": 5,
+    "regencyActionPoints": 3,
     "maxPolicyPerTurn": 2,
     "maxMemorialPerTurn": 3,
     "maxAgendaPerTurn": 5,
-    "maxPalacePerTurn": 3
+    "maxPalacePerTurn": 3,
+    "courtPoints": 4,
+    "regencyCourtPoints": 2
   },
   "content": {
     "_doc": "逻辑层引用的内容 id 全部集中在这里（Unity 端读取同一份），代码中不再写死人物、官职、派系 id。",
@@ -197,7 +199,14 @@
     "generalBonusDiv": 120,
     "randomSpread": 0.15,
     "enemyRegen": 0.05,
-    "enemyAttackRatio": 1.25
+    "enemyAttackRatio": 1.25,
+    "invasionFirst": 5,
+    "invasionEvery": [
+      4,
+      6
+    ],
+    "invasionBase": 12000,
+    "invasionPerTurn": 350
   },
   "diplomacy": {
     "envoyCost": 10,

@@ -153,12 +153,12 @@ FL.Nation = (function () {
       for (var i = 0; i < p.excludes.length; i++) if (api.hasPolicy(p.excludes[i])) return '与「' + FL.Data.policy[p.excludes[i]].name + '」冲突';
       for (var j = 0; j < s.policies.length; j++) { var o = FL.Data.policy[s.policies[j].id]; if (o.excludes.indexOf(id) >= 0) return '与「' + o.name + '」冲突'; }
       if (s.nation.treasury < p.cost) return '国库不足';
-      return null;
+      return FL.Turn.cpErr(1);
     },
     enactPolicy: function (id, free) {
       var p = FL.Data.policy[id], s = FL.state;
       if (api.hasPolicy(id)) return false;
-      if (!free) { if (api.canEnact(id)) return false; s.nation.treasury -= p.cost; }
+      if (!free) { if (api.canEnact(id)) return false; FL.Turn.useCP(1); s.nation.treasury -= p.cost; }
       else {
         // 由事件强制推行时，先撤掉冲突项
         p.excludes.forEach(function (x) { if (api.hasPolicy(x)) api.repealPolicy(x, true); });
@@ -180,6 +180,25 @@ FL.Nation = (function () {
       return true;
     },
 
+    /* ---------- 圣旨：耗朝政点的即时政令（Data/decrees.json） ---------- */
+    canDecree: function (id) {
+      var d = FL.Data.decree[id], s = FL.state;
+      if (!d) return '无此旨意';
+      if (s.cooldowns['decree_' + id] && s.cooldowns['decree_' + id] > s.turn) return '近期已下过此旨（' + (s.cooldowns['decree_' + id] - s.turn) + ' 季后可再下）';
+      if (d.cond && !FL.Cond.test(d.cond, { binds: {} })) return d.condText || '时机未到';
+      return FL.Turn.cpErr(d.cp || 1);
+    },
+    decree: function (id) {
+      var d = FL.Data.decree[id], s = FL.state, err = api.canDecree(id);
+      if (err) return { error: err };
+      FL.Turn.useCP(d.cp || 1);
+      var ctx = { binds: {}, vars: {}, out: [] };
+      FL.Effects.run(d.effects, ctx);
+      if (d.cooldown) s.cooldowns['decree_' + id] = s.turn + d.cooldown;
+      U.log('下旨「' + d.name + '」。' + (d.result || ''), 'policy');
+      FL.Bus.emit('changed');
+      return { ok: true, text: (d.result || '旨意已下。') + (ctx.out.length ? ' ' + ctx.out.join('；') : '') };
+    },
     /** 户部操作：采买粮食/木材/矿产（key = grain|wood|ore） */
     buyResource: function (key, silver) {
       var n = FL.state.nation, ec = cfg().economy; silver = Math.min(silver, n.treasury);

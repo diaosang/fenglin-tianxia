@@ -68,10 +68,11 @@ FL.Map = (function () {
       if (n.treasury < api.buildCost(pid, bid)) return '国库不足';
       if ((n.wood || 0) < r.wood) return '木材不足';
       if ((n.ore || 0) < r.ore) return '矿产不足';
-      return null;
+      return FL.Turn.cpErr(1);
     },
     build: function (pid, bid) {
       if (api.canBuild(pid, bid)) return false;
+      FL.Turn.useCP(1);
       var cost = api.buildCost(pid, bid), r = api.buildRes(pid, bid), p = S().provinces[pid], n = S().nation;
       n.treasury -= cost; n.wood = U.r1(n.wood - r.wood); n.ore = U.r1(n.ore - r.ore);
       p.buildings[bid] = (p.buildings[bid] || 0) + 1; api.markActed(pid, 'build');
@@ -89,10 +90,11 @@ FL.Map = (function () {
       if (p.owner !== FL.K.player) return '非我疆土';
       if (api.acted(pid, 'relief')) return '本季已赈济';
       if (S().nation.grain < api.reliefCost()) return '粮食不足';
-      return null;
+      return FL.Turn.cpErr(1);
     },
     relief: function (pid) {
       if (api.canRelief(pid)) return false;
+      FL.Turn.useCP(1);
       var p = S().provinces[pid];
       S().nation.grain -= api.reliefCost(); p.support = U.clamp(p.support + 8, 0, 100); api.markActed(pid, 'relief');
       if (p.disaster) { p.disasterTurns = Math.max(0, p.disasterTurns - 1); if (!p.disasterTurns) p.disaster = null; }
@@ -112,10 +114,11 @@ FL.Map = (function () {
       if (p.pop < 10) return '人丁不足';
       if (S().nation.treasury < api.recruitCost()) return '国库不足';
       if ((S().nation.ore || 0) < api.recruitOre()) return '矿产不足（兵甲）';
-      return null;
+      return FL.Turn.cpErr(1);
     },
     recruit: function (pid) {
       if (api.canRecruit(pid)) return false;
+      FL.Turn.useCP(1);
       var p = S().provinces[pid], mc = cfg().military, cost = api.recruitCost();
       S().nation.treasury -= cost; S().nation.ore = U.r1(S().nation.ore - api.recruitOre()); p.garrison += mc.recruitAmount; p.pop = U.r1(p.pop - mc.recruitPop);
       p.support = U.clamp(p.support + mc.recruitSupport, 0, 100); api.markActed(pid, 'recruit');
@@ -128,10 +131,11 @@ FL.Map = (function () {
       if (p.owner !== FL.K.player) return '非我疆土';
       if (api.acted(pid, 'disband')) return '本季已裁过';
       if (p.garrison - amt < (api.hostileNeighbors(pid).length ? 8000 : 2000)) return '守军已是底线';
-      return null;
+      return FL.Turn.cpErr(1);
     },
     disband: function (pid) {
       if (api.canDisband(pid)) return false;
+      FL.Turn.useCP(1);
       var p = S().provinces[pid], amt = cfg().military.recruitAmount;
       p.garrison -= amt; p.pop = U.r1(p.pop + amt / 10000); p.support = U.clamp(p.support + 1, 0, 100); api.markActed(pid, 'disband');
       U.log(api.name(pid) + '裁撤兵员 ' + U.troops(amt) + '，遣散归农。', 'military');
@@ -144,11 +148,12 @@ FL.Map = (function () {
       if (!api.isAdjacent(from, to)) return '两州不相邻';
       if (api.acted(from, 'move')) return '该州本季已调过兵';
       if (amount <= 0 || amount > a.garrison) return '兵力不足';
-      return null;
+      return FL.Turn.cpErr(1);
     },
     move: function (from, to, amount) {
       amount = Math.round(amount);
       if (api.canMove(from, to, amount)) return false;
+      FL.Turn.useCP(1);
       var s = S(); s.provinces[from].garrison -= amount; s.provinces[to].garrison += amount; api.markActed(from, 'move');
       U.log('自' + api.name(from) + '调兵 ' + U.troops(amount) + ' 至' + api.name(to) + '。', 'military');
       FL.Bus.emit('changed'); return true;
@@ -156,18 +161,19 @@ FL.Map = (function () {
 
     /* ---------- 开发未开发区域 ---------- */
     devInfo: function (pid) { return FL.Data.province[pid].dev || null; },
-    canDevelop: function (pid) {
+    canDevelop: function (pid, viaEvent) {
       var s = S(), p = s.provinces[pid], d = api.devInfo(pid);
       if (p.owner !== FL.K.wild || !d) return '不是可开发区域';
       if (!FL.Data.province[pid].adj.some(function (a) { return s.provinces[a].owner === FL.K.player; })) return '须与本国州郡相邻';
       if (s.nation.treasury < d.silver) return '国库不足';
       if ((s.nation.wood || 0) < d.wood) return '木材不足';
-      return null;
+      return viaEvent ? null : FL.Turn.cpErr(1);
     },
     /** 开发：花银两与木材设治，纳入版图。risk 为山民不服的概率（民心低、驻军少）。 */
     develop: function (pid, viaEvent) {
       var s = S(), p = s.provinces[pid], d = api.devInfo(pid);
-      if (api.canDevelop(pid)) return viaEvent ? '' : false;
+      if (api.canDevelop(pid, viaEvent)) return viaEvent ? '' : false;
+      if (!viaEvent) FL.Turn.useCP(1);
       s.nation.treasury = U.r1(s.nation.treasury - d.silver); s.nation.wood = U.r1(s.nation.wood - d.wood);
       api.setOwner(pid, FL.K.player);
       var bad = FL.Rng.chance(d.risk);

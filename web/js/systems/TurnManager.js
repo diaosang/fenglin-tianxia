@@ -44,7 +44,7 @@ FL.Turn = {
       version: 1, seed: seed, rng: seed, nextId: 100, turn: 1, phase: 'court',
       nation: { treasury: c.start.treasury, grain: c.start.grain, wood: c.start.wood, ore: c.start.ore, prestige: c.start.prestige, stability: c.start.stability, debt: c.start.debt, debtDue: c.start.debtDueTurn },
       flags: {}, cooldowns: {}, firedOnce: {}, queue: [], agenda: [], palaceEvents: [], policies: [], log: [],
-      usedGenerals: {}, goalsDone: {}, ap: c.game.actionPoints, famine: false, gameOver: null,
+      usedGenerals: {}, goalsDone: {}, ap: c.game.actionPoints, cp: c.game.courtPoints, nextInvasion: null, invasionCount: 0, famine: false, gameOver: null,
       pendingSelection: true, pendingSuccession: null, lastReport: null
     };
     var s = FL.state;
@@ -58,12 +58,16 @@ FL.Turn = {
     FL.U.log(s.dynasty.name + (s.dynasty.eraName ? s.dynasty.eraName + '元年' : '新君即位之年') + '春，' + FL.Dynasty.ruler().name + '即位。', 'dynasty');
     return s;
   },
+  /** 朝政点：只在上朝阶段可用；cpErr 返回不可用原因，useCP 扣点 */
+  cpErr: function (cost) { var s = FL.state; if (!s) return '未开局'; if (s.phase !== 'court') return '已退朝，前朝政务需在上朝时处理'; if ((s.cp || 0) < (cost || 1)) return '朝政点不足'; return null; },
+  useCP: function (cost) { var e = FL.Turn.cpErr(cost); if (e) return e; FL.state.cp -= (cost || 1); return null; },
   /** 选秀结束后正式开始第一回合 */
   start: function () { FL.Turn.beginTurn(); },
   beginTurn: function () {
     var s = FL.state;
     s.phase = 'court';
-    s.ap = FL.Dynasty.apMax();
+    s.ap = FL.Dynasty.apMax(); s.cp = FL.Dynasty.cpMax();
+    FL.Military.checkInvasion();
     FL.Events.buildAgenda();
     FL.Bus.emit('turnBegin', s.turn);
     FL.Bus.emit('changed');
@@ -72,7 +76,7 @@ FL.Turn = {
     var s = FL.state;
     if (s.phase !== 'court') return 0;
     var n = FL.Events.dismissPending();
-    s.phase = 'palace';
+    s.phase = 'palace'; s.cp = 0;
     FL.Events.flushImmediate();
     FL.Bus.emit('phase', 'palace'); FL.Bus.emit('changed');
     return n;

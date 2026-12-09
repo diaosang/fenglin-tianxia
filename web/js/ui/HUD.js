@@ -16,8 +16,9 @@ FL.HUD = (function () {
     render: function () {
       var s = FL.state, n = s.nation, d = FL.Nation.derived(), b = FL.Nation.budget(), r = FL.Dynasty.ruler(), cfg = FL.Data.config;
       var hud = document.getElementById('hud');
-      var apMax = FL.Dynasty.apMax(), dots = '';
+      var apMax = FL.Dynasty.apMax(), cpMax = FL.Dynasty.cpMax(), dots = '', cdots = '';
       for (var i = 0; i < apMax; i++) dots += '<i class="' + (i < s.ap ? '' : 'off') + '"></i>';
+      for (var j = 0; j < cpMax; j++) cdots += '<i class="' + (s.phase === 'court' && j < (s.cp || 0) ? '' : 'off') + '"></i>';
       var R = {}; cfg.resources.forEach(function (x) { R[x.id] = x; });
       var lowSup = FL.Nation.ownedIds().filter(function (p) { return s.provinces[p].support < cfg.rebellion.threshold; }).length;
       hud.innerHTML = '<div class="date"><b>' + UI.esc(U.dateText(s.turn)) + '</b><span>' + UI.esc(s.dynasty.name) + ' · ' + UI.esc(r.name) + ' ' + r.age + '岁' + (FL.Dynasty.isRegency() ? ' · 辅政' : '') + '</span></div>' +
@@ -31,11 +32,11 @@ FL.HUD = (function () {
         stat('support', '民心', d.support + (lowSup ? '<small style="color:#ff9b8a;font-size:11px"> ' + lowSup + '州危</small>' : ''), d.support < 40 || lowSup) +
         stat('prestige', '威望', Math.round(n.prestige), n.prestige < 20) +
         stat('army', '兵力', U.troops(d.army)) +
-        stat('pop', '人口', d.population + '万') +
-        stat('loyalty', '官员忠诚', d.loyalty, d.loyalty < 40) +
         (n.debt > 0 ? stat('debt', '欠款', Math.round(n.debt), true) : '') +
-        '</div><div class="right"><div class="ap" data-tip="精力：每季用于召见、赏赐、试探、出宫等互动。">精力 ' + dots + '</div>' +
-        '<button class="btn ghost small" data-act="feed">见闻</button><button class="btn ghost small" data-act="factions">朝局</button><button class="btn ghost small" data-act="log">记事</button><button class="btn ghost small" data-act="menu">菜单</button>' +
+        (s.nextInvasion && s.nextInvasion - s.turn <= 1 ? stat('war', '边警', '<span style="color:#ff9b8a">' + (s.nextInvasion - s.turn <= 0 ? '犯境' : '下季') + '</span>', true) : '') +
+        '</div><div class="right"><div class="pools"><div class="ap cp" data-tip="朝政点：上朝时处理前朝政务——营建、募兵、调兵、出征、外交、国策、任免、召对问策、下圣旨。退朝后作废。">朝政 ' + cdots + '</div>' +
+        '<div class="ap" data-tip="精力：退朝后用于宫廷互动（闲谈、关心、赏赐、试探、暧昧、侍寝）与微服出宫。部分奏报的选项也要耗精力。">精力 ' + dots + '</div></div>' +
+        '<button class="btn ghost small" data-act="factions">朝局</button><button class="btn ghost small" data-act="log">起居注</button><button class="btn ghost small" data-act="menu">≡</button>' +
         '<button class="btn gold" data-act="end">结束本季</button></div>';
       var ec = cfg.economy;
       var tips = {
@@ -48,13 +49,13 @@ FL.HUD = (function () {
         prestige: function () { return '威望：打胜仗、平叛、祭天会提升，败仗、失信会下降。\n威望 ≥ ' + cfg.rebellion.suppress.minPrestige + ' 才能镇压叛乱，≥ ' + cfg.rebellion.amnesty.minPrestige + ' 才能招安，每 ' + cfg.policy.prestigePerSlot + ' 点多一个国策栏位。'; },
         loyalty: function () { return '在任官员的平均忠诚。取决于派系好感、对陛下的好感、心愿是否达成和自身野心。'; },
         debt: function () { return '欠' + cfg.start.debtCreditor + ' ' + U.r1(n.debt) + ' 万两，每季利息 ' + U.r1(b.expense.interest) + '。可在户部偿还。'; },
+        war: function () { return '边关探报：外敌将于' + (s.nextInvasion - s.turn <= 0 ? '本季' : '下一季') + '犯境。可在地图上向边州增兵，或下「整饬边备」圣旨。'; },
         army: function () { return '全国驻军合计。每千人每季军饷 ' + ec.troopSilverPer1000 + ' 万两、军粮 ' + ec.troopGrainPer1000 + ' 万石。'; },
         pop: function () { return '本国州郡人口合计（万口）。民心高时人口增长，税粮与木矿随之增加。'; }
       };
       UI.$$('.rs, .hs', hud).forEach(function (h) { var k = h.getAttribute('data-k'); if (tips[k]) UI.tip(h, tips[k]); });
       hud.querySelector('[data-act=end]').onclick = FL.App.endTurn;
       hud.querySelector('[data-act=log]').onclick = FL.Modals.log;
-      hud.querySelector('[data-act=feed]').onclick = FL.Modals.feed;
       hud.querySelector('[data-act=factions]').onclick = FL.Modals.factions;
       hud.querySelector('[data-act=menu]').onclick = api.menu;
       api.renderNav(); api.renderGoals();
@@ -79,10 +80,12 @@ FL.HUD = (function () {
     },
     menu: function () {
       var m = UI.modal('<div style="width:360px;text-align:center"><div class="title-bar" style="justify-content:center">菜单</div>' +
-        '<div style="display:flex;flex-direction:column;gap:10px;margin-top:8px"><button class="btn" data-m="save">保存进度</button><button class="btn paper" data-m="help">玩法说明</button>' +
+        '<div style="display:flex;flex-direction:column;gap:10px;margin-top:8px"><button class="btn" data-m="save">保存进度</button><button class="btn paper" data-m="dress">更衣 · 御容</button><button class="btn paper" data-m="help">玩法说明</button>' +
         '<button class="btn paper" data-m="title">返回标题</button><button class="btn paper" data-m="new">重开新朝</button></div><p class="muted" style="font-size:12px;margin-top:10px">每季结束时自动存档（浏览器本地）。</p></div>');
       m.el.querySelector('[data-m=save]').onclick = function () { FL.Save.save(); UI.toast('已保存'); m.close(); };
       m.el.querySelector('[data-m=help]').onclick = function () { m.close(); FL.Screens.help(); };
+      m.el.querySelector('[data-m=dress]').onclick = function () { m.close(); FL.Screens.dress(); };
+      m.el.querySelector('[data-m=dress]').onclick = function () { m.close(); FL.Screens.dress(); };
       m.el.querySelector('[data-m=title]').onclick = function () { FL.Save.save(); m.close(); FL.App.toTitle(); };
       m.el.querySelector('[data-m=new]').onclick = function () { m.close(); UI.confirm('当前进度将被覆盖，确定重开？', function () { FL.Save.clear(); FL.Screens.create(); }); };
     }

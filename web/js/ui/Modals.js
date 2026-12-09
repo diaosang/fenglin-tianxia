@@ -105,10 +105,12 @@ FL.Modals = (function () {
     /** 起居注：本朝编年，按年分组、按类别筛选 */
     log: function () {
       var GROUP = { all: null, court: ['event', 'policy', 'faction', 'goal'], palace: ['palace', 'dynasty', 'family', 'wish'], people: ['office', 'death', 'secret'], realm: ['military', 'rebel', 'diplomacy', 'economy', 'build'] };
-      var TABS = [['all', '全部'], ['court', '朝政'], ['palace', '宫闱'], ['people', '人事'], ['realm', '军国']], cur = 'all';
+      var TABS = [['all', '全部'], ['court', '朝政'], ['palace', '宫闱'], ['people', '人事'], ['realm', '军国'], ['feed', '朝野见闻']], cur = 'all';
       var m = UI.modal('<div style="width:880px"><div class="title-bar">起居注<span class="muted">本朝编年 · 点人物名去名册看其记事</span></div><div class="tabs lg-tabs"></div><div class="log-list"></div></div>');
       function render() {
-        var g = GROUP[cur], items = FL.state.log.filter(function (l) { return !g || g.indexOf(l.type) >= 0; }).slice(-300).reverse();
+        var items;
+        if (cur === 'feed') { FL.Life.ensure(); items = FL.state.feed.slice().reverse().map(function (f) { return { turn: f.turn, text: f.text }; }); }
+        var g = GROUP[cur], items = cur === 'feed' ? items : FL.state.log.filter(function (l) { return !g || g.indexOf(l.type) >= 0; }).slice(-300).reverse();
         var html = '', lastY = null;
         items.forEach(function (l) {
           var parts = U.dateText(l.turn).split(' · ');

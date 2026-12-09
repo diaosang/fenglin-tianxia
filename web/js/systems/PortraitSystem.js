@@ -47,6 +47,9 @@ FL.Portrait = (function () {
         for (var i = 0; i < pool.length; i++) { var k = pool[(h + i) % pool.length]; if (!used[k]) { n.portrait = k; used[k] = 1; return; } }
       });
     },
+    /** 女帝捏脸：容貌/发式/服饰 → 立绘 key */
+    rulerKey: function (f, h, o) { var rp = P().rulerParts; return rp ? rp.pattern.replace('{f}', f).replace('{h}', h).replace('{o}', o) : P().ruler[0]; },
+    rulerParts: function () { return P().rulerParts; },
     /** 女帝御容候选 */
     rulerOptions: function () { return P().ruler.slice(); },
     /** 生成立绘 <img>。opts.cls 追加类名 */

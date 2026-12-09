@@ -81,6 +81,7 @@ FL.Dialogue = (function () {
     canDo: function (n, act) {
       var s = S(), a = api.ACTIONS[act], st = n ? FL.Npc.stage(n) : 0;
       if (!n || n.status !== 'active') return '此人不在宫中';
+      if (s.phase === 'court') return '上朝中，退朝后再召见';
       if (s.ap < a.ap) return '精力不足';
       if (act === 'gift' && s.nation.treasury < NC().giftCost && !FL.Outing.inventoryList().length) return '国库不足';
       if ((act === 'chat' || act === 'care' || act === 'probe') && n.talkedTurn === s.turn && n.talkedAct === act) return '本季已' + a.name + '过';
@@ -229,6 +230,36 @@ FL.Dialogue = (function () {
       else if (act === 'bed') FL.Npc.chron(n, '承召侍寝。', 'heart');
       FL.Bus.emit('changed');
       return { text: text, extra: extra, chips: chips, stage: FL.Npc.stageName(n) };
+    },
+
+    /* ---------- 召对（上朝时，耗朝政点）：问策 / 嘉勉 / 申饬 ---------- */
+    CONSULT: { ask: '问策', praise: '嘉勉', rebuke: '申饬' },
+    canConsult: function (n) {
+      if (!n || !n.office || n.status !== 'active') return '不在任上';
+      if (n.consultTurn === S().turn) return '本季已召对过';
+      return FL.Turn.cpErr(1);
+    },
+    consult: function (npcId, mode) {
+      var s = S(), n = s.npcs[npcId], err = api.canConsult(n);
+      if (err) return { error: err };
+      FL.Turn.useCP(1); n.consultTurn = s.turn; n.met++;
+      var chips = [], text = '', o = FL.Data.office[n.office];
+      function aff(d) { n.affinity = U.clamp(n.affinity + d, -100, 100); chips.push({ t: '好感' + U.sign(d), good: d > 0 }); }
+      function loy(d) { n.loyalty = U.clamp(n.loyalty + d, 0, 100); chips.push({ t: '忠诚' + U.sign(d), good: d > 0 }); }
+      if (mode === 'ask') {
+        text = api.report(n);
+        if (o && o.consult) { var ctx = { binds: { actor: { type: 'npc', id: n.id } }, vars: {}, out: [] }; FL.Effects.run(o.consult, ctx); chips = chips.concat(FL.Effects.preview(o.consult, ctx)); }
+        aff(1); FL.Npc.chron(n, '奉召奏对，献策' + (o ? '于' + o.name + '事务' : '') + '。', 'office');
+      } else if (mode === 'praise') {
+        text = say(n, 'gift', ''); loy(6); aff(4); n.praised++; if (FL.Life) FL.Life.mood(n, 12, '受了陛下当殿嘉勉');
+        FL.Npc.chron(n, '当殿受陛下嘉勉。', 'office');
+      } else {
+        text = say(n, 'scold', '') || '臣知罪。'; loy(-3); aff(-5); n.attrs.ambition = U.clamp(n.attrs.ambition - 4, 0, 100);
+        if (n.corruption > 0) { n.corruption = U.r1(n.corruption * 0.5); chips.push({ t: '有所收敛', good: true }); }
+        if (FL.Life) FL.Life.mood(n, -15, '被陛下当殿申饬'); FL.Npc.chron(n, '当殿挨了陛下申饬。', 'office');
+      }
+      FL.Bus.emit('changed');
+      return { text: text, chips: chips };
     },
 
     /** 大臣奏事：按官职生成简短汇报 */

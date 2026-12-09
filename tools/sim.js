@@ -26,10 +26,29 @@ vm.runInContext(`
         var txt = FL.Events.text(it);
         if (txt.indexOf('{') >= 0) console.log('!! 未替换占位符', it.event, txt);
         evCount[it.event] = (evCount[it.event] || 0) + 1;
-        if (opts.length) FL.Events.choose(it, FL.Rng.pick(opts).index);
+        if (opts.length) FL.Events.choose(it, it.event === 'invasion' ? opts[0].index : FL.Rng.pick(opts).index);
       }
       // 选秀
       if (s.pendingSelection) { var cs = FL.Dynasty.candidates(6); FL.Dynasty.finishSelection([cs[0].id], cs.map(c => c.id)); }
+      // 简单的地图操作：低民心州赈济/减税，有钱就修农田
+      FL.Nation.ownedIds().forEach(pid => { var p = s.provinces[pid]; if (p.support < 30) { FL.Map.setTax(pid, 0); FL.Map.relief(pid); } else if (p.taxLevel === 0 && p.support > 45) FL.Map.setTax(pid, 1); });
+      if (s.nation.treasury > 60 && FL.Nation.ownedIds().length) { var pid = FL.Rng.pick(FL.Nation.ownedIds()); FL.Map.build(pid, 'farm'); }
+      if (s.nation.debt > 0 && s.nation.treasury > 80) FL.Nation.repayDebt(40);
+      if (FL.Nation.budget().net < 0 && FL.Nation.derived().army > 100000) FL.Nation.ownedIds().forEach(pid => { if (!FL.Map.hostileNeighbors(pid).length && pid !== FL.K.capital) FL.Map.disband(pid); });
+      Object.keys(s.provinces).forEach(pid => { if (s.provinces[pid].owner === FL.K.wild && !FL.Map.canDevelop(pid) && s.nation.treasury > 60) { FL.Map.develop(pid); if (verbose) console.log('  开发', pid); } });
+      if (s.nation.ore < 6 && s.nation.treasury > 50) FL.Nation.buyResource('ore', 8);
+      // 守住京城与受威胁的边州
+      if (s.provinces[FL.K.capital].owner === FL.K.player && s.provinces[FL.K.capital].garrison < 25000 && s.nation.treasury > 40) FL.Map.recruit(FL.K.capital);
+      // 镇压叛军
+      Object.keys(s.provinces).forEach(pid => {
+        if (s.provinces[pid].owner !== FL.K.rebel) return;
+        var from = FL.Data.province[pid].adj.filter(a => s.provinces[a].owner === FL.K.player && a !== FL.K.capital).sort((a,b)=>s.provinces[b].garrison - s.provinces[a].garrison)[0];
+        if (!from) return;
+        var gens = FL.Military.generals().filter(g => !FL.Military.generalUsed(g.id));
+        var tr = Math.round(s.provinces[from].garrison * 0.7);
+        if (gens.length && tr > s.provinces[pid].rebels * 1.2) { var rep = FL.Military.suppress(pid, from, tr, gens[0].id); if (verbose && !rep.error) console.log('  镇压', pid, rep.win); }
+      });
+      var dk = FL.Rng.pick(FL.Data.decrees); if (dk && !FL.Nation.canDecree(dk.id)) FL.Nation.decree(dk.id);
       FL.Turn.endCourt();
       for (var j = 0; j < s.palaceEvents.length; j++) { var pe = s.palaceEvents[j]; if (pe.done) continue; var po = FL.Events.options(pe).filter(o => o.ok); evCount[pe.event] = (evCount[pe.event]||0)+1; if (po.length) FL.Events.choose(pe, po[0].index); }
       // 微服出宫：随机去一两处地点，攀谈、做当地的事、处理奇遇
@@ -51,24 +70,6 @@ vm.runInContext(`
         if (r.error) { s.ap--; continue; }
         if ((r.text + r.extra).indexOf('{') >= 0) console.log('!! 对白占位符', act, r.text, r.extra);
       }
-      // 简单的地图操作：低民心州赈济/减税，有钱就修农田
-      FL.Nation.ownedIds().forEach(pid => { var p = s.provinces[pid]; if (p.support < 30) { FL.Map.setTax(pid, 0); FL.Map.relief(pid); } else if (p.taxLevel === 0 && p.support > 45) FL.Map.setTax(pid, 1); });
-      if (s.nation.treasury > 60 && FL.Nation.ownedIds().length) { var pid = FL.Rng.pick(FL.Nation.ownedIds()); FL.Map.build(pid, 'farm'); }
-      if (s.nation.debt > 0 && s.nation.treasury > 80) FL.Nation.repayDebt(40);
-      if (FL.Nation.budget().net < 0 && FL.Nation.derived().army > 100000) FL.Nation.ownedIds().forEach(pid => { if (!FL.Map.hostileNeighbors(pid).length && pid !== FL.K.capital) FL.Map.disband(pid); });
-      Object.keys(s.provinces).forEach(pid => { if (s.provinces[pid].owner === FL.K.wild && !FL.Map.canDevelop(pid) && s.nation.treasury > 60) { FL.Map.develop(pid); if (verbose) console.log('  开发', pid); } });
-      if (s.nation.ore < 6 && s.nation.treasury > 50) FL.Nation.buyResource('ore', 8);
-      // 守住京城与受威胁的边州
-      if (s.provinces[FL.K.capital].owner === FL.K.player && s.provinces[FL.K.capital].garrison < 25000 && s.nation.treasury > 40) FL.Map.recruit(FL.K.capital);
-      // 镇压叛军
-      Object.keys(s.provinces).forEach(pid => {
-        if (s.provinces[pid].owner !== FL.K.rebel) return;
-        var from = FL.Data.province[pid].adj.filter(a => s.provinces[a].owner === FL.K.player && a !== FL.K.capital).sort((a,b)=>s.provinces[b].garrison - s.provinces[a].garrison)[0];
-        if (!from) return;
-        var gens = FL.Military.generals().filter(g => !FL.Military.generalUsed(g.id));
-        var tr = Math.round(s.provinces[from].garrison * 0.7);
-        if (gens.length && tr > s.provinces[pid].rebels * 1.2) { var rep = FL.Military.suppress(pid, from, tr, gens[0].id); if (verbose && !rep.error) console.log('  镇压', pid, rep.win); }
-      });
       if (s.pendingSuccession) { console.log('  >> 继位', JSON.stringify(s.pendingSuccession)); s.pendingSuccession = null; }
       var rep = FL.Turn.endTurn();
       var d = FL.Nation.derived(), b = rep.budget;

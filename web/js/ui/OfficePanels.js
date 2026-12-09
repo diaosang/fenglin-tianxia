@@ -72,7 +72,7 @@ FL.Offices = (function () {
     xing_bu: function () {
       var s = FL.state;
       var inv = FL.Npc.list(function (n) { return n.secretProgress > 0 && !n.secretRevealed && n.role !== 'child'; }).map(function (n) {
-        return '<tr><td>' + who(n) + '</td><td style="width:180px">' + UI.bar(n.secretProgress, 100, 'red') + '<small>' + n.secretProgress + '%</small></td><td><small>' + UI.esc(FL.Npc.secretHint(n) || '') + '</small></td><td><button class="btn small" data-inv="' + n.id + '"' + (s.ap < 1 ? ' disabled' : '') + '>继续查证（精力1）</button></td></tr>';
+        return '<tr><td>' + who(n) + '</td><td style="width:180px">' + UI.bar(n.secretProgress, 100, 'red') + '<small>' + n.secretProgress + '%</small></td><td><small>' + UI.esc(FL.Npc.secretHint(n) || '') + '</small></td><td><button class="btn small" data-inv="' + n.id + '"' + (FL.Turn.cpErr(1) ? ' disabled' : '') + '>继续查证（朝政1）</button></td></tr>';
       }).join('');
       var jail = FL.Npc.listAll(function (n) { return n.status === 'jailed'; }).map(function (n) {
         return '<tr><td>' + who(n) + '</td><td>' + UI.esc(n.secretRevealed && n.secret ? FL.Data.secrets[n.secret].name : '') + '</td><td><button class="btn small paper" data-free="' + n.id + '">释放</button> <button class="btn small paper" data-exile="' + n.id + '">流放</button> <button class="btn small" data-kill="' + n.id + '">赐死</button></td></tr>';
@@ -82,7 +82,7 @@ FL.Offices = (function () {
       }).join('');
       return '<div class="title-bar">刑部 · 刑狱查案<span class="muted" style="font-size:13px">每次查证进度 +' + FL.Npc.investigatePower() + '%（刑部尚书品德越高越快）</span></div>' +
         '<h4 style="margin:0 0 4px;color:var(--crimson)">在查的案子</h4><table class="t"><tbody>' + (inv || '<tr><td class="muted">暂无。和人闲谈时听到的传闻，会在这里留下线索。</td></tr>') + '</tbody></table>' +
-        '<div class="field" style="margin-top:10px"><span>密查某人：</span><select data-target>' + offs + '</select><button class="btn small" data-newinv' + (s.ap < 1 ? ' disabled' : '') + '>开始查证（精力1）</button></div>' +
+        '<div class="field" style="margin-top:10px"><span>密查某人：</span><select data-target>' + offs + '</select><button class="btn small" data-newinv' + (FL.Turn.cpErr(1) ? ' disabled' : '') + '>开始查证（朝政1）</button></div>' +
         '<h4 style="margin:14px 0 4px;color:var(--crimson)">天牢</h4><table class="t"><tbody>' + (jail || '<tr><td class="muted">天牢里空着。</td></tr>') + '</tbody></table>';
     },
     gong_bu: function () {
@@ -101,6 +101,15 @@ FL.Offices = (function () {
       }).join('');
       return '<div class="title-bar">工部 · 营造与开发<span class="muted">每州每季可营建一次 · 花费随等级递增 · 存木 ' + Math.round(s.nation.wood) + ' · 存矿 ' + Math.round(s.nation.ore) + '</span></div><div class="pscroll"><table class="t"><thead><tr><th>州郡</th>' + FL.Data.buildings.map(function (b) { return '<th>' + UI.icon(b.icon) + ' ' + b.name + '</th>'; }).join('') + '</tr></thead><tbody>' + rows + '</tbody></table>' +
         (wild ? '<h4 class="h">未开发区域</h4><table class="t"><tbody>' + wild + '</tbody></table>' : '') + '</div>';
+    },
+    decree: function () {
+      var s = FL.state;
+      var cards = FL.Data.decrees.map(function (d) {
+        var err = FL.Nation.canDecree(d.id), cd = s.cooldowns['decree_' + d.id] && s.cooldowns['decree_' + d.id] > s.turn;
+        return '<div class="dec' + (cd ? ' cd' : '') + '"><div><span class="cpn">朝政 ' + (d.cp || 1) + '</span><b>' + UI.esc(d.name) + '</b></div><div class="muted" style="margin:4px 0 6px">' + UI.esc(d.desc) + '</div>' + UI.chips(FL.Effects.preview(d.effects, { binds: {} })) +
+          '<button class="btn small" data-decree="' + d.id + '"' + (err ? ' disabled data-tip="' + UI.esc(err) + '"' : '') + '>下旨</button></div>';
+      }).join('');
+      return '<div class="title-bar">圣旨 · 即时政令<span class="muted">本季朝政 ' + (s.phase === 'court' ? s.cp : 0) + '/' + FL.Dynasty.cpMax() + ' · 下旨后有冷却</span></div><div class="pscroll"><div class="dec-grid">' + cards + '</div></div>';
     },
     policy: function () {
       var s = FL.state, slots = FL.Nation.policySlots();
@@ -123,18 +132,20 @@ FL.Offices = (function () {
       UI.$$('[data-app]', el).forEach(function (b) {
         b.onclick = function () {
           var oid = b.getAttribute('data-app'), o = FL.Data.office[oid];
+          var ce = FL.Turn.cpErr(1); if (ce) return UI.toast(ce);
           UI.pickNpc('任命' + o.name + '（按' + attrName(o.attr) + '排序）', FL.Npc.eligibleFor(oid), function (n) { return '<td>' + attrName(o.attr) + ' <b>' + n.attrs[o.attr] + '</b></td><td>忠 ' + Math.round(n.loyalty) + '</td><td><small class="muted">' + UI.esc(FL.Npc.title(n)) + '</small></td>'; },
-            function (n) { FL.Npc.appoint(n.id, oid); done('任命' + n.name + '为' + o.name); });
+            function (n) { if (FL.Turn.useCP(1)) return; FL.Npc.appoint(n.id, oid); done('任命' + n.name + '为' + o.name); });
         };
       });
       UI.$$('[data-gov]', el).forEach(function (b) {
         b.onclick = function () {
           var pid = b.getAttribute('data-gov');
+          var ce = FL.Turn.cpErr(1); if (ce) return UI.toast(ce);
           UI.pickNpc('任命' + FL.Map.name(pid) + '刺史（按文才排序）', FL.Npc.eligibleFor('governor'), function (n) { return '<td>文 <b>' + n.attrs.wen + '</b> 德 ' + n.attrs.de + '</td><td>忠 ' + Math.round(n.loyalty) + '</td><td><small class="muted">' + UI.esc(FL.Npc.title(n)) + '</small></td>'; },
-            function (n) { FL.Npc.appoint(n.id, 'governor', pid); done('任命' + n.name + '为' + FL.Map.name(pid) + '刺史'); });
+            function (n) { if (FL.Turn.useCP(1)) return; FL.Npc.appoint(n.id, 'governor', pid); done('任命' + n.name + '为' + FL.Map.name(pid) + '刺史'); });
         };
       });
-      UI.$$('[data-rm]', el).forEach(function (b) { b.onclick = function () { var n = s.npcs[b.getAttribute('data-rm')]; UI.confirm('罢免' + FL.Npc.title(n) + n.name + '？其派系会不满。', function () { FL.Npc.removeOffice(n); done(); }, '罢免'); }; });
+      UI.$$('[data-rm]', el).forEach(function (b) { b.onclick = function () { var n = s.npcs[b.getAttribute('data-rm')]; UI.confirm('罢免' + FL.Npc.title(n) + n.name + '？其派系会不满。（朝政1）', function () { var ce = FL.Turn.useCP(1); if (ce) return UI.toast(ce); FL.Npc.removeOffice(n); done(); }, '罢免'); }; });
       UI.$$('[data-tax]', el).forEach(function (b) { b.onclick = function () { var p = b.getAttribute('data-tax').split(':'); FL.Map.setTax(p[0], +p[1]); done(); }; });
       UI.$$('[data-pay]', el).forEach(function (b) { b.onclick = function () { var v = b.getAttribute('data-pay'); var paid = FL.Nation.repayDebt(v === 'all' ? s.nation.debt : +v); done(paid ? '偿还 ' + U.r1(paid) + ' 万两' : '国库不足'); }; });
       UI.$$('[data-buy]', el).forEach(function (b) { b.onclick = function () { var p = b.getAttribute('data-buy').split(':'), rd = FL.Nation.resource(p[0]); var g = FL.Nation.buyResource(p[0], +p[1]); done(g ? '购' + rd.name + ' ' + U.r1(g) + ' ' + rd.unit : '国库不足'); }; });
@@ -150,8 +161,8 @@ FL.Offices = (function () {
       UI.$$('[data-rec]', el).forEach(function (b) { b.onclick = function () { FL.Map.recruit(b.getAttribute('data-rec')); done('募兵完成'); }; });
       UI.$$('[data-goto]', el).forEach(function (b) { b.onclick = function () { m.close(); FL.App.show('map'); FL.MapView.select(b.getAttribute('data-goto'), true); }; });
       function investigate(id) {
-        if (s.ap < 1) return UI.toast('精力不足');
-        s.ap--; var n = s.npcs[id], r = FL.Npc.addInvestigation(n, FL.Npc.investigatePower());
+        var ce = FL.Turn.useCP(1); if (ce) return UI.toast(ce);
+        var n = s.npcs[id], r = FL.Npc.addInvestigation(n, FL.Npc.investigatePower());
         var msg = { revealed: '隐情查明！结果将在朝会上呈报。', corrupt: '查出贪墨，御史台会上奏。', clean: '查无实据，' + n.name + '身上没什么见不得人的事。', progress: '有些眉目了（' + n.secretProgress + '%）' }[r];
         FL.Events.flushImmediate();
         done(msg);
@@ -164,6 +175,7 @@ FL.Offices = (function () {
       UI.$$('[data-kill]', el).forEach(function (b) { b.onclick = function () { var n = s.npcs[b.getAttribute('data-kill')]; UI.confirm('赐死' + n.name + '？其家族与派系会深恨陛下。', function () { FL.Npc.setStatus(n, 'dead'); if (n.faction) FL.Faction.changeFavor(n.faction, -12); s.nation.stability = U.clamp(s.nation.stability - 3, 0, 100); done(); }, '赐死'); }; });
       UI.$$('[data-dev]', el).forEach(function (b) { b.onclick = function () { var pid = b.getAttribute('data-dev'); if (FL.Map.develop(pid)) done(FL.Map.name(pid) + '设治开发，纳入版图'); }; });
       UI.$$('[data-bld]', el).forEach(function (b) { b.onclick = function () { var p = b.getAttribute('data-bld').split(':'); FL.Map.build(p[0], p[1]); done('营建完成'); }; });
+      UI.$$('[data-decree]', el).forEach(function (b) { b.onclick = function () { var r = FL.Nation.decree(b.getAttribute('data-decree')); if (r.error) return UI.toast(r.error); done(r.text); FL.App.popPending(); }; });
       UI.$$('[data-enact]', el).forEach(function (b) { b.onclick = function () { var id = b.getAttribute('data-enact'); FL.Nation.enactPolicy(id); done('颁布「' + FL.Data.policy[id].name + '」'); }; });
       UI.$$('[data-rep]', el).forEach(function (b) { b.onclick = function () { var id = b.getAttribute('data-rep'); UI.confirm('废止「' + FL.Data.policy[id].name + '」？当初支持的派系会失望。', function () { FL.Nation.repealPolicy(id); done(); }, '废止'); }; });
     }

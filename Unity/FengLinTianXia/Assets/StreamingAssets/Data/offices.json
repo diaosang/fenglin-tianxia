@@ -1,14 +1,254 @@
 [
-  { "id": "shoufu", "name": "内阁首辅", "dept": "内阁", "rank": 1, "power": 20, "column": "left", "attr": "wen", "effect": { "key": "allEff", "scale": 0.0015 }, "desc": "票拟政令、总揽庶务。才干越高，各项收入越稳。" },
-  { "id": "taifu", "name": "太傅", "dept": "三公", "rank": 1, "power": 18, "column": "left", "attr": "de", "effect": { "key": "stability", "scale": 0.08 }, "desc": "帝师与辅政重臣，资望越高，朝局越稳。" },
-  { "id": "li_bu", "name": "吏部尚书", "dept": "吏部", "rank": 2, "power": 10, "column": "left", "attr": "de", "effect": { "key": "loyaltyDrift", "scale": 0.04 }, "desc": "掌官员铨选考课，品德高者可使百官更忠。" },
-  { "id": "hu_bu", "name": "户部尚书", "dept": "户部", "rank": 2, "power": 10, "column": "left", "attr": "wen", "effect": { "key": "taxEff", "scale": 0.003 }, "desc": "掌天下钱粮户籍，才干影响税收。" },
-  { "id": "li_bu2", "name": "礼部尚书", "dept": "礼部", "rank": 2, "power": 10, "column": "left", "attr": "mei", "effect": { "key": "diplomacy", "scale": 0.006 }, "desc": "掌礼仪、外交、选秀与科举，魅力影响遣使效果。" },
-  { "id": "yushi", "name": "左都御史", "dept": "都察院", "rank": 2, "power": 12, "column": "left", "attr": "de", "effect": { "key": "detect", "scale": 0.004 }, "desc": "纠劾百官，品德越高越易揭发贪墨。" },
-  { "id": "dadudu", "name": "大都督", "dept": "五军都督府", "rank": 1, "power": 15, "column": "right", "attr": "wu", "effect": { "key": "armyPower", "scale": 0.002 }, "desc": "统领天下兵马，武略提升全军战力。" },
-  { "id": "bing_bu", "name": "兵部尚书", "dept": "兵部", "rank": 2, "power": 10, "column": "right", "attr": "wen", "effect": { "key": "armyUpkeep", "scale": -0.002 }, "desc": "掌军籍粮饷，才干可降低军费。" },
-  { "id": "xing_bu", "name": "刑部尚书", "dept": "刑部", "rank": 2, "power": 10, "column": "right", "attr": "de", "effect": { "key": "investigate", "scale": 0.12 }, "desc": "掌刑狱查案，品德影响查证进度。" },
-  { "id": "gong_bu", "name": "工部尚书", "dept": "工部", "rank": 2, "power": 10, "column": "right", "attr": "wen", "effect": { "key": "buildCost", "scale": -0.003 }, "desc": "掌营造水利、山林矿冶，才干可降低营建花费。" },
-  { "id": "jinshi", "name": "御前近侍", "dept": "内廷", "rank": 2, "power": 8, "column": "right", "attr": "wu", "effect": { "key": "investigate", "scale": 0.1 }, "desc": "随侍御前，掌宫禁与密报。能看见明面政务之外的事。" },
-  { "id": "governor", "name": "刺史", "dept": "地方", "rank": 3, "power": 5, "column": "none", "attr": "wen", "perProvince": true, "desc": "一州之长，文才影响税收，品德影响民心与贪墨。" }
+ {
+  "id": "shoufu",
+  "name": "内阁首辅",
+  "dept": "内阁",
+  "rank": 1,
+  "power": 20,
+  "column": "left",
+  "attr": "wen",
+  "effect": {
+   "key": "allEff",
+   "scale": 0.0015
+  },
+  "desc": "票拟政令、总揽庶务。才干越高，各项收入越稳。",
+  "consult": [
+   {
+    "do": "stat",
+    "key": "stability",
+    "add": 2
+   }
+  ]
+ },
+ {
+  "id": "taifu",
+  "name": "太傅",
+  "dept": "三公",
+  "rank": 1,
+  "power": 18,
+  "column": "left",
+  "attr": "de",
+  "effect": {
+   "key": "stability",
+   "scale": 0.08
+  },
+  "desc": "帝师与辅政重臣，资望越高，朝局越稳。",
+  "consult": [
+   {
+    "do": "stat",
+    "key": "prestige",
+    "add": 2
+   }
+  ]
+ },
+ {
+  "id": "li_bu",
+  "name": "吏部尚书",
+  "dept": "吏部",
+  "rank": 2,
+  "power": 10,
+  "column": "left",
+  "attr": "de",
+  "effect": {
+   "key": "loyaltyDrift",
+   "scale": 0.04
+  },
+  "desc": "掌官员铨选考课，品德高者可使百官更忠。",
+  "consult": [
+   {
+    "do": "faction",
+    "id": "all",
+    "add": 2
+   }
+  ]
+ },
+ {
+  "id": "hu_bu",
+  "name": "户部尚书",
+  "dept": "户部",
+  "rank": 2,
+  "power": 10,
+  "column": "left",
+  "attr": "wen",
+  "effect": {
+   "key": "taxEff",
+   "scale": 0.003
+  },
+  "desc": "掌天下钱粮户籍，才干影响税收。",
+  "consult": [
+   {
+    "do": "stat",
+    "key": "treasury",
+    "add": 4
+   }
+  ]
+ },
+ {
+  "id": "li_bu2",
+  "name": "礼部尚书",
+  "dept": "礼部",
+  "rank": 2,
+  "power": 10,
+  "column": "left",
+  "attr": "mei",
+  "effect": {
+   "key": "diplomacy",
+   "scale": 0.006
+  },
+  "desc": "掌礼仪、外交、选秀与科举，魅力影响遣使效果。",
+  "consult": [
+   {
+    "do": "stat",
+    "key": "prestige",
+    "add": 1
+   },
+   {
+    "do": "stat",
+    "key": "stability",
+    "add": 1
+   }
+  ]
+ },
+ {
+  "id": "yushi",
+  "name": "左都御史",
+  "dept": "都察院",
+  "rank": 2,
+  "power": 12,
+  "column": "left",
+  "attr": "de",
+  "effect": {
+   "key": "detect",
+   "scale": 0.004
+  },
+  "desc": "纠劾百官，品德越高越易揭发贪墨。",
+  "consult": [
+   {
+    "do": "investigate",
+    "who": "mostCorrupt",
+    "add": 25
+   }
+  ]
+ },
+ {
+  "id": "dadudu",
+  "name": "大都督",
+  "dept": "五军都督府",
+  "rank": 1,
+  "power": 15,
+  "column": "right",
+  "attr": "wu",
+  "effect": {
+   "key": "armyPower",
+   "scale": 0.002
+  },
+  "desc": "统领天下兵马，武略提升全军战力。",
+  "consult": [
+   {
+    "do": "garrison",
+    "who": "border",
+    "add": 1500
+   }
+  ]
+ },
+ {
+  "id": "bing_bu",
+  "name": "兵部尚书",
+  "dept": "兵部",
+  "rank": 2,
+  "power": 10,
+  "column": "right",
+  "attr": "wen",
+  "effect": {
+   "key": "armyUpkeep",
+   "scale": -0.002
+  },
+  "desc": "掌军籍粮饷，才干可降低军费。",
+  "consult": [
+   {
+    "do": "garrison",
+    "who": "jingji",
+    "add": 1500
+   }
+  ]
+ },
+ {
+  "id": "xing_bu",
+  "name": "刑部尚书",
+  "dept": "刑部",
+  "rank": 2,
+  "power": 10,
+  "column": "right",
+  "attr": "de",
+  "effect": {
+   "key": "investigate",
+   "scale": 0.12
+  },
+  "desc": "掌刑狱查案，品德影响查证进度。",
+  "consult": [
+   {
+    "do": "investigate",
+    "who": "mostCorrupt",
+    "add": 20
+   }
+  ]
+ },
+ {
+  "id": "gong_bu",
+  "name": "工部尚书",
+  "dept": "工部",
+  "rank": 2,
+  "power": 10,
+  "column": "right",
+  "attr": "wen",
+  "effect": {
+   "key": "buildCost",
+   "scale": -0.003
+  },
+  "desc": "掌营造水利、山林矿冶，才干可降低营建花费。",
+  "consult": [
+   {
+    "do": "stat",
+    "key": "wood",
+    "add": 5
+   },
+   {
+    "do": "stat",
+    "key": "ore",
+    "add": 3
+   }
+  ]
+ },
+ {
+  "id": "jinshi",
+  "name": "御前近侍",
+  "dept": "内廷",
+  "rank": 2,
+  "power": 8,
+  "column": "right",
+  "attr": "wu",
+  "effect": {
+   "key": "investigate",
+   "scale": 0.1
+  },
+  "desc": "随侍御前，掌宫禁与密报。能看见明面政务之外的事。",
+  "consult": [
+   {
+    "do": "investigate",
+    "who": "mostAmbitious",
+    "add": 20
+   }
+  ]
+ },
+ {
+  "id": "governor",
+  "name": "刺史",
+  "dept": "地方",
+  "rank": 3,
+  "power": 5,
+  "column": "none",
+  "attr": "wen",
+  "perProvince": true,
+  "desc": "一州之长，文才影响税收，品德影响民心与贪墨。"
+ }
 ]

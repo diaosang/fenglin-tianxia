@@ -6,7 +6,7 @@
  * ========================================================= */
 FL.Court = (function () {
   var UI = FL.UI, U = FL.U;
-  var PLAQUES = [['li_bu', '吏部', '任免官员'], ['hu_bu', '户部', '钱粮物资'], ['li_bu2', '礼部', '外交选秀'], ['bing_bu', '兵部', '军务'], ['xing_bu', '刑部', '刑狱查案'], ['gong_bu', '工部', '营造开发'], ['policy', '国策', '颁布政令']];
+  var PLAQUES = [['li_bu', '吏部', '任免官员'], ['hu_bu', '户部', '钱粮物资'], ['li_bu2', '礼部', '外交选秀'], ['bing_bu', '兵部', '军务'], ['xing_bu', '刑部', '刑狱查案'], ['gong_bu', '工部', '营造开发'], ['policy', '国策', '颁布政令'], ['decree', '圣旨', '即时政令']];
   var speech = null;
 
   function presenterIds() {
@@ -33,7 +33,7 @@ FL.Court = (function () {
   var api = {
     render: function () {
       var s = FL.state, el = document.getElementById('view-court'), r = FL.Dynasty.ruler();
-      var hallW = el.clientWidth - 384, hallH = el.clientHeight;
+      var agW = Math.max(340, Math.min(470, el.clientWidth * 0.3)), hallW = el.clientWidth - agW - 24, hallH = el.clientHeight;
       var pres = presenterIds();
       var html = '<div class="court-hall"><div class="throne">' + UI.portrait(r, 0) + '<div class="rn">' + UI.esc(r.name) + '</div></div>';
       function token(oid, pos) {
@@ -69,7 +69,8 @@ FL.Court = (function () {
       if (rb) rb.onclick = function () {
         var left = s.agenda.filter(function (a) { return !a.done; }).length;
         function go() { FL.Turn.endCourt(); FL.App.refresh(); UI.toast('退朝。下朝后可自由安排。'); FL.App.popPending(); }
-        if (left) UI.confirm('还有 ' + left + ' 件未批，退朝将「留中不发」，威望 -' + left + '。确定退朝？', go, '退朝'); else go();
+        var warn = []; if (left) warn.push('还有 ' + left + ' 件未批，退朝将「留中不发」，威望 -' + left); if (s.cp > 0) warn.push('还剩 ' + s.cp + ' 点朝政未用（退朝后作废）');
+        if (warn.length) UI.confirm(warn.join('；') + '。确定退朝？', go, '退朝'); else go();
       };
       el.onclick = closeSpeech;
     },
@@ -79,12 +80,24 @@ FL.Court = (function () {
       var h = FL.Npc.officeHolder(oid), pres = presenterIds();
       if (!h) { UI.toast(FL.Data.office[oid].name + '空缺，可在吏部任命'); return; }
       if (pres[h.id]) { FL.Modals.event(pres[h.id]); return; }
-      var text = FL.Dialogue.report(h);
+      var text = FL.Dialogue.report(h), cerr = FL.Dialogue.canConsult(h);
       var hall = document.querySelector('#view-court .court-hall');
       var x = tokenEl.offsetLeft, y = tokenEl.offsetTop, half = hall.clientWidth / 2;
       var left = x < half ? x + tokenEl.offsetWidth / 2 + 8 : x - tokenEl.offsetWidth / 2 - 368;
-      speech = UI.h('<div class="speech paper frame" style="left:' + Math.max(8, Math.min(left, hall.clientWidth - 368)) + 'px;top:' + Math.max(8, Math.min(y - 10, hall.clientHeight - 200)) + 'px"><div class="who">' + UI.esc(FL.Data.office[oid].name + ' ' + h.name) + ' 奏：</div>' + UI.esc(text) + '</div>');
-      speech.onclick = function (e) { e.stopPropagation(); closeSpeech(); };
+      speech = UI.h('<div class="speech paper frame" style="left:' + Math.max(8, Math.min(left, hall.clientWidth - 368)) + 'px;top:' + Math.max(8, Math.min(y - 10, hall.clientHeight - 200)) + 'px"><div class="who">' + UI.esc(FL.Data.office[oid].name + ' ' + h.name) + ' 奏：</div><div class="sp-text">' + UI.esc(text) + '</div>' +
+        '<div class="consult">' + ['ask', 'praise', 'rebuke'].map(function (m) { return '<button class="btn small' + (m === 'rebuke' ? ' paper' : '') + '" data-cs="' + m + '"' + (cerr ? ' disabled data-tip="' + UI.esc(cerr) + '"' : ' data-tip="' + { ask: '问策：听其详奏，按官职得一点实利（朝政1）', praise: '嘉勉：忠诚与好感上升（朝政1）', rebuke: '申饬：贪墨收敛、野心受挫，好感下降（朝政1）' }[m] + '"') + '>' + FL.Dialogue.CONSULT[m] + '</button>'; }).join('') + '</div><div class="consult-res"></div></div>');
+      speech.onclick = function (e) { e.stopPropagation(); if (!e.target.closest('[data-cs]')) closeSpeech(); };
+      UI.$$('[data-cs]', speech).forEach(function (b) {
+        b.onclick = function (e) {
+          e.stopPropagation();
+          var r = FL.Dialogue.consult(h.id, b.getAttribute('data-cs'));
+          if (r.error) return UI.toast(r.error);
+          speech.querySelector('.sp-text').textContent = r.text;
+          speech.querySelector('.consult-res').innerHTML = UI.chips(r.chips);
+          UI.$$('[data-cs]', speech).forEach(function (x) { x.disabled = true; });
+          FL.App.refresh(true);
+        };
+      });
       hall.appendChild(speech);
     }
   };

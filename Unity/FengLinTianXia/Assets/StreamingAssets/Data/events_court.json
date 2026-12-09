@@ -1,0 +1,238 @@
+{
+ "_doc": "前朝事件：定期外敌入侵（由 MilitarySystem.checkInvasion 每 4~6 季排入）与战事后续。",
+ "events": [
+  {
+   "id": "invasion",
+   "title": "外敌犯境",
+   "art": "evt_war",
+   "auto": false,
+   "priority": 100,
+   "presenter": "office:bing_bu",
+   "text": [
+    "八百里加急：{nation.name}大军{forceText}犯境，兵锋直指{target.name}。{target.name}守军只有{garrisonText}，城外的村子已经烧起来了。兵部请陛下即刻定夺。",
+    "烽火连夜传到京城：{nation.name}{forceText}人马压境，前锋已经到了{target.name}城下。守将的血书只有八个字：“城在人在，请速发兵。”",
+    "{nation.name}撕了盟书，{forceText}铁骑南下。{target.name}的百姓扶老携幼往内地逃，守军{garrisonText}，正在城头等着朝廷的旨意。"
+   ],
+   "options": [
+    {
+     "text": "命大将率军迎敌（抽调邻州兵马）",
+     "effects": [
+      {
+       "do": "invasionDefend",
+       "mode": "field"
+      },
+      {
+       "do": "faction",
+       "id": "junzheng",
+       "add": 3
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "全权交大都督",
+     "cond": [
+      {
+       "q": "npc.huo_xiao.office",
+       "op": "==",
+       "v": "dadudu"
+      },
+      {
+       "q": "npc.huo_xiao.status",
+       "op": "==",
+       "v": "active"
+      }
+     ],
+     "effects": [
+      {
+       "do": "invasionDefend",
+       "mode": "dudu"
+      },
+      {
+       "do": "npc",
+       "who": "huo_xiao",
+       "key": "conspiracy",
+       "add": 8
+      },
+      {
+       "do": "faction",
+       "id": "junzheng",
+       "add": 5
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "坚壁清野，据城死守",
+     "effects": [
+      {
+       "do": "invasionDefend",
+       "mode": "hold"
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "遣使纳币求和",
+     "cond": [
+      {
+       "q": "nation.treasury",
+       "op": ">=",
+       "v": 15
+      }
+     ],
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -15
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": -6
+      },
+      {
+       "do": "faction",
+       "id": "junzheng",
+       "add": -8
+      },
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.6,
+         "effects": [
+          {
+           "do": "treaty",
+           "who": "nation",
+           "value": "truce"
+          }
+         ],
+         "result": "对方收了银子，退兵三十里，答应停战。军中骂声一片。"
+        },
+        {
+         "w": 0.4,
+         "effects": [
+          {
+           "do": "invasionDefend",
+           "mode": "hold"
+          }
+         ],
+         "result": "使臣被割了耳朵送回来。银子没退，仗还得打。"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "invasion_warning",
+   "title": "边关探报",
+   "art": "evt_envoy",
+   "auto": false,
+   "priority": 95,
+   "presenter": "office:dadudu",
+   "text": [
+    "边关探马来报：{nation.name}在{target.name}对面集结兵马，粮车一眼望不到头。看样子，下一季就要动手。",
+    "夜不收从草原上带回一支断箭，箭杆上刻着{nation.name}的徽记。{target.name}对面的牧帐，一夜之间多了三倍。"
+   ],
+   "options": [
+    {
+     "text": "增兵{target.name}，加固城防",
+     "cond": [
+      {
+       "q": "nation.treasury",
+       "op": ">=",
+       "v": 6
+      },
+      {
+       "q": "nation.ore",
+       "op": ">=",
+       "v": 4
+      }
+     ],
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -6
+      },
+      {
+       "do": "stat",
+       "key": "ore",
+       "add": -4
+      },
+      {
+       "do": "garrison",
+       "who": "target",
+       "add": 5000
+      },
+      {
+       "do": "province",
+       "who": "target",
+       "key": "wall",
+       "add": 1
+      }
+     ],
+     "result": "新调的兵马连夜开拔，城头又加了一层女墙。"
+    },
+    {
+     "text": "遣使示好，探其虚实",
+     "cond": [
+      {
+       "q": "nation.treasury",
+       "op": ">=",
+       "v": 5
+      }
+     ],
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -5
+      },
+      {
+       "do": "nation",
+       "who": "nation",
+       "add": 10
+      },
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.35,
+         "effects": [
+          {
+           "do": "cancelInvasion"
+          }
+         ],
+         "result": "使臣带回了对方首领的回礼。边境的兵马，过几天退了一半。"
+        },
+        {
+         "w": 0.65,
+         "effects": [],
+         "result": "使臣被客客气气地送了回来，什么也没问出来。对面的营火，一夜比一夜多。"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "知道了，传令各军戒备",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": -1
+      }
+     ],
+     "result": "边关的烽燧，从这一夜起，再没熄过。"
+    }
+   ]
+  }
+ ]
+}

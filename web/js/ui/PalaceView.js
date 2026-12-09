@@ -35,6 +35,15 @@ FL.Palace = (function () {
   }
 
   var api = {
+    /** 人物此刻的心事（活人感）：心绪原因 > 最近与陛下相关的记事 > 所求 */
+    mindLine: function (n) {
+      var s = FL.state, mi = FL.Life.moodInfo(n);
+      if (n.moodReason && s.turn - (n.moodTurn || 0) <= 2) return (mi.name === '平和' ? '' : mi.name + '。') + '为着' + n.moodReason + '。';
+      var c = (n.chronicle || []).filter(function (e) { return e.kind !== 'past' && e.kind !== 'feed' && s.turn - e.turn <= 4; }).pop();
+      if (c) return '还记着：' + (c.text.length > 40 ? c.text.slice(0, 39) + '…' : c.text);
+      if (n.goal) return n.goal + '。';
+      return mi.name + '。';
+    },
     lifeRow: function (n, st) {
       var s = FL.state, mi = FL.Life.moodInfo(n), h = FL.Life.hobby(n);
       var kids = (n.children || []).map(function (id) { return s.npcs[id]; }).filter(function (k) { return k && k.status === 'active'; });
@@ -74,33 +83,36 @@ FL.Palace = (function () {
       var s = FL.state, el = document.getElementById('view-palace');
       var list = people();
       if (tab !== 'heirs' && (!sel || !s.npcs[sel] || list.indexOf(s.npcs[sel]) < 0)) sel = list[0] ? list[0].id : null;
-      var html = '<div class="palace-wrap"><div class="pl-list paper frame"><div class="tabs">' + TABS.map(function (t) { return '<button class="tab' + (tab === t[0] ? ' on' : '') + '" data-tab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
-        (s.pendingSelection ? '<button class="btn gold small" data-sel style="margin-bottom:6px">选秀之期已到 · 前往</button>' : '') +
-        '<div class="list">' + (tab === 'heirs' ? FL.Dynasty.children().map(function (c) { return '<div class="pcard">' + UI.portrait(c, 0) + '<div><b>' + UI.esc(c.name) + '</b><small>' + UI.esc(FL.Npc.title(c)) + ' · ' + c.age + '岁</small></div></div>'; }).join('') :
+      // 1:6:3 —— 人物条（10%） | 立绘与对白（60%） | 人物信息（30%）
+      var html = '<div class="palace-wrap v631"><div class="pl-strip paper frame"><div class="strip-tabs">' + TABS.map(function (t) { return '<button class="stab' + (tab === t[0] ? ' on' : '') + '" data-tab="' + t[0] + '" title="' + t[1] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+        (s.pendingSelection ? '<button class="btn gold small" data-sel style="margin:4px 0">选秀</button>' : '') +
+        '<div class="list">' + (tab === 'heirs' ? FL.Dynasty.children().map(function (c) { return '<div class="scard">' + UI.portrait(c, 0) + '<b>' + UI.esc(c.given || c.name) + '</b></div>'; }).join('') :
           (list.length ? list.map(function (n) {
             var unseen = n.role === 'consort' && s.turn - n.lastVisit > 2, rt = FL.Npc.romanceTier(n);
-            return '<div class="pcard' + (n.id === sel ? ' on' : '') + '" data-id="' + n.id + '">' + UI.portrait(n, 0) + '<div><b>' + UI.esc(n.name) + '</b><small>' + UI.esc(FL.Npc.title(n)) + (unseen ? ' · <span class="bad">久未召见</span>' : '') + (rt ? ' · <span style="color:var(--rose)">' + FL.Npc.romanceTierName(rt) + '</span>' : '') + '</small></div>' + UI.hearts(n) + '</div>';
-          }).join('') : '<p class="muted">' + (tab === 'consort' ? '后宫尚空。到选秀之期可选人入宫。' : '暂无。') + '</p>')) + '</div>' +
-        '<div class="muted" style="font-size:11px;font-family:var(--sans);margin-top:4px">本季精力 ' + s.ap + '/' + FL.Dynasty.apMax() + ' · 心形为亲疏（陌生→相知）</div></div>';
+            return '<div class="scard' + (n.id === sel ? ' on' : '') + '" data-id="' + n.id + '" data-tip="' + UI.esc(n.name + ' · ' + FL.Npc.title(n) + ' · ' + FL.Npc.stageName(n) + (rt ? ' · ' + FL.Npc.romanceTierName(rt) : '') + (unseen ? '\n久未召见' : '')) + '">' + UI.portrait(n, 0) + (unseen ? '<i class="dot-bad"></i>' : (rt ? '<i class="dot-rose"></i>' : '')) + '<b>' + UI.esc(n.name) + '</b></div>';
+          }).join('') : '<p class="muted" style="font-size:12px">' + (tab === 'consort' ? '后宫尚空' : '暂无') + '</p>')) + '</div>' +
+        '<div class="strip-ap">精力<br><b>' + s.ap + '</b>/' + FL.Dynasty.apMax() + '</div></div>';
       if (tab === 'heirs') html += heirsHtml();
-      else if (!sel) html += '<div class="pl-side"><div class="pl-empty">此处无人</div></div>';
+      else if (!sel) html += '<div class="pl-stage"><div class="pl-empty">此处无人</div></div>';
       else {
-        var n = s.npcs[sel], st = FL.Npc.stage(n), rt = FL.Npc.romanceTier(n);
-        html += '<div class="pl-figure">' + UI.portrait(n, 0, { full: true }) + (rt ? '<div class="romance-tag">♥ ' + FL.Npc.romanceTierName(rt) + '</div>' : '') + '</div>' +
-          '<div class="pl-side"><div class="pl-info paper frame"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><h3>' + UI.esc(n.name) + (n.courtesy ? '<span style="font-size:15px;letter-spacing:2px;color:var(--muted)"> 字' + UI.esc(n.courtesy) + '</span>' : '') + '</h3><span class="muted" style="font-size:13px">' + UI.esc(FL.Npc.title(n)) + ' · ' + n.age + '岁 · ' + UI.factionName(n.faction) + '</span></div>' +
-          '<div class="grid2">' + UI.statRow('好感', Math.max(0, n.affinity), 100, 'red') + UI.statRow('忠诚', n.loyalty, 100, 'jade') +
-          UI.statRow('心意', n.romance || 0, 100, 'rose') +
-          '<div class="stat-row"><span>亲疏</span><span>' + UI.hearts(n) + ' ' + FL.Npc.stageName(n) + '</span><span></span></div></div>' +
-          '<div class="life-row"><span>性情：「' + FL.Data.dialogue.personaNames[n.persona] + '」' + n.traits.map(function (t) { return FL.Data.trait[t] ? FL.Data.trait[t].name : t; }).join(' ') + '</span></div>' +
-          api.lifeRow(n, st) + api.knownRow(n, st) +
-          '<div class="muted" style="font-size:12px;margin-top:4px;line-height:1.55">' + UI.esc(n.bio) + ((n.provisional || []).length ? '<span class="prov" data-tip="' + UI.esc('总纲尚未定稿、此处暂定：' + UI.provText(n.provisional)) + '">部分设定暂定</span>' : '') + '</div>' +
-          '<div style="margin-top:6px;display:flex;gap:6px">' + (n.role === 'consort' ? '<button class="btn small paper" data-rank="-1">晋封</button><button class="btn small paper" data-rank="1">降位</button>' : '') + '<button class="btn small paper" data-detail>详情</button><button class="btn small" data-chron>记事（' + (n.chronicle || []).length + '）</button></div></div>' +
-          '<div class="pl-dialog paper frame">' + (replies[sel] ? '<div>' + UI.esc(replies[sel].text) + '</div>' + (replies[sel].extra ? '<div class="extra">' + UI.esc(replies[sel].extra) + '</div>' : '') + UI.chips(replies[sel].chips) : '<span class="muted">召见' + UI.esc(n.name) + '。闲谈、关心、试探……想与' + (n.gender === 'f' ? '她' : '他') + '说些什么？</span>') + '</div>' +
+        var n = s.npcs[sel], st = FL.Npc.stage(n), rt = FL.Npc.romanceTier(n), court = s.phase === 'court';
+        var rep = replies[sel];
+        html += '<div class="pl-stage"><div class="pl-portrait">' + UI.portrait(n, 0, { full: true }) + (rt ? '<div class="romance-tag">♥ ' + FL.Npc.romanceTierName(rt) + '</div>' : '') + '</div>' +
+          '<div class="pl-dialog paper frame"><div class="nameplate">' + UI.esc(n.name) + '<small>' + UI.esc(FL.Npc.title(n)) + '</small></div>' +
+          (rep ? '<div class="say">' + UI.esc(rep.text) + '</div>' + (rep.extra ? '<div class="extra">' + UI.esc(rep.extra) + '</div>' : '') + UI.chips(rep.chips)
+            : '<div class="say muted">' + (court ? '上朝中。退朝之后，再召' + UI.esc(n.name) + '说话。' : UI.esc(api.mindLine(n))) + '</div>') + '</div>' +
           '<div class="pl-actions">' + FL.Dialogue.available(n).map(function (a) {
             var info = FL.Dialogue.ACTIONS[a], err = FL.Dialogue.canDo(n, a);
             var cls = a === 'bed' ? ' gold' : (a === 'flirt' ? ' rose' : (a === 'scold' || a === 'investigate' ? ' paper' : ''));
             return '<button class="btn' + cls + '" data-a="' + a + '"' + (err ? ' disabled' : '') + ' data-tip="' + UI.esc(TIPS[a] + (err ? '\n（' + err + '）' : '') + '\n消耗精力 ' + info.ap) + '">' + info.name + '</button>';
-          }).join('') + '</div></div>';
+          }).join('') + '</div></div>' +
+          '<div class="pl-info paper frame"><h3>' + UI.esc(n.name) + (n.courtesy ? '<small> 字' + UI.esc(n.courtesy) + '</small>' : '') + '</h3><div class="muted sub">' + UI.esc(FL.Npc.title(n)) + ' · ' + n.age + '岁 · ' + UI.factionName(n.faction) + '</div>' +
+          UI.statRow('好感', Math.max(0, n.affinity), 100, 'red') + UI.statRow('忠诚', n.loyalty, 100, 'jade') + UI.statRow('心意', n.romance || 0, 100, 'rose') +
+          '<div class="stat-row"><span>亲疏</span><span>' + UI.hearts(n) + ' ' + FL.Npc.stageName(n) + '</span><span></span></div>' +
+          '<div class="mind"><b>心事</b>' + UI.esc(api.mindLine(n)) + '</div>' +
+          api.lifeRow(n, st) + api.knownRow(n, st) +
+          '<div class="muted bio">' + UI.esc(n.bio) + ((n.provisional || []).length ? '<span class="prov" data-tip="' + UI.esc('总纲尚未定稿、此处暂定：' + UI.provText(n.provisional)) + '">暂定</span>' : '') + '</div>' +
+          '<div class="info-btns">' + (n.role === 'consort' ? '<button class="btn small paper" data-rank="-1">晋封</button><button class="btn small paper" data-rank="1">降位</button>' : '') + '<button class="btn small paper" data-detail>详情</button><button class="btn small" data-chron>记事 ' + (n.chronicle || []).length + '</button></div></div>';
       }
       html += '</div>';
       el.innerHTML = html;

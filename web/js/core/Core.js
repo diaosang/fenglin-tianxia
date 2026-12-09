@@ -59,6 +59,7 @@ FL.Data = {
     this.buildings = raw.buildings.buildings; this.building = index(this.buildings);
     this.specialty = index(raw.buildings.specialties); this.terrain = index(raw.buildings.terrains);
     this.policies = raw.policies; this.policy = index(raw.policies);
+    this.decrees = raw.decrees || []; this.decree = index(this.decrees);
     this.goals = raw.goals.slice().sort(function (a, b) { return a.order - b.order; });
     this.npcDefs = raw.npcs; this.npcDef = index(raw.npcs);
     this.names = raw.names;

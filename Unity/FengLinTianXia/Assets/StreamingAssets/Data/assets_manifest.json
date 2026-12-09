@@ -479,6 +479,186 @@
   "w": 480,
   "h": 720
  },
+ "p_ruler_f1_h1_o1": {
+  "res": "Art/portraits/p_ruler_f1_h1_o1",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f1_h1_o2": {
+  "res": "Art/portraits/p_ruler_f1_h1_o2",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f1_h1_o3": {
+  "res": "Art/portraits/p_ruler_f1_h1_o3",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f1_h2_o1": {
+  "res": "Art/portraits/p_ruler_f1_h2_o1",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f1_h2_o2": {
+  "res": "Art/portraits/p_ruler_f1_h2_o2",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f1_h2_o3": {
+  "res": "Art/portraits/p_ruler_f1_h2_o3",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f1_h3_o1": {
+  "res": "Art/portraits/p_ruler_f1_h3_o1",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f1_h3_o2": {
+  "res": "Art/portraits/p_ruler_f1_h3_o2",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f1_h3_o3": {
+  "res": "Art/portraits/p_ruler_f1_h3_o3",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f2_h1_o1": {
+  "res": "Art/portraits/p_ruler_f2_h1_o1",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f2_h1_o2": {
+  "res": "Art/portraits/p_ruler_f2_h1_o2",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f2_h1_o3": {
+  "res": "Art/portraits/p_ruler_f2_h1_o3",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f2_h2_o1": {
+  "res": "Art/portraits/p_ruler_f2_h2_o1",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f2_h2_o2": {
+  "res": "Art/portraits/p_ruler_f2_h2_o2",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f2_h2_o3": {
+  "res": "Art/portraits/p_ruler_f2_h2_o3",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f2_h3_o1": {
+  "res": "Art/portraits/p_ruler_f2_h3_o1",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f2_h3_o2": {
+  "res": "Art/portraits/p_ruler_f2_h3_o2",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f2_h3_o3": {
+  "res": "Art/portraits/p_ruler_f2_h3_o3",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f3_h1_o1": {
+  "res": "Art/portraits/p_ruler_f3_h1_o1",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f3_h1_o2": {
+  "res": "Art/portraits/p_ruler_f3_h1_o2",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f3_h1_o3": {
+  "res": "Art/portraits/p_ruler_f3_h1_o3",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f3_h2_o1": {
+  "res": "Art/portraits/p_ruler_f3_h2_o1",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f3_h2_o2": {
+  "res": "Art/portraits/p_ruler_f3_h2_o2",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f3_h2_o3": {
+  "res": "Art/portraits/p_ruler_f3_h2_o3",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f3_h3_o1": {
+  "res": "Art/portraits/p_ruler_f3_h3_o1",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f3_h3_o2": {
+  "res": "Art/portraits/p_ruler_f3_h3_o2",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f3_h3_o3": {
+  "res": "Art/portraits/p_ruler_f3_h3_o3",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f4_h1_o1": {
+  "res": "Art/portraits/p_ruler_f4_h1_o1",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f4_h1_o2": {
+  "res": "Art/portraits/p_ruler_f4_h1_o2",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f4_h1_o3": {
+  "res": "Art/portraits/p_ruler_f4_h1_o3",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f4_h2_o1": {
+  "res": "Art/portraits/p_ruler_f4_h2_o1",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f4_h2_o2": {
+  "res": "Art/portraits/p_ruler_f4_h2_o2",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f4_h2_o3": {
+  "res": "Art/portraits/p_ruler_f4_h2_o3",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f4_h3_o1": {
+  "res": "Art/portraits/p_ruler_f4_h3_o1",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f4_h3_o2": {
+  "res": "Art/portraits/p_ruler_f4_h3_o2",
+  "w": 480,
+  "h": 720
+ },
+ "p_ruler_f4_h3_o3": {
+  "res": "Art/portraits/p_ruler_f4_h3_o3",
+  "w": 480,
+  "h": 720
+ },
  "p_xie_wujiu": {
   "res": "Art/portraits/p_xie_wujiu",
   "w": 480,

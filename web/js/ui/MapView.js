@@ -306,8 +306,9 @@ FL.MapView = (function () {
       act('develop', function () { if (FL.Map.develop(pid)) { freshForm(pid); after(FL.Map.name(pid) + '设治开发，纳入版图'); } });
       act('move', function () { if (FL.Map.move(pid, form.moveTo, form.moveAmt)) after('调兵完成'); });
       act('gov', function () {
+        var ce = FL.Turn.cpErr(1); if (ce) return UI.toast(ce);
         UI.pickNpc('任命' + FL.Map.name(pid) + '刺史（按文才排序）', FL.Npc.eligibleFor('governor'), function (n) { return '<td>文 <b>' + n.attrs.wen + '</b> 德 ' + n.attrs.de + '</td><td>忠 ' + Math.round(n.loyalty) + '</td><td><small class="muted">' + UI.esc(FL.Npc.title(n)) + '</small></td>'; },
-          function (n) { FL.Npc.appoint(n.id, 'governor', pid); after('任命' + n.name + '为刺史'); });
+          function (n) { if (FL.Turn.useCP(1)) return; FL.Npc.appoint(n.id, 'governor', pid); after('任命' + n.name + '为刺史'); });
       });
       act('diplo', function () { FL.Offices.open('li_bu2'); });
       act('attack', function () {

@@ -97,7 +97,7 @@ FL.Modals = (function () {
         (order.length ? order.slice(0, 12).map(function (t) {
           return '<div class="feed-turn">' + UI.esc(U.dateText(t)) + '</div>' + byTurn[t].map(function (f) {
             var ps = f.ids.map(function (id) { return s.npcs[id]; }).filter(Boolean).slice(0, 3);
-            return '<div class="feed-row ' + f.kind + '"><span class="feed-faces">' + ps.map(function (n) { return UI.portrait(n, 0); }).join('') + '</span><span>' + (f.kind === 'gossip' ? '<b class="gs">风声</b>' : '') + UI.esc(f.text) + '</span></div>';
+            return '<div class="feed-row ' + f.kind + '"><span class="feed-faces">' + ps.map(function (n) { return UI.portrait(n, 0); }).join('') + '</span><span>' + (f.kind === 'gossip' ? '<b class="gs">风声</b>' : (f.kind === 'debut' ? '<b class="gs new">新面孔</b>' : '')) + UI.esc(f.text) + '</span></div>';
           }).join('');
         }).join('') : '<p class="muted">还没有什么新鲜事。过一季再来看看。</p>') + '</div></div>';
       UI.modal(html);

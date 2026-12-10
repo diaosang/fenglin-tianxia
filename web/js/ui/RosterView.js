@@ -5,7 +5,7 @@
 FL.Roster = (function () {
   var UI = FL.UI, U = FL.U;
   var filter = 'all';
-  var FILTERS = [['all', '全部'], ['office', '在任官员'], ['general', '武将'], ['consort', '后宫'], ['noble', '世家'], ['royal', '宗室'], ['idle', '候补在野'], ['folk', '宫外故人'], ['kids', '各家子女'], ['other', '狱中/离去'], ['dead', '已故']];
+  var FILTERS = [['all', '全部'], ['office', '在任官员'], ['general', '武将'], ['inner', '内廷'], ['consort', '后宫'], ['noble', '世家'], ['royal', '宗室'], ['idle', '候补在野'], ['folk', '市井江湖'], ['foreign', '外邦'], ['kids', '各家子女'], ['other', '狱中/离去'], ['dead', '已故']];
   function match(n) {
     switch (filter) {
       case 'office': return n.status === 'active' && !!n.office;
@@ -13,10 +13,12 @@ FL.Roster = (function () {
       case 'consort': return n.status === 'active' && n.role === 'consort';
       case 'royal': return n.status === 'active' && (n.role === 'royal' || n.isRulerChild || n.role === 'child');
       case 'noble': return n.status === 'active' && n.role === 'noble';
-      case 'idle': return n.status === 'active' && !n.office && ['official', 'merchant', 'rebel'].indexOf(n.role) >= 0;
-      case 'other': return n.status !== 'active' && n.status !== 'dead';
+      case 'idle': return n.status === 'active' && !n.office && ['official', 'rebel'].indexOf(n.role) >= 0;
+      case 'inner': return n.status === 'active' && n.role === 'palace';
+      case 'foreign': return n.status === 'active' && n.role === 'foreign';
+      case 'other': return n.status !== 'active' && n.status !== 'dead' && n.status !== 'offstage';
       case 'dead': return n.status === 'dead' && (n.chronicle || []).length > 1;
-      case 'folk': return n.status === 'active' && n.role === 'commoner';
+      case 'folk': return n.status === 'active' && (n.role === 'commoner' || n.role === 'merchant');
       case 'kids': return n.status === 'active' && n.role === 'npc_child';
     }
     return n.status === 'active' && n.role !== 'ruler';

@@ -1,4 +1,4 @@
-/* 凤临天下 —— 横屏参考分辨率 1560×720（对应 Unity CanvasScaler：Scale With Screen Size，Expand）
+/* 大梁 —— 横屏参考分辨率 1560×720（对应 Unity CanvasScaler：Scale With Screen Size，Expand）
  * 舞台按 min(宽/1560, 高/720) 等比缩放，多出来的宽或高由舞台自身扩展填满（--W/--H 为扩展后的舞台尺寸），
  * 各面板一律用锚点（left/right/top/bottom、flex）布局，因此 16:9、19.5:9、21:9、4:3 都能铺满不留黑边。 */
 :root {
@@ -484,3 +484,9 @@ table.t tr:hover td { background: rgba(255, 255, 255, .4); }
 .feedl li.gossip{color:#5a2a2a}
 .gs{display:inline-block;font-size:11px;line-height:16px;padding:0 5px;margin-right:6px;border-radius:3px;background:#8a1c24;color:#f6e7c8;font-weight:normal;vertical-align:1px}
 .feed-row.gossip{background:rgba(138,28,36,.06)}
+
+/* 关系维度与说话方式（角色档案） */
+.rel-dims{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--ink2,#5a4a3a);margin:2px 0 4px}
+.rel-dims b{color:#8a1c24;font-weight:600}
+.rel-dims .voice{flex-basis:100%;color:#8b7b6a;font-style:italic;line-height:1.5}
+.gs.new{background:#2f7d6b}

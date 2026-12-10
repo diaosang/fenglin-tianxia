@@ -26,14 +26,15 @@ FL.Npc = (function () {
         secretProgress: 0, secretRevealed: false, corruption: 0, conspiracy: 0, wealth: 5, relations: {}, spouse: null, lover: null,
         parents: [], children: [], status: 'active', consortRank: null, lastVisit: 0, pregnantTurn: null, pregnantBy: null, portrait: null,
         memory: [], usedLines: {}, bio: '', standout: null, isRulerChild: false, birthTurn: 0, lastTalk: 0, rumorsHeard: 0,
-        romance: 0, courtesy: null, displayName: null, speech: null, goal: '' };
+        romance: 0, courtesy: null, displayName: null, speech: null, goal: '',
+        awe: 0, owe: 0, voice: '', longGoal: '', say: null, region: null, nation: null, inCapital: false, debut: null };
     },
     /** 由预设数据建人 */
     fromDef: function (def) {
       var n = api.blank(), fam = def.family && FL.Data.family[def.family];
       for (var k in def) if (k !== 'attrs' && k !== 'relations') n[k] = U.clone(def[k]);
       n.attrs = U.clone(def.attrs); n.relations = U.clone(def.relations || {});
-      n.surname = fam ? fam.surname : (def.surname || ''); n.name = def.displayName || (n.surname + n.given);
+      n.surname = def.surname !== undefined && def.surname !== null && (def.surname || !fam) ? def.surname : (fam ? fam.surname : ''); n.name = def.displayName || (n.surname + n.given);
       n.faction = def.faction !== undefined ? def.faction : (fam ? fam.faction : null);
       n.health = 75 + R().int(0, 20) - Math.max(0, n.age - 50);
       api.applyTraitAttrs(n);
@@ -118,6 +119,7 @@ FL.Npc = (function () {
       FL.Data.families.forEach(function (f) { state.familyPrestige[f.id] = f.prestige; });
       FL.Data.npcDefs.forEach(function (d) {
         var n = api.fromDef(d);
+        if (d.debut) n.status = 'offstage';   // 角色档案：按条件分批登场
         state.npcs[n.id] = n;
         if (d.office && d.office !== 'governor') state.offices[d.office] = n.id;
         if (d.office === 'governor' && d.governorOf) state.provinces[d.governorOf].governor = n.id;
@@ -162,6 +164,37 @@ FL.Npc = (function () {
       if (n.chronicle.length > cap) { var keep = n.chronicle.filter(function (x) { return x.kind === 'past'; }); n.chronicle = keep.concat(n.chronicle.filter(function (x) { return x.kind !== 'past'; }).slice(-(cap - keep.length))); }
     },
     chronById: function (id, text, kind) { api.chron(S().npcs[id], text, kind); },
+
+    /* ---------- 分批登场（角色档案：100 人不必开局全部出现，按回合与概率陆续进入视野） ---------- */
+    checkDebuts: function (report) {
+      var s = S();
+      api.listAll(function (n) { return n.status === 'offstage' && n.debut; }).forEach(function (n) {
+        var d = n.debut; if (s.turn + 1 < (d.turn || 1)) return;
+        if (!R().chance(d.chance == null ? 0.3 : d.chance)) return;
+        api.bringOn(n, report);
+      });
+    },
+    bringOn: function (n, report) {
+      if (!n || n.status !== 'offstage') return;
+      n.status = 'active';
+      var t = (n.debut && n.debut.text) || (n.name + '（' + api.title(n) + '）开始在京中走动。');
+      api.chron(n, '登场：' + t, 'fate');
+      if (FL.Life) { FL.Life.ensure(); S().feed.push({ turn: S().turn, text: t, ids: [n.id], kind: 'debut' }); FL.Life.locate(n); }
+      U.log('【新面孔】' + t, 'people');
+      if (report && report.lines) report.lines.push({ t: '【新面孔】' + t, bad: false });
+    },
+    /** 眼下的目标：随处境变化（长期目标 longGoal 不变） */
+    currentGoal: function (n) {
+      var s = S();
+      if (n.status === 'jailed') return '活着走出天牢';
+      if (n.role === 'consort' && s.turn - (n.lastVisit || 0) >= 4) return '再见陛下一面';
+      if ((n.mood || 0) <= -40 && n.moodReason) return '放不下：' + n.moodReason;
+      if ((n.owe || 0) >= 30) return '还陛下一个人情';
+      if (api.romanceTier(n) >= 2 && n.role !== 'consort') return '离陛下再近一点';
+      if ((n.awe || 0) >= 60) return '别再出错，别再惹陛下不快';
+      if (n.wishDone && n.longGoal) return n.longGoal;
+      return n.goal || n.longGoal || '';
+    },
 
     /* ---------- 查询 ---------- */
     list: function (filter) {
@@ -246,6 +279,14 @@ FL.Npc = (function () {
       if (n.role === 'noble') { var sp = n.spouse && s.npcs[n.spouse]; if (n.displayName && sp) return sp.name + '之妻'; var fp = n.parents && (s.npcs[n.parents[1]] || s.npcs[n.parents[0]]); if (fp) return fp.name + '之' + (n.gender === 'f' ? '女' : '子'); return (n.family ? FL.Data.family[n.family].surname + '氏' : '') + '世家'; }
       return { general: '将军', merchant: '商号东家', rebel: '乱民首领', candidate: n.gender === 'f' ? '秀女' : '秀男', palace: '女官', official: '候补官员', royal: '宗室', commoner: '布衣', former_consort: '旧人' }[n.role] || '';
     },
+    /** 人在哪一处：京城 / 某州 / 某国（结交、相恋只发生在见得着面的人之间） */
+    placeOf: function (n) {
+      if (n.role === 'foreign' && !n.inCapital) return 'nation:' + n.nation;
+      if (n.governorOf) return 'prov:' + n.governorOf;
+      if (n.region && !n.office) return 'prov:' + n.region;
+      return 'capital';
+    },
+    near: function (a, b) { return api.placeOf(a) === api.placeOf(b); },
     rel: function (a, bid) { return a.relations[bid] || 0; },
     changeRelation: function (a, bid, d) { a.relations[bid] = U.clamp(Math.round((a.relations[bid] || 0) + d), -100, 100); },
     remember: function (n, type, targetId, detail) {
@@ -354,6 +395,8 @@ FL.Npc = (function () {
       n.secretRevealed = true; n.secretProgress = 100;
       var sd = FL.Data.secrets[n.secret];
       var binds = { actor: { type: 'npc', id: n.id } };
+      // 需要“对方”的隐情（旧案、受人指使等）若没指定对象，就找一位野心勃勃的权贵
+      if ((!n.secretTarget || !S().npcs[n.secretTarget]) && /\{target/.test(sd.reveal + JSON.stringify((FL.Data.event[sd.revealEvent] || {}).text || ''))) { var tg = R().pick(api.list(function (x) { return x.id !== n.id && x.role !== 'ruler' && (x.office || x.role === 'noble') && x.attrs.ambition >= 55; })); if (tg) n.secretTarget = tg.id; }
       if (n.secretTarget && S().npcs[n.secretTarget]) binds.target = { type: 'npc', id: n.secretTarget };
       var vars = { amount: Math.max(5, Math.round(n.corruption + n.wealth * 0.3)) };
       api.chron(n, '隐情败露：' + U.fmt(sd.reveal, { name: n.name, target: binds.target ? S().npcs[n.secretTarget].name : '' }), 'fate');
@@ -414,7 +457,8 @@ FL.Npc = (function () {
         w.romance = (!n.spouse && n.age >= 18 && n.age <= 45) ? a.mei / 25 : 0;
         w.scheme = (a.ambition >= 70 && n.loyalty <= 35) ? 6 : 0;
         if (n.role === 'general' || a.wu >= 65) w.train = a.wu / 10;
-        if (n.role === 'commoner') { w.impeach = 0; w.scheme = 0; w.clique = 1; w.diligent = 6; w.study = 4; }
+        if (n.role === 'commoner' || n.role === 'merchant') { w.impeach = 0; w.scheme = n.secret === 'conspiracy' ? 4 : 0; w.clique = 1; w.diligent = 6; w.study = 4; }
+        if (n.role === 'foreign') { w.impeach = 0; w.embezzle = 0; w.clique = 0; w.lobby = 0; w.diligent = 6; w.study = 3; w.seekFavor = n.inCapital ? 3 : 0; }
         if (n.role === 'noble') { w.diligent = 0; w.embezzle = 0; w.impeach = 0; w.lobby = 4 + a.ambition / 12; w.study = 3; }
       }
       n.traits.forEach(function (t) { var td = FL.Data.trait[t]; if (td) for (var k in td.ai) if (w[k] !== undefined) w[k] *= td.ai[k]; });
@@ -443,7 +487,7 @@ FL.Npc = (function () {
           if (ys && ys.id !== n.id && n.corruption > 6 && R().chance(det)) FL.Events.enqueue('corruption_found', 0, { target: { type: 'npc', id: n.id } }, { amount: Math.round(n.corruption) });
           break;
         case 'clique':
-          var mates = api.list(function (x) { return x.faction && x.faction === n.faction && x.id !== n.id && x.role !== 'child'; });
+          var mates = api.list(function (x) { return x.faction && x.faction === n.faction && x.id !== n.id && x.role !== 'child' && (api.near(n, x) || R().chance(0.3)); });
           var mate = R().pick(mates);
           if (mate) { api.changeRelation(n, mate.id, 5); api.changeRelation(mate, n.id, 5); }
           api.remember(n, 'clique', mate && mate.id); break;
@@ -458,12 +502,12 @@ FL.Npc = (function () {
           if (foe && api.rel(n, foe.id) < -45 && R().chance(0.18)) FL.Events.enqueue('npc_feud', 0, { actor: { type: 'npc', id: n.id }, target: { type: 'npc', id: foe.id } });
           api.remember(n, 'impeach', foe && foe.id); break;
         case 'befriend':
-          var others = api.list(function (x) { return x.id !== n.id && x.role !== 'child' && x.role !== 'ruler' && x.role !== 'rebel'; });
+          var others = api.list(function (x) { return x.id !== n.id && x.role !== 'child' && x.role !== 'ruler' && x.role !== 'rebel' && api.near(n, x); });
           var o = R().pick(others);
           if (o) { var g = 3 + n.attrs.mei / 20; api.changeRelation(n, o.id, g); api.changeRelation(o, n.id, g); }
           api.remember(n, 'befriend', o && o.id); break;
         case 'romance':
-          var cands = api.list(function (x) { return x.id !== n.id && x.gender !== n.gender && !x.spouse && x.age >= 18 && x.age <= 50 && x.role !== 'child' && x.role !== 'ruler' && x.role !== 'rebel' && (x.role !== 'consort' || n.role !== 'consort'); });
+          var cands = api.list(function (x) { return x.id !== n.id && x.gender !== n.gender && !x.spouse && x.age >= 18 && x.age <= 50 && x.role !== 'child' && x.role !== 'ruler' && x.role !== 'rebel' && (x.role !== 'consort' || n.role !== 'consort') && api.near(n, x); });
           var c = cands.sort(function (a, b) { return api.rel(n, b.id) - api.rel(n, a.id); })[0];
           if (c && (c.romance || 0) >= 20 && n.role !== 'consort' && R().chance(0.12)) FL.Events.enqueue('npc_love_triangle', R().int(0, 1), { actor: { type: 'npc', id: n.id }, target: { type: 'npc', id: c.id } });
           if (c) {
@@ -485,7 +529,7 @@ FL.Npc = (function () {
           if (n.governorOf && s.provinces[n.governorOf]) s.provinces[n.governorOf].garrison = Math.round(s.provinces[n.governorOf].garrison * 1.03);
           api.remember(n, 'train', null, pname); break;
         case 'scheme':
-          n.conspiracy = U.clamp(n.conspiracy + R().int(8, 15), 0, 200);
+          n.conspiracy = U.clamp(n.conspiracy + Math.round(R().int(8, 15) * (1 - (n.awe || 0) / 200)), 0, 200);   // 敬畏压住野心
           api.remember(n, 'scheme');
           if (n.conspiracy >= 100 && n.governorOf && s.provinces[n.governorOf].owner === FL.K.player) {
             var gp = n.governorOf; api.removeOffice(n, true); n.role = 'rebel';   // 起事失败则仍为在野之身（见下）

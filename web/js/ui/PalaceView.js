@@ -6,13 +6,17 @@
 FL.Palace = (function () {
   var UI = FL.UI, U = FL.U;
   var tab = 'consort', sel = null, replies = {};
-  var TABS = [['consort', '后宫'], ['court', '朝臣'], ['noble', '世家'], ['royal', '宗室'], ['heirs', '子嗣']];
+  var TABS = [['consort', '后宫'], ['court', '朝臣'], ['inner', '内廷'], ['noble', '世家'], ['royal', '宗室'], ['city', '京城'], ['heirs', '子嗣']];
+  /** 人在京中（外放州郡、远在异国的人只能通过奏报与事件打交道；刺史照旧可召） */
+  function here(n) { return n.location !== 'abroad' && !(n.region && !n.office); }
   var TIPS = { chat: '闲话家常，建立熟悉感；亲近后可能听到旁人的传闻', care: '问问近况——对方会说起这一季真正发生的事', gift: '表达偏爱；也会被各派解读为政治信号', probe: '探问立场、心愿与底线（熟悉后更肯交底）', flirt: '须相处到「熟悉」以上，推动心意；对有家室者无用', bed: '仅限后宫，须心意达到「心有所动」', scold: '训诫敲打，可让贪墨者收敛，好感下降', investigate: '命有司暗查此人隐情' };
 
   function people() {
     if (tab === 'consort') return FL.Dynasty.consorts();
-    if (tab === 'court') return FL.Npc.list(function (n) { return ['official', 'general', 'palace', 'merchant'].indexOf(n.role) >= 0; }).sort(function (a, b) { return (b.office ? FL.Data.office[b.office].power : 0) - (a.office ? FL.Data.office[a.office].power : 0) || FL.Npc.stage(b) - FL.Npc.stage(a); });
-    if (tab === 'noble') return FL.Npc.list(function (n) { return n.role === 'noble' || (n.role === 'npc_child' && n.family && FL.Data.family[n.family].prestige >= 70); });
+    if (tab === 'inner') return FL.Npc.list(function (n) { return n.role === 'palace'; }).sort(function (a, b) { return (b.office ? 1 : 0) - (a.office ? 1 : 0) || FL.Npc.stage(b) - FL.Npc.stage(a); });
+    if (tab === 'city') return FL.Npc.list(function (n) { return ['merchant', 'commoner', 'foreign'].indexOf(n.role) >= 0 && n.met > 0 && here(n); }).sort(function (a, b) { return FL.Npc.stage(b) - FL.Npc.stage(a); });
+    if (tab === 'court') return FL.Npc.list(function (n) { return ['official', 'general'].indexOf(n.role) >= 0 && here(n); }).sort(function (a, b) { return (b.office ? FL.Data.office[b.office].power : 0) - (a.office ? FL.Data.office[a.office].power : 0) || FL.Npc.stage(b) - FL.Npc.stage(a); });
+    if (tab === 'noble') return FL.Npc.list(function (n) { return (n.role === 'noble' && here(n)) || (n.role === 'npc_child' && n.family && FL.Data.family[n.family].prestige >= 70); });
     if (tab === 'royal') return FL.Npc.list(function (n) { return n.role === 'royal' || n.isRulerChild || n.role === 'child'; });
     return [];
   }
@@ -56,7 +60,9 @@ FL.Palace = (function () {
       var w = FL.Data.wishes[n.wish], parts = [];
       parts.push('立场：' + (n.stanceKnown || st >= 2 ? '<b>' + UI.esc(n.faction ? FL.Data.faction[n.faction].name : '不站队') + '</b>' : '？（试探可知）'));
       if (w) parts.push('心愿：' + (n.wishKnown || st >= 2 || n.wishDone ? '<b>' + UI.esc(w.name) + '</b>' + (n.wishDone ? '（已达成）' : '') : '？'));
-      if (n.goal && st >= 1) parts.push('所求：' + UI.esc(n.goal));
+      var cg = FL.Npc.currentGoal(n);
+      if (cg && st >= 1) parts.push('眼下：' + UI.esc(cg));
+      if (n.longGoal && st >= 2 && n.longGoal !== cg) parts.push('长远：' + UI.esc(n.longGoal));
       return '<div class="life-row">' + parts.map(function (p) { return '<span>' + p + '</span>'; }).join('') + '</div>';
     },
     giftPicker: function (n) {
@@ -77,7 +83,7 @@ FL.Palace = (function () {
     },
     focus: function (id) {
       var n = FL.state.npcs[id]; if (!n) return;
-      tab = n.role === 'consort' ? 'consort' : (n.role === 'royal' || n.isRulerChild ? 'royal' : (n.role === 'noble' || n.role === 'npc_child' ? 'noble' : 'court')); sel = id;
+      tab = n.role === 'consort' ? 'consort' : (n.role === 'royal' || n.isRulerChild ? 'royal' : (n.role === 'noble' || n.role === 'npc_child' ? 'noble' : (n.role === 'palace' ? 'inner' : (['merchant', 'commoner', 'foreign'].indexOf(n.role) >= 0 ? 'city' : 'court')))); sel = id;
     },
     render: function () {
       var s = FL.state, el = document.getElementById('view-palace');
@@ -90,7 +96,7 @@ FL.Palace = (function () {
           (list.length ? list.map(function (n) {
             var unseen = n.role === 'consort' && s.turn - n.lastVisit > 2, rt = FL.Npc.romanceTier(n);
             return '<div class="scard' + (n.id === sel ? ' on' : '') + '" data-id="' + n.id + '" data-tip="' + UI.esc(n.name + ' · ' + FL.Npc.title(n) + ' · ' + FL.Npc.stageName(n) + (rt ? ' · ' + FL.Npc.romanceTierName(rt) : '') + (unseen ? '\n久未召见' : '')) + '">' + UI.portrait(n, 0) + (unseen ? '<i class="dot-bad"></i>' : (rt ? '<i class="dot-rose"></i>' : '')) + '<b>' + UI.esc(n.name) + '</b></div>';
-          }).join('') : '<p class="muted" style="font-size:12px">' + (tab === 'consort' ? '后宫尚空' : '暂无') + '</p>')) + '</div>' +
+          }).join('') : '<p class="muted" style="font-size:12px">' + (tab === 'consort' ? '后宫尚空' : (tab === 'city' ? '还没结识京城里的人。微服出宫走走吧。' : '暂无')) + '</p>')) + '</div>' +
         '<div class="strip-ap">精力<br><b>' + s.ap + '</b>/' + FL.Dynasty.apMax() + '</div></div>';
       if (tab === 'heirs') html += heirsHtml();
       else if (!sel) html += '<div class="pl-stage"><div class="pl-empty">此处无人</div></div>';
@@ -109,6 +115,7 @@ FL.Palace = (function () {
           '<div class="pl-info paper frame"><h3>' + UI.esc(n.name) + (n.courtesy ? '<small> 字' + UI.esc(n.courtesy) + '</small>' : '') + '</h3><div class="muted sub">' + UI.esc(FL.Npc.title(n)) + ' · ' + n.age + '岁 · ' + UI.factionName(n.faction) + '</div>' +
           UI.statRow('好感', Math.max(0, n.affinity), 100, 'red') + UI.statRow('忠诚', n.loyalty, 100, 'jade') + UI.statRow('心意', n.romance || 0, 100, 'rose') +
           '<div class="stat-row"><span>亲疏</span><span>' + UI.hearts(n) + ' ' + FL.Npc.stageName(n) + '</span><span></span></div>' +
+          '<div class="rel-dims" data-tip="敬畏：训诫、申饬、惩处会让人怕你——野心收敛，但未必亲近。&#10;人情：赏赐、嘉勉、救助会让人欠你——危急时，欠你的人会还。"><span>敬畏 <b>' + Math.round(n.awe || 0) + '</b></span><span>人情 <b>' + Math.round(n.owe || 0) + '</b></span>' + (n.voice && n.met > 0 ? '<span class="voice">' + UI.esc(n.voice) + '</span>' : '') + '</div>' +
           '<div class="mind"><b>心事</b>' + UI.esc(api.mindLine(n)) + '</div>' +
           api.lifeRow(n, st) + api.knownRow(n, st) +
           '<div class="muted bio">' + UI.esc(n.bio) + ((n.provisional || []).length ? '<span class="prov" data-tip="' + UI.esc('总纲尚未定稿、此处暂定：' + UI.provText(n.provisional)) + '">暂定</span>' : '') + '</div>' +

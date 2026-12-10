@@ -76,13 +76,15 @@ FL.Life = (function () {
     locName: function (loc) {
       if (!loc) return '不知所踪';
       var l = FL.Data.location[loc]; if (l) return l.name;
-      return { palace: '宫中', office: '衙门当值', province: '外放州郡', home: '府中', jail: '天牢' }[loc] || loc;
+      return { palace: '宫中', office: '衙门当值', province: '外地州郡', home: '府中', jail: '天牢', abroad: '远在异国' }[loc] || loc;
     },
     locate: function (n) {
       var s = S(), rng = R();
       if (n.status === 'jailed') { n.location = 'jail'; return; }
       if (n.status !== 'active') { n.location = null; return; }
       var h = api.hobby(n), hp = h ? h.places : ['teahouse'];
+      if (n.role === 'foreign') { n.location = n.inCapital ? (rng.chance(0.6) ? 'mansions' : rng.pick(hp)) : 'abroad'; return; }
+      if (n.region && !n.office) { n.location = 'province'; return; }
       var role = n.role;
       if (role === 'ruler' || role === 'consort' || role === 'child' || role === 'candidate') n.location = 'palace';
       else if (role === 'rebel') n.location = 'province';
@@ -198,6 +200,7 @@ FL.Life = (function () {
     /** 回合结算 */
     applyTurn: function (report) {
       var s = S(); api.ensure();
+      FL.Npc.checkDebuts(report);
       var lines = [];
       FL.Npc.listAll().forEach(function (n) { if (!n.bonds) api.initNpc(n); });
       // 1) 心情回落 + 处境影响

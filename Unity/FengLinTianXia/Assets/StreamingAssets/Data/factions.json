@@ -38,7 +38,7 @@
   "short": "军政",
   "color": "#9a3030",
   "favor": 50,
-  "leader": null,
+  "leader": "wei_changgeng",
   "rival": "jiang",
   "desc": "大都督府、边镇将领与各地方官，决定税赋、兵力与治安能否落到实处。",
   "escalation": "esc_junzheng"

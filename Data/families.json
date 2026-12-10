@@ -1,12 +1,12 @@
 [
  {
   "id": "royal",
-  "surname": "萧",
+  "surname": "梁",
   "faction": null,
   "prestige": 100,
   "seat": "jingji",
   "trait": null,
-  "background": "大梁皇族",
+  "background": "大梁皇族（皇族姓氏暂定为梁，可在登基时修改）",
   "flavors": [
    "宗室旁支"
   ],
@@ -190,6 +190,20 @@
   "flavors": [
    "靠着宫里的贵人一步登天",
    "在淮扬有半条街的盐铺"
+  ],
+  "supplement": true
+ },
+ {
+  "id": "ning",
+  "surname": "宁",
+  "faction": "jiang",
+  "prestige": 60,
+  "seat": "jingji",
+  "trait": "门阀",
+  "background": "姜氏姻亲，京中老牌世家，近年家道渐衰",
+  "flavors": [
+   "祖上出过两位尚书",
+   "靠着姜家的姻亲撑着门面"
   ],
   "supplement": true
  }

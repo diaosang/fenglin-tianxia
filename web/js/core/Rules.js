@@ -218,13 +218,16 @@
     npc: function (e, ctx) {
       npcTargets(e.who, ctx).forEach(function (n) {
         if (n.attrs[e.key] !== undefined) applyNum(n.attrs, e.key, e, ctx, 0, 100);
-        else if (['loyalty', 'health', 'conspiracy'].indexOf(e.key) >= 0) applyNum(n, e.key, e, ctx, 0, e.key === 'conspiracy' ? 200 : 100);
+        else if (['loyalty', 'health', 'conspiracy', 'awe', 'owe'].indexOf(e.key) >= 0) applyNum(n, e.key, e, ctx, 0, e.key === 'conspiracy' ? 200 : 100);
         else if (e.key === 'affinity') applyNum(n, 'affinity', e, ctx, -100, 100);
         else if (e.key === 'mood') FL.Life.mood(n, Cond.value(e.add, ctx) || 0, e.reason);
         else if (e.key === 'romance') { if (e.add !== undefined) FL.Npc.addRomance(n, Cond.value(e.add, ctx)); else applyNum(n, 'romance', e, ctx, 0, 100); }
         else applyNum(n, e.key, e, ctx, 0, 1e9);
       });
     },
+    /** 设置人物的文本字段（派系、头衔、是否常驻京城） */
+    npcSet: function (e, ctx) { if (['faction', 'title', 'inCapital'].indexOf(e.key) < 0) return; npcTargets(e.who, ctx).forEach(function (n) { n[e.key] = e.value; if (e.key === 'inCapital' && FL.Life) FL.Life.locate(n); }); },
+    debut: function (e, ctx) { npcTargets(e.who, ctx).forEach(function (n) { FL.Npc.bringOn(n); }); },
     npcStatus: function (e, ctx) { npcTargets(e.who, ctx).forEach(function (n) { FL.Npc.setStatus(n, e.status); }); },
     removeOffice: function (e, ctx) { npcTargets(e.who, ctx).forEach(function (n) { FL.Npc.removeOffice(n); }); },
     appoint: function (e, ctx) { npcTargets(e.who, ctx).forEach(function (n) { FL.Npc.appoint(n.id, e.office, e.province); }); },

@@ -1,41 +1,6 @@
 {
- "_doc": "预设人物（依据《女帝剧本设定总纲》）。provisional 列出该人物在总纲中尚未定稿、此处暂定的字段。其余官员、刺史、选秀者、各家子弟由 NpcSystem 按 families/names 随机生成（seedOffices 指定开局各官职由哪一派的人出任）。attrs：wen文 wu武 de德 mei魅 ambition野心。 标注「总纲外补充角色」的人物为本版为增强宫斗与朝堂戏份而补充的原创角色，总纲定稿后可替换或删除。 history: 开局前的往事，写入人物记事（标「往事」）。",
- "seedOffices": [
-  {
-   "office": "li_bu",
-   "faction": "jiang"
-  },
-  {
-   "office": "hu_bu",
-   "faction": "ye"
-  },
-  {
-   "office": "li_bu2",
-   "faction": "jiang"
-  },
-  {
-   "office": "yushi",
-   "faction": "neige"
-  },
-  {
-   "office": "dadudu",
-   "faction": "junzheng",
-   "role": "general",
-   "factionLeader": true
-  },
-  {
-   "office": "bing_bu",
-   "faction": "junzheng"
-  },
-  {
-   "office": "xing_bu",
-   "faction": "neige"
-  },
-  {
-   "office": "gong_bu",
-   "faction": "neige"
-  }
- ],
+ "_doc": "大梁人物：《大梁女帝_角色设定与100名NPC档案》中的 100 名 NPC（docNo 为档案编号）。voice 说话方式、longGoal 长期目标、hook 剧情钩子（设计备注，不直接展示）、say 专属开场白、debut 分批登场条件（未登场前 status=offstage）、region 所在州郡、nation 所属外邦、inCapital 外邦人物是否常驻京城。",
+ "seedOffices": [],
  "npcs": [
   {
    "id": "xu_zhiheng",
@@ -96,7 +61,12 @@
      "when": "先帝驾崩那夜",
      "text": "他在内阁值房里坐到天亮，写好了新君即位的诏书，一个字也没改。"
     }
-   ]
+   ],
+   "docNo": "001",
+   "voice": "短句、少解释；常以文书、细节和行动表达关心。",
+   "longGoal": "守住政务底线与个人尊严，不成为任何人的附属。",
+   "hook": "对女帝有隐秘而复杂的情感；可能在政见冲突后仍暗中补上漏洞。",
+   "group": "核心人物与皇室宗亲"
   },
   {
    "id": "jiang_yuying",
@@ -149,7 +119,12 @@
      "when": "先帝驾崩那夜",
      "text": "他第一个赶到宫门，是他和叶承筠一起，把九公主推上了御座。"
     }
-   ]
+   ],
+   "docNo": "002",
+   "voice": "语气平稳、有训诫感；不轻易提高音量，却有压迫感。",
+   "longGoal": "保住大梁中枢稳定，也保住自己熟悉的旧制度。",
+   "hook": "保护女帝与替女帝做主常出自同一种逻辑，权力边界是长期冲突点。",
+   "group": "核心人物与皇室宗亲"
   },
   {
    "id": "xie_wujiu",
@@ -200,7 +175,12 @@
      "when": "先帝驾崩那夜",
      "text": "他守在新君的寝殿外，一夜没合眼，袖子里藏着一把刀。"
     }
-   ]
+   ],
+   "docNo": "003",
+   "voice": "话少、留白多；常先观察再回答，不主动交代身世。",
+   "longGoal": "完成未公开的长期任务，确认自己真正效忠的对象。",
+   "hook": "假太监身份与忠诚来源是长期悬念；喜欢动物，可作为反差入口。",
+   "group": "核心人物与皇室宗亲"
   },
   {
    "id": "ye_chengyun",
@@ -261,69 +241,12 @@
      "when": "先帝驾崩那夜",
      "text": "和太傅一起把九公主推上了御座。条件是什么，只有他们两个知道。"
     }
-   ]
-  },
-  {
-   "id": "ye_furen",
-   "given": "夫人",
-   "displayName": "叶夫人",
-   "gender": "f",
-   "age": 34,
-   "family": "ye",
-   "role": "noble",
-   "office": null,
-   "attrs": {
-    "wen": 74,
-    "wu": 15,
-    "de": 66,
-    "mei": 76,
-    "ambition": 60
-   },
-   "loyalty": 52,
-   "affinity": 5,
-   "traits": [
-    "witty",
-    "proud"
    ],
-   "hobby": "flowers",
-   "wish": "kin_queen",
-   "secret": "old_flame",
-   "wealth": 30,
-   "spouse": "ye_chengyun",
-   "children": [
-    "ye_jin",
-    "ye_zhen",
-    "ye_younv"
-   ],
-   "portrait": "p_ye_furen",
-   "speech": "ye_furen",
-   "goal": "替叶锦在宫中铺好路",
-   "bio": "叶承筠的正妻，在叶家拥有举足轻重的话语权。",
-   "relations": {
-    "ye_chengyun": 70,
-    "ye_jin": 60,
-    "ye_zhen": 55,
-    "ye_younv": 70
-   },
-   "provisional": [
-    "姓名",
-    "age",
-    "traits",
-    "hobby",
-    "attrs",
-    "旧婚约为补充剧情"
-   ],
-   "secretTarget": "jiang_yuying",
-   "history": [
-    {
-     "when": "二十年前",
-     "text": "嫁入叶家。出嫁前一夜，有人看见她在城西梅林里站了很久。"
-    },
-    {
-     "when": "这些年",
-     "text": "叶家内宅大小事，都要她点头。三个孩子都是她亲自教的。"
-    }
-   ]
+   "docNo": "004",
+   "voice": "措辞周全、很少失态；谈家事时比谈政事更真实。",
+   "longGoal": "维持叶家长久利益，同时确保子女不被家族局势吞没。",
+   "hook": "支持女帝与维护叶家利益并不总一致；夫妻共同决策影响家族走向。",
+   "group": "核心人物与皇室宗亲"
   },
   {
    "id": "ye_jin",
@@ -379,13 +302,18 @@
      "when": "今年春",
      "text": "父亲告诉他，要送他进宫。他问了一句“陛下是什么样的人”，没人回答他。"
     }
-   ]
+   ],
+   "docNo": "005",
+   "voice": "自然、日常，努力找话题；不背诵人物介绍，不强行制造偶遇。",
+   "longGoal": "在家族责任与个人愿望之间找到自己的位置。",
+   "hook": "被安排入宫为后；日常相处逐渐显露他的喜好、委屈与主动选择。",
+   "group": "核心人物与皇室宗亲"
   },
   {
    "id": "ye_zhen",
    "given": "桢",
    "gender": "m",
-   "age": 16,
+   "age": 18,
    "family": "ye",
    "role": "noble",
    "office": null,
@@ -399,7 +327,8 @@
    "loyalty": 50,
    "affinity": 0,
    "traits": [
-    "bold"
+    "bold",
+    "witty"
    ],
    "hobby": "riding",
    "wish": "recognition",
@@ -411,35 +340,102 @@
    ],
    "portrait": "p_ye_zhen",
    "speech": null,
-   "goal": "不想事事听家里安排",
-   "bio": "叶承筠之子，叶锦的弟弟。",
+   "goal": "替家族守住另一条退路，也想证明自己不只是兄长",
+   "bio": "叶承筠之子，叶锦的双生兄长。外柔内韧、心思细密，比叶锦更懂得隐藏锋芒。",
    "relations": {
     "ye_jin": 55,
     "ye_chengyun": 40,
     "ye_furen": 50
    },
    "provisional": [
-    "age",
-    "长幼/双生关系",
-    "traits",
-    "是否入宫",
+    "双生兄长为档案建议关系",
     "attrs"
    ],
    "history": [
     {
+     "when": "十八年前",
+     "text": "和叶锦同一天出生，早了半个时辰。家里人都说，他从生下来就让着弟弟。"
+    },
+    {
      "when": "自幼",
-     "text": "和哥哥一起长大。哥哥练字的时候，他在院子里偷偷练枪。"
+     "text": "弟弟练字的时候，他在院子里偷偷练枪。"
     },
     {
      "when": "今年春",
-     "text": "哥哥要进宫的消息传来，他在马厩里坐了一整夜。"
+     "text": "弟弟要进宫的消息传来，他在马厩里坐了一整夜。"
     }
-   ]
+   ],
+   "docNo": "006",
+   "voice": "说话礼貌而有分寸，熟悉家中规矩，偶尔流露少年气。",
+   "longGoal": "替家族守住另一条退路，也想证明自己不只是兄长。",
+   "hook": "与叶锦既亲近又竞争；可能知道家族安排的另一面。",
+   "group": "核心人物与皇室宗亲"
+  },
+  {
+   "id": "ye_furen",
+   "given": "清漪",
+   "gender": "f",
+   "age": 34,
+   "family": "ye",
+   "role": "noble",
+   "office": null,
+   "attrs": {
+    "wen": 74,
+    "wu": 15,
+    "de": 66,
+    "mei": 76,
+    "ambition": 60
+   },
+   "loyalty": 52,
+   "affinity": 5,
+   "traits": [
+    "witty",
+    "proud"
+   ],
+   "hobby": "flowers",
+   "wish": "kin_queen",
+   "secret": "old_flame",
+   "wealth": 30,
+   "spouse": "ye_chengyun",
+   "children": [
+    "ye_jin",
+    "ye_zhen",
+    "ye_younv"
+   ],
+   "portrait": "p_ye_furen",
+   "speech": "ye_furen",
+   "goal": "维护子女利益与自己的家中话语权",
+   "bio": "叶承筠正妻，叶家内宅实际掌事者。端庄清醒、擅长察言观色，温和但不软弱。与丈夫共同经营家族，对子女的安排有自己的判断。",
+   "relations": {
+    "ye_chengyun": 70,
+    "ye_jin": 60,
+    "ye_zhen": 55,
+    "ye_younv": 70
+   },
+   "provisional": [
+    "姓名为档案新增建议",
+    "旧婚约为补充剧情"
+   ],
+   "secretTarget": "jiang_yuying",
+   "history": [
+    {
+     "when": "二十年前",
+     "text": "嫁入叶家。出嫁前一夜，有人看见她在城西梅林里站了很久。"
+    },
+    {
+     "when": "这些年",
+     "text": "叶家内宅大小事，都要她点头。三个孩子都是她亲自教的。"
+    }
+   ],
+   "docNo": "007",
+   "voice": "不说重话也能表明立场；常用家常细节提醒他人。",
+   "longGoal": "维护子女利益与自己的家中话语权。",
+   "hook": "她与叶承筠是共同经营家族的夫妻，不走纳妾线；对子女安排有自己的判断。",
+   "group": "核心人物与皇室宗亲"
   },
   {
    "id": "ye_younv",
-   "given": "小姐",
-   "displayName": "叶家幼女",
+   "given": "知微",
    "gender": "f",
    "age": 10,
    "family": "ye",
@@ -467,236 +463,1681 @@
    ],
    "portrait": "p_ye_younv",
    "speech": null,
-   "goal": "",
-   "bio": "叶承筠之女，十岁。透过她，可以看见叶家日常、叶承筠夫妻关系与子女教育的方式。",
+   "goal": "想被当作独立的人看待，而不只是叶家的小女儿",
+   "bio": "叶承筠幼女，十岁。聪明好奇、记性好，善于观察大人情绪——大人们说过的话，她都记得。",
    "relations": {
     "ye_jin": 65,
     "ye_chengyun": 60,
     "ye_furen": 70
    },
    "provisional": [
-    "姓名",
-    "traits",
-    "在叶家内部的作用"
+    "姓名为档案新增建议"
    ],
    "history": [
     {
      "when": "十年前",
      "text": "出生在叶府。她是家里最小的孩子，也是唯一敢扯父亲胡子的人。"
     }
-   ]
+   ],
+   "docNo": "008",
+   "voice": "童言直接，喜欢追问；对熟悉的人会撒娇，对陌生人很警惕。",
+   "longGoal": "想被当作独立的人看待，而不只是叶家的小女儿。",
+   "hook": "无意间听见或记住大人谈话，可能成为家族秘密的早期线索。",
+   "group": "核心人物与皇室宗亲"
   },
   {
-   "id": "cui_heng",
-   "given": "衡",
-   "gender": "m",
-   "age": 58,
-   "family": "cui",
-   "role": "official",
-   "office": "li_bu",
+   "id": "shen_yaohua",
+   "docNo": "009",
+   "group": "核心人物与皇室宗亲",
+   "gender": "f",
+   "age": 42,
+   "family": null,
+   "role": "royal",
+   "office": null,
+   "faction": null,
    "attrs": {
-    "wen": 74,
-    "wu": 30,
-    "de": 38,
-    "mei": 52,
-    "ambition": 66
+    "wen": 78,
+    "wu": 10,
+    "de": 80,
+    "mei": 74,
+    "ambition": 25
    },
-   "loyalty": 52,
-   "affinity": 4,
    "traits": [
-    "scheming",
-    "elitist"
+    "gentle",
+    "learned"
    ],
-   "hobby": "chess",
-   "wish": "promotion",
-   "secret": "framed_father",
-   "secretTarget": "xu_zhiheng",
-   "wealth": 45,
-   "portrait": "o_m_o1",
-   "goal": "守住吏部这块地盘，把姜氏门生一个个安插下去",
-   "bio": "吏部尚书，太傅姜禹瀛的同门师兄。管着天下官员的升迁，门生故吏遍布六部。说话慢条斯理，从不当面得罪人。",
-   "relations": {
-    "jiang_yuying": 45,
-    "xu_zhiheng": -30
-   },
-   "met": 0,
+   "hobby": "buddhism",
+   "wish": "peace",
+   "secret": "old_case",
+   "loyalty": 55,
+   "affinity": 10,
+   "met": 1,
+   "wealth": 40,
+   "portrait": "p_shen_yaohua",
    "speech": null,
-   "provisional": [
-    "总纲外补充角色"
+   "relations": {
+    "chen_momo": 50,
+    "lu_jinyan": 30,
+    "cheng_zhaorong": 30
+   },
+   "bio": "先帝旧妃，现居寿安宫。温雅沉静、极能忍耐，熟悉宫中礼法与人情。",
+   "goal": "安稳度过余生，并保护仍留在宫中的旧人。",
+   "longGoal": "安稳度过余生，并保护仍留在宫中的旧人。",
+   "voice": "说话含蓄，常以旧事作提醒，不直接评价新帝。",
+   "hook": "知道先帝晚年宫中若干细节，却未必愿意说；可牵出即位前史。",
+   "say": [
+    "陛下来得巧，寿安宫的梅刚开。先帝在时，也爱这一株。",
+    "老身在这宫里住了二十年，学会的只有一件事——有些话，等一等再说。"
    ],
-   "history": [
-    {
-     "when": "十年前",
-     "text": "时任都察院佥都御史，参倒了一位姓许的官员。那份弹章，是他连夜写的。"
-    },
-    {
-     "when": "这些年",
-     "text": "与太傅同出一门，执掌吏部，门生故吏遍布六部。"
-    }
-   ]
+   "provisional": [
+    "角色档案新增建议",
+    "身份待定"
+   ],
+   "surname": "沈",
+   "given": "瑶华",
+   "title": "太妃",
+   "secretTarget": "jiang_chongli"
   },
   {
-   "id": "pei_yuanli",
-   "given": "元礼",
+   "id": "liang_huaijing",
+   "docNo": "010",
+   "group": "核心人物与皇室宗亲",
    "gender": "m",
-   "age": 46,
-   "family": "pei",
-   "role": "official",
-   "office": "hu_bu",
+   "age": 45,
+   "family": "royal",
+   "role": "royal",
+   "office": null,
+   "faction": null,
    "attrs": {
-    "wen": 70,
+    "wen": 76,
+    "wu": 40,
+    "de": 70,
+    "mei": 62,
+    "ambition": 45
+   },
+   "traits": [
+    "elitist",
+    "loyal"
+   ],
+   "hobby": "reading",
+   "wish": "order",
+   "secret": "old_case",
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 1,
+   "wealth": 40,
+   "portrait": "p_liang_huaijing",
+   "speech": null,
+   "relations": {
+    "jiang_chongli": 25,
+    "shen_yaohua": 20
+   },
+   "bio": "宗室亲王，宗正一系重要人物。谨慎持重、看重宗法，对新政保持观望。",
+   "goal": "维持宗室体面与封地利益，避免皇族内斗重演。",
+   "longGoal": "维持宗室体面与封地利益，避免皇族内斗重演。",
+   "voice": "言语讲究礼数，谈及宗法时态度格外坚定。",
+   "hook": "手中掌握宗室谱牒与旧案；关键时刻可能成为合法性支持或阻力。",
+   "say": [
+    "宗法不是绳子，是梁。梁塌了，屋子就塌了。",
+    "陛下，玉牒上的每一个名字，都是要对祖宗交代的。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "given": "怀璟",
+   "title": "宗正",
+   "secretTarget": "jiang_chongli"
+  },
+  {
+   "id": "jiang_chongli",
+   "docNo": "011",
+   "group": "朝堂旧臣与姜氏势力",
+   "gender": "m",
+   "age": 62,
+   "family": "jiang",
+   "role": "noble",
+   "office": null,
+   "faction": "jiang",
+   "attrs": {
+    "wen": 72,
     "wu": 25,
-    "de": 30,
-    "mei": 60,
-    "ambition": 62
+    "de": 50,
+    "mei": 48,
+    "ambition": 82
    },
-   "loyalty": 50,
-   "affinity": 6,
    "traits": [
-    "greedy",
-    "smooth"
+    "elitist",
+    "scheming"
    ],
-   "hobby": "wine",
-   "wish": "wealth",
-   "secret": "embezzle",
-   "wealth": 70,
-   "portrait": "o_m_m2",
-   "goal": "替叶家看好国库这扇门，顺手给自己留一把钥匙",
-   "bio": "户部尚书，叶承筠一手提拔的人。账目做得滴水不漏，京里都说户部的算盘珠子比他的心眼还多。",
-   "relations": {
-    "ye_chengyun": 50,
-    "xu_zhiheng": -15
-   },
-   "met": 0,
+   "hobby": "tea",
+   "wish": "family",
+   "secret": "conspiracy",
+   "loyalty": 40,
+   "affinity": -5,
+   "met": 1,
+   "wealth": 30,
+   "portrait": "p_jiang_chongli",
    "speech": null,
-   "provisional": [
-    "总纲外补充角色"
+   "relations": {
+    "jiang_yuying": 35,
+    "jiang_wenshuo": 50,
+    "jiang_lingyi": 30,
+    "liang_muzhi": 40,
+    "fang_jibai": -45,
+    "han_weizhen": 30
+   },
+   "bio": "姜氏族老，曾任中枢重臣。老成持重、极重门第，习惯从家族百年利益看问题。",
+   "goal": "让姜氏继续掌握官僚体系中的关键位置。",
+   "longGoal": "让姜氏继续掌握官僚体系中的关键位置。",
+   "voice": "慢条斯理，常说旧例与祖制，擅长用沉默施压。",
+   "hook": "他支持姜禹瀛，却不完全赞同其所有做法；可形成姜氏内部意见分歧。",
+   "say": [
+    "老夫这把年纪，看过三朝的天。天变得快，规矩变得慢。",
+    "祖制里没有写的事，陛下要做，老夫不拦——只是要想清楚，谁来收拾。"
    ],
-   "history": [
-    {
-     "when": "十二年前",
-     "text": "落第三次，是叶承筠出钱供他再考。"
-    },
-    {
-     "when": "五年前",
-     "text": "升任户部尚书。叶家的漕船从此再没被查过。"
-    }
-   ]
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "given": "崇礼",
+   "title": "姜氏族老"
   },
   {
-   "id": "gu_yanzhi",
-   "given": "言之",
+   "id": "jiang_wenshuo",
+   "docNo": "012",
+   "group": "朝堂旧臣与姜氏势力",
    "gender": "m",
-   "age": 61,
-   "family": "gu",
+   "age": 32,
+   "family": "jiang",
    "role": "official",
-   "office": "li_bu2",
+   "office": null,
+   "faction": "jiang",
    "attrs": {
-    "wen": 80,
-    "wu": 15,
-    "de": 78,
-    "mei": 40,
-    "ambition": 30
+    "wen": 78,
+    "wu": 30,
+    "de": 62,
+    "mei": 66,
+    "ambition": 70
    },
-   "loyalty": 60,
-   "affinity": -5,
    "traits": [
     "upright",
     "proud"
    ],
    "hobby": "reading",
-   "wish": "order",
-   "secret": "illness",
-   "wealth": 12,
-   "portrait": "o_m_o2",
-   "goal": "守住祖宗礼法，哪怕要以死相谏",
-   "bio": "礼部尚书，三朝老臣，最重礼法。对女帝立男后、近侍随行这些“新例”，心里一百个不痛快。",
-   "relations": {
-    "jiang_yuying": 30,
-    "xie_wujiu": -40
-   },
-   "met": 0,
+   "wish": "recognition",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 1,
+   "wealth": 10,
+   "portrait": "p_jiang_wenshuo",
    "speech": null,
-   "provisional": [
-    "总纲外补充角色"
+   "relations": {
+    "jiang_chongli": 50,
+    "xie_huaizhang": -25,
+    "gu_congjian": 10
+   },
+   "bio": "都察院御史中丞。刚直好胜、重名声，容易把原则推到极端。",
+   "goal": "建立个人清名，成为姜氏年轻一代的代表。",
+   "longGoal": "建立个人清名，成为姜氏年轻一代的代表。",
+   "voice": "言辞直接，奏疏锋利，私下却很在意评价。",
+   "hook": "可能借弹劾政敌立名，也可能因查案触及自家人。",
+   "say": [
+    "臣的弹章，一个字都不会改。",
+    "陛下觉得臣过于苛刻？可这世上，从来是宽了的人先坏了事。"
    ],
-   "history": [
-    {
-     "when": "四十年前",
-     "text": "入仕，历经三朝。先帝即位时，是他主持的大典。"
-    },
-    {
-     "when": "先帝驾崩那夜",
-     "text": "听说继位的是九公主，他在礼部值房里哭了一场。"
-    }
-   ]
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "given": "闻朔",
+   "title": "御史中丞"
   },
   {
-   "id": "shen_qingyan",
-   "given": "清晏",
+   "id": "jiang_lingyi",
+   "docNo": "013",
+   "group": "朝堂旧臣与姜氏势力",
    "gender": "f",
-   "age": 22,
-   "family": "shen",
-   "role": "official",
-   "office": "yushi",
+   "age": 27,
+   "family": "jiang",
+   "role": "noble",
+   "office": null,
+   "faction": "jiang",
    "attrs": {
-    "wen": 84,
-    "wu": 30,
-    "de": 82,
-    "mei": 78,
+    "wen": 82,
+    "wu": 20,
+    "de": 60,
+    "mei": 84,
+    "ambition": 55
+   },
+   "traits": [
+    "witty",
+    "smooth"
+   ],
+   "hobby": "chess",
+   "wish": "recognition",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 30,
+   "portrait": "p_jiang_lingyi",
+   "speech": null,
+   "relations": {
+    "jiang_chongli": 20,
+    "ye_wenyin": -15,
+    "wuyan_mingzhu": 10
+   },
+   "bio": "姜氏嫡女，熟悉贵族社交。聪慧冷静、善于周旋，不轻易交底。",
+   "goal": "摆脱被家族安排婚姻的命运，争取自己的选择权。",
+   "longGoal": "摆脱被家族安排婚姻的命运，争取自己的选择权。",
+   "voice": "语气温柔但句句有分寸，擅长反问。",
+   "hook": "她能成为女帝获取世家女性情报的窗口，也可能与叶家女眷形成竞争。",
+   "say": [
+    "陛下想听真话，还是想听我们姜家的话？",
+    "京里的贵女们，谁跟谁好，谁跟谁面和心不和——陛下若想知道，我可以慢慢讲。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "given": "令仪",
+   "title": "姜氏嫡女"
+  },
+  {
+   "id": "han_weizhen",
+   "docNo": "014",
+   "group": "朝堂旧臣与姜氏势力",
+   "gender": "m",
+   "age": 54,
+   "family": null,
+   "role": "official",
+   "office": "li_bu2",
+   "faction": "jiang",
+   "attrs": {
+    "wen": 80,
+    "wu": 15,
+    "de": 70,
+    "mei": 50,
     "ambition": 40
    },
-   "loyalty": 64,
-   "affinity": 10,
    "traits": [
     "upright",
     "learned"
    ],
    "hobby": "reading",
-   "wish": "reform",
+   "wish": "order",
    "secret": null,
-   "wealth": 8,
-   "portrait": "o_f_1",
-   "goal": "整肃吏治；还有一件，她从没对人说过",
-   "bio": "左都御史，与许知衡是同年进士，当年在国子监一盏灯下熬过三年。弹章写得最狠，人却最怕欠人情。",
-   "relations": {
-    "xu_zhiheng": 60,
-    "cui_heng": -25,
-    "pei_yuanli": -30
-   },
-   "met": 0,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 1,
+   "wealth": 10,
+   "portrait": "p_han_weizhen",
    "speech": null,
-   "provisional": [
-    "总纲外补充角色"
+   "relations": {
+    "jiang_chongli": 30
+   },
+   "bio": "太常寺卿，掌礼制与祭仪。守礼、固执、记忆力极好，重仪典胜过人情。",
+   "goal": "维护礼制秩序，避免新政破坏名分。",
+   "longGoal": "维护礼制秩序，避免新政破坏名分。",
+   "voice": "引用旧制准确，常用“礼不可废”结束争论。",
+   "hook": "大典、册封、婚仪可引出制度冲突；他并非贪腐，只是难以变通。",
+   "say": [
+    "礼不可废。",
+    "陛下，祭天的时辰差了一刻，史书上就要记一笔。"
    ],
-   "history": [
-    {
-     "when": "六年前",
-     "text": "与许知衡同年考中进士。国子监那三年，两人在一盏灯下读书。"
-    },
-    {
-     "when": "去年",
-     "text": "升任左都御史，第一道弹章就参了户部，满朝震动。"
-    }
-   ]
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "韩",
+   "given": "维桢",
+   "title": "太常寺卿"
   },
   {
-   "id": "huo_xiao",
-   "given": "骁",
+   "id": "gu_congjian",
+   "docNo": "015",
+   "group": "朝堂旧臣与姜氏势力",
    "gender": "m",
-   "age": 41,
-   "family": "huo",
+   "age": 47,
+   "family": null,
+   "role": "official",
+   "office": "yushi",
+   "faction": null,
+   "attrs": {
+    "wen": 80,
+    "wu": 25,
+    "de": 82,
+    "mei": 52,
+    "ambition": 45
+   },
+   "traits": [
+    "upright",
+    "aloof"
+   ],
+   "hobby": "chess",
+   "wish": "clean",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 1,
+   "wealth": 10,
+   "portrait": "p_gu_congjian",
+   "speech": null,
+   "relations": {
+    "jiang_wenshuo": 10,
+    "zhao_weian": 30
+   },
+   "bio": "都察院左都御史。严谨公正、疑心重，不轻信私交。",
+   "goal": "建立能被后世记住的监察秩序。",
+   "longGoal": "建立能被后世记住的监察秩序。",
+   "voice": "问话简洁，喜欢追问证据链，不接受含糊答复。",
+   "hook": "查案时可能同时得罪姜、叶两家；也可能发现自己旧部的问题。",
+   "say": [
+    "证据呢？",
+    "臣不信私交，只信案卷。陛下也不必信臣，信案卷就好。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "顾",
+   "given": "从简"
+  },
+  {
+   "id": "pei_yuandu",
+   "docNo": "016",
+   "group": "朝堂旧臣与姜氏势力",
+   "gender": "m",
+   "age": 43,
+   "family": null,
+   "role": "official",
+   "office": "hu_bu",
+   "faction": "jiang",
+   "attrs": {
+    "wen": 82,
+    "wu": 20,
+    "de": 65,
+    "mei": 45,
+    "ambition": 50
+   },
+   "traits": [
+    "diligent",
+    "smooth"
+   ],
+   "hobby": "chess",
+   "wish": "order",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 1,
+   "wealth": 10,
+   "portrait": "p_pei_yuandu",
+   "speech": null,
+   "relations": {
+    "wei_changgeng": -35,
+    "cheng_buyi": 15
+   },
+   "bio": "户部尚书。精于算计、务实节俭，对数字敏感。",
+   "goal": "让国库稳定，防止军费和工程拖垮财政。",
+   "longGoal": "让国库稳定，防止军费和工程拖垮财政。",
+   "voice": "习惯先报数字，再谈人情；不轻易承诺。",
+   "hook": "税赋、赈灾、赏赐与军饷事件中，他会提出最现实但不讨喜的方案。",
+   "say": [
+    "国库存银四十二万两。陛下先听数，再听臣说。",
+    "人情是要钱的。臣只管算，算不出的，臣不答应。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "裴",
+   "given": "元度"
+  },
+  {
+   "id": "zhou_weijing",
+   "docNo": "017",
+   "group": "朝堂旧臣与姜氏势力",
+   "gender": "m",
+   "age": 56,
+   "family": null,
+   "role": "official",
+   "office": "li_bu",
+   "faction": "neige",
+   "attrs": {
+    "wen": 76,
+    "wu": 20,
+    "de": 45,
+    "mei": 55,
+    "ambition": 60
+   },
+   "traits": [
+    "smooth",
+    "scheming"
+   ],
+   "hobby": "tea",
+   "wish": "promotion",
+   "secret": "framed_father",
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 1,
+   "wealth": 10,
+   "portrait": "p_zhou_weijing",
+   "speech": null,
+   "relations": {
+    "xu_zhiheng": -10,
+    "jiang_chongli": 20
+   },
+   "bio": "吏部尚书，掌官员铨选。圆滑谨慎、识人老到，擅长平衡各方。",
+   "goal": "让官员任免不失控，并保住自己的人事影响力。",
+   "longGoal": "让官员任免不失控，并保住自己的人事影响力。",
+   "voice": "不把话说满，常以“再议”拖住局面。",
+   "hook": "他知道许多官员的真实背景；可能暗中保护清流，也可能卖人情。",
+   "say": [
+    "此事……再议。",
+    "陛下要用谁，臣都记着。只是有些人的来历，陛下未必想知道。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "周",
+   "given": "惟敬",
+   "secretTarget": "xu_zhiheng"
+  },
+  {
+   "id": "wen_tingyue",
+   "docNo": "018",
+   "group": "朝堂旧臣与姜氏势力",
+   "gender": "m",
+   "age": 39,
+   "family": null,
+   "role": "official",
+   "office": "bing_bu",
+   "faction": "jiang",
+   "attrs": {
+    "wen": 66,
+    "wu": 72,
+    "de": 70,
+    "mei": 55,
+    "ambition": 45
+   },
+   "traits": [
+    "diligent",
+    "upright"
+   ],
+   "hobby": "riding",
+   "wish": "order",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 1,
+   "wealth": 10,
+   "portrait": "p_wen_tingyue",
+   "speech": null,
+   "relations": {
+    "cheng_buyi": 25,
+    "huo_chenzhou": -10
+   },
+   "bio": "兵部侍郎。严谨克制、重军纪，认为边防高于朝堂争论。",
+   "goal": "重整军籍与军饷，避免边军空耗。",
+   "longGoal": "重整军籍与军饷，避免边军空耗。",
+   "voice": "讲话简短，爱问具体部署和实际兵数。",
+   "hook": "与武将关系复杂；查军需时可能揭出军中虚报。",
+   "say": [
+    "北境实有兵数多少？臣只问这一句。",
+    "朝堂上吵的事，边关的人不关心。他们只关心这个月的饷到没到。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "温",
+   "given": "廷岳"
+  },
+  {
+   "id": "liang_muzhi",
+   "docNo": "019",
+   "group": "朝堂旧臣与姜氏势力",
+   "gender": "m",
+   "age": 29,
+   "family": null,
+   "role": "official",
+   "office": null,
+   "faction": "jiang",
+   "attrs": {
+    "wen": 84,
+    "wu": 20,
+    "de": 60,
+    "mei": 70,
+    "ambition": 62
+   },
+   "traits": [
+    "talented",
+    "diligent"
+   ],
+   "hobby": "reading",
+   "wish": "recognition",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 10,
+   "portrait": "p_liang_muzhi",
+   "speech": null,
+   "relations": {
+    "jiang_chongli": 35
+   },
+   "bio": "翰林侍讲，姜氏门生。聪明勤勉、渴望认可，尚未形成稳定立场。",
+   "goal": "靠才学进入权力核心，摆脱“某某门生”的标签。",
+   "longGoal": "靠才学进入权力核心，摆脱“某某门生”的标签。",
+   "voice": "书卷气重，引用典故多，紧张时会说得过快。",
+   "hook": "可能被姜氏推到台前，也可能因女帝的一次赏识改变站队。",
+   "say": [
+    "臣……臣读过陛下批的那道折子。“民为邦本”，臣抄了三遍。",
+    "《左传》里说——啊，臣又引典故了。臣是说，这件事可以缓一缓。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "梁",
+   "given": "牧之",
+   "title": "翰林侍讲"
+  },
+  {
+   "id": "fang_jibai",
+   "docNo": "020",
+   "group": "朝堂旧臣与姜氏势力",
+   "gender": "m",
+   "age": 50,
+   "family": null,
+   "role": "official",
+   "office": null,
+   "faction": "jiang",
+   "attrs": {
+    "wen": 74,
+    "wu": 35,
+    "de": 72,
+    "mei": 44,
+    "ambition": 40
+   },
+   "traits": [
+    "aloof",
+    "upright"
+   ],
+   "hobby": "wine",
+   "wish": "revenge",
+   "secret": "old_case",
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 10,
+   "portrait": "p_fang_jibai",
+   "speech": null,
+   "relations": {
+    "jiang_chongli": -45
+   },
+   "bio": "前任地方巡抚，现任闲职。沉默寡言、记仇但守承诺，熟悉地方积弊。",
+   "goal": "为旧案讨回公道，证明自己当年的判断并非错误。",
+   "longGoal": "为旧案讨回公道，证明自己当年的判断并非错误。",
+   "voice": "不主动寒暄，谈到旧事时记得每个细节。",
+   "hook": "掌握一桩涉及姜氏旧部的地方旧案；可能成为证人，也可能隐瞒关键部分。",
+   "say": [
+    "……",
+    "那年秋天，湘江涨水，第三天的午时，有人送来一封信。臣都记得。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "方",
+   "given": "既白",
+   "title": "前巡抚·闲职",
+   "secretTarget": "jiang_chongli"
+  },
+  {
+   "id": "xie_huaizhang",
+   "docNo": "021",
+   "group": "中枢文官与新进士人",
+   "gender": "m",
+   "age": 28,
+   "family": null,
+   "role": "official",
+   "office": null,
+   "faction": "neige",
+   "attrs": {
+    "wen": 80,
+    "wu": 30,
+    "de": 78,
+    "mei": 66,
+    "ambition": 60
+   },
+   "traits": [
+    "upright",
+    "humble"
+   ],
+   "hobby": "reading",
+   "wish": "clean",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 10,
+   "portrait": "p_xie_huaizhang",
+   "speech": null,
+   "relations": {
+    "jiang_wenshuo": -25,
+    "zhao_weian": 35
+   },
+   "bio": "新科进士，左佥都御史。理想主义、敏锐、有些急躁，讨厌官场套话。",
+   "goal": "推动查弊与制度更新，证明寒门也能立足。",
+   "longGoal": "推动查弊与制度更新，证明寒门也能立足。",
+   "voice": "讲话清楚直接，不擅长圆场；被质疑时会拿出证据。",
+   "hook": "他可能揭露权贵，也可能因经验不足误伤无辜。",
+   "say": [
+    "陛下，臣不会说套话。证据在这里。",
+    "寒门出来的人，摔一跤就爬不起来了。所以臣每一步都踩实了才走。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "谢",
+   "given": "怀章",
+   "title": "左佥都御史"
+  },
+  {
+   "id": "gu_mingchuan",
+   "docNo": "022",
+   "group": "中枢文官与新进士人",
+   "gender": "m",
+   "age": 35,
+   "family": null,
+   "role": "official",
+   "office": "gong_bu",
+   "faction": "neige",
+   "attrs": {
+    "wen": 74,
+    "wu": 40,
+    "de": 76,
+    "mei": 52,
+    "ambition": 40
+   },
+   "traits": [
+    "diligent",
+    "kind"
+   ],
+   "hobby": "painting",
+   "wish": "peace",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 1,
+   "wealth": 10,
+   "portrait": "p_gu_mingchuan",
+   "speech": null,
+   "relations": {
+    "zhuo_yuan": 20
+   },
+   "bio": "工部侍郎，主持河工与营造。务实细致、耐心，重视工程现场胜过纸面政绩。",
+   "goal": "完成关键水利工程，避免百姓年年受灾。",
+   "longGoal": "完成关键水利工程，避免百姓年年受灾。",
+   "voice": "喜欢画图讲解，常把复杂政务说成施工步骤。",
+   "hook": "工程预算、工匠伤亡与地方贪墨之间形成连环事件。",
+   "say": [
+    "陛下请看这张图：这里是堤，这里是闸，这里——去年死了七个人。",
+    "纸上的政绩不顶用。水来了，它只认石头。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "顾",
+   "given": "明川",
+   "title": "工部侍郎"
+  },
+  {
+   "id": "jiang_wenqu",
+   "docNo": "023",
+   "group": "中枢文官与新进士人",
+   "gender": "m",
+   "age": 31,
+   "family": null,
+   "role": "official",
+   "office": null,
+   "faction": "neige",
+   "attrs": {
+    "wen": 86,
+    "wu": 20,
+    "de": 76,
+    "mei": 64,
+    "ambition": 30
+   },
+   "traits": [
+    "learned",
+    "gentle"
+   ],
+   "hobby": "reading",
+   "wish": "recognition",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 10,
+   "portrait": "p_jiang_wenqu",
+   "speech": null,
+   "relations": {
+    "lu_jiming": 40,
+    "tang_qichi": 35
+   },
+   "bio": "翰林院编修。温和理性、善观察，理想与现实之间摇摆。",
+   "goal": "编修国史、留下可信记录，不愿成为权力粉饰者。",
+   "longGoal": "编修国史、留下可信记录，不愿成为权力粉饰者。",
+   "voice": "语气温和，善于倾听，偶尔一句话点破问题。",
+   "hook": "他记录的文字可能与官方史稿不一致；能保存人物真实面貌。",
+   "say": [
+    "臣在写今年的起居注。陛下放心，臣只写发生过的事。",
+    "史官最怕的不是刀，是别人替你写好的那一页。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "江",
+   "given": "问渠",
+   "title": "翰林编修"
+  },
+  {
+   "id": "song_yanqiu",
+   "docNo": "024",
+   "group": "中枢文官与新进士人",
+   "gender": "f",
+   "age": 26,
+   "family": null,
+   "role": "official",
+   "office": null,
+   "faction": "neige",
+   "attrs": {
+    "wen": 84,
+    "wu": 20,
+    "de": 84,
+    "mei": 74,
+    "ambition": 35
+   },
+   "traits": [
+    "upright",
+    "shy"
+   ],
+   "hobby": "reading",
+   "wish": "clean",
+   "secret": "hidden_love",
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 10,
+   "portrait": "p_song_yanqiu",
+   "speech": null,
+   "relations": {
+    "xu_zhiheng": 55,
+    "qin_shuyan": 30
+   },
+   "bio": "大理寺评事。细致敏感、谨慎，有强烈的是非感。",
+   "goal": "查明案件真相，不让身份决定罪责。",
+   "longGoal": "查明案件真相，不让身份决定罪责。",
+   "voice": "说话有条理，常复述时间、地点和证词核对矛盾。",
+   "hook": "一桩宫外命案可能牵连后宫采买或世家旁支。",
+   "say": [
+    "三月初七，戌时，城南。证人说的和仵作写的，差了半个时辰。",
+    "臣……没什么。只是那件案子，许阁老当年也问过同样的话。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "宋",
+   "given": "砚秋",
+   "title": "大理寺评事",
+   "secretTarget": "xu_zhiheng"
+  },
+  {
+   "id": "qin_shuyan",
+   "docNo": "025",
+   "group": "中枢文官与新进士人",
+   "gender": "m",
+   "age": 42,
+   "family": null,
+   "role": "official",
+   "office": "xing_bu",
+   "faction": "neige",
+   "attrs": {
+    "wen": 78,
+    "wu": 30,
+    "de": 62,
+    "mei": 50,
+    "ambition": 45
+   },
+   "traits": [
+    "smooth",
+    "diligent"
+   ],
+   "hobby": "tea",
+   "wish": "order",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 1,
+   "wealth": 10,
+   "portrait": "p_qin_shuyan",
+   "speech": null,
+   "relations": {
+    "qi_zhao": 25,
+    "song_yanqiu": 25
+   },
+   "bio": "刑部郎中。现实、沉着，懂得在律法与人情之间寻找边界。",
+   "goal": "减少冤狱，保住刑名体系的公信力。",
+   "longGoal": "减少冤狱，保住刑名体系的公信力。",
+   "voice": "不爱空谈善恶，习惯先讲律条再讲例外。",
+   "hook": "曾经签过一份有疑点的判牍，日后可能被翻出。",
+   "say": [
+    "按律当斩。可律条之外，还有一条：例外。",
+    "陛下要问善恶，臣答不了。陛下要问律条，臣答得了。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "秦",
+   "given": "书言",
+   "title": "刑部郎中"
+  },
+  {
+   "id": "lu_jiming",
+   "docNo": "026",
+   "group": "中枢文官与新进士人",
+   "gender": "m",
+   "age": 37,
+   "family": null,
+   "role": "official",
+   "office": null,
+   "faction": "neige",
+   "attrs": {
+    "wen": 88,
+    "wu": 20,
+    "de": 78,
+    "mei": 58,
+    "ambition": 30
+   },
+   "traits": [
+    "learned",
+    "upright"
+   ],
+   "hobby": "reading",
+   "wish": "reform",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 1,
+   "wealth": 10,
+   "portrait": "p_lu_jiming",
+   "speech": null,
+   "relations": {
+    "jiang_wenqu": 40
+   },
+   "bio": "翰林侍读，兼参与经筵。博学温厚、善于讲理，但有些迂直。",
+   "goal": "让女帝理解治国制度，也希望经学不沦为权力装饰。",
+   "longGoal": "让女帝理解治国制度，也希望经学不沦为权力装饰。",
+   "voice": "引经据典但不故作高深，喜欢用历史故事作比。",
+   "hook": "他可能成为女帝的学问顾问，也可能因直言触怒权臣。",
+   "say": [
+    "前朝有个皇帝也问过这个问题。他的答案，后来烧了半座城。",
+    "经学不是给权力描金的。陛下若只想听好听的，臣就不必来了。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "陆",
+   "given": "既明",
+   "title": "翰林侍读"
+  },
+  {
+   "id": "shen_yanzhou",
+   "docNo": "027",
+   "group": "中枢文官与新进士人",
+   "gender": "m",
+   "age": 33,
+   "family": null,
+   "role": "official",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 82,
+    "wu": 20,
+    "de": 70,
+    "mei": 60,
+    "ambition": 45
+   },
+   "traits": [
+    "diligent",
+    "timid"
+   ],
+   "hobby": "painting",
+   "wish": "promotion",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 10,
+   "portrait": "p_shen_yanzhou",
+   "speech": null,
+   "relations": {
+    "he_qingchuan": 10
+   },
+   "bio": "礼部员外郎，掌外事文书。谨慎细腻、记性好，擅长发现措辞漏洞。",
+   "goal": "避免外交文书失误，争取在礼部站稳脚跟。",
+   "longGoal": "避免外交文书失误，争取在礼部站稳脚跟。",
+   "voice": "措辞严谨，常提醒“这个字不能这样写”。",
+   "hook": "一封国书中的称谓可能引发外交风波，他提前察觉却遭忽视。",
+   "say": [
+    "这个字不能这样写。",
+    "国书里差一个字，边关就要多死一百个人。臣不是夸张。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "沈",
+   "given": "砚舟",
+   "title": "礼部员外郎"
+  },
+  {
+   "id": "qiao_suwen",
+   "docNo": "028",
+   "group": "中枢文官与新进士人",
+   "gender": "f",
+   "age": 30,
+   "family": null,
+   "role": "palace",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 80,
+    "wu": 20,
+    "de": 80,
+    "mei": 62,
+    "ambition": 30
+   },
+   "traits": [
+    "upright",
+    "kind"
+   ],
+   "hobby": "flowers",
+   "wish": "recognition",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 5,
+   "portrait": "p_qiao_suwen",
+   "speech": null,
+   "relations": {
+    "zhuo_qingluo": 40
+   },
+   "bio": "太医院女医。冷静、果断、同情弱者，不迷信权贵。",
+   "goal": "建立可靠的宫廷诊疗记录，保护患者隐私。",
+   "longGoal": "建立可靠的宫廷诊疗记录，保护患者隐私。",
+   "voice": "说话平实，先问症状与经过，不喜欢被打断。",
+   "hook": "发现宫中药材账目与实际用量不符，可能卷入调查。",
+   "say": [
+    "先说症状，从哪天开始的。别打断我。",
+    "药材账上写的是三钱，药罐里只有一钱。陛下，这不是我算错了。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "乔",
+   "given": "素问",
+   "title": "太医院女医"
+  },
+  {
+   "id": "tang_qichi",
+   "docNo": "029",
+   "group": "中枢文官与新进士人",
+   "gender": "m",
+   "age": 23,
+   "family": null,
+   "role": "official",
+   "office": null,
+   "faction": "neige",
+   "attrs": {
+    "wen": 78,
+    "wu": 30,
+    "de": 66,
+    "mei": 76,
+    "ambition": 40
+   },
+   "traits": [
+    "witty",
+    "kind"
+   ],
+   "hobby": "food",
+   "wish": "office",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 10,
+   "portrait": "p_tang_qichi",
+   "speech": null,
+   "relations": {
+    "jiang_wenqu": 35
+   },
+   "bio": "庶吉士，年轻文官。活泼好奇、聪明但缺乏历练，心软。",
+   "goal": "在京城找到真正适合自己的位置。",
+   "longGoal": "在京城找到真正适合自己的位置。",
+   "voice": "话多、反应快，偶尔嘴快后才意识到失礼。",
+   "hook": "常无意中听到消息，能成为轻量支线与日常事件入口。",
+   "say": [
+    "陛下！臣今天听说了一件事——啊，这个是不是不该说？",
+    "京城好大。臣来了半年，还是会在东市迷路。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "唐",
+   "given": "栖迟",
+   "title": "庶吉士"
+  },
+  {
+   "id": "zhao_weian",
+   "docNo": "030",
+   "group": "中枢文官与新进士人",
+   "gender": "m",
+   "age": 58,
+   "family": null,
+   "role": "official",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 82,
+    "wu": 20,
+    "de": 84,
+    "mei": 50,
+    "ambition": 15
+   },
+   "traits": [
+    "content",
+    "learned"
+   ],
+   "hobby": "tea",
+   "wish": "peace",
+   "secret": "old_case",
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 10,
+   "portrait": "p_zhao_weian",
+   "speech": null,
+   "relations": {
+    "gu_congjian": 30,
+    "xie_huaizhang": 35
+   },
+   "bio": "致仕前任御史，暂居京郊。清醒淡泊、洞察人心，不愿再卷入权争。",
+   "goal": "守住晚年安宁，同时保全门生故旧。",
+   "longGoal": "守住晚年安宁，同时保全门生故旧。",
+   "voice": "慢声细语，常用反问让对方自己想明白。",
+   "hook": "他曾经调查过先帝晚年一桩旧案；是否出山取决于女帝的做法。",
+   "say": [
+    "陛下大老远跑来京郊，是想听老夫说“不”吗？",
+    "陛下觉得呢？……您自己想明白的，比老夫告诉您的，记得牢。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "赵",
+   "given": "惟安",
+   "title": "致仕御史",
+   "secretTarget": "jiang_chongli"
+  },
+  {
+   "id": "ye_huaijin",
+   "docNo": "031",
+   "group": "叶氏家族与姻亲网络",
+   "gender": "m",
+   "age": 58,
+   "family": "ye",
+   "role": "noble",
+   "office": null,
+   "faction": "ye",
+   "attrs": {
+    "wen": 68,
+    "wu": 25,
+    "de": 50,
+    "mei": 50,
+    "ambition": 78
+   },
+   "traits": [
+    "elitist",
+    "proud"
+   ],
+   "hobby": "tea",
+   "wish": "family",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 1,
+   "wealth": 30,
+   "portrait": "p_ye_huaijin",
+   "speech": null,
+   "relations": {
+    "ye_chengyun": -10,
+    "ye_yuanli": 40,
+    "ye_jinghe": 20
+   },
+   "bio": "叶氏宗长，家族长辈。重家法、爱惜声望，表面慈和，内里强硬。",
+   "goal": "让叶氏在新朝继续拥有不可替代的地位。",
+   "longGoal": "让叶氏在新朝继续拥有不可替代的地位。",
+   "voice": "说话像长辈训话，常以“为全族考虑”收尾。",
+   "hook": "不满叶承筠过度保护子女；会通过族议施加压力。",
+   "say": [
+    "为全族考虑，陛下也该体谅老朽一二。",
+    "承筠这孩子，太护着他那几个孩子了。家族不是这样当的。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "given": "怀瑾",
+   "title": "叶氏宗长"
+  },
+  {
+   "id": "ye_huaian",
+   "docNo": "032",
+   "group": "叶氏家族与姻亲网络",
+   "gender": "m",
+   "age": 29,
+   "family": "ye",
+   "role": "noble",
+   "office": null,
+   "faction": "ye",
+   "attrs": {
+    "wen": 70,
+    "wu": 30,
+    "de": 48,
+    "mei": 66,
+    "ambition": 66
+   },
+   "traits": [
+    "witty",
+    "greedy"
+   ],
+   "hobby": "food",
+   "wish": "wealth",
+   "secret": "debt",
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 30,
+   "portrait": "p_ye_huaian",
+   "speech": null,
+   "relations": {
+    "ye_jinghe": 20
+   },
+   "bio": "叶氏旁支，负责田庄与账房。机敏务实、善交际，对钱财极敏感。",
+   "goal": "把家业做大，也想摆脱旁支身份。",
+   "longGoal": "把家业做大，也想摆脱旁支身份。",
+   "voice": "爱开玩笑，谈到钱时格外认真。",
+   "hook": "账册里有一笔无法解释的巨额支出，可能指向家族秘密。",
+   "say": [
+    "陛下说笑了——不过说到钱，臣可是一点不说笑。",
+    "田庄今年收成好，好得有点不对劲。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "given": "淮安",
+   "title": "叶氏旁支·账房"
+  },
+  {
+   "id": "ye_wenyin",
+   "docNo": "033",
+   "group": "叶氏家族与姻亲网络",
+   "gender": "f",
+   "age": 25,
+   "family": "ye",
+   "role": "noble",
+   "office": null,
+   "faction": "ye",
+   "attrs": {
+    "wen": 80,
+    "wu": 15,
+    "de": 55,
+    "mei": 86,
+    "ambition": 60
+   },
+   "traits": [
+    "witty",
+    "proud"
+   ],
+   "hobby": "flowers",
+   "wish": "recognition",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 30,
+   "portrait": "p_ye_wenyin",
+   "speech": null,
+   "relations": {
+    "jiang_lingyi": -15
+   },
+   "bio": "叶家堂妹，常出入世家宴席。聪慧好胜、审美出众，擅长记人情。",
+   "goal": "掌握自己的婚姻与社交圈，不做家族筹码。",
+   "longGoal": "掌握自己的婚姻与社交圈，不做家族筹码。",
+   "voice": "言辞轻巧、带一点锋芒，擅长用闲聊探底。",
+   "hook": "她知道京中贵女之间的真实关系，可能替女帝传递非正式消息。",
+   "say": [
+    "陛下这支簪子是新打的吧？我猜是尚宫局的手艺——不对，是东市贺家铺子。",
+    "宴席上，谁和谁说了几句话，我都记得。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "given": "文茵",
+   "title": "叶家堂妹"
+  },
+  {
+   "id": "ye_jinghe",
+   "docNo": "034",
+   "group": "叶氏家族与姻亲网络",
+   "gender": "m",
+   "age": 42,
+   "family": "ye",
+   "role": "merchant",
+   "office": null,
+   "faction": "ye",
+   "attrs": {
+    "wen": 66,
+    "wu": 30,
+    "de": 40,
+    "mei": 52,
+    "ambition": 74
+   },
+   "traits": [
+    "greedy",
+    "scheming"
+   ],
+   "hobby": "wine",
+   "wish": "wealth",
+   "secret": "embezzle",
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 40,
+   "portrait": "p_ye_jinghe",
+   "speech": null,
+   "relations": {
+    "ye_chengyun": -20,
+    "xing_sihai": 30,
+    "ye_huaijin": 20
+   },
+   "bio": "叶氏分支族长，经营盐铁商路。谨慎守成、重利益，和叶承筠政见不同。",
+   "goal": "扩大支系财源，争取在叶氏内部获得话语权。",
+   "longGoal": "扩大支系财源，争取在叶氏内部获得话语权。",
+   "voice": "讲条件、讲成本，很少谈感情。",
+   "hook": "他可能暗中与商人或地方官交易，牵动叶家整体声誉。",
+   "say": [
+    "陛下要什么，臣给什么。只是价钱，咱们得说清楚。",
+    "感情？臣只谈成本。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "given": "璟和",
+   "title": "叶氏分支族长"
+  },
+  {
+   "id": "ye_yunqing",
+   "docNo": "035",
+   "group": "叶氏家族与姻亲网络",
+   "gender": "m",
+   "age": 31,
+   "family": "ye",
+   "role": "noble",
+   "office": null,
+   "faction": "ye",
+   "attrs": {
+    "wen": 70,
+    "wu": 35,
+    "de": 80,
+    "mei": 50,
+    "ambition": 20
+   },
+   "traits": [
+    "loyal",
+    "diligent"
+   ],
+   "hobby": "tea",
+   "wish": "order",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 30,
+   "portrait": "p_ye_yunqing",
+   "speech": null,
+   "relations": {
+    "ye_chengyun": 60,
+    "ye_furen": 50
+   },
+   "bio": "叶府总管，负责家产与人事。忠诚细密、谨慎可靠，擅长处理琐事。",
+   "goal": "守住叶府秩序，避免内部争斗伤及主家。",
+   "longGoal": "守住叶府秩序，避免内部争斗伤及主家。",
+   "voice": "不抢话，汇报事情从不遗漏时间和人名。",
+   "hook": "熟悉每个仆役的来历，能发现家宅中不寻常的调动。",
+   "say": [
+    "昨日申时三刻，西角门进了两个人。小的记下了。",
+    "府里的事，不敢劳陛下挂心。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "given": "云卿",
+   "title": "叶府总管"
+  },
+  {
+   "id": "shen_lanyin",
+   "docNo": "036",
+   "group": "叶氏家族与姻亲网络",
+   "gender": "f",
+   "age": 28,
+   "family": "ye",
+   "role": "noble",
+   "office": null,
+   "faction": "ye",
+   "attrs": {
+    "wen": 66,
+    "wu": 15,
+    "de": 66,
+    "mei": 76,
+    "ambition": 55
+   },
+   "traits": [
+    "gentle",
+    "smooth"
+   ],
+   "hobby": "flowers",
+   "wish": "family",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 30,
+   "portrait": "p_shen_lanyin",
+   "speech": null,
+   "relations": {
+    "ye_furen": 10
+   },
+   "bio": "叶氏姻亲，旁支夫人。温婉坚韧、善照顾人，心里有明确的得失判断。",
+   "goal": "让自己的孩子获得更好的家族资源。",
+   "longGoal": "让自己的孩子获得更好的家族资源。",
+   "voice": "说话柔和，常借家常话表达真正立场。",
+   "hook": "她与叶清漪关系微妙，既互相扶持，也暗暗比较子女前途。",
+   "say": [
+    "我家那孩子，字写得可好了——陛下别笑我，当娘的都这样。",
+    "清漪姐姐那边，自然是什么都好的。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "沈",
+   "given": "兰因",
+   "title": "叶氏旁支夫人"
+  },
+  {
+   "id": "ye_zhongshu",
+   "docNo": "037",
+   "group": "叶氏家族与姻亲网络",
+   "gender": "m",
+   "age": 19,
+   "family": "ye",
+   "role": "noble",
+   "office": null,
+   "faction": "ye",
+   "attrs": {
+    "wen": 55,
+    "wu": 66,
+    "de": 50,
+    "mei": 72,
+    "ambition": 60
+   },
+   "traits": [
+    "bold",
+    "proud"
+   ],
+   "hobby": "wine",
+   "wish": "recognition",
+   "secret": "debt",
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 30,
+   "portrait": "p_ye_zhongshu",
+   "speech": null,
+   "relations": {
+    "ye_zhen": 30
+   },
+   "bio": "叶氏远房子弟，初入京城。冲动热烈、爱面子，容易被人激将。",
+   "goal": "证明自己不是靠家族荫庇的无能之辈。",
+   "longGoal": "证明自己不是靠家族荫庇的无能之辈。",
+   "voice": "说话快、逞强，事后常后悔。",
+   "hook": "可能卷入赌局、斗殴或被人利用，成为年轻世家支线。",
+   "say": [
+    "我才不靠叶家！我凭自己！",
+    "……那件事，陛下就当没听说过，行不行？"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "given": "仲书",
+   "title": "叶氏远房子弟"
+  },
+  {
+   "id": "ye_mingshu",
+   "docNo": "038",
+   "group": "叶氏家族与姻亲网络",
+   "gender": "f",
+   "age": 22,
+   "family": "ye",
+   "role": "noble",
+   "office": null,
+   "faction": "ye",
+   "attrs": {
+    "wen": 82,
+    "wu": 10,
+    "de": 70,
+    "mei": 80,
+    "ambition": 30
+   },
+   "traits": [
+    "talented",
+    "aloof"
+   ],
+   "hobby": "music",
+   "wish": "recognition",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 30,
+   "portrait": "p_ye_mingshu",
+   "speech": null,
+   "relations": {
+    "rong_zhiyi": 30
+   },
+   "bio": "叶氏旁支女儿，精通琴书。安静敏锐、记性极佳，不轻易站队。",
+   "goal": "拥有不受家族安排的生活，靠才艺赢得自主。",
+   "longGoal": "拥有不受家族安排的生活，靠才艺赢得自主。",
+   "voice": "语句简短，擅长以诗句或琴曲暗示心情。",
+   "hook": "常在宴席中观察众人，可能掌握一段关键对话。",
+   "say": [
+    "……",
+    "“曲有误，周郎顾。”陛下方才那一句，错了一个音。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "given": "明姝",
+   "title": "叶氏旁支之女"
+  },
+  {
+   "id": "ye_yuanli",
+   "docNo": "039",
+   "group": "叶氏家族与姻亲网络",
+   "gender": "m",
+   "age": 48,
+   "family": "ye",
+   "role": "noble",
+   "office": null,
+   "faction": "ye",
+   "attrs": {
+    "wen": 62,
+    "wu": 20,
+    "de": 60,
+    "mei": 40,
+    "ambition": 50
+   },
+   "traits": [
+    "elitist",
+    "diligent"
+   ],
+   "hobby": "buddhism",
+   "wish": "order",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 30,
+   "portrait": "p_ye_yuanli",
+   "speech": null,
+   "relations": {
+    "ye_huaijin": 40
+   },
+   "bio": "叶氏族中执事，负责族议与祠产。守旧、讲规矩，遇事先看族谱与家法。",
+   "goal": "维持叶氏内部秩序，避免年轻一代越过长辈。",
+   "longGoal": "维持叶氏内部秩序，避免年轻一代越过长辈。",
+   "voice": "说话一板一眼，常强调长幼尊卑。",
+   "hook": "他保存着一份旧族谱，关系到某支房系的继承资格。",
+   "say": [
+    "长幼有序，尊卑有别。",
+    "族谱上写着的，就是叶家的规矩。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "given": "元礼",
+   "title": "叶氏族中执事"
+  },
+  {
+   "id": "ye_zhizhang",
+   "docNo": "040",
+   "group": "叶氏家族与姻亲网络",
+   "gender": "m",
+   "age": 39,
+   "family": "ye",
+   "role": "noble",
+   "office": null,
+   "faction": "ye",
+   "attrs": {
+    "wen": 84,
+    "wu": 20,
+    "de": 55,
+    "mei": 56,
+    "ambition": 45
+   },
+   "traits": [
+    "scheming",
+    "aloof"
+   ],
+   "hobby": "chess",
+   "wish": "order",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 30,
+   "portrait": "p_ye_zhizhang",
+   "speech": null,
+   "relations": {
+    "ye_chengyun": 40
+   },
+   "bio": "叶家法律顾问，兼处理外部契约。冷静精算、洞察人性，忠诚以契约为界。",
+   "goal": "让叶家每次交易都留有退路。",
+   "longGoal": "让叶家每次交易都留有退路。",
+   "voice": "爱用条款和例子说话，几乎不作情绪判断。",
+   "hook": "可帮助女帝识别世家契约中的陷阱，也可能为叶家争取免责。",
+   "say": [
+    "第三条，第二款。陛下请看这一句。",
+    "人心会变，契约不会。所以臣只信契约。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "given": "知章",
+   "title": "叶家契约顾问"
+  },
+  {
+   "id": "wei_changgeng",
+   "docNo": "041",
+   "group": "军方与边地将领",
+   "gender": "m",
+   "age": 44,
+   "family": null,
    "role": "general",
    "office": "dadudu",
+   "faction": "junzheng",
    "attrs": {
-    "wen": 50,
-    "wu": 90,
-    "de": 40,
-    "mei": 66,
-    "ambition": 80
+    "wen": 58,
+    "wu": 88,
+    "de": 72,
+    "mei": 60,
+    "ambition": 45
    },
-   "loyalty": 42,
+   "traits": [
+    "brave",
+    "loyal"
+   ],
+   "hobby": "riding",
+   "wish": "reclaim",
+   "secret": null,
+   "loyalty": 60,
    "affinity": 0,
+   "met": 1,
+   "wealth": 12,
+   "portrait": "p_wei_changgeng",
+   "speech": null,
+   "relations": {
+    "pei_yuandu": -35,
+    "huo_chenzhou": -10,
+    "wuyan_ce": 15,
+    "su_yanhui": 30
+   },
+   "bio": "镇北大将军。沉稳坚毅、顾全大局，重视军中承诺。",
+   "goal": "守住北境，保证军队不被朝堂争斗拖垮。",
+   "longGoal": "守住北境，保证军队不被朝堂争斗拖垮。",
+   "voice": "不说漂亮话，只回答能不能做到。",
+   "hook": "长期缺饷使他对户部不满；若女帝兑现承诺，他会成为可靠支柱。",
+   "say": [
+    "能，或者不能。陛下要哪个答案？",
+    "北境的兵三个月没见过饷银了。臣不说漂亮话。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "卫",
+   "given": "长庚",
+   "title": "镇北大将军"
+  },
+  {
+   "id": "huo_chenzhou",
+   "docNo": "042",
+   "group": "军方与边地将领",
+   "gender": "m",
+   "age": 30,
+   "family": null,
+   "role": "general",
+   "office": null,
+   "faction": "junzheng",
+   "attrs": {
+    "wen": 45,
+    "wu": 90,
+    "de": 42,
+    "mei": 72,
+    "ambition": 82
+   },
    "traits": [
     "brave",
     "ambitious"
@@ -704,330 +2145,397 @@
    "hobby": "hunting",
    "wish": "promotion",
    "secret": "conspiracy",
-   "wealth": 40,
-   "portrait": "g_m_1",
-   "goal": "北境的兵只认他的旗；他要的不止是一个大都督",
-   "bio": "大都督，镇守北境十二年，朔漠人听见他的名字会勒马。先帝驾崩那夜他正在京中述职——这件事，他从不提起。",
-   "relations": {
-    "qin_yue": 20,
-    "ye_chengyun": 10
-   },
-   "met": 0,
-   "speech": null,
-   "provisional": [
-    "总纲外补充角色"
-   ],
-   "history": [
-    {
-     "when": "十二年前",
-     "text": "奉命镇守北境，朔漠人从此不敢轻易南下。"
-    },
-    {
-     "when": "先帝驾崩那夜",
-     "text": "他正好在京中述职。那夜他去过哪里，他从不提起。"
-    }
-   ]
-  },
-  {
-   "id": "qin_yue",
-   "given": "岳",
-   "gender": "m",
-   "age": 55,
-   "family": "qin",
-   "role": "official",
-   "office": "bing_bu",
-   "attrs": {
-    "wen": 62,
-    "wu": 70,
-    "de": 66,
-    "mei": 45,
-    "ambition": 35
-   },
-   "loyalty": 62,
-   "affinity": 6,
-   "traits": [
-    "loyal",
-    "diligent"
-   ],
-   "hobby": "tea",
-   "wish": "peace",
-   "secret": "debt",
-   "wealth": 10,
-   "portrait": "o_m_o3",
-   "goal": "别让北境出事，也别让霍骁出事",
-   "bio": "兵部尚书，霍骁的老上司。为人厚道，最怕夹在中间——偏偏总是夹在中间。",
-   "relations": {
-    "huo_xiao": 35
-   },
-   "met": 0,
-   "speech": null,
-   "provisional": [
-    "总纲外补充角色"
-   ],
-   "history": [
-    {
-     "when": "十五年前",
-     "text": "还是北境的总兵，霍骁是他手下的一个校尉。"
-    },
-    {
-     "when": "这些年",
-     "text": "升了兵部尚书，却总觉得，北境的兵早就不认他了。"
-    }
-   ]
-  },
-  {
-   "id": "wen_xubai",
-   "given": "叙白",
-   "gender": "m",
-   "age": 38,
-   "family": "wen",
-   "role": "official",
-   "office": "xing_bu",
-   "attrs": {
-    "wen": 78,
-    "wu": 35,
-    "de": 50,
-    "mei": 58,
-    "ambition": 60
-   },
    "loyalty": 55,
-   "affinity": 2,
-   "traits": [
-    "harsh",
-    "witty"
-   ],
-   "hobby": "chess",
-   "wish": "promotion",
-   "secret": null,
-   "wealth": 15,
-   "portrait": "o_m_m3",
-   "goal": "把厂卫的刀收回刑部手里",
-   "bio": "刑部尚书，审案从不过夜，京里人背地里叫他“温阎王”。看谢无咎的眼神，像看一块挡路的石头。",
-   "relations": {
-    "xie_wujiu": -45,
-    "xu_zhiheng": 20
-   },
-   "met": 0,
-   "speech": null,
-   "provisional": [
-    "总纲外补充角色"
-   ],
-   "history": [
-    {
-     "when": "八年前",
-     "text": "在刑部审过一桩灭门案，三天三夜不眠，案子破了，人也落下了“温阎王”的名号。"
-    }
-   ]
-  },
-  {
-   "id": "lu_qiao",
-   "given": "巧",
-   "gender": "f",
-   "age": 44,
-   "family": "lu",
-   "role": "official",
-   "office": "gong_bu",
-   "attrs": {
-    "wen": 72,
-    "wu": 30,
-    "de": 64,
-    "mei": 50,
-    "ambition": 35
-   },
-   "loyalty": 60,
-   "affinity": 8,
-   "traits": [
-    "diligent",
-    "talented"
-   ],
-   "hobby": "painting",
-   "wish": "recognition",
-   "secret": null,
-   "wealth": 10,
-   "portrait": "o_f_2",
-   "goal": "修成一条能用一百年的河堤",
-   "bio": "工部尚书，匠户出身，靠一张河工图被先帝破格提拔。朝中那些世家子弟，到现在还背地里叫她“陆木匠”。",
-   "relations": {
-    "cui_heng": -20
-   },
-   "met": 0,
-   "speech": null,
-   "provisional": [
-    "总纲外补充角色"
-   ],
-   "history": [
-    {
-     "when": "十年前",
-     "text": "匠户出身，凭一张河工图被先帝破格提拔。那一年，她修的堤保住了半个淮扬。"
-    }
-   ]
-  },
-  {
-   "id": "jiang_yu",
-   "given": "瑜",
-   "gender": "m",
-   "age": 18,
-   "family": "jiang",
-   "role": "candidate",
-   "office": null,
-   "attrs": {
-    "wen": 70,
-    "wu": 40,
-    "de": 45,
-    "mei": 92,
-    "ambition": 70
-   },
-   "loyalty": 45,
    "affinity": 0,
-   "traits": [
-    "scheming",
-    "beautiful"
-   ],
-   "hobby": "music",
-   "wish": "consort_rank",
-   "secret": "planted",
-   "secretTarget": "jiang_yuying",
-   "wealth": 12,
-   "portrait": "y_m_6",
-   "standout": "容貌",
-   "goal": "进宫，压过叶家那个君后",
-   "bio": "太傅的远房侄子，生得极好，琴弹得更好。姜家送他来选秀，谁都知道是冲着叶家去的。",
-   "relations": {
-    "jiang_yuying": 30,
-    "ye_jin": -20
-   },
    "met": 0,
+   "wealth": 12,
+   "portrait": "p_huo_chenzhou",
    "speech": null,
-   "provisional": [
-    "总纲外补充角色"
-   ],
-   "history": [
-    {
-     "when": "自幼",
-     "text": "太傅的远房侄子，生得极好，琴弹得更好。"
-    },
-    {
-     "when": "今年春",
-     "text": "姜家把他送去选秀。临走前，族里的长辈交代了很多话，他一句也没忘。"
-    }
-   ]
-  },
-  {
-   "id": "liu_taifei",
-   "given": "婉仪",
-   "displayName": "柳太妃",
-   "title": "太妃",
-   "gender": "f",
-   "age": 42,
-   "family": "liu",
-   "role": "royal",
-   "office": null,
-   "faction": null,
-   "attrs": {
-    "wen": 75,
-    "wu": 20,
-    "de": 35,
-    "mei": 85,
-    "ambition": 88
-   },
-   "loyalty": 30,
-   "affinity": -10,
-   "met": 2,
-   "traits": [
-    "scheming",
-    "proud"
-   ],
-   "hobby": "buddhism",
-   "wish": "family",
-   "secret": "conspiracy",
-   "wealth": 60,
-   "portrait": "p_liu_taifei",
-   "speech": null,
-   "goal": "让儿子坐上那把椅子",
-   "bio": "先帝贵妃，宁王生母。先帝在时宠冠六宫，如今住在寿康宫里礼佛。佛珠捻得很慢，眼睛却一刻也没闲着。",
    "relations": {
-    "xiao_chengyu": 90,
-    "jiang_yuying": -20,
-    "ye_chengyun": 10
+    "wei_changgeng": -15,
+    "jiang_chongli": 10
    },
-   "history": [
-    {
-     "when": "二十年前",
-     "text": "以盐商之女入宫，三年封妃，五年封贵妃。宫里的人都说，柳家是靠她一个人抬起来的。"
-    },
-    {
-     "when": "先帝驾崩那夜",
-     "text": "她在寿康宫等了一整夜，等来的诏书上，写的不是她儿子的名字。"
-    }
+   "bio": "骑兵副将。勇猛果断、直来直去，尊重真正有本事的人。",
+   "goal": "建立自己的战功与部曲，成为独当一面的将领。",
+   "longGoal": "建立自己的战功与部曲，成为独当一面的将领。",
+   "voice": "说话爽快，带军中口语，讨厌繁文缛节。",
+   "hook": "与上级在边境防守策略上意见相反，可能擅自出击。",
+   "say": [
+    "打就打，等什么？等北朔人把马养肥吗？",
+    "老子……臣说错了。臣在军中说惯了。"
    ],
    "provisional": [
-    "总纲外补充角色"
-   ]
+    "角色档案新增建议"
+   ],
+   "surname": "霍",
+   "given": "沉舟",
+   "title": "骑兵副将",
+   "region": "yanzhou"
   },
   {
-   "id": "xiao_chengyu",
-   "given": "承煜",
-   "title": "宁王",
+   "id": "pei_zhaoye",
+   "docNo": "043",
+   "group": "军方与边地将领",
    "gender": "m",
-   "age": 21,
-   "family": "royal",
-   "role": "royal",
-   "office": null,
-   "faction": null,
-   "attrs": {
-    "wen": 78,
-    "wu": 74,
-    "de": 45,
-    "mei": 88,
-    "ambition": 60
-   },
-   "loyalty": 40,
-   "affinity": 5,
-   "met": 2,
-   "traits": [
-    "witty",
-    "smooth"
-   ],
-   "hobby": "hunting",
-   "wish": "peace",
-   "secret": null,
-   "wealth": 35,
-   "portrait": "p_xiao_chengyu",
-   "speech": null,
-   "conspiracy": 10,
-   "goal": "活下去——在这座宫里，先帝的儿子不好活",
-   "bio": "先帝第八子，柳太妃所出，京中童谣里的“八郎”。诗酒风流，骑射极好。谁也看不透他想不想要那把椅子——也许他自己也不知道。",
-   "relations": {
-    "liu_taifei": 60,
-    "huo_xiao": 30,
-    "ye_jin": 10
-   },
-   "history": [
-    {
-     "when": "十年前",
-     "text": "和九公主一起在上书房读书。他背书总比她快，可每回先生问话，他都故意答错一句。"
-    },
-    {
-     "when": "三年前",
-     "text": "就藩江东，走的那天只带了一张弓、一坛酒。"
-    },
-    {
-     "when": "先帝驾崩时",
-     "text": "他在封地，诏书到时已是七日之后。他没有哭，只问了一句：“是九妹？”"
-    }
-   ],
-   "provisional": [
-    "总纲外补充角色"
-   ]
-  },
-  {
-   "id": "gu_huaijin",
-   "given": "怀瑾",
-   "gender": "m",
-   "age": 22,
-   "family": "gu",
+   "age": 27,
+   "family": null,
    "role": "general",
    "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 60,
+    "wu": 84,
+    "de": 76,
+    "mei": 78,
+    "ambition": 40
+   },
+   "traits": [
+    "loyal",
+    "aloof"
+   ],
+   "hobby": "riding",
+   "wish": "recognition",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 1,
+   "wealth": 12,
+   "portrait": "p_pei_zhaoye",
+   "speech": null,
+   "relations": {
+    "xie_yunjing": 20,
+    "luo_dingshan": 30
+   },
+   "bio": "羽林卫统领（建议）。警觉自律、寡言，极看重职责边界。",
+   "goal": "保护皇城安全，证明自己不是靠家世上位。",
+   "longGoal": "保护皇城安全，证明自己不是靠家世上位。",
+   "voice": "回答简短，习惯先确认命令来源。",
+   "hook": "负责宫门与禁军调度，能在政变传闻中发现异常。",
+   "say": [
+    "命令从哪里来？",
+    "宫门酉时下钥，卯时开。这中间的每一刻，都在臣手里。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "裴",
+   "given": "照野",
+   "title": "羽林卫统领"
+  },
+  {
+   "id": "qin_lie",
+   "docNo": "044",
+   "group": "军方与边地将领",
+   "gender": "m",
+   "age": 52,
+   "family": null,
+   "role": "general",
+   "office": null,
+   "faction": "junzheng",
+   "attrs": {
+    "wen": 40,
+    "wu": 86,
+    "de": 66,
+    "mei": 45,
+    "ambition": 30
+   },
+   "traits": [
+    "bold",
+    "brave"
+   ],
+   "hobby": "wine",
+   "wish": "order",
+   "secret": "old_case",
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 12,
+   "portrait": "p_qin_lie",
+   "speech": null,
+   "relations": {
+    "ashina_chiye": -10
+   },
+   "bio": "西陲老将军。豪爽倔强、经验丰富，脾气来得快去得也快。",
+   "goal": "让边军得到应有粮饷，守住旧部性命。",
+   "longGoal": "让边军得到应有粮饷，守住旧部性命。",
+   "voice": "讲军中旧事多，直呼其名，不爱官场客套。",
+   "hook": "知道一场旧战为何失败；他的沉默可能保护了某位朝臣。",
+   "say": [
+    "那一仗，老子——咳，臣记得清清楚楚。可臣不说。",
+    "粮饷给够了，西陲就是铁打的。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "秦",
+   "given": "烈",
+   "title": "西陲老将",
+   "region": "longxi",
+   "secretTarget": "zhou_weijing"
+  },
+  {
+   "id": "su_yanhui",
+   "docNo": "045",
+   "group": "军方与边地将领",
+   "gender": "f",
+   "age": 32,
+   "family": null,
+   "role": "general",
+   "office": null,
+   "faction": "junzheng",
+   "attrs": {
+    "wen": 66,
+    "wu": 82,
+    "de": 70,
+    "mei": 74,
+    "ambition": 50
+   },
+   "traits": [
+    "witty",
+    "brave"
+   ],
+   "hobby": "riding",
+   "wish": "recognition",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 12,
+   "portrait": "p_su_yanhui",
+   "speech": null,
+   "relations": {
+    "helan_shuo": 30,
+    "wei_changgeng": 30
+   },
+   "bio": "边军斥候统领。敏捷沉着、独立，不愿被性别或出身定义。",
+   "goal": "扩大斥候情报网，让边地消息直达中枢。",
+   "longGoal": "扩大斥候情报网，让边地消息直达中枢。",
+   "voice": "言语干净利落，常用方位、距离和天气描述情况。",
+   "hook": "她发现有人伪造边报；也可能被朝中质疑其情报可信度。",
+   "say": [
+    "西北三十里，风向东南，雪将至。敌骑约八百。",
+    "我的消息是真是假，陛下等三天就知道了。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "苏",
+   "given": "雁回",
+   "title": "斥候统领",
+   "region": "yanzhou"
+  },
+  {
+   "id": "helan_shuo",
+   "docNo": "046",
+   "group": "军方与边地将领",
+   "gender": "m",
+   "age": 38,
+   "family": null,
+   "role": "general",
+   "office": null,
+   "faction": "junzheng",
+   "attrs": {
+    "wen": 60,
+    "wu": 78,
+    "de": 66,
+    "mei": 55,
+    "ambition": 40
+   },
+   "traits": [
+    "smooth",
+    "diligent"
+   ],
+   "hobby": "riding",
+   "wish": "peace",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 12,
+   "portrait": "p_helan_shuo",
+   "speech": null,
+   "relations": {
+    "su_yanhui": 30,
+    "wuyan_ce": 10
+   },
+   "bio": "北境守将，兼管互市关口。务实多疑、熟悉边民习俗，重信用。",
+   "goal": "维持边境贸易与防务平衡。",
+   "longGoal": "维持边境贸易与防务平衡。",
+   "voice": "说话慢，先谈粮道和马匹，再谈立场。",
+   "hook": "他能在开战前预判部族动向，但朝廷可能误读他的妥协。",
+   "say": [
+    "先说粮道，再说马，最后才说谁对谁错。",
+    "边民也是人。他们换盐换茶，不换刀子。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "贺兰",
+   "given": "朔",
+   "title": "北境守将",
+   "region": "yanzhou"
+  },
+  {
+   "id": "song_huaichuan",
+   "docNo": "047",
+   "group": "军方与边地将领",
+   "gender": "m",
+   "age": 35,
+   "family": null,
+   "role": "general",
+   "office": null,
+   "faction": "junzheng",
+   "attrs": {
+    "wen": 74,
+    "wu": 76,
+    "de": 68,
+    "mei": 62,
+    "ambition": 45
+   },
+   "traits": [
+    "diligent",
+    "timid"
+   ],
+   "hobby": "chess",
+   "wish": "order",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 12,
+   "portrait": "p_song_huaichuan",
+   "speech": null,
+   "relations": {
+    "zheng_baichuan": 15
+   },
+   "bio": "水师都督。沉着细致、擅长谋划，不喜冒险。",
+   "goal": "整顿水师与漕运防线，保证南北粮道畅通。",
+   "longGoal": "整顿水师与漕运防线，保证南北粮道畅通。",
+   "voice": "谈事情像排航线，习惯把风险分段说明。",
+   "hook": "河道、商船与军船共用水路，可能出现走私或情报渗透。",
+   "say": [
+    "此事分三段说：第一段水路，第二段风期，第三段——人。",
+    "水上没有“大概”。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "宋",
+   "given": "怀川",
+   "title": "水师都督",
+   "region": "jiangdong"
+  },
+  {
+   "id": "cheng_buyi",
+   "docNo": "048",
+   "group": "军方与边地将领",
+   "gender": "m",
+   "age": 41,
+   "family": null,
+   "role": "official",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 78,
+    "wu": 30,
+    "de": 80,
+    "mei": 45,
+    "ambition": 20
+   },
+   "traits": [
+    "diligent",
+    "timid"
+   ],
+   "hobby": "chess",
+   "wish": "clean",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 10,
+   "portrait": "p_cheng_buyi",
+   "speech": null,
+   "relations": {
+    "wen_tingyue": 25,
+    "pei_yuandu": 15
+   },
+   "bio": "军需转运官。谨慎认真、极会算账，常被误认为胆小。",
+   "goal": "确保军粮不在途中损耗，减少虚报与侵吞。",
+   "longGoal": "确保军粮不在途中损耗，减少虚报与侵吞。",
+   "voice": "反复核对数字，凡事要求落在纸面。",
+   "hook": "掌握军需账目上的巨大漏洞；揭发会得罪许多人。",
+   "say": [
+    "账上是三万石，到营里是两万一千石。这九千石，臣找了三个月。",
+    "臣不是胆小，臣是算过了。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "程",
+   "given": "不疑",
+   "title": "军需转运官"
+  },
+  {
+   "id": "luo_dingshan",
+   "docNo": "049",
+   "group": "军方与边地将领",
+   "gender": "m",
+   "age": 58,
+   "family": null,
+   "role": "general",
+   "office": null,
+   "faction": "junzheng",
+   "attrs": {
+    "wen": 50,
+    "wu": 82,
+    "de": 82,
+    "mei": 50,
+    "ambition": 20
+   },
+   "traits": [
+    "loyal",
+    "robust"
+   ],
+   "hobby": "wine",
+   "wish": "peace",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 1,
+   "wealth": 12,
+   "portrait": "p_luo_dingshan",
+   "speech": null,
+   "relations": {
+    "xie_wujiu": 20,
+    "xie_yunjing": 55,
+    "pei_zhaoye": 30
+   },
+   "bio": "守城老将，现任京畿副总兵。沉默忠厚、重情重义，对年轻将领要求严。",
+   "goal": "带完最后一批兵，确保京畿不出乱子。",
+   "longGoal": "带完最后一批兵，确保京畿不出乱子。",
+   "voice": "说话像长辈，不轻易称赞，但会默默帮忙。",
+   "hook": "早年曾救过谢无咎相关人物，可能认识其旧身份。",
+   "say": [
+    "年轻人，枪要握稳。……陛下，臣是说那个小子。",
+    "臣带完这一批兵，就回乡种地。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "罗",
+   "given": "定山",
+   "title": "京畿副总兵"
+  },
+  {
+   "id": "xie_yunjing",
+   "docNo": "050",
+   "group": "军方与边地将领",
+   "gender": "m",
+   "age": 24,
+   "family": null,
+   "role": "general",
+   "office": null,
+   "faction": null,
    "attrs": {
     "wen": 60,
     "wu": 85,
@@ -1035,10 +2543,6 @@
     "mei": 84,
     "ambition": 25
    },
-   "loyalty": 82,
-   "affinity": 30,
-   "met": 4,
-   "romance": 15,
    "traits": [
     "brave",
     "loyal"
@@ -1046,15 +2550,29 @@
    "hobby": "riding",
    "wish": "favor",
    "secret": null,
+   "loyalty": 82,
+   "affinity": 30,
+   "met": 4,
    "wealth": 12,
-   "portrait": "p_gu_huaijin",
-   "speech": "gu_huaijin",
-   "goal": "守着她——哪怕只能站在殿下",
-   "bio": "礼部尚书顾言之的孙儿。少时做过九公主三年伴读，十五岁去北境从军。如今回来了，京里都说，他是陛下心里的那个人。",
+   "portrait": "p_xie_yunjing",
+   "speech": "xie_yunjing",
    "relations": {
-    "gu_yanzhi": 60,
-    "huo_xiao": 20
+    "luo_dingshan": 60,
+    "pei_zhaoye": 20
    },
+   "bio": "禁军校尉。热血、好胜、责任心强，容易冲在最前面。",
+   "goal": "成为真正值得信任的御前护卫。",
+   "longGoal": "成为真正值得信任的御前护卫。",
+   "voice": "年轻直接，遇到危险先行动，事后才解释。",
+   "hook": "一次值守失误让他背负责任；需通过后续行动重建信任。",
+   "say": [],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "谢",
+   "given": "云旌",
+   "title": "禁军校尉",
+   "romance": 15,
    "history": [
     {
      "when": "十二年前",
@@ -1066,12 +2584,2623 @@
     },
     {
      "when": "七年前",
-     "text": "十五岁，去了北境。走的那天她没来送，他在城门口等到了天黑。"
+     "text": "十五岁，随罗定山去了北境。走的那天她没来送，他在城门口等到了天黑。"
+    },
+    {
+     "when": "今年",
+     "text": "调回京中，做了禁军校尉。罗定山说他枪法长进了，脾气没长进。"
     }
+   ]
+  },
+  {
+   "id": "lu_jinyan",
+   "docNo": "051",
+   "group": "后宫与宫廷内廷",
+   "gender": "m",
+   "age": 50,
+   "family": null,
+   "role": "palace",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 76,
+    "wu": 20,
+    "de": 52,
+    "mei": 45,
+    "ambition": 50
+   },
+   "traits": [
+    "smooth",
+    "scheming"
+   ],
+   "hobby": "tea",
+   "wish": "order",
+   "secret": "old_case",
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 1,
+   "wealth": 5,
+   "portrait": "p_lu_jinyan",
+   "speech": null,
+   "relations": {
+    "chang_an": 20,
+    "shen_yaohua": 30,
+    "cheng_zhaorong": -10
+   },
+   "bio": "司礼监掌印。圆融老练、守口如瓶，擅长判断风向。",
+   "goal": "在新旧权力交替中保住内廷系统与自身位置。",
+   "longGoal": "在新旧权力交替中保住内廷系统与自身位置。",
+   "voice": "永远称呼得体，答案看似周全却留有余地。",
+   "hook": "知道许多诏令流转的细节，可能掌握被改动过的旧档。",
+   "say": [
+    "陛下圣明。……老奴只是多嘴一句。",
+    "诏令从哪个门进、哪个门出，老奴这里都有档。都有。"
    ],
    "provisional": [
-    "总纲外补充角色"
-   ]
+    "角色档案新增建议"
+   ],
+   "surname": "卢",
+   "given": "谨言",
+   "title": "司礼监掌印",
+   "secretTarget": "jiang_chongli"
+  },
+  {
+   "id": "chang_an",
+   "docNo": "052",
+   "group": "后宫与宫廷内廷",
+   "gender": "m",
+   "age": 34,
+   "family": null,
+   "role": "palace",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 62,
+    "wu": 30,
+    "de": 72,
+    "mei": 60,
+    "ambition": 30
+   },
+   "traits": [
+    "witty",
+    "loyal"
+   ],
+   "hobby": "food",
+   "wish": "order",
+   "secret": null,
+   "loyalty": 70,
+   "affinity": 15,
+   "met": 2,
+   "wealth": 5,
+   "portrait": "p_chang_an",
+   "speech": null,
+   "relations": {
+    "qing_he": 40,
+    "lu_jinyan": 20
+   },
+   "bio": "御前内侍总管。机灵谨慎、忠心但不盲从，善于安排日常。",
+   "goal": "让御前事务不出差错，并保护自己带出来的人。",
+   "longGoal": "让御前事务不出差错，并保护自己带出来的人。",
+   "voice": "说话轻快、办事麻利，不把小事说成大功。",
+   "hook": "对宫中人事调动极敏感，能察觉谁在刻意接近女帝。",
+   "say": [
+    "陛下，茶换过了，是您爱喝的那一道。",
+    "今儿有三位大人在殿外“碰巧”路过，奴才都记下了。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "常",
+   "given": "安",
+   "displayName": "常安",
+   "title": "御前内侍总管"
+  },
+  {
+   "id": "qing_he",
+   "docNo": "053",
+   "group": "后宫与宫廷内廷",
+   "gender": "f",
+   "age": 21,
+   "family": null,
+   "role": "palace",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 60,
+    "wu": 30,
+    "de": 72,
+    "mei": 70,
+    "ambition": 50
+   },
+   "traits": [
+    "diligent",
+    "witty"
+   ],
+   "hobby": "food",
+   "wish": "promotion",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 15,
+   "met": 2,
+   "wealth": 5,
+   "portrait": "p_qing_he",
+   "speech": null,
+   "relations": {
+    "chang_an": 40,
+    "su_wen": 30
+   },
+   "bio": "御前女官。认真利落、好奇心强，遇事不慌。",
+   "goal": "从普通宫人升为独当一面的女官。",
+   "longGoal": "从普通宫人升为独当一面的女官。",
+   "voice": "直爽但守礼，熟悉宫中规矩，偶尔会小声吐槽。",
+   "hook": "常接触女帝日常，能见证她从新帝到成熟统治者的变化。",
+   "say": [
+    "陛下，今日的折子分了三摞：急的、更急的、太傅送来的。",
+    "（小声）尚衣局又把袖口做宽了，奴婢去说。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "青",
+   "given": "禾",
+   "displayName": "青禾",
+   "title": "御前女官"
+  },
+  {
+   "id": "su_wen",
+   "docNo": "054",
+   "group": "后宫与宫廷内廷",
+   "gender": "f",
+   "age": 29,
+   "family": null,
+   "role": "palace",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 70,
+    "wu": 20,
+    "de": 80,
+    "mei": 58,
+    "ambition": 35
+   },
+   "traits": [
+    "upright",
+    "harsh"
+   ],
+   "hobby": "flowers",
+   "wish": "order",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 5,
+   "portrait": "p_su_wen",
+   "speech": null,
+   "relations": {
+    "chen_momo": 30,
+    "qing_he": 30
+   },
+   "bio": "尚宫局掌事。细致、严格、公正，对宫人颇有保护心。",
+   "goal": "整顿宫规，减少内廷欺凌与无谓消耗。",
+   "longGoal": "整顿宫规，减少内廷欺凌与无谓消耗。",
+   "voice": "说话清晰、有条理，先指出规矩再给解决办法。",
+   "hook": "她曾因保护宫女得罪旧主，可能留下旧怨。",
+   "say": [
+    "宫规第十七条：宫人不得私罚宫人。谁定的私刑，谁来领。",
+    "规矩说完了，奴婢说办法。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "素",
+   "given": "问",
+   "displayName": "素问",
+   "title": "尚宫局掌事"
+  },
+  {
+   "id": "liu_hanzhang",
+   "docNo": "055",
+   "group": "后宫与宫廷内廷",
+   "gender": "f",
+   "age": 26,
+   "family": null,
+   "role": "palace",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 56,
+    "wu": 15,
+    "de": 78,
+    "mei": 72,
+    "ambition": 20
+   },
+   "traits": [
+    "gentle",
+    "shy"
+   ],
+   "hobby": "flowers",
+   "wish": "wealth",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 1,
+   "wealth": 5,
+   "portrait": "p_liu_hanzhang",
+   "speech": null,
+   "relations": {
+    "qing_he": 25
+   },
+   "bio": "近身宫女，擅长整理衣饰与起居。温柔细心、观察力好，不喜欢争功。",
+   "goal": "攒够钱赎回家人，之后离开宫廷。",
+   "longGoal": "攒够钱赎回家人，之后离开宫廷。",
+   "voice": "日常自然，记得女帝偏好，不会每次只说“奴婢在”。",
+   "hook": "她的家人可能在地方灾年失散；宫外支线可由此开启。",
+   "say": [
+    "陛下今日想穿那件月白的吗？奴婢昨夜熨好了。",
+    "奴婢攒的钱……再有两年，就够了。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "柳",
+   "given": "含章",
+   "title": "近身宫女"
+  },
+  {
+   "id": "chen_momo",
+   "docNo": "056",
+   "group": "后宫与宫廷内廷",
+   "gender": "f",
+   "age": 58,
+   "family": null,
+   "role": "palace",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 55,
+    "wu": 20,
+    "de": 70,
+    "mei": 40,
+    "ambition": 20
+   },
+   "traits": [
+    "harsh",
+    "loyal"
+   ],
+   "hobby": "buddhism",
+   "wish": "order",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 1,
+   "wealth": 5,
+   "portrait": "p_chen_momo",
+   "speech": null,
+   "relations": {
+    "shen_yaohua": 50,
+    "su_wen": 30
+   },
+   "bio": "宫中老嬷嬷，熟悉礼仪与旧宫史。严厉、护短、嘴硬心软，见过多任宫主。",
+   "goal": "保住手下宫人，也不让旧宫规彻底失传。",
+   "longGoal": "保住手下宫人，也不让旧宫规彻底失传。",
+   "voice": "爱念叨、讲规矩，真正关心时会亲自出手。",
+   "hook": "她可能知道沈瑶华年轻时的经历与先帝后宫旧事。",
+   "say": [
+    "哎哟，陛下怎么又不披斗篷——来人！",
+    "这宫里的规矩，老奴伺候过三位主子，一条一条都记得。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "陈",
+   "given": "嬷嬷",
+   "displayName": "陈嬷嬷",
+   "title": "宫中老嬷嬷"
+  },
+  {
+   "id": "zhuo_qingluo",
+   "docNo": "057",
+   "group": "后宫与宫廷内廷",
+   "gender": "f",
+   "age": 34,
+   "family": null,
+   "role": "palace",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 78,
+    "wu": 30,
+    "de": 78,
+    "mei": 60,
+    "ambition": 40
+   },
+   "traits": [
+    "upright",
+    "aloof"
+   ],
+   "hobby": "reading",
+   "wish": "recognition",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 5,
+   "portrait": "p_zhuo_qingluo",
+   "speech": null,
+   "relations": {
+    "qiao_suwen": 40
+   },
+   "bio": "太医院女医官。果断独立、医术扎实，不愿受权贵摆布。",
+   "goal": "让医者按病情而非身份治病。",
+   "longGoal": "让医者按病情而非身份治病。",
+   "voice": "先说结论与禁忌，不用安慰话掩盖风险。",
+   "hook": "曾拒绝为某权贵伪造诊断，因而被排挤；与乔素问可合作。",
+   "say": [
+    "结论：不能再熬夜。禁忌：不能再熬夜。",
+    "我不会为了让人好受，就少说一句实话。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "卓",
+   "given": "青萝",
+   "title": "太医院女医官"
+  },
+  {
+   "id": "ning_heyu",
+   "docNo": "058",
+   "group": "后宫与宫廷内廷",
+   "gender": "m",
+   "age": 22,
+   "family": "ning",
+   "role": "candidate",
+   "office": null,
+   "faction": "jiang",
+   "attrs": {
+    "wen": 74,
+    "wu": 35,
+    "de": 55,
+    "mei": 90,
+    "ambition": 62
+   },
+   "traits": [
+    "beautiful",
+    "proud"
+   ],
+   "hobby": "music",
+   "wish": "consort_rank",
+   "secret": "planted",
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 12,
+   "portrait": "p_ning_heyu",
+   "speech": null,
+   "relations": {
+    "jiang_chongli": 25,
+    "ye_jin": 0
+   },
+   "bio": "选秀入宫的年轻世家公子。温润爱美、敏感自尊，外表顺从内心有主意。",
+   "goal": "保住家族体面，同时寻找不被家族定义的生活。",
+   "longGoal": "保住家族体面，同时寻找不被家族定义的生活。",
+   "voice": "谈话有礼，熟悉琴棋书画，偶尔显出少年人的小脾气。",
+   "hook": "他与叶锦同处后宫时可能是知己，也可能因家族立场产生距离。",
+   "say": [
+    "这身衣裳是臣自己挑的颜色。陛下觉得……不好看？",
+    "臣是宁家的人。可臣也想知道，臣自己是什么人。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "given": "和玉",
+   "secretTarget": "jiang_chongli",
+   "standout": "容貌"
+  },
+  {
+   "id": "cheng_zhaorong",
+   "docNo": "059",
+   "group": "后宫与宫廷内廷",
+   "gender": "m",
+   "age": 27,
+   "family": null,
+   "role": "palace",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 72,
+    "wu": 30,
+    "de": 55,
+    "mei": 82,
+    "ambition": 45
+   },
+   "traits": [
+    "witty",
+    "smooth"
+   ],
+   "hobby": "chess",
+   "wish": "peace",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 5,
+   "portrait": "p_cheng_zhaorong",
+   "speech": null,
+   "relations": {
+    "shen_yaohua": 30,
+    "lu_jinyan": -10
+   },
+   "bio": "先帝旧宫人所生的年轻侍君（建议）。聪明自保、擅长察言观色，不轻易交心。",
+   "goal": "在新朝廷中保住身份与安全。",
+   "longGoal": "在新朝廷中保住身份与安全。",
+   "voice": "说话婉转，常先试探对方态度再回答。",
+   "hook": "他掌握旧后宫一桩未了之事；是否交出证据取决于女帝的保护。",
+   "say": [
+    "陛下想听真话？那陛下先告诉臣，听了之后，护不护得住臣。",
+    "臣的娘在这宫里待了一辈子。臣不想也这样。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "程",
+   "given": "昭容",
+   "title": "侍君（先帝朝旧人）"
+  },
+  {
+   "id": "rong_zhiyi",
+   "docNo": "060",
+   "group": "后宫与宫廷内廷",
+   "gender": "f",
+   "age": 20,
+   "family": null,
+   "role": "palace",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 76,
+    "wu": 15,
+    "de": 60,
+    "mei": 82,
+    "ambition": 35
+   },
+   "traits": [
+    "talented",
+    "lazy"
+   ],
+   "hobby": "music",
+   "wish": "recognition",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 5,
+   "portrait": "p_rong_zhiyi",
+   "speech": null,
+   "relations": {
+    "ye_mingshu": 30
+   },
+   "bio": "宫廷乐署乐官。灵秀敏感、记旋律也记人心，表面散漫。",
+   "goal": "写出自己的曲谱，不再只为贵人演奏。",
+   "longGoal": "写出自己的曲谱，不再只为贵人演奏。",
+   "voice": "说话有画面感，常用声音和季节比喻心情。",
+   "hook": "一段曲调可能记录了某夜宫门开闭的时间，成为隐秘证据。",
+   "say": [
+    "陛下今天的脚步声，像秋天的第一场雨——有点急。",
+    "那夜宫门开了三次。我记得，因为琴弦断在第二次。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "容",
+   "given": "知意",
+   "title": "乐署乐官"
+  },
+  {
+   "id": "cheng_shouyue",
+   "docNo": "061",
+   "group": "地方官员与州郡人物",
+   "gender": "m",
+   "age": 45,
+   "family": null,
+   "role": "official",
+   "office": "governor",
+   "faction": "neige",
+   "attrs": {
+    "wen": 70,
+    "wu": 40,
+    "de": 74,
+    "mei": 50,
+    "ambition": 35
+   },
+   "traits": [
+    "diligent",
+    "timid"
+   ],
+   "hobby": "flowers",
+   "wish": "peace",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 10,
+   "portrait": "p_cheng_shouyue",
+   "speech": null,
+   "relations": {
+    "tian_shoucheng": 20
+   },
+   "bio": "南州太守。稳重务实、重民生，但对上级依赖较强。",
+   "goal": "让南州恢复粮产与水利，保住官声。",
+   "longGoal": "让南州恢复粮产与水利，保住官声。",
+   "voice": "先汇报民情，再说明官府能做到的范围。",
+   "hook": "赈灾款项被层层截留，他可能知情却缺少证据。",
+   "say": [
+    "湘州的百姓，今年能吃上两顿的，十户里不到四户。",
+    "官府能做的，臣都做了。做不到的，臣不敢瞒。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "程",
+   "given": "守岳",
+   "governorOf": "xiangzhou"
+  },
+  {
+   "id": "luo_mingyuan",
+   "docNo": "062",
+   "group": "地方官员与州郡人物",
+   "gender": "m",
+   "age": 38,
+   "family": null,
+   "role": "official",
+   "office": "governor",
+   "faction": "jiang",
+   "attrs": {
+    "wen": 74,
+    "wu": 30,
+    "de": 40,
+    "mei": 62,
+    "ambition": 72
+   },
+   "traits": [
+    "smooth",
+    "ambitious"
+   ],
+   "hobby": "wine",
+   "wish": "promotion",
+   "secret": "embezzle",
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 10,
+   "portrait": "p_luo_mingyuan",
+   "speech": null,
+   "relations": {},
+   "bio": "山州知州。精明勤勉、善于算计，擅长做表面政绩。",
+   "goal": "升迁回京，摆脱偏远州郡。",
+   "longGoal": "升迁回京，摆脱偏远州郡。",
+   "voice": "汇报漂亮、用词积极，回避具体损失。",
+   "hook": "他的政绩数字好看，实际民心却在下降；女帝可派人核查。",
+   "say": [
+    "蜀州今岁丰稔，民心大悦！",
+    "损失？……小有，小有。已经妥善处置了。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "罗",
+   "given": "明远",
+   "governorOf": "shuzhou"
+  },
+  {
+   "id": "song_zhiwei",
+   "docNo": "063",
+   "group": "地方官员与州郡人物",
+   "gender": "f",
+   "age": 33,
+   "family": null,
+   "role": "official",
+   "office": null,
+   "faction": "neige",
+   "attrs": {
+    "wen": 78,
+    "wu": 35,
+    "de": 84,
+    "mei": 64,
+    "ambition": 45
+   },
+   "traits": [
+    "upright",
+    "brave"
+   ],
+   "hobby": "reading",
+   "wish": "clean",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 10,
+   "portrait": "p_song_zhiwei",
+   "speech": null,
+   "relations": {},
+   "bio": "女县令，主理河谷小县。坚韧公正、做事细致，不惧得罪豪强。",
+   "goal": "修好县中堤坝，建立不靠世家庇护的治理体系。",
+   "longGoal": "修好县中堤坝，建立不靠世家庇护的治理体系。",
+   "voice": "说话直截了当，常带着现场记录和百姓证词。",
+   "hook": "当地豪族阻碍征地，可能引出民变与司法冲突。",
+   "say": [
+    "这是现场记录，这是百姓的证词，这是豪族的地契——请陛下对一对。",
+    "没有世家撑腰？那就让堤坝替我撑腰。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "宋",
+   "given": "知微",
+   "title": "河谷县令",
+   "region": "jingzhou",
+   "debut": {
+    "turn": 3,
+    "chance": 0.35,
+    "text": "荆州报上来一份不同寻常的公文：河谷县令宋知微，带着三百户百姓的联名证词，状告当地豪族强占堤坝用地。"
+   }
+  },
+  {
+   "id": "xu_weimin",
+   "docNo": "064",
+   "group": "地方官员与州郡人物",
+   "gender": "m",
+   "age": 50,
+   "family": null,
+   "role": "official",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 60,
+    "wu": 20,
+    "de": 72,
+    "mei": 40,
+    "ambition": 15
+   },
+   "traits": [
+    "timid",
+    "diligent"
+   ],
+   "hobby": "tea",
+   "wish": "peace",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 10,
+   "portrait": "p_xu_weimin",
+   "speech": null,
+   "relations": {},
+   "bio": "县丞，熟悉户籍与赋役。老实谨慎、熟悉基层门道，胆子不大。",
+   "goal": "让辖区少摊派、少死人，安稳退休。",
+   "longGoal": "让辖区少摊派、少死人，安稳退休。",
+   "voice": "说话慢，反复确认姓名、地亩和年份。",
+   "hook": "他保留着历年户籍副本，能揭穿虚报人口与隐田。",
+   "say": [
+    "张大牛，丁口五，田十二亩，天和九年……对，对，没错。",
+    "小的只想辖下少摊派些，少死几个人。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "许",
+   "given": "惟民",
+   "title": "县丞",
+   "region": "jingzhou",
+   "debut": {
+    "turn": 5,
+    "chance": 0.3,
+    "text": "荆州一位老县丞托人把一箱旧册子送进了京——历年户籍的副本，一本没少。"
+   }
+  },
+  {
+   "id": "liu_huaigu",
+   "docNo": "065",
+   "group": "地方官员与州郡人物",
+   "gender": "m",
+   "age": 29,
+   "family": null,
+   "role": "official",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 74,
+    "wu": 35,
+    "de": 55,
+    "mei": 70,
+    "ambition": 66
+   },
+   "traits": [
+    "smooth",
+    "witty"
+   ],
+   "hobby": "wine",
+   "wish": "promotion",
+   "secret": "planted",
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 10,
+   "portrait": "p_liu_huaigu",
+   "speech": null,
+   "relations": {},
+   "bio": "郡丞，负责地方文书与治安。聪明圆滑、适应力强，内心仍有理想。",
+   "goal": "离开小地方进入中枢，证明自己有更大本事。",
+   "longGoal": "离开小地方进入中枢，证明自己有更大本事。",
+   "voice": "擅长接话，常把尖锐问题说得不伤人。",
+   "hook": "他可能向不同势力递送消息，忠诚需要靠事件判断。",
+   "say": [
+    "陛下这一问问得好，臣斗胆换个说法——",
+    "小地方待久了，人会忘了自己能飞多高。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "柳",
+   "given": "怀谷",
+   "title": "郡丞",
+   "region": "yuzhou",
+   "debut": {
+    "turn": 4,
+    "chance": 0.35,
+    "text": "豫州郡丞柳怀谷进京述职，在吏部门口一站，就和三拨人搭上了话。"
+   },
+   "secretTarget": "jiang_chongli"
+  },
+  {
+   "id": "zhao_shiquan",
+   "docNo": "066",
+   "group": "地方官员与州郡人物",
+   "gender": "m",
+   "age": 41,
+   "family": null,
+   "role": "general",
+   "office": null,
+   "faction": "junzheng",
+   "attrs": {
+    "wen": 40,
+    "wu": 78,
+    "de": 74,
+    "mei": 45,
+    "ambition": 35
+   },
+   "traits": [
+    "upright",
+    "robust"
+   ],
+   "hobby": "hunting",
+   "wish": "order",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 12,
+   "portrait": "p_zhao_shiquan",
+   "speech": null,
+   "relations": {},
+   "bio": "州郡都尉。刚毅耿直、重纪律，对地方豪强不客气。",
+   "goal": "整顿乡兵与治安，防止盗匪坐大。",
+   "longGoal": "整顿乡兵与治安，防止盗匪坐大。",
+   "voice": "用词朴素，喜欢把问题讲成“人、粮、路”三件事。",
+   "hook": "兵力不足时必须在保城与护民之间做艰难选择。",
+   "say": [
+    "人、粮、路。三件事，缺一样都打不了。",
+    "豪强的家丁比乡兵还多，陛下觉得这对吗？"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "赵",
+   "given": "石泉",
+   "title": "州郡都尉",
+   "region": "hedong"
+  },
+  {
+   "id": "tian_shoucheng",
+   "docNo": "067",
+   "group": "地方官员与州郡人物",
+   "gender": "m",
+   "age": 57,
+   "family": null,
+   "role": "official",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 62,
+    "wu": 20,
+    "de": 76,
+    "mei": 35,
+    "ambition": 15
+   },
+   "traits": [
+    "diligent",
+    "content"
+   ],
+   "hobby": "food",
+   "wish": "peace",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 10,
+   "portrait": "p_tian_shoucheng",
+   "speech": null,
+   "relations": {},
+   "bio": "州仓粮官。谨慎节俭、固执，记得每一仓粮的来去。",
+   "goal": "保证灾年仓粮不空，免得百姓挨饿。",
+   "longGoal": "保证灾年仓粮不空，免得百姓挨饿。",
+   "voice": "说话絮叨，常用手指在桌面上算数。",
+   "hook": "仓册与实粮不符，可能是多年旧账，也可能有人栽赃。",
+   "say": [
+    "甲字仓，三千二百石；乙字仓……陛下，臣数给您听。",
+    "灾年仓里要是空了，饿死的可不是我们这些当官的。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "田",
+   "given": "守成",
+   "title": "州仓粮官",
+   "region": "huaiyang",
+   "debut": {
+    "turn": 4,
+    "chance": 0.35,
+    "text": "淮扬州仓的老粮官田守成上了一道折子，只有一句话：仓册与实粮不符，请朝廷派人来点。"
+   }
+  },
+  {
+   "id": "du_yunniang",
+   "docNo": "068",
+   "group": "地方官员与州郡人物",
+   "gender": "f",
+   "age": 36,
+   "family": null,
+   "role": "commoner",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 50,
+    "wu": 40,
+    "de": 66,
+    "mei": 70,
+    "ambition": 45
+   },
+   "traits": [
+    "bold",
+    "witty"
+   ],
+   "hobby": "food",
+   "wish": "wealth",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 3,
+   "portrait": "p_du_yunniang",
+   "speech": null,
+   "relations": {},
+   "bio": "驿站掌柜，兼经营客栈。爽利泼辣、消息灵通，重情义也重价钱。",
+   "goal": "保住驿站生意，供弟妹读书成家。",
+   "longGoal": "保住驿站生意，供弟妹读书成家。",
+   "voice": "说话爽快，常先问对方吃住，再慢慢套话。",
+   "hook": "各路官差、商旅都从她店里经过，她知道许多不入公文的消息。",
+   "say": [
+    "客官先吃饭，吃饱了咱们再慢慢说。",
+    "这两天过去三拨官差，第二拨的马，是军马。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "杜",
+   "given": "云娘",
+   "title": "驿站掌柜",
+   "region": "yuzhou",
+   "debut": {
+    "turn": 3,
+    "chance": 0.35,
+    "text": "豫州官道上的驿站换了个泼辣的女掌柜，来往的官差都说：杜娘子那里的消息，比邸报还快。"
+   }
+  },
+  {
+   "id": "chen_qi",
+   "docNo": "069",
+   "group": "地方官员与州郡人物",
+   "gender": "m",
+   "age": 22,
+   "family": null,
+   "role": "commoner",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 30,
+    "wu": 70,
+    "de": 70,
+    "mei": 60,
+    "ambition": 20
+   },
+   "traits": [
+    "aloof",
+    "brave"
+   ],
+   "hobby": "hunting",
+   "wish": "family",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 3,
+   "portrait": "p_chen_qi",
+   "speech": null,
+   "relations": {},
+   "bio": "山村猎户，熟悉山道。机警沉默、认路能力强，不信陌生官差。",
+   "goal": "攒钱为家人搬离常年受灾的山村。",
+   "longGoal": "攒钱为家人搬离常年受灾的山村。",
+   "voice": "句子短，习惯先看对方鞋底和手。",
+   "hook": "他发现山中有人秘密运送军械，却不懂这件事有多大。",
+   "say": [
+    "……你的鞋底干净。你不是走山路来的。",
+    "我只想让我娘搬出那个村子。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "陈",
+   "given": "七",
+   "displayName": "陈七",
+   "title": "山村猎户",
+   "region": "shuzhou",
+   "debut": {
+    "turn": 6,
+    "chance": 0.3,
+    "text": "蜀州山里的猎户陈七下山报官，说他在山道上看见夜里有人赶着骡队，驮的是“铁家伙”。"
+   }
+  },
+  {
+   "id": "sun_popo",
+   "docNo": "070",
+   "group": "地方官员与州郡人物",
+   "gender": "f",
+   "age": 63,
+   "family": null,
+   "role": "commoner",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 40,
+    "wu": 10,
+    "de": 82,
+    "mei": 40,
+    "ambition": 10
+   },
+   "traits": [
+    "kind",
+    "robust"
+   ],
+   "hobby": "flowers",
+   "wish": "peace",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 3,
+   "portrait": "p_sun_popo",
+   "speech": null,
+   "relations": {},
+   "bio": "乡村接生婆兼草药师。慈和坚韧、记忆好，见过村中几代人。",
+   "goal": "让村里的孩子平安长大，不让旧习害人。",
+   "longGoal": "让村里的孩子平安长大，不让旧习害人。",
+   "voice": "家常、絮叨，常用老话劝人，但不轻易说秘密。",
+   "hook": "她记得某位贵人曾在此地生产或避难，可串起身份线索。",
+   "say": [
+    "老话说得好：孩子落了地，就是一条命。",
+    "那年的事啊……老婆子记性不好了。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "孙",
+   "given": "婆婆",
+   "displayName": "孙婆婆",
+   "title": "接生婆·草药师",
+   "region": "xiangzhou",
+   "debut": {
+    "turn": 8,
+    "chance": 0.25,
+    "text": "湘州乡下的接生婆孙婆婆托人捎了一包草药进京，说是“给宫里那位贵人治旧病的”。没人知道她说的是谁。"
+   }
+  },
+  {
+   "id": "shen_wanchuan",
+   "docNo": "071",
+   "group": "商贾、匠人、文士与市井百姓",
+   "gender": "m",
+   "age": 46,
+   "family": null,
+   "role": "merchant",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 70,
+    "wu": 25,
+    "de": 60,
+    "mei": 60,
+    "ambition": 66
+   },
+   "traits": [
+    "smooth",
+    "bold"
+   ],
+   "hobby": "food",
+   "wish": "wealth",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 40,
+   "portrait": "p_shen_wanchuan",
+   "speech": null,
+   "relations": {
+    "zheng_baichuan": 30,
+    "liang_chunsheng": 20
+   },
+   "bio": "京城商会会首。精明大方、重信用，擅长把生意做成关系网。",
+   "goal": "取得稳定商路与朝廷认可的经营资格。",
+   "longGoal": "取得稳定商路与朝廷认可的经营资格。",
+   "voice": "笑容和气，谈判时每句话都留着价码。",
+   "hook": "商会账目可能牵涉盐、粮和边贸；他既能帮忙也会索取条件。",
+   "say": [
+    "陛下这句话，值三万两。",
+    "生意做大了，就是关系；关系做大了，就是天下。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "沈",
+   "given": "万川",
+   "title": "京城商会会首",
+   "home": "market"
+  },
+  {
+   "id": "liang_chunsheng",
+   "docNo": "072",
+   "group": "商贾、匠人、文士与市井百姓",
+   "gender": "m",
+   "age": 34,
+   "family": null,
+   "role": "merchant",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 50,
+    "wu": 30,
+    "de": 72,
+    "mei": 52,
+    "ambition": 40
+   },
+   "traits": [
+    "kind",
+    "diligent"
+   ],
+   "hobby": "food",
+   "wish": "family",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 40,
+   "portrait": "p_liang_chunsheng",
+   "speech": null,
+   "relations": {
+    "shen_wanchuan": 20
+   },
+   "bio": "粮商，经营南北粮道。踏实谨慎、重家庭，遇到灾情时有同情心。",
+   "goal": "扩大粮仓规模，让家人不再受饥荒之苦。",
+   "longGoal": "扩大粮仓规模，让家人不再受饥荒之苦。",
+   "voice": "讲话朴实，先谈粮价与运期，不会空谈。",
+   "hook": "灾年囤粮与平价售粮之间两难；可能成为赈灾关键人物。",
+   "say": [
+    "南边的米三两一石，运到京城得两个月，路上要过五道关。",
+    "灾年囤粮能发财。可我小时候，饿过。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "梁",
+   "given": "春生",
+   "title": "粮商",
+   "home": "market"
+  },
+  {
+   "id": "wenren_su",
+   "docNo": "073",
+   "group": "商贾、匠人、文士与市井百姓",
+   "gender": "f",
+   "age": 28,
+   "family": null,
+   "role": "merchant",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 82,
+    "wu": 15,
+    "de": 62,
+    "mei": 76,
+    "ambition": 50
+   },
+   "traits": [
+    "witty",
+    "talented"
+   ],
+   "hobby": "reading",
+   "wish": "wealth",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 40,
+   "portrait": "p_wenren_su",
+   "speech": null,
+   "relations": {
+    "liu_xiaoman": 30
+   },
+   "bio": "书坊女东家。独立聪慧、好奇，善于观察京城风向。",
+   "goal": "经营自己的书坊，并让被禁的书有机会流传。",
+   "longGoal": "经营自己的书坊，并让被禁的书有机会流传。",
+   "voice": "言语轻巧，爱聊书，也很会听人说漏嘴。",
+   "hook": "书坊是文人消息聚集处；某本匿名小册可能揭露官场丑闻。",
+   "say": [
+    "这本？卖得最好的一本。别问是谁写的，我也不知道——真的。",
+    "书是会长腿的。禁得越狠，跑得越远。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "闻人",
+   "given": "素",
+   "title": "书坊东家",
+   "home": "academy"
+  },
+  {
+   "id": "helan_zhu",
+   "docNo": "074",
+   "group": "商贾、匠人、文士与市井百姓",
+   "gender": "f",
+   "age": 25,
+   "family": null,
+   "role": "commoner",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 60,
+    "wu": 20,
+    "de": 66,
+    "mei": 78,
+    "ambition": 40
+   },
+   "traits": [
+    "talented",
+    "shy"
+   ],
+   "hobby": "painting",
+   "wish": "recognition",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 3,
+   "portrait": "p_helan_zhu",
+   "speech": null,
+   "relations": {},
+   "bio": "玉石与金银细作匠人。专注自信、审美敏锐，不擅长应酬。",
+   "goal": "做出有自己名号的作品，不再替大店代工。",
+   "longGoal": "做出有自己名号的作品，不再替大店代工。",
+   "voice": "谈到手艺时滔滔不绝，谈人情时明显局促。",
+   "hook": "她修复的一件旧器物藏有刻痕，可能与皇室旧案有关。",
+   "say": [
+    "这道刻痕不是磨损，是有人故意刻的。您看，这里有一个字。",
+    "……谈手艺可以，谈别的，我说不好。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "贺兰",
+   "given": "珠",
+   "title": "金玉细作匠人",
+   "home": "market"
+  },
+  {
+   "id": "ji_rusong",
+   "docNo": "075",
+   "group": "商贾、匠人、文士与市井百姓",
+   "gender": "m",
+   "age": 39,
+   "family": null,
+   "role": "commoner",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 78,
+    "wu": 30,
+    "de": 80,
+    "mei": 55,
+    "ambition": 20
+   },
+   "traits": [
+    "kind",
+    "learned"
+   ],
+   "hobby": "tea",
+   "wish": "recognition",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 3,
+   "portrait": "p_ji_rusong",
+   "speech": null,
+   "relations": {},
+   "bio": "游医，行走多州。豁达谨慎、见多识广，对病人一视同仁。",
+   "goal": "寻找一种失传药方，完成师门遗愿。",
+   "longGoal": "寻找一种失传药方，完成师门遗愿。",
+   "voice": "不急着下结论，先问生活习惯和水土。",
+   "hook": "他在不同州郡见过同一种怪病，背后可能是水源或矿毒问题。",
+   "say": [
+    "先别急着说病。您平日喝的水，是哪里打的？",
+    "这病我在三个州见过。不是病，是水。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "纪",
+   "given": "如松",
+   "title": "游医",
+   "home": "slum",
+   "debut": {
+    "turn": 5,
+    "chance": 0.35,
+    "text": "城南坊来了个游医纪如松，看病不收穷人的钱，只问人家喝的是哪口井的水。"
+   }
+  },
+  {
+   "id": "xu_qinghe",
+   "docNo": "076",
+   "group": "商贾、匠人、文士与市井百姓",
+   "gender": "f",
+   "age": 24,
+   "family": null,
+   "role": "commoner",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 78,
+    "wu": 15,
+    "de": 82,
+    "mei": 64,
+    "ambition": 40
+   },
+   "traits": [
+    "kind",
+    "upright"
+   ],
+   "hobby": "reading",
+   "wish": "reform",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 3,
+   "portrait": "p_xu_qinghe",
+   "speech": null,
+   "relations": {},
+   "bio": "乡学女塾师。温和坚定、善教孩子，重视女子受教育。",
+   "goal": "办起稳定的女学，让贫家女孩也能识字。",
+   "longGoal": "办起稳定的女学，让贫家女孩也能识字。",
+   "voice": "表达清楚、耐心，不因对方身份改变语气。",
+   "hook": "地方乡绅反对女学；女帝的一道政令可能改变许多女孩命运。",
+   "say": [
+    "识字不是男孩子的事，是人的事。",
+    "乡绅说女学伤风败俗。我问他，伤的是谁家的风？"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "许",
+   "given": "青禾",
+   "title": "女塾师",
+   "home": "slum"
+  },
+  {
+   "id": "zhuo_yuan",
+   "docNo": "077",
+   "group": "商贾、匠人、文士与市井百姓",
+   "gender": "m",
+   "age": 30,
+   "family": null,
+   "role": "commoner",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 40,
+    "wu": 72,
+    "de": 74,
+    "mei": 58,
+    "ambition": 30
+   },
+   "traits": [
+    "diligent",
+    "aloof"
+   ],
+   "hobby": "animals",
+   "wish": "wealth",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 3,
+   "portrait": "p_zhuo_yuan",
+   "speech": null,
+   "relations": {
+    "gu_mingchuan": 15
+   },
+   "bio": "铁匠，兼修农具与兵器。沉默踏实、讲究材料与火候，有责任心。",
+   "goal": "开一家自己的铺子，改善师傅留下的旧作坊。",
+   "longGoal": "开一家自己的铺子，改善师傅留下的旧作坊。",
+   "voice": "不善闲聊，常用做工和材质解释事情。",
+   "hook": "他发现流入民间的兵器制式异常，可能牵涉军械流失。",
+   "say": [
+    "这把刀不是民间的样式。刃口的淬火，是军器监的法子。",
+    "火候差一点，铁就是废铁。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "卓",
+   "given": "远",
+   "title": "铁匠",
+   "home": "slum"
+  },
+  {
+   "id": "xia_yingxiu",
+   "docNo": "078",
+   "group": "商贾、匠人、文士与市井百姓",
+   "gender": "f",
+   "age": 27,
+   "family": null,
+   "role": "commoner",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 70,
+    "wu": 30,
+    "de": 56,
+    "mei": 84,
+    "ambition": 55
+   },
+   "traits": [
+    "bold",
+    "witty"
+   ],
+   "hobby": "opera",
+   "wish": "recognition",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 3,
+   "portrait": "p_xia_yingxiu",
+   "speech": null,
+   "relations": {
+    "duan_li": 40
+   },
+   "bio": "戏班班主。外向聪明、胆大心细，懂得观众想看什么。",
+   "goal": "带戏班进京演出，摆脱被权贵买断的命运。",
+   "longGoal": "带戏班进京演出，摆脱被权贵买断的命运。",
+   "voice": "说话鲜活，会用戏台上的角色比喻现实人物。",
+   "hook": "她能用戏文影射时政；一出新戏可能引发舆论与禁令。",
+   "say": [
+    "这出戏里的奸臣？陛下看他像谁，他就是谁。",
+    "台下的人想看什么，我比他们自己还清楚。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "夏",
+   "given": "盈袖",
+   "title": "戏班班主",
+   "home": "theater"
+  },
+  {
+   "id": "liu_xiaoman",
+   "docNo": "079",
+   "group": "商贾、匠人、文士与市井百姓",
+   "gender": "f",
+   "age": 19,
+   "family": null,
+   "role": "commoner",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 70,
+    "wu": 20,
+    "de": 60,
+    "mei": 72,
+    "ambition": 45
+   },
+   "traits": [
+    "witty",
+    "bold"
+   ],
+   "hobby": "wine",
+   "wish": "wealth",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 3,
+   "portrait": "p_liu_xiaoman",
+   "speech": null,
+   "relations": {
+    "wenren_su": 30
+   },
+   "bio": "茶馆说书人。开朗机灵、记性好，擅长编故事也会辨真假。",
+   "goal": "成为京中最受欢迎的说书人，攒钱开自己的茶馆。",
+   "longGoal": "成为京中最受欢迎的说书人，攒钱开自己的茶馆。",
+   "voice": "语速快、会卖关子，熟客面前很爱开玩笑。",
+   "hook": "听来的传闻中混有真线索；玩家需判断是夸张还是有人授意。",
+   "say": [
+    "列位看官——欲知后事如何，且听下回分解！",
+    "这段是真是假？嘿，您猜。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "柳",
+   "given": "小满",
+   "title": "说书人",
+   "home": "teahouse"
+  },
+  {
+   "id": "zheng_baichuan",
+   "docNo": "080",
+   "group": "商贾、匠人、文士与市井百姓",
+   "gender": "m",
+   "age": 55,
+   "family": null,
+   "role": "merchant",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 62,
+    "wu": 40,
+    "de": 64,
+    "mei": 48,
+    "ambition": 40
+   },
+   "traits": [
+    "loyal",
+    "smooth"
+   ],
+   "hobby": "tea",
+   "wish": "family",
+   "secret": "old_case",
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 40,
+   "portrait": "p_zheng_baichuan",
+   "speech": null,
+   "relations": {
+    "shen_wanchuan": 30,
+    "song_huaichuan": 15
+   },
+   "bio": "漕运商人，经营船队。老练守信、重人脉，懂水路与季节。",
+   "goal": "让船队安全通过各州水道，培养可靠接班人。",
+   "longGoal": "让船队安全通过各州水道，培养可靠接班人。",
+   "voice": "慢声细语，讲故事喜欢从一条河说起。",
+   "hook": "船队曾运过一批不该出现的货物；他愿意用消息换取家人安全。",
+   "say": [
+    "从前有一条河——不，陛下，这回是真的有一条河。",
+    "船上运过什么，船记得，人也记得。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "郑",
+   "given": "百川",
+   "title": "漕运船商",
+   "home": "market",
+   "secretTarget": "huo_chenzhou"
+  },
+  {
+   "id": "qin_wujiu",
+   "docNo": "081",
+   "group": "情报、江湖与灰色势力",
+   "gender": "m",
+   "age": 33,
+   "family": null,
+   "role": "commoner",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 78,
+    "wu": 60,
+    "de": 40,
+    "mei": 70,
+    "ambition": 75
+   },
+   "traits": [
+    "scheming",
+    "aloof"
+   ],
+   "hobby": "chess",
+   "wish": "wealth",
+   "secret": "origin",
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 3,
+   "portrait": "p_qin_wujiu",
+   "speech": null,
+   "relations": {
+    "xie_wujiu": -20,
+    "yu_bancheng": 20
+   },
+   "bio": "地下消息行会首领。冷静多疑、讲规则，认为消息本身就是货币。",
+   "goal": "控制京城地下消息流，不被任何一家权贵吞并。",
+   "longGoal": "控制京城地下消息流，不被任何一家权贵吞并。",
+   "voice": "不谈真假只谈代价，答话常留半句。",
+   "hook": "与谢无咎既可能合作，也可能争夺线人；两人的情报来源不能完全互通。",
+   "say": [
+    "真假不重要。重要的是，陛下愿意付多少。",
+    "谢无咎的人，在我这里买过三次消息。他没告诉您吧？"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "秦",
+   "given": "无咎",
+   "title": "消息行会首领",
+   "home": "slum",
+   "debut": {
+    "turn": 4,
+    "chance": 0.3,
+    "text": "京城地下出了一号人物：秦无咎。据说在他那里，什么消息都能买到，只是价钱从来不说死。"
+   }
+  },
+  {
+   "id": "a_qi",
+   "docNo": "082",
+   "group": "情报、江湖与灰色势力",
+   "gender": "m",
+   "age": 24,
+   "family": null,
+   "role": "commoner",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 40,
+    "wu": 55,
+    "de": 66,
+    "mei": 60,
+    "ambition": 30
+   },
+   "traits": [
+    "timid",
+    "witty"
+   ],
+   "hobby": "food",
+   "wish": "family",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 3,
+   "portrait": "p_a_qi",
+   "speech": null,
+   "relations": {},
+   "bio": "驿路信使，地下组织外围成员。机灵谨慎、擅长记路，害怕连累家人。",
+   "goal": "攒钱赎回被卖为奴的姐姐。",
+   "longGoal": "攒钱赎回被卖为奴的姐姐。",
+   "voice": "口快、胆小但守信用，紧张时会摸袖口。",
+   "hook": "他送错一封信后被两方追查，能成为女帝接触民间暗线的入口。",
+   "say": [
+    "我、我什么都没看！信是封着的！",
+    "我姐姐……被卖到哪儿去了，我一定会找到。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "",
+   "given": "七",
+   "displayName": "阿七",
+   "title": "驿路信使",
+   "home": "slum",
+   "debut": {
+    "turn": 3,
+    "chance": 0.4,
+    "text": "一个叫阿七的驿路信使送错了一封信，现在有两拨人都在找他。"
+   }
+  },
+  {
+   "id": "helan_du",
+   "docNo": "083",
+   "group": "情报、江湖与灰色势力",
+   "gender": "m",
+   "age": 29,
+   "family": null,
+   "role": "commoner",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 40,
+    "wu": 84,
+    "de": 70,
+    "mei": 66,
+    "ambition": 30
+   },
+   "traits": [
+    "loyal",
+    "aloof"
+   ],
+   "hobby": "riding",
+   "wish": "revenge",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 3,
+   "portrait": "p_helan_du",
+   "speech": null,
+   "relations": {},
+   "bio": "边地护送人，曾做雇佣护卫。寡言可靠、警觉心强，不轻易接受陌生委托。",
+   "goal": "找到失踪的旧队友，弄清一次护送任务的真相。",
+   "longGoal": "找到失踪的旧队友，弄清一次护送任务的真相。",
+   "voice": "只说必要的话，答应的事情会做到最后。",
+   "hook": "他曾护送过一位身份不明的贵人，记得对方的一件旧物。",
+   "say": [
+    "说必要的。",
+    "答应了的事，我做到最后。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "贺兰",
+   "given": "渡",
+   "title": "边地护送人",
+   "region": "yanzhou",
+   "debut": {
+    "turn": 6,
+    "chance": 0.3,
+    "text": "北境来了个护送人贺兰渡，不接生意，只打听一支五年前失踪的商队。"
+   }
+  },
+  {
+   "id": "yu_bancheng",
+   "docNo": "084",
+   "group": "情报、江湖与灰色势力",
+   "gender": "m",
+   "age": 42,
+   "family": null,
+   "role": "merchant",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 70,
+    "wu": 30,
+    "de": 30,
+    "mei": 50,
+    "ambition": 72
+   },
+   "traits": [
+    "greedy",
+    "smooth"
+   ],
+   "hobby": "chess",
+   "wish": "wealth",
+   "secret": "debt",
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 40,
+   "portrait": "p_yu_bancheng",
+   "speech": null,
+   "relations": {
+    "qin_wujiu": 20
+   },
+   "bio": "地下掮客，经营典当与消息交换。圆滑贪利、记性极好，懂得控制风险。",
+   "goal": "积攒足够资本洗白生意，离开地下世界。",
+   "longGoal": "积攒足够资本洗白生意，离开地下世界。",
+   "voice": "满口客气，喜欢把危险的事说得像普通买卖。",
+   "hook": "掌握多名官员的债务与把柄，愿意交易但不会无偿帮忙。",
+   "say": [
+    "哎呀，小本买卖，小本买卖。",
+    "这位大人欠的不多，就是利滚利，滚得有点远。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "余",
+   "given": "半城",
+   "title": "掮客·当铺东家",
+   "home": "slum",
+   "debut": {
+    "turn": 3,
+    "chance": 0.35,
+    "text": "城南有家当铺，东家姓余，人称余半城——据说京城一半的官，在他那里押过东西。"
+   }
+  },
+  {
+   "id": "duan_li",
+   "docNo": "085",
+   "group": "情报、江湖与灰色势力",
+   "gender": "m",
+   "age": 26,
+   "family": null,
+   "role": "commoner",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 66,
+    "wu": 45,
+    "de": 55,
+    "mei": 80,
+    "ambition": 40
+   },
+   "traits": [
+    "witty",
+    "aloof"
+   ],
+   "hobby": "opera",
+   "wish": "recognition",
+   "secret": "origin",
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 3,
+   "portrait": "p_duan_li",
+   "speech": null,
+   "relations": {
+    "xia_yingxiu": 40
+   },
+   "bio": "戏班变装师，擅长易容与模仿。灵巧幽默、观察入微，对身份边界有执念。",
+   "goal": "找到真正适合自己的名字与生活。",
+   "longGoal": "找到真正适合自己的名字与生活。",
+   "voice": "语气多变，常模仿别人说话，但不会轻易暴露本音。",
+   "hook": "他曾替人扮演某位失踪人物，可能引发身份错认事件。",
+   "say": [
+    "（用陛下身边某人的声音）陛下，该用膳了。——哈，像不像？",
+    "我扮过很多人。我自己是谁，倒是忘了。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "段",
+   "given": "离",
+   "title": "易容师",
+   "home": "theater",
+   "debut": {
+    "turn": 5,
+    "chance": 0.3,
+    "text": "梨园戏楼来了个变装师段离，扮谁像谁，连声音都学得一模一样。"
+   }
+  },
+  {
+   "id": "bai_yuan",
+   "docNo": "086",
+   "group": "情报、江湖与灰色势力",
+   "gender": "f",
+   "age": 23,
+   "family": null,
+   "role": "merchant",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 70,
+    "wu": 60,
+    "de": 55,
+    "mei": 78,
+    "ambition": 60
+   },
+   "traits": [
+    "bold",
+    "witty"
+   ],
+   "hobby": "riding",
+   "wish": "wealth",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 40,
+   "portrait": "p_bai_yuan",
+   "speech": null,
+   "relations": {
+    "xie_wujiu": 10
+   },
+   "bio": "游走各地的女行商，兼职探听消息。独立敏锐、行动果断，不喜受人保护。",
+   "goal": "建立自己的商路与情报网。",
+   "longGoal": "建立自己的商路与情报网。",
+   "voice": "说话干脆，习惯先讲条件再讲缘由。",
+   "hook": "她与谢无咎有过旧交易，但双方都不知道对方全部底牌。",
+   "say": [
+    "先讲条件，再讲缘由。",
+    "谢无咎？跟他做过一笔生意。谁吃亏，还不好说。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "白",
+   "given": "鸢",
+   "title": "女行商",
+   "home": "market",
+   "debut": {
+    "turn": 6,
+    "chance": 0.3,
+    "text": "一个叫白鸢的女行商带着驼队进了京。她卖的货很杂，打听的事更杂。"
+   }
+  },
+  {
+   "id": "qi_zhao",
+   "docNo": "087",
+   "group": "情报、江湖与灰色势力",
+   "gender": "m",
+   "age": 37,
+   "family": null,
+   "role": "official",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 62,
+    "wu": 66,
+    "de": 74,
+    "mei": 45,
+    "ambition": 30
+   },
+   "traits": [
+    "harsh",
+    "upright"
+   ],
+   "hobby": "tea",
+   "wish": "clean",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 10,
+   "portrait": "p_qi_zhao",
+   "speech": null,
+   "relations": {
+    "qin_shuyan": 25
+   },
+   "bio": "京畿牢狱典狱官。严厉克制、重规矩，对犯人不滥用私刑。",
+   "goal": "让牢狱不再成为权贵随意处置人的地方。",
+   "longGoal": "让牢狱不再成为权贵随意处置人的地方。",
+   "voice": "语气冷硬，按程序说话，不接受私下求情。",
+   "hook": "牢中有人持有关键证词；放人、转押和审讯都牵涉政治风险。",
+   "say": [
+    "按程序来。",
+    "求情的话，大人请回。牢里的人，臣按律看着。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "祁",
+   "given": "照",
+   "title": "京畿典狱官"
+  },
+  {
+   "id": "rong_wan",
+   "docNo": "088",
+   "group": "情报、江湖与灰色势力",
+   "gender": "f",
+   "age": 31,
+   "family": null,
+   "role": "merchant",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 74,
+    "wu": 20,
+    "de": 60,
+    "mei": 74,
+    "ambition": 40
+   },
+   "traits": [
+    "aloof",
+    "learned"
+   ],
+   "hobby": "painting",
+   "wish": "family",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 40,
+   "portrait": "p_rong_wan",
+   "speech": null,
+   "relations": {},
+   "bio": "典当行老板，经营旧物鉴定。沉静敏锐、擅长辨认旧物，对人情保持距离。",
+   "goal": "找回家族失落的一批旧物，重建店铺名声。",
+   "longGoal": "找回家族失落的一批旧物，重建店铺名声。",
+   "voice": "不问客人身份，只问物件从哪里来。",
+   "hook": "旧物来历可能关联先帝私库或叶家旧案。",
+   "say": [
+    "我不问客人是谁，只问东西从哪里来。",
+    "这只盏是宫里的样式。年号被磨掉了，可胎底的印还在。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "容",
+   "given": "晚",
+   "title": "古物典当行东家",
+   "home": "market",
+   "debut": {
+    "turn": 4,
+    "chance": 0.35,
+    "text": "东市新开了一家旧物铺，女东家容晚只看东西，不看人。"
+   }
+  },
+  {
+   "id": "tao_jiu",
+   "docNo": "089",
+   "group": "情报、江湖与灰色势力",
+   "gender": "m",
+   "age": 45,
+   "family": null,
+   "role": "commoner",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 50,
+    "wu": 76,
+    "de": 72,
+    "mei": 40,
+    "ambition": 30
+   },
+   "traits": [
+    "aloof",
+    "brave"
+   ],
+   "hobby": "wine",
+   "wish": "revenge",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 3,
+   "portrait": "p_tao_jiu",
+   "speech": null,
+   "relations": {},
+   "bio": "前军中斥候，现做民间查访。沉稳警惕、善追踪，有自己的正义尺度。",
+   "goal": "查清当年同袍失踪的真相。",
+   "longGoal": "查清当年同袍失踪的真相。",
+   "voice": "简短、具体，习惯先看现场再听说法。",
+   "hook": "可协助调查边报、走私与地方失踪案，但不愿听从空头命令。",
+   "say": [
+    "先看现场，再听说法。",
+    "空头命令？我不接。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "陶",
+   "given": "九",
+   "title": "民间查访人",
+   "home": "teahouse",
+   "debut": {
+    "turn": 7,
+    "chance": 0.3,
+    "text": "一个叫陶九的老斥候在京中替人查访失踪案，收钱不多，规矩不少。"
+   }
+  },
+  {
+   "id": "xing_sihai",
+   "docNo": "090",
+   "group": "情报、江湖与灰色势力",
+   "gender": "m",
+   "age": 40,
+   "family": null,
+   "role": "commoner",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 50,
+    "wu": 70,
+    "de": 25,
+    "mei": 62,
+    "ambition": 85
+   },
+   "traits": [
+    "greedy",
+    "bold"
+   ],
+   "hobby": "wine",
+   "wish": "wealth",
+   "secret": "embezzle",
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 3,
+   "portrait": "p_xing_sihai",
+   "speech": null,
+   "relations": {
+    "ye_jinghe": 30
+   },
+   "bio": "盐路走私头目。胆大贪利、善于结党，能在危机中迅速变脸。",
+   "goal": "垄断一段盐路，摆脱上家控制。",
+   "longGoal": "垄断一段盐路，摆脱上家控制。",
+   "voice": "说话带笑，承诺很多，真正兑现前总要先谈条件。",
+   "hook": "与叶氏旁支、地方官和海贸商人均有交集，是可招安也可查办的角色。",
+   "say": [
+    "好说，好说！什么都好说——先谈条件嘛。",
+    "官字两张口，盐字……也是一样。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "邢",
+   "given": "四海",
+   "title": "盐路私枭",
+   "region": "huaiyang",
+   "debut": {
+    "turn": 6,
+    "chance": 0.3,
+    "text": "淮扬盐场出了个人物：私盐贩子邢四海。官府抓了他三次，三次都放了。"
+   }
+  },
+  {
+   "id": "wuyan_ce",
+   "docNo": "091",
+   "group": "周边诸国与外交通路",
+   "gender": "m",
+   "age": 28,
+   "family": null,
+   "role": "foreign",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 62,
+    "wu": 90,
+    "de": 55,
+    "mei": 78,
+    "ambition": 82
+   },
+   "traits": [
+    "brave",
+    "proud"
+   ],
+   "hobby": "hunting",
+   "wish": "promotion",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 20,
+   "portrait": "p_wuyan_ce",
+   "speech": null,
+   "relations": {
+    "wei_changgeng": 15
+   },
+   "bio": "北朔王庭王子。骁勇自负、重荣誉，也有实际政治头脑。",
+   "goal": "争取王位继承优势，让北朔在边贸中获利。",
+   "longGoal": "争取王位继承优势，让北朔在边贸中获利。",
+   "voice": "直率强势，喜欢当面谈条件，不爱绕弯。",
+   "hook": "对大梁既想谈判又不愿示弱；与边将卫长庚可能互相欣赏。",
+   "say": [
+    "大梁的皇帝是个女人？好。那我们当面谈。",
+    "我不绕弯子。草原上绕弯子的人，活不过冬天。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "乌延",
+   "given": "策",
+   "title": "北朔王子",
+   "nation": "shuomo",
+   "debut": {
+    "turn": 5,
+    "chance": 0.3,
+    "text": "北朔王庭传来消息：老可汗病重，王子乌延策在边境大会诸部，声势正盛。"
+   }
+  },
+  {
+   "id": "wuyan_mingzhu",
+   "docNo": "092",
+   "group": "周边诸国与外交通路",
+   "gender": "f",
+   "age": 25,
+   "family": null,
+   "role": "foreign",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 78,
+    "wu": 60,
+    "de": 60,
+    "mei": 86,
+    "ambition": 70
+   },
+   "traits": [
+    "witty",
+    "bold"
+   ],
+   "hobby": "riding",
+   "wish": "reform",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 20,
+   "portrait": "p_wuyan_mingzhu",
+   "speech": null,
+   "relations": {
+    "jiang_lingyi": 10
+   },
+   "bio": "北朔公主／常驻使团主事。聪敏果决、善交际，擅长判断利益变化。",
+   "goal": "扩大北朔女性贵族的话语权，推动互市稳定。",
+   "longGoal": "扩大北朔女性贵族的话语权，推动互市稳定。",
+   "voice": "言语明快，笑意常在，谈判时寸步不让。",
+   "hook": "她可能与姜令仪形成跨国女性盟友，也可能暗中争取情报优势。",
+   "say": [
+    "陛下，我们草原女人说话直：互市开，大家都有饭吃。",
+    "笑是礼数，让步是另一回事。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "乌延",
+   "given": "明珠",
+   "title": "北朔公主·使团主事",
+   "nation": "shuomo",
+   "inCapital": true,
+   "debut": {
+    "turn": 2,
+    "chance": 0.5,
+    "text": "北朔使团入京，主事的是一位公主——乌延明珠。她骑着马进的城门，没有坐车。"
+   }
+  },
+  {
+   "id": "xiao_chengli",
+   "docNo": "093",
+   "group": "周边诸国与外交通路",
+   "gender": "m",
+   "age": 38,
+   "family": null,
+   "role": "foreign",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 86,
+    "wu": 40,
+    "de": 60,
+    "mei": 74,
+    "ambition": 55
+   },
+   "traits": [
+    "learned",
+    "smooth"
+   ],
+   "hobby": "painting",
+   "wish": "peace",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 20,
+   "portrait": "p_xiao_chengli",
+   "speech": null,
+   "relations": {},
+   "bio": "东越国主。温文有礼、谨慎多疑，擅长以文化示好。",
+   "goal": "维持东越独立与海贸优势，避免被大梁牵制。",
+   "longGoal": "维持东越独立与海贸优势，避免被大梁牵制。",
+   "voice": "礼貌周全，喜欢从诗文与礼物开始谈政治。",
+   "hook": "他愿以文化交流换取通商，却不愿接受军事同盟。",
+   "say": [
+    "朕读过大梁的诗，最爱那一句“投我以木桃”。",
+    "通商可以，结盟……还是慢慢谈吧。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "萧",
+   "given": "承礼",
+   "title": "东越国主",
+   "nation": "haidong",
+   "debut": {
+    "turn": 6,
+    "chance": 0.3,
+    "text": "东越国主萧承礼遣使送来一卷亲笔抄的《诗经》，附了一封很长的信。信里一个字也没提通商——满篇都是通商。"
+   }
+  },
+  {
+   "id": "he_qingchuan",
+   "docNo": "094",
+   "group": "周边诸国与外交通路",
+   "gender": "m",
+   "age": 31,
+   "family": null,
+   "role": "foreign",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 82,
+    "wu": 30,
+    "de": 58,
+    "mei": 70,
+    "ambition": 50
+   },
+   "traits": [
+    "witty",
+    "smooth"
+   ],
+   "hobby": "tea",
+   "wish": "office",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 20,
+   "portrait": "p_he_qingchuan",
+   "speech": null,
+   "relations": {
+    "shen_yanzhou": 10
+   },
+   "bio": "东越使臣。机敏谨慎、善辨字眼，懂得在礼仪中留后手。",
+   "goal": "完成通商协议，同时为东越保留回旋空间。",
+   "longGoal": "完成通商协议，同时为东越保留回旋空间。",
+   "voice": "措辞精确，极少说绝对的话。",
+   "hook": "国书措辞、贡品规格与港口税率都能成为事件触发点。",
+   "say": [
+    "外臣以为，此事或可再酌。",
+    "“永为藩属”四个字，外臣不敢擅改——也不敢擅收。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "贺",
+   "given": "清川",
+   "title": "东越使臣",
+   "nation": "haidong",
+   "inCapital": true,
+   "debut": {
+    "turn": 4,
+    "chance": 0.35,
+    "text": "东越使臣贺清川抵京。他递国书时，礼部员外郎沈砚舟多看了一眼称谓那一行。"
+   }
+  },
+  {
+   "id": "ashina_chiye",
+   "docNo": "095",
+   "group": "周边诸国与外交通路",
+   "gender": "m",
+   "age": 35,
+   "family": null,
+   "role": "foreign",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 50,
+    "wu": 88,
+    "de": 72,
+    "mei": 66,
+    "ambition": 60
+   },
+   "traits": [
+    "bold",
+    "proud"
+   ],
+   "hobby": "hunting",
+   "wish": "order",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 20,
+   "portrait": "p_ashina_chiye",
+   "speech": null,
+   "relations": {
+    "mohe_yan": -50,
+    "sai_han": 40
+   },
+   "bio": "西陲部族首领。豪迈重信、重视部族传统，不轻易服软。",
+   "goal": "联合诸部守住水草地与商道。",
+   "longGoal": "联合诸部守住水草地与商道。",
+   "voice": "直来直去，重誓言，反感被当成附属。",
+   "hook": "边界迁徙与大梁屯田发生冲突；谈判结果取决于双方是否尊重旧约。",
+   "say": [
+    "我们发过誓。誓言比刀快。",
+    "我们不是谁的附属。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "阿史那",
+   "given": "赤野",
+   "title": "西陲部族首领",
+   "nation": "chisha",
+   "debut": {
+    "turn": 5,
+    "chance": 0.3,
+    "text": "西陲诸部的首领阿史那赤野派人送来一支箭，箭杆上刻着先帝时与大梁立的旧约。"
+   }
+  },
+  {
+   "id": "sai_han",
+   "docNo": "096",
+   "group": "周边诸国与外交通路",
+   "gender": "f",
+   "age": 29,
+   "family": null,
+   "role": "foreign",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 80,
+    "wu": 40,
+    "de": 80,
+    "mei": 70,
+    "ambition": 30
+   },
+   "traits": [
+    "learned",
+    "kind"
+   ],
+   "hobby": "animals",
+   "wish": "peace",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 20,
+   "portrait": "p_sai_han",
+   "speech": null,
+   "relations": {
+    "ashina_chiye": 40
+   },
+   "bio": "西陲医者兼谈判顾问。冷静博学、擅长调停，信奉经验胜过传说。",
+   "goal": "避免部族战争，保护被忽略的普通族人。",
+   "longGoal": "避免部族战争，保护被忽略的普通族人。",
+   "voice": "语气平和，善用故事解释复杂利害。",
+   "hook": "她熟悉边地疫病与草药，也知道一条可绕开关隘的旧商道。",
+   "say": [
+    "从前有一匹白骆驼——陛下别急，听完您就明白了。",
+    "打仗死的，大多是没说过话的人。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "",
+   "given": "赛罕",
+   "displayName": "赛罕",
+   "title": "西陲医者·谈判顾问",
+   "nation": "chisha",
+   "debut": {
+    "turn": 7,
+    "chance": 0.3,
+    "text": "西陲来的女医赛罕在边关治好了一场疫病，守将说，她顺口提起了一条“绕开关隘的旧商道”。"
+   }
+  },
+  {
+   "id": "su_lian",
+   "docNo": "097",
+   "group": "周边诸国与外交通路",
+   "gender": "f",
+   "age": 33,
+   "family": null,
+   "role": "foreign",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 76,
+    "wu": 30,
+    "de": 55,
+    "mei": 80,
+    "ambition": 70
+   },
+   "traits": [
+    "bold",
+    "smooth"
+   ],
+   "hobby": "food",
+   "wish": "wealth",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 20,
+   "portrait": "p_su_lian",
+   "speech": null,
+   "relations": {
+    "dai_lin": 50
+   },
+   "bio": "海贸邦商团主事。精明开放、冒险精神强，重视契约。",
+   "goal": "取得大梁沿海贸易特许，建立长期航线。",
+   "longGoal": "取得大梁沿海贸易特许，建立长期航线。",
+   "voice": "说话爽快，喜欢直接列出收益和风险。",
+   "hook": "货船带来稀缺物资，也可能夹带禁运品；她不愿被任何一国控制。",
+   "say": [
+    "收益三成，风险两成，剩下五成看天。陛下，这买卖值。",
+    "我们不属于任何一国。我们属于契约。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "苏",
+   "given": "黎安",
+   "title": "海贸邦商团主事",
+   "nation": "haimao",
+   "inCapital": true,
+   "debut": {
+    "turn": 7,
+    "chance": 0.3,
+    "text": "海贸邦的商船停进了泉港，商团主事苏黎安一下船就问：大梁的特许状，要找哪个衙门？"
+   }
+  },
+  {
+   "id": "dai_lin",
+   "docNo": "098",
+   "group": "周边诸国与外交通路",
+   "gender": "f",
+   "age": 22,
+   "family": null,
+   "role": "foreign",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 74,
+    "wu": 35,
+    "de": 60,
+    "mei": 84,
+    "ambition": 40
+   },
+   "traits": [
+    "witty",
+    "bold"
+   ],
+   "hobby": "flowers",
+   "wish": "recognition",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 20,
+   "portrait": "p_dai_lin",
+   "speech": null,
+   "relations": {
+    "su_lian": 50
+   },
+   "bio": "海贸邦王室成员，随团出访。好奇大胆、学习能力强，对大梁礼俗充满兴趣。",
+   "goal": "了解异国制度，为未来继承或外交积累经验。",
+   "longGoal": "了解异国制度，为未来继承或外交积累经验。",
+   "voice": "提问很多，表达直接，常因不懂礼法而制造轻微误会。",
+   "hook": "她可能成为女帝的非正式友人，也可能被当成贸易谈判筹码。",
+   "say": [
+    "为什么你们的官要拜三次？一次不够吗？",
+    "陛下，我能摸一下您的冠吗？——啊，不行？对不起！"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "",
+   "given": "黛琳",
+   "displayName": "黛琳",
+   "title": "海贸邦王室",
+   "nation": "haimao",
+   "inCapital": true,
+   "debut": {
+    "turn": 8,
+    "chance": 0.3,
+    "text": "海贸邦商团里有位年轻的王室成员黛琳，第一次进宫就把茶当成了汤，喝完还夸了一句“好咸”。"
+   }
+  },
+  {
+   "id": "shen_zhaolin",
+   "docNo": "099",
+   "group": "周边诸国与外交通路",
+   "gender": "m",
+   "age": 21,
+   "family": null,
+   "role": "foreign",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 80,
+    "wu": 50,
+    "de": 66,
+    "mei": 82,
+    "ambition": 45
+   },
+   "traits": [
+    "gentle",
+    "scheming"
+   ],
+   "hobby": "chess",
+   "wish": "peace",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 20,
+   "portrait": "p_shen_zhaolin",
+   "speech": null,
+   "relations": {},
+   "bio": "南诏送入大梁的质子。温和聪明、善于隐藏锋芒，表面随遇而安。",
+   "goal": "平安回国，并让家族在南诏权争中保有位置。",
+   "longGoal": "平安回国，并让家族在南诏权争中保有位置。",
+   "voice": "语气温润，观察后才表达观点，不轻易承诺。",
+   "hook": "他在大梁长大，对两国都有感情；可能成为调停者，也可能被迫选边。",
+   "say": [
+    "在大梁住了十年，回南诏的路，我都快忘了。",
+    "陛下问我站哪一边？我站在……能活下去的那一边。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "沈",
+   "given": "照临",
+   "title": "南诏质子",
+   "nation": "nanyue",
+   "inCapital": true
+  },
+  {
+   "id": "mohe_yan",
+   "docNo": "100",
+   "group": "周边诸国与外交通路",
+   "gender": "m",
+   "age": 47,
+   "family": null,
+   "role": "foreign",
+   "office": null,
+   "faction": null,
+   "attrs": {
+    "wen": 78,
+    "wu": 70,
+    "de": 35,
+    "mei": 50,
+    "ambition": 90
+   },
+   "traits": [
+    "scheming",
+    "harsh"
+   ],
+   "hobby": "chess",
+   "wish": "promotion",
+   "secret": null,
+   "loyalty": 55,
+   "affinity": 0,
+   "met": 0,
+   "wealth": 20,
+   "portrait": "p_mohe_yan",
+   "speech": null,
+   "relations": {
+    "ashina_chiye": -50
+   },
+   "bio": "西陲王庭摄政王。老练强势、极重实际利益，善于利用分化。",
+   "goal": "把分散部族纳入统一秩序，确立自身权威。",
+   "longGoal": "把分散部族纳入统一秩序，确立自身权威。",
+   "voice": "声音低沉，话不多；常把威胁说成善意提醒。",
+   "hook": "与阿史那赤野争夺诸部领导权；大梁可以借势，也可能被反向利用。",
+   "say": [
+    "我只是好意提醒。",
+    "诸部分散，于谁都不好。"
+   ],
+   "provisional": [
+    "角色档案新增建议"
+   ],
+   "surname": "摩诃",
+   "given": "延",
+   "title": "西陲摄政王",
+   "nation": "chisha",
+   "debut": {
+    "turn": 9,
+    "chance": 0.3,
+    "text": "西陲王庭的摄政王摩诃延派来使者，带了一句话：“诸部若乱，于大梁何益？”——听起来像提醒，其实是威胁。"
+   }
   }
  ]
 }

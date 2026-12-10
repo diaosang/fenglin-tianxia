@@ -1,124 +1,124 @@
 {
-  "_doc": "宫外店铺可买的礼物。赏赐时选中对方爱好(hobby.gift)对应的礼物，好感加成翻倍并留下往事。price=万两。",
-  "items": [
-    {
-      "id": "hairpin",
-      "name": "点翠步摇",
-      "price": 3,
-      "tag": "beauty",
-      "desc": "翠羽镶金，走一步颤三颤。"
-    },
-    {
-      "id": "jade",
-      "name": "羊脂玉佩",
-      "price": 4,
-      "tag": "jade",
-      "desc": "温润如脂，可佩可赏。"
-    },
-    {
-      "id": "pearl",
-      "name": "东珠串",
-      "price": 5,
-      "tag": "beauty",
-      "desc": "海东国贡来的大珠，粒粒一般大。"
-    },
-    {
-      "id": "brush",
-      "name": "湖笔端砚",
-      "price": 2,
-      "tag": "brush",
-      "desc": "文房至宝，写字画画的人见了走不动道。"
-    },
-    {
-      "id": "book",
-      "name": "宋刻孤本",
-      "price": 3,
-      "tag": "book",
-      "desc": "前朝刻本，世上只剩这一部。"
-    },
-    {
-      "id": "chess",
-      "name": "云子棋具",
-      "price": 2,
-      "tag": "chess",
-      "desc": "滇南云子，落盘声清脆。"
-    },
-    {
-      "id": "fan",
-      "name": "名家题扇",
-      "price": 2,
-      "tag": "fan",
-      "desc": "梨园名角都爱拿在手里的那种。"
-    },
-    {
-      "id": "tea",
-      "name": "明前龙井",
-      "price": 1,
-      "tag": "tea",
-      "desc": "一年只产几十斤。"
-    },
-    {
-      "id": "wine",
-      "name": "三十年女儿红",
-      "price": 2,
-      "tag": "wine",
-      "desc": "开坛十里香。"
-    },
-    {
-      "id": "food",
-      "name": "御膳点心",
-      "price": 1,
-      "tag": "food",
-      "desc": "宫里的方子，外面吃不到。"
-    },
-    {
-      "id": "sword",
-      "name": "百炼宝剑",
-      "price": 4,
-      "tag": "sword",
-      "desc": "吹毛断发，剑鞘上嵌着七颗星。"
-    },
-    {
-      "id": "falcon",
-      "name": "海东青",
-      "price": 5,
-      "tag": "falcon",
-      "desc": "猎鹰之王，一只能换一匹好马。"
-    },
-    {
-      "id": "incense",
-      "name": "沉水香",
-      "price": 2,
-      "tag": "incense",
-      "desc": "礼佛焚香，满室清芬。"
-    },
-    {
-      "id": "flower",
-      "name": "魏紫牡丹",
-      "price": 1,
-      "tag": "flower",
-      "desc": "花中之后，连盆带土送进宫。"
-    },
-    {
-      "id": "qin",
-      "name": "焦尾古琴",
-      "price": 5,
-      "tag": "qin",
-      "desc": "传说是蔡邕从火里救出来的那张。"
-    },
-    {
-      "id": "exotic",
-      "name": "西域琉璃盏",
-      "price": 3,
-      "tag": "exotic",
-      "desc": "胡商带来的稀罕物，对着光能看见七种颜色。"
-    },
-    {
-      "id": "pet",
-      "name": "西域狸奴",
-      "price": 2,
-      "tag": "pet",
-      "desc": "一只碧眼白猫，性子懒，最爱晒太阳。"
-    }
-  ]
+ "_doc": "宫外店铺可买的礼物。赏赐时选中对方爱好(hobby.gift)对应的礼物，好感加成翻倍并留下往事。price=万两。",
+ "items": [
+  {
+   "id": "hairpin",
+   "name": "点翠步摇",
+   "price": 3,
+   "tag": "beauty",
+   "desc": "翠羽镶金，走一步颤三颤。"
+  },
+  {
+   "id": "jade",
+   "name": "羊脂玉佩",
+   "price": 4,
+   "tag": "jade",
+   "desc": "温润如脂，可佩可赏。"
+  },
+  {
+   "id": "pearl",
+   "name": "东珠串",
+   "price": 5,
+   "tag": "beauty",
+   "desc": "东越贡来的大珠，粒粒一般大。"
+  },
+  {
+   "id": "brush",
+   "name": "湖笔端砚",
+   "price": 2,
+   "tag": "brush",
+   "desc": "文房至宝，写字画画的人见了走不动道。"
+  },
+  {
+   "id": "book",
+   "name": "宋刻孤本",
+   "price": 3,
+   "tag": "book",
+   "desc": "前朝刻本，世上只剩这一部。"
+  },
+  {
+   "id": "chess",
+   "name": "云子棋具",
+   "price": 2,
+   "tag": "chess",
+   "desc": "滇南云子，落盘声清脆。"
+  },
+  {
+   "id": "fan",
+   "name": "名家题扇",
+   "price": 2,
+   "tag": "fan",
+   "desc": "梨园名角都爱拿在手里的那种。"
+  },
+  {
+   "id": "tea",
+   "name": "明前龙井",
+   "price": 1,
+   "tag": "tea",
+   "desc": "一年只产几十斤。"
+  },
+  {
+   "id": "wine",
+   "name": "三十年女儿红",
+   "price": 2,
+   "tag": "wine",
+   "desc": "开坛十里香。"
+  },
+  {
+   "id": "food",
+   "name": "御膳点心",
+   "price": 1,
+   "tag": "food",
+   "desc": "宫里的方子，外面吃不到。"
+  },
+  {
+   "id": "sword",
+   "name": "百炼宝剑",
+   "price": 4,
+   "tag": "sword",
+   "desc": "吹毛断发，剑鞘上嵌着七颗星。"
+  },
+  {
+   "id": "falcon",
+   "name": "海东青",
+   "price": 5,
+   "tag": "falcon",
+   "desc": "猎鹰之王，一只能换一匹好马。"
+  },
+  {
+   "id": "incense",
+   "name": "沉水香",
+   "price": 2,
+   "tag": "incense",
+   "desc": "礼佛焚香，满室清芬。"
+  },
+  {
+   "id": "flower",
+   "name": "魏紫牡丹",
+   "price": 1,
+   "tag": "flower",
+   "desc": "花中之后，连盆带土送进宫。"
+  },
+  {
+   "id": "qin",
+   "name": "焦尾古琴",
+   "price": 5,
+   "tag": "qin",
+   "desc": "传说是蔡邕从火里救出来的那张。"
+  },
+  {
+   "id": "exotic",
+   "name": "西域琉璃盏",
+   "price": 3,
+   "tag": "exotic",
+   "desc": "胡商带来的稀罕物，对着光能看见七种颜色。"
+  },
+  {
+   "id": "pet",
+   "name": "西域狸奴",
+   "price": 2,
+   "tag": "pet",
+   "desc": "一只碧眼白猫，性子懒，最爱晒太阳。"
+  }
+ ]
 }

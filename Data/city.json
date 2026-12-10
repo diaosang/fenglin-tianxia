@@ -1,234 +1,234 @@
 {
-  "_doc": "宫外（京城）配置。每次微服前往一处地点消耗 1 点精力；到了以后可与在场的人攀谈（每人每季一次）、做一件当地特有的事，还可能遇到奇遇。x/y 为地点在京城图上的位置（0~1）。",
-  "visitCost": 1,
-  "exposureBase": 0.05,
-  "locations": [
-    {
-      "id": "market",
-      "name": "东市",
-      "art": "loc_market",
-      "x": 0.78,
-      "y": 0.56,
-      "desc": "百货云集的东市，珍宝阁、文墨斋、茶庄、药铺一字排开，叫卖声从早到晚不停。",
-      "action": {
-        "id": "shop",
-        "name": "逛铺子"
-      }
-    },
-    {
-      "id": "teahouse",
-      "name": "醉仙楼",
-      "art": "loc_teahouse",
-      "x": 0.6,
-      "y": 0.47,
-      "desc": "京城第一酒楼，楼下说书，楼上雅间。三教九流都爱来这里，消息比衙门还灵通。",
-      "action": {
-        "id": "rumor",
-        "name": "打听传闻"
-      }
-    },
-    {
-      "id": "academy",
-      "name": "国子监",
-      "art": "loc_academy",
-      "x": 0.24,
-      "y": 0.3,
-      "desc": "天下学子向往之地。银杏树下，常有人争得面红耳赤。",
-      "action": {
-        "id": "talent",
-        "name": "访贤"
-      }
-    },
-    {
-      "id": "temple",
-      "name": "大相国寺",
-      "art": "loc_temple",
-      "x": 0.385,
-      "y": 0.37,
-      "desc": "香火最盛的古刹，求子、求签、求平安的人络绎不绝。",
-      "action": {
-        "id": "pray",
-        "name": "上香求签"
-      }
-    },
-    {
-      "id": "drill",
-      "name": "西郊校场",
-      "art": "loc_drill",
-      "x": 0.15,
-      "y": 0.62,
-      "desc": "禁军操练之地，也常有江湖好手来此比武扬名。",
-      "action": {
-        "id": "talent_wu",
-        "name": "观武"
-      }
-    },
-    {
-      "id": "slum",
-      "name": "城南坊",
-      "art": "loc_slum",
-      "x": 0.36,
-      "y": 0.62,
-      "desc": "京城最穷的地方。巷子窄得两人错身都难，粥棚前总排着长队。",
-      "action": {
-        "id": "alms",
-        "name": "施粥问苦"
-      }
-    },
-    {
-      "id": "mansions",
-      "name": "百官府邸",
-      "art": "loc_mansion",
-      "x": 0.78,
-      "y": 0.29,
-      "desc": "朱门高墙，公卿大臣的宅子都在这一片。",
-      "action": {
-        "id": "visit",
-        "name": "登门拜访"
-      }
-    },
-    {
-      "id": "lake",
-      "name": "曲江池",
-      "art": "loc_lake",
-      "x": 0.86,
-      "y": 0.9,
-      "desc": "城外的皇家园池，四时景致各不相同，是踏青游船的好去处。",
-      "action": {
-        "id": "outing",
-        "name": "携伴游赏"
-      }
-    },
-    {
-      "id": "theater",
-      "name": "梨园戏楼",
-      "art": "loc_theater",
-      "x": 0.87,
-      "y": 0.48,
-      "desc": "京城最大的戏楼，名角儿一登台，楼上楼下挤得水泄不通。",
-      "action": {
-        "id": "opera",
-        "name": "听戏"
-      }
-    }
-  ],
-  "shops": [
-    {
-      "id": "jewel",
-      "name": "珍宝阁",
-      "items": [
-        "hairpin",
-        "jade",
-        "pearl"
-      ]
-    },
-    {
-      "id": "study",
-      "name": "文墨斋",
-      "items": [
-        "brush",
-        "book",
-        "chess",
-        "fan"
-      ]
-    },
-    {
-      "id": "teashop",
-      "name": "闽茶庄",
-      "items": [
-        "tea",
-        "wine",
-        "food"
-      ]
-    },
-    {
-      "id": "armory",
-      "name": "百炼铺",
-      "items": [
-        "sword",
-        "falcon"
-      ]
-    },
-    {
-      "id": "misc",
-      "name": "杂货香料",
-      "items": [
-        "incense",
-        "flower",
-        "qin",
-        "exotic",
-        "pet"
-      ]
-    }
-  ],
-  "properties": [
-    {
-      "id": "prop_tea",
-      "name": "清风茶楼",
-      "cost": 25,
-      "income": [
-        3,
-        5,
-        8
-      ],
-      "upgrade": [
-        20,
-        35
-      ],
-      "perk": "rumor",
-      "desc": "坐收茶钱，掌柜还会把听来的消息递进宫（每季额外一条传闻线索）。"
-    },
-    {
-      "id": "prop_silk",
-      "name": "锦绣绸缎庄",
-      "cost": 35,
-      "income": [
-        5,
-        8,
-        12
-      ],
-      "upgrade": [
-        30,
-        45
-      ],
-      "perk": "income",
-      "desc": "江东的绸缎在京城最好卖，收益最稳。"
-    },
-    {
-      "id": "prop_med",
-      "name": "仁心药铺",
-      "cost": 20,
-      "income": [
-        2,
-        4,
-        6
-      ],
-      "upgrade": [
-        15,
-        25
-      ],
-      "perk": "health",
-      "desc": "收益不高，但每季陛下健康 +2，京畿民心 +1。"
-    },
-    {
-      "id": "prop_book",
-      "name": "翰墨书局",
-      "cost": 20,
-      "income": [
-        2,
-        3,
-        5
-      ],
-      "upgrade": [
-        15,
-        25
-      ],
-      "perk": "talent",
-      "desc": "刻书卖书，文人常聚，每年开春多征辟一位寒门人才。"
-    }
-  ],
-  "palace": {
-    "x": 0.5,
-    "y": 0.12
+ "_doc": "宫外（京城）配置。每次微服前往一处地点消耗 1 点精力；到了以后可与在场的人攀谈（每人每季一次）、做一件当地特有的事，还可能遇到奇遇。x/y 为地点在京城图上的位置（0~1）。",
+ "visitCost": 1,
+ "exposureBase": 0.05,
+ "locations": [
+  {
+   "id": "market",
+   "name": "东市",
+   "art": "loc_market",
+   "x": 0.78,
+   "y": 0.56,
+   "desc": "百货云集的东市，珍宝阁、文墨斋、茶庄、药铺一字排开，叫卖声从早到晚不停。",
+   "action": {
+    "id": "shop",
+    "name": "逛铺子"
+   }
+  },
+  {
+   "id": "teahouse",
+   "name": "醉仙楼",
+   "art": "loc_teahouse",
+   "x": 0.6,
+   "y": 0.47,
+   "desc": "京城第一酒楼，楼下说书，楼上雅间。三教九流都爱来这里，消息比衙门还灵通。",
+   "action": {
+    "id": "rumor",
+    "name": "打听传闻"
+   }
+  },
+  {
+   "id": "academy",
+   "name": "国子监",
+   "art": "loc_academy",
+   "x": 0.24,
+   "y": 0.3,
+   "desc": "天下学子向往之地。银杏树下，常有人争得面红耳赤。",
+   "action": {
+    "id": "talent",
+    "name": "访贤"
+   }
+  },
+  {
+   "id": "temple",
+   "name": "大相国寺",
+   "art": "loc_temple",
+   "x": 0.385,
+   "y": 0.37,
+   "desc": "香火最盛的古刹，求子、求签、求平安的人络绎不绝。",
+   "action": {
+    "id": "pray",
+    "name": "上香求签"
+   }
+  },
+  {
+   "id": "drill",
+   "name": "西郊校场",
+   "art": "loc_drill",
+   "x": 0.15,
+   "y": 0.62,
+   "desc": "禁军操练之地，也常有江湖好手来此比武扬名。",
+   "action": {
+    "id": "talent_wu",
+    "name": "观武"
+   }
+  },
+  {
+   "id": "slum",
+   "name": "城南坊",
+   "art": "loc_slum",
+   "x": 0.36,
+   "y": 0.62,
+   "desc": "京城最穷的地方。巷子窄得两人错身都难，粥棚前总排着长队。",
+   "action": {
+    "id": "alms",
+    "name": "施粥问苦"
+   }
+  },
+  {
+   "id": "mansions",
+   "name": "百官府邸",
+   "art": "loc_mansion",
+   "x": 0.78,
+   "y": 0.29,
+   "desc": "朱门高墙，公卿大臣的宅子都在这一片。",
+   "action": {
+    "id": "visit",
+    "name": "登门拜访"
+   }
+  },
+  {
+   "id": "lake",
+   "name": "曲江池",
+   "art": "loc_lake",
+   "x": 0.86,
+   "y": 0.9,
+   "desc": "城外的皇家园池，四时景致各不相同，是踏青游船的好去处。",
+   "action": {
+    "id": "outing",
+    "name": "携伴游赏"
+   }
+  },
+  {
+   "id": "theater",
+   "name": "梨园戏楼",
+   "art": "loc_theater",
+   "x": 0.87,
+   "y": 0.48,
+   "desc": "京城最大的戏楼，名角儿一登台，楼上楼下挤得水泄不通。",
+   "action": {
+    "id": "opera",
+    "name": "听戏"
+   }
   }
+ ],
+ "shops": [
+  {
+   "id": "jewel",
+   "name": "珍宝阁",
+   "items": [
+    "hairpin",
+    "jade",
+    "pearl"
+   ]
+  },
+  {
+   "id": "study",
+   "name": "文墨斋",
+   "items": [
+    "brush",
+    "book",
+    "chess",
+    "fan"
+   ]
+  },
+  {
+   "id": "teashop",
+   "name": "闽茶庄",
+   "items": [
+    "tea",
+    "wine",
+    "food"
+   ]
+  },
+  {
+   "id": "armory",
+   "name": "百炼铺",
+   "items": [
+    "sword",
+    "falcon"
+   ]
+  },
+  {
+   "id": "misc",
+   "name": "杂货香料",
+   "items": [
+    "incense",
+    "flower",
+    "qin",
+    "exotic",
+    "pet"
+   ]
+  }
+ ],
+ "properties": [
+  {
+   "id": "prop_tea",
+   "name": "清风茶楼",
+   "cost": 25,
+   "income": [
+    3,
+    5,
+    8
+   ],
+   "upgrade": [
+    20,
+    35
+   ],
+   "perk": "rumor",
+   "desc": "坐收茶钱，掌柜还会把听来的消息递进宫（每季额外一条传闻线索）。"
+  },
+  {
+   "id": "prop_silk",
+   "name": "锦绣绸缎庄",
+   "cost": 35,
+   "income": [
+    5,
+    8,
+    12
+   ],
+   "upgrade": [
+    30,
+    45
+   ],
+   "perk": "income",
+   "desc": "江东的绸缎在京城最好卖，收益最稳。"
+  },
+  {
+   "id": "prop_med",
+   "name": "仁心药铺",
+   "cost": 20,
+   "income": [
+    2,
+    4,
+    6
+   ],
+   "upgrade": [
+    15,
+    25
+   ],
+   "perk": "health",
+   "desc": "收益不高，但每季陛下健康 +2，京畿民心 +1。"
+  },
+  {
+   "id": "prop_book",
+   "name": "翰墨书局",
+   "cost": 20,
+   "income": [
+    2,
+    3,
+    5
+   ],
+   "upgrade": [
+    15,
+    25
+   ],
+   "perk": "talent",
+   "desc": "刻书卖书，文人常聚，每年开春多征辟一位寒门人才。"
+  }
+ ],
+ "palace": {
+  "x": 0.5,
+  "y": 0.12
+ }
 }

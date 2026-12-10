@@ -1,292 +1,2762 @@
 {
-  "_doc": "权谋与宫斗：宁王与柳太妃（夺嫡暗线）、竹马顾怀瑾（白月光线）、宫斗经典桥段。均为总纲外补充剧情。",
-  "events": [
-    {
-      "id": "ning_return", "title": "八郎回京", "art": "evt_court", "auto": true, "once": true, "priority": 60,
-      "trigger": { "cond": [{ "q": "turn", "op": ">=", "v": 2 }] },
-      "bind": { "actor": { "type": "npc", "id": "xiao_chengyu" }, "target": { "type": "npc", "id": "liu_taifei" } },
-      "presenter": "office:li_bu2",
-      "text": "先帝第八子宁王{actor.name}从封地赶回，奔丧迟了整整一个月。他一身素服跪在殿下，礼数周全，抬起头时却笑了一下：“九妹，别来无恙。”满殿的人都听见了——他叫的是“九妹”，不是“陛下”。",
-      "options": [
-        { "text": "当殿纠正：君臣有别", "effects": [{ "do": "stat", "key": "prestige", "add": 3 }, { "do": "npc", "who": "actor", "key": "affinity", "add": -8 }, { "do": "npc", "who": "target", "key": "affinity", "add": -6 }], "result": "他叩首改口，一字一顿：“臣，参见陛下。”散朝时，寿康宫的柳太妃摔了一串佛珠。" },
-        { "text": "笑着应他：八哥一路辛苦", "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": 10 }, { "do": "npc", "who": "actor", "key": "met", "add": 1 }, { "do": "stat", "key": "prestige", "add": -2 }], "result": "他愣了一下，随即笑得更深了：“九妹还是老样子。”太傅在一旁，眉头皱成了一个川字。" },
-        { "text": "留他在京，赐住宁王府", "effects": [{ "do": "flag", "set": "ning_in_capital" }, { "do": "npc", "who": "target", "key": "affinity", "add": 6 }, { "do": "npc", "who": "actor", "key": "conspiracy", "add": 5 }], "result": "宁王府的门匾当天就挂了上去。京里的人都说：放虎归山难，留虎在京，更难。" }
-      ]
-    },
-    {
-      "id": "taifei_tea", "title": "寿康宫的茶", "art": "evt_family", "category": "palace", "auto": true, "cooldown": 8, "weight": 12,
-      "trigger": { "chance": 0.4, "cond": [{ "q": "turn", "op": ">=", "v": 2 }] },
-      "bind": { "actor": { "type": "npc", "id": "liu_taifei" } },
-      "presenter": "actor",
-      "text": [
-        "柳太妃请陛下去寿康宫喝茶。茶是好茶，话却句句带刺：“陛下这样年轻，坐那个位子，累不累？先帝在时常说，女儿家到底是要嫁人的。”",
-        "太妃亲手给陛下斟了一杯茶，慢慢捻着佛珠：“八郎前日来请安，说起小时候在上书房，总让着陛下。陛下可还记得？”"
-      ],
-      "options": [
-        { "text": "笑而不答，饮尽这杯茶", "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": 3 }, { "do": "stat", "key": "prestige", "add": 1 }], "result": "太妃看着陛下把茶喝完，手里的佛珠停了一停。" },
-        { "text": "“太妃年纪大了，该好好礼佛”", "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": -12 }, { "do": "npc", "who": "actor", "key": "conspiracy", "add": 8 }, { "do": "stat", "key": "prestige", "add": 2 }], "result": "寿康宫的门在陛下身后合上。宫人说，太妃那一夜在佛堂里跪到天亮——不是念经，是在写信。" },
-        { "text": "托病不去", "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": -5 }], "result": "" }
-      ]
-    },
-    {
-      "id": "taifei_rules", "title": "立规矩", "art": "evt_romance", "category": "palace", "auto": true, "cooldown": 10, "weight": 14,
-      "trigger": { "chance": 0.45, "cond": [{ "q": "count.queen", "op": ">=", "v": 1 }, { "q": "npc.liu_taifei.status", "op": "==", "v": "active" }] },
-      "bind": { "actor": { "type": "npc", "id": "liu_taifei" }, "target": { "type": "npc", "role": ["consort"], "where": [{ "q": "self.consortRank", "op": "==", "v": 0 }] } },
-      "presenter": "reporter",
-      "text": "柳太妃召君后{target.name}去寿康宫“学规矩”。宫人偷偷来报：君后已经在日头底下跪了一个时辰，太妃说君后对她行礼时“慢了半拍”。",
-      "options": [
-        { "text": "亲去寿康宫解围（精力1）", "cond": [{ "q": "ap", "op": ">=", "v": 1 }], "effects": [{ "do": "ap", "add": -1 }, { "do": "npc", "who": "target", "key": "affinity", "add": 12 }, { "do": "npc", "who": "target", "key": "romance", "add": 5 }, { "do": "npc", "who": "actor", "key": "affinity", "add": -10 }], "result": "陛下进门时，{target.name}的膝盖已经跪青了，却还挺着背。陛下扶他起来，他小声说：“臣没事。”手是抖的。" },
-        { "text": "下旨：太妃凤体违和，静养免见", "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": -15 }, { "do": "npc", "who": "actor", "key": "conspiracy", "add": 10 }, { "do": "npc", "who": "target", "key": "affinity", "add": 6 }, { "do": "stat", "key": "prestige", "add": 2 }], "result": "寿康宫被“请”静养了。太妃在宫门口站了很久，对着陛下寝殿的方向，笑了一下。" },
-        { "text": "后宫的事，让他自己应付", "effects": [{ "do": "mood", "who": "target", "add": -25, "reason": "被太妃罚跪" }, { "do": "npc", "who": "target", "key": "affinity", "add": -5 }], "result": "{target.name}回宫后病了三天，一句也没抱怨。" }
-      ]
-    },
-    {
-      "id": "taifei_barren", "title": "不祥之说", "art": "evt_omen", "auto": true, "once": true, "weight": 20,
-      "trigger": { "chance": 0.5, "cond": [{ "q": "turn", "op": ">=", "v": 7 }, { "q": "count.children", "op": "==", "v": 0 }, { "q": "npc.liu_taifei.status", "op": "==", "v": "active" }] },
-      "bind": { "actor": { "type": "npc", "id": "liu_taifei" }, "target": { "type": "npc", "id": "xiao_chengyu" } },
-      "presenter": "reporter",
-      "text": "宫里悄悄传开一句话：陛下即位两年无嗣，是天意不许女子承统。说这话的人很多，源头却只有一个——寿康宫的一个老嬷嬷。紧跟着，就有御史上折子，请立“宗室近支”为皇太弟。",
-      "options": [
-        { "text": "严查流言源头", "effects": [{ "do": "investigate", "who": "actor", "add": 40 }, { "do": "stat", "key": "stability", "add": -2 }], "result": "老嬷嬷被拿下了，一口咬定是自己胡说。第二天，她在柴房里“失足”摔死了。" },
-        { "text": "当殿驳斥：朕的江山，轮不到旁人议嗣", "effects": [{ "do": "stat", "key": "prestige", "add": 4 }, { "do": "npc", "who": "target", "key": "affinity", "add": -6 }, { "do": "faction", "id": "jiang", "add": -3 }], "result": "满殿寂然。宁王站在宗室班里，垂着眼睛，看不出喜怒。" },
-        { "text": "召宁王来，问他怎么看", "effects": [{ "do": "npc", "who": "target", "key": "met", "add": 1 }, { "do": "random", "branches": [
-            { "w": 0.55, "effects": [{ "do": "npc", "who": "target", "key": "affinity", "add": 10 }], "result": "宁王跪下，第一次没有笑：“九妹，那些话不是我的意思。我若想要那把椅子，三年前就不会去江东。”" },
-            { "w": 0.45, "effects": [{ "do": "npc", "who": "target", "key": "conspiracy", "add": 10 }], "result": "宁王笑着说：“流言而已，陛下何必在意。”他说得太轻巧了，轻巧得不像真心话。" }
-          ] }], "result": "" }
-      ]
-    },
-    {
-      "id": "ning_poem", "title": "九重宫阙", "art": "evt_scholar", "auto": true, "cooldown": 10, "weight": 10,
-      "trigger": { "chance": 0.35, "cond": [{ "q": "turn", "op": ">=", "v": 3 }] },
-      "bind": { "actor": { "type": "npc", "id": "xiao_chengyu" } },
-      "presenter": "office:yushi",
-      "text": [
-        "宁王在曲江池醉后题诗：“九重宫阙锁春秋，八面来风不自由。”诗当晚就传遍了京城。御史说，这是怨望；文人说，这是绝唱。",
-        "宁王在宁王府宴客，席上让歌姬唱了一首新曲，唱的是“雁失其群，凤栖于梧”。在座的有两位兵部郎中、一位翰林。"
-      ],
-      "options": [
-        { "text": "召宁王来，让他把下一句写完", "effects": [{ "do": "npc", "who": "actor", "key": "met", "add": 1 }, { "do": "random", "branches": [
-            { "w": 0.5, "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": 8 }], "result": "他提笔写了一句：“愿作檐前双飞燕，不争天下第一楼。”写完把笔一扔，大笑而去。" },
-            { "w": 0.5, "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": -4 }, { "do": "npc", "who": "actor", "key": "conspiracy", "add": 6 }], "result": "他拿着笔看了陛下很久，最后放下：“臣写不出来了。陛下替臣写吧。”" }
-          ] }], "result": "" },
-        { "text": "命人盯紧宁王府", "effects": [{ "do": "investigate", "who": "actor", "add": 30 }, { "do": "npc", "who": "xie_wujiu", "key": "affinity", "add": 2 }], "result": "宁王府对面的茶铺换了掌柜，是个不爱说话的年轻人。" },
-        { "text": "文人雅兴，不必理会", "effects": [{ "do": "stat", "key": "prestige", "add": -1 }], "result": "" }
-      ]
-    },
-    {
-      "id": "ning_hunt", "title": "秋狝", "art": "evt_war", "category": "palace", "auto": true, "once": true, "weight": 20,
-      "trigger": { "season": [3], "chance": 0.6, "cond": [{ "q": "turn", "op": ">=", "v": 3 }, { "q": "npc.xiao_chengyu.status", "op": "==", "v": "active" }] },
-      "bind": { "actor": { "type": "npc", "id": "xiao_chengyu" }, "target": { "type": "npc", "role": ["general"], "where": [{ "q": "self.wu", "op": ">=", "v": 70 }], "pick": "max:wu" } },
-      "presenter": "actor",
-      "text": "宁王奏请陛下秋狝西山，说“女帝不善骑射”的闲话，该有人替陛下堵一堵了。随驾的名单里，有{target.name}。",
-      "options": [
-        { "text": "去（精力1）", "cond": [{ "q": "ap", "op": ">=", "v": 1 }], "effects": [{ "do": "ap", "add": -1 }, { "do": "random", "branches": [
-            { "w": 0.45, "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": 12 }, { "do": "npc", "who": "actor", "key": "conspiracy", "add": -10 }, { "do": "stat", "key": "prestige", "add": 3 }], "result": "林子里冲出一头熊，直扑御马。宁王一箭射穿了熊眼，翻身挡在陛下马前，手臂被熊掌撕开一道口子。他喘着气笑：“九妹，这回我没让着你。”" },
-            { "w": 0.35, "effects": [{ "do": "npc", "who": "target", "key": "affinity", "add": 10 }, { "do": "npc", "who": "target", "key": "romance", "add": 4 }, { "do": "investigate", "who": "actor", "add": 25 }], "result": "惊马把陛下带进了深林。追上来的是{target.name}，不是宁王。事后查明，那匹马的肚带被人割过。" },
-            { "w": 0.2, "effects": [{ "do": "stat", "key": "prestige", "add": 5 }], "result": "陛下一箭射中了一头白鹿。随驾的人山呼万岁，宁王在马上拍手：“好箭！”他的笑容看不出一点破绽。" }
-          ] }], "result": "" },
-        { "text": "朝务繁忙，改日再说", "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": -4 }], "result": "宁王自己去了西山，猎了一头鹿，派人送进宫来，说是“替陛下尝鲜”。" }
-      ]
-    },
-    {
-      "id": "ning_huo_meet", "title": "驿馆夜会", "art": "evt_intrigue", "auto": true, "once": true, "weight": 20,
-      "trigger": { "chance": 0.4, "cond": [{ "q": "turn", "op": ">=", "v": 6 }, { "q": "npc.huo_xiao.status", "op": "==", "v": "active" }, { "q": "npc.xiao_chengyu.status", "op": "==", "v": "active" }] },
-      "bind": { "actor": { "type": "npc", "id": "xiao_chengyu" }, "target": { "type": "npc", "id": "huo_xiao" } },
-      "presenter": "npc:xie_wujiu",
-      "text": "谢无咎深夜求见：宁王与大都督霍骁在城外十里驿馆见了一面，屏退左右，说了一个时辰。出来时，霍骁的亲兵牵走了宁王的一匹马——大宛良驹，价值千金。",
-      "options": [
-        { "text": "同时召二人入宫，看谁先慌", "effects": [{ "do": "random", "branches": [
-            { "w": 0.5, "effects": [{ "do": "npc", "who": "actor", "key": "conspiracy", "add": -15 }, { "do": "npc", "who": "target", "key": "conspiracy", "add": -15 }, { "do": "stat", "key": "prestige", "add": 3 }], "result": "两人在宫门口撞上了，脸色都很难看。那匹马，第二天被送回了宁王府。" },
-            { "w": 0.5, "effects": [{ "do": "relation", "a": "actor", "b": "target", "add": 20 }, { "do": "npc", "who": "actor", "key": "conspiracy", "add": 10 }], "result": "两人一前一后进殿，说辞一模一样：“故人叙旧。”一样得像是对过口供。" }
-          ] }], "result": "" },
-        { "text": "暗中盯着，看他们下一步", "effects": [{ "do": "investigate", "who": "target", "add": 30 }, { "do": "investigate", "who": "actor", "add": 20 }], "result": "谢无咎应了一声，退进夜色里。" },
-        { "text": "赐宁王一桩婚事，把他拴在京城", "effects": [{ "do": "npc", "who": "actor", "key": "mood", "add": -20 }, { "do": "npc", "who": "actor", "key": "conspiracy", "add": -10 }, { "do": "flag", "set": "ning_married" }], "result": "赐婚的旨意送到宁王府，宁王接旨，笑着谢恩。那一夜，宁王府的酒窖空了一半。" }
-      ]
-    },
-    {
-      "id": "ning_reconcile", "title": "兄妹", "art": "evt_family", "category": "palace", "auto": true, "once": true, "weight": 30,
-      "trigger": { "cond": [{ "q": "turn", "op": ">=", "v": 9 }, { "q": "npc.xiao_chengyu.affinity", "op": ">=", "v": 35 }, { "q": "npc.xiao_chengyu.status", "op": "==", "v": "active" }] },
-      "bind": { "actor": { "type": "npc", "id": "xiao_chengyu" }, "target": { "type": "npc", "id": "liu_taifei" } },
-      "presenter": "actor",
-      "text": "宁王深夜求见，把一枚玉佩放在案上——是先帝赐给他的，刻着“承”字。“我娘想要的东西，我不想要。”他说，“九妹，我只求你一件事：将来不管我娘做了什么，留她一条命。”",
-      "options": [
-        { "text": "答应他", "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": 15 }, { "do": "npc", "who": "actor", "key": "loyalty", "add": 25 }, { "do": "npc", "who": "actor", "key": "conspiracy", "set": 0 }, { "do": "flag", "set": "ning_loyal" }], "result": "他把玉佩推过来，起身时脚步轻了许多。那以后，宁王府的门客散了一大半。" },
-        { "text": "收下玉佩，不置可否", "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": 4 }, { "do": "npc", "who": "actor", "key": "loyalty", "add": 10 }], "result": "他看着陛下收下玉佩，什么也没说，行礼退下。" }
-      ]
-    },
-    {
-      "id": "ning_coup", "title": "宫门夜叩", "art": "evt_rebel", "auto": true, "once": true, "priority": 90,
-      "trigger": { "cond": [{ "q": "turn", "op": ">=", "v": 10 }, { "q": "npc.liu_taifei.conspiracy", "op": ">=", "v": 60 }, { "q": "npc.liu_taifei.status", "op": "==", "v": "active" }, { "noFlag": "ning_loyal" }] },
-      "bind": { "actor": { "type": "npc", "id": "liu_taifei" }, "target": { "type": "npc", "id": "xiao_chengyu" } },
-      "presenter": "npc:xie_wujiu",
-      "text": "子时，西华门有人叩门，说是寿康宫太妃急病，要请太医。守门的校尉刚开了半扇门，门外便涌进来三百甲士。谢无咎冲进寝殿时，刀已经出了鞘：“陛下，是寿康宫。打的是宁王的旗号——宁王本人，不知所踪。”",
-      "options": [
-        { "text": "命谢无咎率禁军平乱", "effects": [{ "do": "random", "branches": [
-            { "w": 0.75, "effects": [{ "do": "npcStatus", "who": "actor", "status": "jailed" }, { "do": "stat", "key": "prestige", "add": 6 }, { "do": "stat", "key": "stability", "add": -6 }, { "do": "npc", "who": "xie_wujiu", "key": "affinity", "add": 10 }, { "do": "npc", "who": "xie_wujiu", "key": "romance", "add": 5 }, { "do": "queue", "event": "ning_after", "delay": 0, "keepBinds": true }], "result": "天亮前，乱兵被堵死在西华门的瓮城里。谢无咎浑身是血地回来复命，第一句话是：“太妃拿下了。”" },
-            { "w": 0.25, "effects": [{ "do": "npcStatus", "who": "actor", "status": "jailed" }, { "do": "stat", "key": "stability", "add": -15 }, { "do": "stat", "key": "treasury", "add": -15 }, { "do": "npc", "who": "xie_wujiu", "key": "health", "add": -40 }, { "do": "queue", "event": "ning_after", "delay": 0, "keepBinds": true }], "result": "乱兵一直杀到了乾清门外。谢无咎守在丹墀下，身中三刀没有退一步。天亮时援兵到了，宫里的血，洗了三天。" }
-          ] }], "result": "" },
-        { "text": "亲登城楼，喊话乱兵", "effects": [{ "do": "random", "branches": [
-            { "w": 0.6, "effects": [{ "do": "npcStatus", "who": "actor", "status": "jailed" }, { "do": "stat", "key": "prestige", "add": 12 }, { "do": "stat", "key": "stability", "add": 4 }, { "do": "queue", "event": "ning_after", "delay": 0, "keepBinds": true }], "result": "陛下立在城楼上，火光照着龙袍。“谁要朕的命，上来拿。”底下静了很久，有人先扔了刀，接着是第二个、第三个……" },
-            { "w": 0.4, "effects": [{ "do": "npcStatus", "who": "actor", "status": "jailed" }, { "do": "stat", "key": "stability", "add": -10 }, { "do": "health", "add": -20 }, { "do": "queue", "event": "ning_after", "delay": 0, "keepBinds": true }], "result": "一支冷箭擦着陛下的肩膀飞过，钉在身后的柱子上。谢无咎把陛下扑倒在城垛后，乱兵是天亮后才被剿灭的。" }
-          ] }], "result": "" }
-      ]
-    },
-    {
-      "id": "ning_after", "title": "寿康宫", "art": "evt_funeral", "auto": false,
-      "presenter": "npc:xie_wujiu",
-      "text": "宫变平了。宁王是第二天一早自己进宫的，跪在乾清门外，说他什么都不知道，求陛下饶他母亲一命。太妃在天牢里只说了一句话：“我不后悔。先帝的位子，本来就该是我儿子的。”",
-      "options": [
-        { "text": "赐太妃白绫，宁王贬为庶人", "effects": [{ "do": "npcStatus", "who": "actor", "status": "dead" }, { "do": "npcStatus", "who": "target", "status": "exiled" }, { "do": "stat", "key": "prestige", "add": 6 }, { "do": "stat", "key": "stability", "add": 4 }], "result": "白绫送进天牢那天，太妃换上了当年封贵妃时的那身衣裳。宁王离京时，回头看了很久的宫墙。" },
-        { "text": "太妃幽禁寿康宫，宁王留京看管", "effects": [{ "do": "npcStatus", "who": "actor", "status": "jailed" }, { "do": "npc", "who": "target", "key": "loyalty", "add": 20 }, { "do": "npc", "who": "target", "key": "affinity", "add": 15 }, { "do": "stat", "key": "prestige", "add": -2 }], "result": "宁王在乾清门外叩了三个头，额头见了血。“九妹，这份情，我拿命还。”" },
-        { "text": "太妃与宁王一同赐死", "effects": [{ "do": "npcStatus", "who": "actor", "status": "dead" }, { "do": "npcStatus", "who": "target", "status": "dead" }, { "do": "stat", "key": "prestige", "add": 10 }, { "do": "stat", "key": "stability", "add": -6 }, { "do": "faction", "id": "jiang", "add": -6 }], "result": "宗人府的人说，宁王接旨时没有哭，只问了一句：“九妹……是亲手批的吗？”" }
-      ]
-    },
-    {
-      "id": "gu_return", "title": "故人归", "art": "evt_court", "auto": true, "once": true, "priority": 55,
-      "trigger": { "cond": [{ "q": "turn", "op": ">=", "v": 3 }] },
-      "bind": { "actor": { "type": "npc", "id": "gu_huaijin" }, "target": { "type": "npc", "id": "gu_yanzhi" } },
-      "presenter": "office:bing_bu",
-      "text": "北境换防，一员年轻的游击将军奉调回京述职。他跪在殿下报名：“臣，顾怀瑾。”抬头时，他笑了一下——像十年前在上书房，替九公主挨完戒尺之后那样。礼部尚书顾言之站在班里，脸色铁青。",
-      "options": [
-        { "text": "留他在京，统领禁军一营", "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": 8 }, { "do": "npc", "who": "actor", "key": "romance", "add": 4 }, { "do": "garrison", "who": "jingji", "add": 2000 }, { "do": "npc", "who": "target", "key": "affinity", "add": -4 }], "result": "他领旨谢恩，起身时没忍住，又看了陛下一眼。顾言之当晚把孙子叫回府里，门关了一夜。" },
-        { "text": "赏赐后遣回北境", "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": -4 }, { "do": "mood", "who": "actor", "add": -20, "reason": "又被遣回了北境" }, { "do": "npc", "who": "target", "key": "affinity", "add": 6 }], "result": "他走的那天，在宫门外站了很久。这一次，陛下也没有来送。" },
-        { "text": "散朝后召他叙旧", "effects": [{ "do": "npc", "who": "actor", "key": "romance", "add": 6 }, { "do": "npc", "who": "actor", "key": "met", "add": 1 }, { "do": "mood", "who": "actor", "add": 25, "reason": "她还记得我" }], "result": "两人在上书房后面那棵槐树下站了一个时辰，说的都是小时候的事。他说：“陛下长高了。”说完自己先红了脸。" }
-      ]
-    },
-    {
-      "id": "gu_woodsword", "title": "木剑", "art": "evt_romance", "category": "palace", "auto": true, "once": true, "weight": 25,
-      "trigger": { "cond": [{ "q": "npc.gu_huaijin.stage", "op": ">=", "v": 1 }, { "q": "turn", "op": ">=", "v": 4 }], "chance": 0.5 },
-      "bind": { "actor": { "type": "npc", "id": "gu_huaijin" } },
-      "presenter": "actor",
-      "text": "顾怀瑾托人送来一个布包。打开，是一把旧木剑，剑柄上刻着歪歪扭扭的两个字：“九九”。附了一张纸条：“陛下说过，等长大了，要臣做陛下的大将军。臣长大了。”",
-      "options": [
-        { "text": "把木剑挂在寝殿", "effects": [{ "do": "npc", "who": "actor", "key": "romance", "add": 6 }, { "do": "npc", "who": "actor", "key": "affinity", "add": 6 }, { "do": "flag", "set": "gu_sword_kept" }], "result": "宫人说，陛下把那把木剑挂在了床头。消息传到顾怀瑾耳朵里，他在校场上一个人笑了半天。" },
-        { "text": "回赠一把真剑", "effects": [{ "do": "npc", "who": "actor", "key": "loyalty", "add": 10 }, { "do": "npc", "who": "actor", "key": "affinity", "add": 8 }], "result": "剑送到他手里，他捧着看了很久，说：“臣明白了。是大将军，不是别的。”" },
-        { "text": "原样退回", "effects": [{ "do": "npc", "who": "actor", "key": "romance", "add": -8 }, { "do": "mood", "who": "actor", "add": -30, "reason": "木剑被退了回来" }], "result": "" }
-      ]
-    },
-    {
-      "id": "gu_vs_xu", "title": "宫门相遇", "art": "evt_debate", "category": "palace", "auto": true, "once": true, "weight": 30,
-      "trigger": { "cond": [{ "q": "npc.gu_huaijin.romance", "op": ">=", "v": 25 }, { "q": "npc.xu_zhiheng.romance", "op": ">=", "v": 25 }] },
-      "bind": { "actor": { "type": "npc", "id": "gu_huaijin" }, "target": { "type": "npc", "id": "xu_zhiheng" } },
-      "presenter": "reporter",
-      "text": "下钥前，顾怀瑾和许知衡在宫门口撞见了。一个刚从御书房出来，一个正要进去。两人谁也没让路。宫人说，许首辅先开的口：“顾将军不在营里，来宫里做什么？”顾怀瑾笑：“许阁老不在内阁，又来做什么？”",
-      "options": [
-        { "text": "召二人一同进来", "effects": [{ "do": "relation", "a": "actor", "b": "target", "add": -20 }, { "do": "relation", "a": "target", "b": "actor", "add": -20 }, { "do": "npc", "who": "actor", "key": "romance", "add": 3 }, { "do": "npc", "who": "target", "key": "romance", "add": 3 }], "result": "三个人坐了一炷香，说的全是北境军务。谁也没提方才那件事，谁也没先走。" },
-        { "text": "只召顾怀瑾", "effects": [{ "do": "npc", "who": "actor", "key": "romance", "add": 6 }, { "do": "npc", "who": "target", "key": "romance", "add": -6 }, { "do": "mood", "who": "target", "add": -20, "reason": "宫门外的那一幕" }], "result": "许知衡在宫门外站了一会儿，转身回了内阁。那晚的票拟，写得比平日都长。" },
-        { "text": "只召许知衡", "effects": [{ "do": "npc", "who": "target", "key": "romance", "add": 6 }, { "do": "npc", "who": "actor", "key": "romance", "add": -6 }, { "do": "mood", "who": "actor", "add": -20, "reason": "宫门外的那一幕" }], "result": "顾怀瑾回了校场，射了一夜的箭。第二天，靶子全碎了。" }
-      ]
-    },
-    {
-      "id": "gu_grandpa", "title": "顾家的男儿", "art": "evt_family", "auto": true, "once": true, "weight": 30,
-      "trigger": { "cond": [{ "q": "npc.gu_huaijin.romance", "op": ">=", "v": 40 }, { "q": "npc.gu_yanzhi.status", "op": "==", "v": "active" }] },
-      "bind": { "actor": { "type": "npc", "id": "gu_yanzhi" }, "target": { "type": "npc", "id": "gu_huaijin" } },
-      "presenter": "actor",
-      "text": "礼部尚书顾言之当殿跪下，老泪纵横：“臣孙怀瑾，少不更事。顾家三代清白，男儿只能死在边关，不能……不能做内宠。求陛下放他回北境。”顾怀瑾在武将班里，拳头攥得发白。",
-      "options": [
-        { "text": "准，放他回北境", "effects": [{ "do": "mood", "who": "target", "add": -35, "reason": "被祖父逼回北境" }, { "do": "npc", "who": "actor", "key": "affinity", "add": 10 }, { "do": "npc", "who": "target", "key": "romance", "add": -6 }], "result": "顾怀瑾走的那天没有回头。半个月后，北境来了一封信，只有一句：“臣守着陛下的边关。”" },
-        { "text": "“他是朕的将军，不是谁的内宠”", "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": -8 }, { "do": "npc", "who": "target", "key": "loyalty", "add": 15 }, { "do": "npc", "who": "target", "key": "romance", "add": 5 }], "result": "顾言之叩首退下，一夜之间老了十岁。顾怀瑾在宫门外等到陛下散朝，只说了一句：“谢陛下。”" },
-        { "text": "纳顾怀瑾入宫", "cond": [{ "q": "npc.gu_huaijin.romance", "op": ">=", "v": 45 }], "effects": [{ "do": "consortAdd", "who": "target" }, { "do": "setConsortRank", "who": "target", "rank": 1 }, { "do": "npc", "who": "actor", "key": "affinity", "add": -25 }, { "do": "npc", "who": "actor", "key": "health", "add": -20 }, { "do": "faction", "id": "jiang", "add": -6 }], "result": "旨意下去，顾言之当场晕倒在殿上。顾怀瑾进宫那天，卸了甲，换上了一身红衣。他说：“边关有别人守。陛下，只有臣守。”" }
-      ]
-    },
-    {
-      "id": "gu_war", "title": "请缨", "art": "evt_war", "auto": true, "once": true, "weight": 25,
-      "trigger": { "chance": 0.4, "cond": [{ "q": "turn", "op": ">=", "v": 7 }, { "q": "npc.gu_huaijin.role", "op": "==", "v": "general" }, { "q": "npc.gu_huaijin.status", "op": "==", "v": "active" }] },
-      "bind": { "actor": { "type": "npc", "id": "gu_huaijin" } },
-      "presenter": "actor",
-      "text": "北境告急，顾怀瑾在殿上请缨：“臣愿领三千骑，夺回燕山口。”他说得很平静，散朝后却在宫门外拦住了陛下，把一只香囊塞进陛下手里：“臣要是回不来，这个就当……就当臣没走过。”",
-      "options": [
-        { "text": "准他出征", "effects": [{ "do": "random", "branches": [
-            { "w": 0.6, "effects": [{ "do": "npc", "who": "actor", "key": "romance", "add": 8 }, { "do": "npc", "who": "actor", "key": "wu", "add": 5 }, { "do": "stat", "key": "prestige", "add": 6 }, { "do": "garrison", "who": "yanzhou", "add": 3000 }], "result": "三个月后，燕山口插上了大梁的旗。顾怀瑾回京那天，满城的人都去看。他在马上找了很久，终于在城楼上看见了陛下，笑了。" },
-            { "w": 0.4, "effects": [{ "do": "npcStatus", "who": "actor", "status": "dead" }, { "do": "stat", "key": "prestige", "add": 4 }, { "do": "queue", "event": "gu_lastletter", "delay": 1 }], "result": "燕山口夺回来了。回来的是他的刀和一面染血的旗。顾言之在灵前站了一夜，第二天就上了致仕的折子。" }
-          ] }], "result": "" },
-        { "text": "不准：朕不要你去送死", "effects": [{ "do": "npc", "who": "actor", "key": "romance", "add": 4 }, { "do": "mood", "who": "actor", "add": -10, "reason": "请战被驳" }], "result": "他红着眼睛领旨，出殿门时却笑了：“陛下舍不得臣。臣知道了。”" }
-      ]
-    },
-    {
-      "id": "gu_lastletter", "title": "遗书", "art": "evt_funeral", "category": "palace", "auto": false,
-      "presenter": "reporter",
-      "text": "顾怀瑾的遗物里有一封信，没有封口，像是写了很多遍。最后一版只有三行：“九九：木剑我带走了。北境的雪很大，我想起上书房的槐树。你要好好的。”",
-      "options": [
-        { "text": "把信收进木匣", "effects": [{ "do": "stat", "key": "stability", "add": -2 }, { "do": "flag", "set": "gu_letter_kept" }], "result": "那只木匣，后来一直放在御书房的案头。没有人敢问里面是什么。" },
-        { "text": "追封他为忠武侯，以国礼下葬", "effects": [{ "do": "stat", "key": "treasury", "add": -5 }, { "do": "stat", "key": "prestige", "add": 3 }, { "do": "faction", "id": "junzheng", "add": 6 }], "result": "下葬那天，北境的老兵从三百里外赶来，在坟前站了一排。" }
-      ]
-    },
-    {
-      "id": "rom_gu_huaijin_2", "title": "上书房的槐树", "art": "evt_romance", "category": "palace", "auto": false,
-      "presenter": "actor",
-      "text": "顾怀瑾约陛下去上书房后面看那棵槐树。他指着树干上一道刻痕：“这是陛下十岁那年刻的，说要比我长得高。”他比了比，刻痕只到他胸口，“陛下没长过我。可陛下……长得比我想的还要好。”",
-      "options": [
-        { "text": "在刻痕旁边，再刻一道", "effects": [{ "do": "romanceGate", "who": "actor" }, { "do": "npc", "who": "actor", "key": "romance", "add": 4 }], "result": "新的刻痕刻在了他的那一道旁边。他看了很久，没说话，耳朵红得像那天的晚霞。" },
-        { "text": "“都是小时候的事了”", "effects": [{ "do": "romanceGate", "who": "actor", "open": false }, { "do": "mood", "who": "actor", "add": -15, "reason": "她说那是小时候的事" }], "result": "“是。”他笑了笑，“都是小时候的事了。”" }
-      ]
-    },
-    {
-      "id": "rom_gu_huaijin_3", "title": "十二年", "art": "evt_romance", "category": "palace", "auto": false,
-      "presenter": "actor",
-      "text": "顾怀瑾单膝跪在陛下面前，像个真正的将军那样：“臣喜欢陛下，喜欢了十二年。从陛下替臣吹戒尺打肿的手那天起。臣不求名分，只求陛下准臣这辈子都守在您身边。”",
-      "options": [
-        { "text": "扶他起来", "effects": [{ "do": "romanceGate", "who": "actor" }, { "do": "npc", "who": "actor", "key": "romance", "add": 5 }, { "do": "npc", "who": "actor", "key": "loyalty", "add": 10 }], "result": "他起身时，陛下没有松开他的手。他愣了很久，终于笑了，像十年前那个替她挨戒尺的少年。" },
-        { "text": "“你是朕的将军”", "effects": [{ "do": "romanceGate", "who": "actor", "open": false }, { "do": "npc", "who": "actor", "key": "loyalty", "add": 8 }], "result": "“是。”他叩首起身，“臣是陛下的将军。这就够了。”" }
-      ]
-    },
-    {
-      "id": "palace_lookalike", "title": "替身", "art": "evt_romance", "category": "palace", "auto": true, "once": true, "weight": 20,
-      "trigger": { "chance": 0.4, "cond": [{ "q": "npc.gu_huaijin.romance", "op": ">=", "v": 25 }, { "q": "count.consorts", "op": ">=", "v": 2 }] },
-      "bind": { "actor": { "type": "npc", "role": ["consort"], "where": [{ "q": "self.speech", "op": "==", "v": null }], "pick": "random" }, "target": { "type": "npc", "id": "gu_huaijin" } },
-      "presenter": "actor",
-      "text": "{actor.name}在御花园撞见了顾怀瑾。宫人说，两人对着站了好一会儿——{actor.name}回宫后对着镜子看了一夜。第二天{actor.he}来请安，开口第一句是：“陛下当初选臣，是不是因为臣的眉眼，像一个人？”",
-      "options": [
-        { "text": "“不是。朕选的是你”", "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": 8 }, { "do": "npc", "who": "actor", "key": "romance", "add": 4 }, { "do": "mood", "who": "actor", "add": 10, "reason": "陛下说选的是他" }], "result": "{actor.name}看了陛下很久，像是要从陛下脸上找出说谎的痕迹。最后，{actor.he}低下头，笑了。" },
-        { "text": "沉默", "effects": [{ "do": "mood", "who": "actor", "add": -40, "reason": "原来自己是替身" }, { "do": "npc", "who": "actor", "key": "affinity", "add": -15 }, { "do": "relation", "a": "actor", "b": "target", "add": -40 }], "result": "那以后，{actor.name}换了发式，换了衣裳，连说话的腔调都改了。改到最后，谁也不像了。" }
-      ]
-    },
-    {
-      "id": "palace_water", "title": "太液池", "art": "evt_romance", "category": "palace", "auto": true, "cooldown": 10, "weight": 10,
-      "trigger": { "chance": 0.35, "cond": [{ "q": "count.consorts", "op": ">=", "v": 2 }] },
-      "bind": { "actor": { "type": "npc", "role": ["consort"], "pick": "random" }, "target": { "type": "npc", "role": ["consort"], "pick": "random" } },
-      "presenter": "reporter",
-      "text": [
-        "{target.name}在太液池边落了水，被捞上来时已经没了声息，太医救了半个时辰才缓过来。{target.name}醒来第一句话是：“是{actor.name}推的我。”{actor.name}跪在外面，说自己只是伸手去拉。",
-        "太液池的冰面裂了，{target.name}掉了下去。当时在场的只有{actor.name}一个人。有宫女说看见{actor.name}在岸上站着，站了好一会儿才喊人。"
-      ],
-      "options": [
-        { "text": "彻查", "effects": [{ "do": "random", "branches": [
-            { "w": 0.4, "effects": [{ "do": "consortRank", "who": "actor", "add": 1 }, { "do": "npc", "who": "actor", "key": "affinity", "add": -15 }], "result": "查实了，{actor.name}的宫女招认：是主子让她在岸边抹了油。" },
-            { "w": 0.35, "effects": [{ "do": "npc", "who": "target", "key": "affinity", "add": -10 }, { "do": "npc", "who": "actor", "key": "affinity", "add": 8 }], "result": "查到最后，是{target.name}自己跳下去的——{actor.he}算准了{actor.name}会在那里。" },
-            { "w": 0.25, "effects": [{ "do": "relation", "a": "actor", "b": "target", "add": -30 }], "result": "那天池边没有别的证人。两个人，各说各的。" }
-          ] }], "result": "" },
-        { "text": "先看{target.name}（精力1）", "cond": [{ "q": "ap", "op": ">=", "v": 1 }], "effects": [{ "do": "ap", "add": -1 }, { "do": "npc", "who": "target", "key": "affinity", "add": 10 }, { "do": "npc", "who": "target", "key": "romance", "add": 4 }, { "do": "npc", "who": "actor", "key": "mood", "add": -15 }], "result": "{target.name}烧了三天，陛下守了一夜。{actor.name}在宫门外跪了一夜，没人理会。" }
-      ]
-    },
-    {
-      "id": "palace_fake_ill", "title": "又病了", "art": "evt_plague", "category": "palace", "auto": true, "cooldown": 8, "weight": 10,
-      "trigger": { "chance": 0.35, "cond": [{ "q": "count.consorts", "op": ">=", "v": 2 }] },
-      "bind": { "actor": { "type": "npc", "role": ["consort"], "where": [{ "q": "self.ambition", "op": ">=", "v": 45 }], "pick": "random" } },
-      "presenter": "reporter",
-      "text": [
-        "{actor.name}又病了。这已经是这个月第三回——每回都是陛下去了别的宫里的那一夜。太医诊了脉，说“心悸”，开了一副安神汤。",
-        "{actor.name}宫里的人半夜来报，说主子发了急病，请陛下过去看看。可陛下前脚刚到，{actor.name}的病就好了一大半。"
-      ],
-      "options": [
-        { "text": "去看看（精力1）", "cond": [{ "q": "ap", "op": ">=", "v": 1 }], "effects": [{ "do": "ap", "add": -1 }, { "do": "npc", "who": "actor", "key": "affinity", "add": 6 }, { "do": "npc", "who": "actor", "key": "ambition", "add": 5 }], "result": "{actor.name}靠在榻上，脸色红润，眼睛亮亮的：“陛下来了，臣就好了。”" },
-        { "text": "让太医开一剂苦药", "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": -4 }, { "do": "npc", "who": "actor", "key": "ambition", "add": -5 }], "result": "药苦得{actor.name}吐了两回。那以后，{actor.name}的病就再没犯过。" },
-        { "text": "派人传话：好生养着", "effects": [{ "do": "mood", "who": "actor", "add": -10, "reason": "陛下没来" }], "result": "" }
-      ]
-    },
-    {
-      "id": "palace_eavesdrop", "title": "墙角", "art": "evt_intrigue", "category": "palace", "auto": true, "cooldown": 8, "weight": 10,
-      "trigger": { "chance": 0.35, "cond": [{ "q": "count.consorts", "op": ">=", "v": 2 }] },
-      "bind": { "actor": { "type": "npc", "role": ["consort"], "pick": "random" }, "target": { "type": "npc", "role": ["official", "noble", "royal"], "where": [{ "q": "self.ambition", "op": ">=", "v": 55 }], "pick": "random" } },
-      "presenter": "reporter",
-      "text": "一个扫洒的小宫女跪在御书房外，抖得说不出整话。她说昨夜在假山后面，听见{actor.name}和{target.name}府上来的人说话，说的是“等那一位没了子嗣……”后面的，她没敢听。",
-      "options": [
-        { "text": "召{actor.name}来对质", "effects": [{ "do": "random", "branches": [
-            { "w": 0.5, "effects": [{ "do": "consortRank", "who": "actor", "add": 1 }, { "do": "investigate", "who": "target", "add": 30 }], "result": "{actor.name}起初抵赖，看见那个小宫女，脸一下子白了。" },
-            { "w": 0.5, "effects": [{ "do": "npc", "who": "actor", "key": "affinity", "add": -6 }], "result": "{actor.name}哭着喊冤，说那个宫女是被人收买的。第二天，小宫女被发现淹死在井里。" }
-          ] }], "result": "" },
-        { "text": "护住小宫女，暗中查", "effects": [{ "do": "investigate", "who": "target", "add": 35 }, { "do": "investigate", "who": "actor", "add": 20 }], "result": "小宫女被调到了陛下身边。谢无咎看了她一眼，说：“机灵，就是胆子小了点。”" }
-      ]
+ "_doc": "权谋与宫斗：遗诏疑案（沈瑶华、卢谨言、赵惟安、陈嬷嬷、程昭容、宗正梁怀璟、姜崇礼的宫变）、竹马谢云旌、后宫桥段。人物出自《大梁女帝_角色设定与100名NPC档案》，故事为补充剧情。",
+ "events": [
+  {
+   "id": "yz_shouan",
+   "title": "寿安宫的梅",
+   "art": "evt_family",
+   "auto": true,
+   "once": true,
+   "category": "palace",
+   "weight": 20,
+   "trigger": {
+    "chance": 0.5,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 2
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "shen_yaohua"
     }
-  ]
+   },
+   "presenter": "actor",
+   "text": "寿安宫的沈太妃差人来请，说宫里的梅开了。太妃亲手煮茶，说起先帝晚年：“先帝最后那半年，夜里总睡不安稳，常叫人把司礼监的档子拿来翻。翻什么，没人知道。”她顿了顿，把茶推过来，“老身多嘴了。”",
+   "options": [
+    {
+     "text": "太妃请说下去",
+     "effects": [
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "affinity",
+           "add": 6
+          },
+          {
+           "do": "flag",
+           "set": "yz_clue1"
+          }
+         ],
+         "result": "她看了陛下很久：“陛下真想知道，就去问问卢谨言——他会说没有。他说没有，就是有。”"
+        },
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "affinity",
+           "add": -2
+          }
+         ],
+         "result": "“老身老了，记不清了。”她把茶续上，再也没提。"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "朕护着寿安宫的旧人",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 15
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 8
+      },
+      {
+       "do": "npc",
+       "who": "chen_momo",
+       "key": "affinity",
+       "add": 6
+      },
+      {
+       "do": "flag",
+       "set": "yz_clue1"
+      },
+      {
+       "do": "bond",
+       "who": "actor",
+       "type": "saved"
+      }
+     ],
+     "result": "太妃起身，端端正正行了一礼——这是她第一次对新帝行大礼。陈嬷嬷在帘子外头抹了抹眼睛。"
+    },
+    {
+     "text": "只品茶，不问旧事",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 3
+      }
+     ],
+     "result": "茶喝完了，梅也看过了。临走时太妃说：“陛下是个有耐心的人。好。”"
+    }
+   ]
+  },
+  {
+   "id": "yz_archive",
+   "title": "缺了一页",
+   "art": "evt_night_memo",
+   "auto": true,
+   "once": true,
+   "weight": 18,
+   "trigger": {
+    "chance": 0.45,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 4
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "lu_jinyan"
+    }
+   },
+   "presenter": "actor",
+   "text": "司礼监掌印卢谨言来报：整理旧档时发现，先帝驾崩那夜的诏令流转簿缺了一页——裁得很齐，像是用刀。“老奴失察。”他跪得很稳，稳得像早就知道今天要跪。",
+   "options": [
+    {
+     "text": "命谢无咎暗查",
+     "effects": [
+      {
+       "do": "investigate",
+       "who": "actor",
+       "add": 35
+      },
+      {
+       "do": "flag",
+       "set": "yz_clue2"
+      }
+     ],
+     "result": "谢无咎接了密旨。三天后他回来说：那一页不是那夜裁的，是先帝驾崩后第七天——那天在司礼监当值的，是卢谨言自己。"
+    },
+    {
+     "text": "当面问卢谨言",
+     "effects": [
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "awe",
+           "add": 15
+          },
+          {
+           "do": "flag",
+           "set": "yz_clue2"
+          }
+         ],
+         "result": "“陛下……”卢谨言叩首，“那一页是老奴裁的。奉的是——”他停住了，“奉的是一位如今已不在朝中说话的人的意思。老奴只能说到这里。”"
+        },
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "affinity",
+           "add": -5
+          }
+         ],
+         "result": "“老奴失察，老奴该死。”这句话他说了九遍，一个字也没多。"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "封存旧档，到此为止",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": 2
+      },
+      {
+       "do": "flag",
+       "set": "yz_sealed"
+      }
+     ],
+     "result": "旧档封进了铁柜。宫里有人松了一口气——不止一个。"
+    }
+   ]
+  },
+  {
+   "id": "yz_zhaoweian",
+   "title": "京郊种菜的老御史",
+   "art": "evt_mentor",
+   "auto": true,
+   "once": true,
+   "category": "palace",
+   "weight": 25,
+   "trigger": {
+    "chance": 0.5,
+    "cond": [
+     {
+      "flag": "yz_clue2"
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "zhao_weian"
+    }
+   },
+   "presenter": "actor",
+   "text": "致仕的老御史赵惟安住在京郊，种了半亩菜。陛下微服到他院子里时，他正在浇水，头也没抬：“陛下是为先帝晚年那桩案子来的吧。老夫查过，查到一半，就致仕了。”",
+   "options": [
+    {
+     "text": "请先生出山（精力1）",
+     "effects": [
+      {
+       "do": "ap",
+       "add": -1
+      },
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.55,
+         "effects": [
+          {
+           "do": "joinCourt",
+           "who": "actor",
+           "role": "official",
+           "faction": "neige"
+          },
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "loyalty",
+           "add": 15
+          },
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "owe",
+           "add": 10
+          },
+          {
+           "do": "flag",
+           "set": "yz_clue3"
+          }
+         ],
+         "result": "他放下水瓢：“老夫出山，不为陛下，为那桩案子。”他说：先帝驾崩前三天，太医院的院判暴毙——那个院判，是最后一个给先帝诊过脉的人。"
+        },
+        {
+         "w": 0.45,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "affinity",
+           "add": 5
+          }
+         ],
+         "result": "“陛下做得还不够让老夫放心。”他把陛下送到院门口，“等陛下真敢动一个大世家，再来。”"
+        }
+       ]
+      }
+     ],
+     "result": "",
+     "cond": [
+      {
+       "q": "ap",
+       "op": ">=",
+       "v": 1
+      }
+     ]
+    },
+    {
+     "text": "只问那桩案子",
+     "effects": [
+      {
+       "do": "flag",
+       "set": "yz_clue3"
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 4
+      }
+     ],
+     "result": "他说了一个人：太医院前任院判，先帝驾崩前三天暴毙。“这件事，宫里的陈嬷嬷也知道。她嘴硬，心软。”"
+    },
+    {
+     "text": "看看菜园就走",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 6
+      }
+     ],
+     "result": "老人摘了一把青菜让陛下带回去。“宫里的菜，没有这个甜。”"
+    }
+   ]
+  },
+  {
+   "id": "yz_chenmomo",
+   "title": "老嬷嬷的嘴",
+   "art": "evt_family",
+   "auto": true,
+   "once": true,
+   "category": "palace",
+   "weight": 25,
+   "trigger": {
+    "chance": 0.6,
+    "cond": [
+     {
+      "flag": "yz_clue3"
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "chen_momo"
+    }
+   },
+   "presenter": "actor",
+   "text": "陈嬷嬷给陛下添衣时，手抖了一下。“陛下在查院判的事？”她压低了声音，“老奴只说一句：院判死前那一夜，在寿安宫外头跪了一个时辰。太妃没见他。第二天，人就没了。”",
+   "options": [
+    {
+     "text": "召沈太妃，问那一夜",
+     "effects": [
+      {
+       "do": "flag",
+       "set": "yz_clue4"
+      },
+      {
+       "do": "npc",
+       "who": "shen_yaohua",
+       "key": "affinity",
+       "add": -3
+      }
+     ],
+     "result": "沈太妃沉默了很久，终于开口：“院判来求我，说先帝的药方被人改了一味。改药的人，拿的是姜府的牌子——可不是太傅。是姜崇礼。我没见他……我怕。”",
+     "cond": [
+      {
+       "q": "npc.shen_yaohua.affinity",
+       "op": ">=",
+       "v": 18
+      }
+     ]
+    },
+    {
+     "text": "召沈太妃，问那一夜 ",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "shen_yaohua",
+       "key": "affinity",
+       "add": -6
+      }
+     ],
+     "result": "“老身那夜睡得早，什么也不知道。”太妃的手按在佛珠上，按得很紧。",
+     "cond": [
+      {
+       "q": "npc.shen_yaohua.affinity",
+       "op": "<",
+       "v": 18
+      }
+     ]
+    },
+    {
+     "text": "谢过嬷嬷，此事不必再提",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 6
+      }
+     ],
+     "result": "陈嬷嬷点点头，又絮叨起天凉加衣的事来。说着说着，眼圈红了。"
+    }
+   ]
+  },
+  {
+   "id": "yz_cheng_note",
+   "title": "娘的手记",
+   "art": "evt_night_memo",
+   "auto": true,
+   "once": true,
+   "category": "palace",
+   "weight": 25,
+   "trigger": {
+    "chance": 0.5,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 5
+     },
+     {
+      "q": "npc.cheng_zhaorong.affinity",
+      "op": ">=",
+      "v": 22
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "cheng_zhaorong"
+    }
+   },
+   "presenter": "actor",
+   "text": "程昭容深夜求见，从怀里掏出一本发黄的小册子。“这是臣的娘留下的。她在先帝寝殿外伺候了十一年。”他把册子放在案上，没有松手，“陛下先答应臣一件事：看完以后，护得住臣。”",
+   "options": [
+    {
+     "text": "答应他，收下手记",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 20
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 10
+      },
+      {
+       "do": "flag",
+       "set": "yz_clue5"
+      },
+      {
+       "do": "bond",
+       "who": "actor",
+       "type": "saved"
+      }
+     ],
+     "result": "册子的最后一页写着：“子时，宗正、太傅、叶家少主先后入殿。丑时，宗正先出，手里捧着一只紫檀匣。太傅出来时，袖子湿了一片。”程昭容松开手，长长地吐了一口气，像是卸下了一座山。"
+    },
+    {
+     "text": "收下，命他从此闭口",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "awe",
+       "add": 20
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -6
+      },
+      {
+       "do": "flag",
+       "set": "yz_clue5"
+      }
+     ],
+     "result": "程昭容叩首退下。从那以后，他在宫里见了谁都笑，笑得比从前更小心了。"
+    },
+    {
+     "text": "不看。把它烧了",
+     "effects": [
+      {
+       "do": "flag",
+       "set": "yz_burned"
+      },
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": 3
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -10
+      }
+     ],
+     "result": "火盆里的纸卷起来，一页一页变黑。程昭容看着，什么也没说。"
+    }
+   ]
+  },
+  {
+   "id": "yz_yudie",
+   "title": "玉牒",
+   "art": "evt_court",
+   "auto": true,
+   "once": true,
+   "weight": 22,
+   "trigger": {
+    "chance": 0.6,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 3
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "liang_huaijing"
+    }
+   },
+   "presenter": "actor",
+   "text": "宗正梁怀璟捧着玉牒上殿：“按宗法，新君的名讳要入玉牒。可玉牒上，历代只有皇帝、皇后、皇子、公主四种写法——从来没有女子承统的写法。”他把笔递上来，“请陛下示下。”",
+   "options": [
+    {
+     "text": "那就从朕开始写",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 3
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -5
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "awe",
+       "add": 10
+      },
+      {
+       "do": "flag",
+       "set": "yz_yudie_new"
+      }
+     ],
+     "result": "梁怀璟沉默了很久，提笔写下陛下的名讳——写在历代皇帝那一栏。他的手很稳。"
+    },
+    {
+     "text": "请宗正拟个写法",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 8
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 10
+      },
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": 2
+      }
+     ],
+     "result": "三天后，宗正呈上了两个字：“嗣皇帝”。不是“皇太女”，也不是“皇后”。满朝都说，宗正这一笔，比十道诏书都管用。"
+    },
+    {
+     "text": "暂且搁置",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": -2
+      },
+      {
+       "do": "flag",
+       "set": "yz_yudie_blank"
+      },
+      {
+       "do": "npc",
+       "who": "jiang_chongli",
+       "key": "conspiracy",
+       "add": 8
+      }
+     ],
+     "result": "玉牒上，陛下那一栏空着。空着的地方，最容易让人往里写东西。"
+    }
+   ]
+  },
+  {
+   "id": "yz_heir_clan",
+   "title": "宗室近支",
+   "art": "evt_debate",
+   "auto": true,
+   "once": true,
+   "weight": 20,
+   "trigger": {
+    "chance": 0.45,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 7
+     },
+     {
+      "q": "count.children",
+      "op": "==",
+      "v": 0
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "jiang_chongli"
+    }
+   },
+   "presenter": "actor",
+   "text": "姜崇礼领着十几位老臣联名上奏：陛下即位已久，膝下无嗣，请宗正从宗室近支里择一幼子入宫教养，“以安天下之心”。奏章念完，殿上所有人都看向宗正梁怀璟。",
+   "options": [
+    {
+     "text": "当殿驳回",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 4
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "conspiracy",
+       "add": 12
+      },
+      {
+       "do": "faction",
+       "id": "jiang",
+       "add": -3
+      },
+      {
+       "do": "npc",
+       "who": "liang_huaijing",
+       "key": "awe",
+       "add": 6
+      }
+     ],
+     "result": "姜崇礼没有再争，只是退回班里时，慢慢地捻了一下胡须。"
+    },
+    {
+     "text": "问宗正的意思",
+     "effects": [
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.6,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "liang_huaijing",
+           "key": "affinity",
+           "add": 6
+          },
+          {
+           "do": "stat",
+           "key": "stability",
+           "add": 3
+          },
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "conspiracy",
+           "add": 6
+          }
+         ],
+         "result": "梁怀璟出班，只说了一句：“陛下春秋正盛，此议过早。”宗正开了口，这事就没人再提。"
+        },
+        {
+         "w": 0.4,
+         "effects": [
+          {
+           "do": "stat",
+           "key": "stability",
+           "add": -3
+          },
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "conspiracy",
+           "add": 10
+          }
+         ],
+         "result": "梁怀璟想了很久：“宗法上……确有此例。”殿上一片哗然。他说的是实话，可实话最伤人。"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "准其所请",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": 4
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": -6
+      },
+      {
+       "do": "flag",
+       "set": "yz_heir_adopt"
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 10
+      }
+     ],
+     "result": "一个四岁的宗室孩子被抱进了宫。他不哭也不闹，只是每天问：“我娘什么时候来接我？”"
+    }
+   ]
+  },
+  {
+   "id": "yz_inn",
+   "title": "驿馆夜会",
+   "art": "evt_intrigue",
+   "auto": true,
+   "once": true,
+   "weight": 22,
+   "trigger": {
+    "chance": 0.4,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 6
+     },
+     {
+      "q": "npc.jiang_chongli.conspiracy",
+      "op": ">=",
+      "v": 30
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "jiang_chongli"
+    },
+    "target": {
+     "type": "npc",
+     "id": "huo_chenzhou"
+    }
+   },
+   "presenter": "npc:xie_wujiu",
+   "text": "谢无咎深夜求见：姜崇礼和骑兵副将霍沉舟在城外十里驿馆见了一面，屏退左右，说了一个时辰。出来时，霍沉舟的亲兵牵走了姜家的一匹马——大宛良驹，价值千金。",
+   "options": [
+    {
+     "text": "同时召二人入宫，看谁先慌",
+     "effects": [
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "conspiracy",
+           "add": -15
+          },
+          {
+           "do": "npc",
+           "who": "target",
+           "key": "conspiracy",
+           "add": -15
+          },
+          {
+           "do": "stat",
+           "key": "prestige",
+           "add": 3
+          }
+         ],
+         "result": "两人在宫门口撞上了，脸色都很难看。那匹马，第二天被送回了姜府。"
+        },
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "relation",
+           "a": "actor",
+           "b": "target",
+           "add": 20
+          },
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "conspiracy",
+           "add": 10
+          }
+         ],
+         "result": "两人一前一后进殿，说辞一模一样：“故人叙旧。”一样得像是对过口供。"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "暗中盯着，看他们下一步",
+     "effects": [
+      {
+       "do": "investigate",
+       "who": "target",
+       "add": 30
+      },
+      {
+       "do": "investigate",
+       "who": "actor",
+       "add": 25
+      }
+     ],
+     "result": "谢无咎应了一声，退进夜色里。"
+    },
+    {
+     "text": "把霍沉舟调去西陲，离京城远一点",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "target",
+       "key": "mood",
+       "add": -20
+      },
+      {
+       "do": "npc",
+       "who": "target",
+       "key": "conspiracy",
+       "add": 5
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "conspiracy",
+       "add": -10
+      }
+     ],
+     "result": "霍沉舟接旨时笑了：“西陲也好，马跑得开。”他走的那天，姜府的大门关得严严实实。"
+    }
+   ]
+  },
+  {
+   "id": "yz_gate",
+   "title": "换防名单",
+   "art": "evt_night_memo",
+   "auto": true,
+   "once": true,
+   "priority": 70,
+   "weight": 30,
+   "trigger": {
+    "chance": 0.6,
+    "cond": [
+     {
+      "q": "npc.jiang_chongli.conspiracy",
+      "op": ">=",
+      "v": 45
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "pei_zhaoye"
+    }
+   },
+   "presenter": "actor",
+   "text": "羽林卫统领裴照野递上一张名单，脸色很冷：“宫门换防的名单被人改过。西华门下月的三班守卫，换成了京畿营的人。臣问是谁改的，兵部说是太常寺转来的公文——太常寺管的是祭祀，不是宫门。”",
+   "options": [
+    {
+     "text": "恢复原名单，严查改单的人",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "jiang_chongli",
+       "key": "conspiracy",
+       "add": -15
+      },
+      {
+       "do": "investigate",
+       "who": "jiang_chongli",
+       "add": 40
+      },
+      {
+       "do": "flag",
+       "set": "yz_gate_fixed"
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 6
+      }
+     ],
+     "result": "名单改回来了。查到最后，公文是从姜府一个门客手里出去的。那个门客，三天后投了井。"
+    },
+    {
+     "text": "将计就计，按兵不动",
+     "effects": [
+      {
+       "do": "flag",
+       "set": "yz_trap"
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 6
+      }
+     ],
+     "result": "裴照野听完，第一次笑了一下：“臣明白。到时候，西华门的门会开——只开给他们看。”"
+    },
+    {
+     "text": "一张名单而已，不必大惊小怪",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -8
+      }
+     ],
+     "result": "裴照野领命退下。出殿门时，他回头看了一眼西华门的方向。"
+    }
+   ]
+  },
+  {
+   "id": "yz_zongzheng_stand",
+   "title": "宗正表态",
+   "art": "evt_court",
+   "auto": true,
+   "once": true,
+   "priority": 60,
+   "weight": 30,
+   "trigger": {
+    "chance": 0.5,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 8
+     },
+     {
+      "q": "npc.liang_huaijing.affinity",
+      "op": ">=",
+      "v": 30
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "liang_huaijing"
+    }
+   },
+   "presenter": "actor",
+   "text": "大朝会上，宗正梁怀璟出班，捧出一卷泛黄的宗室谱牒：“先帝晚年亲笔，录在此卷——九女承统，宗室共奉。”他转身面对满殿宗亲与朝臣，“谁有异议，与本王去太庙，当着列祖列宗说。”殿上无一人出声。",
+   "options": [
+    {
+     "text": "谢宗正",
+     "effects": [
+      {
+       "do": "flag",
+       "set": "zongzheng_loyal"
+      },
+      {
+       "do": "flag",
+       "set": "edict_legit"
+      },
+      {
+       "do": "npc",
+       "who": "jiang_chongli",
+       "key": "conspiracy",
+       "add": -25
+      },
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": 5
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 4
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 15
+      }
+     ],
+     "result": "散朝后，梁怀璟在偏殿等着。“臣不是站在陛下这边，”他说，“臣是站在宗法这边。只是如今，宗法站在陛下这边。”"
+    }
+   ]
+  },
+  {
+   "id": "yz_coup",
+   "title": "宫门夜叩",
+   "art": "evt_rebel",
+   "auto": true,
+   "once": true,
+   "priority": 95,
+   "weight": 40,
+   "trigger": {
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 10
+     },
+     {
+      "q": "npc.jiang_chongli.conspiracy",
+      "op": ">=",
+      "v": 65
+     },
+     {
+      "noFlag": "zongzheng_loyal"
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "jiang_chongli"
+    }
+   },
+   "presenter": "npc:xie_wujiu",
+   "text": "子时，西华门有人叩门，说寿安宫太妃急病，要请太医。门刚开了半扇，门外便涌进来三百甲士，打的是“奉宗正之命，清君侧”的旗号——可宗正梁怀璟本人，此刻被软禁在自己府里。谢无咎冲进寝殿时，刀已经出鞘：“陛下，是姜崇礼。”",
+   "options": [
+    {
+     "text": "收网——按原定之计",
+     "effects": [
+      {
+       "do": "npcStatus",
+       "who": "actor",
+       "status": "jailed"
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 8
+      },
+      {
+       "do": "npc",
+       "who": "pei_zhaoye",
+       "key": "affinity",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "pei_zhaoye",
+       "key": "loyalty",
+       "add": 10
+      },
+      {
+       "do": "queue",
+       "event": "yz_after",
+       "delay": 0,
+       "keepBinds": true
+      }
+     ],
+     "result": "西华门的门开了，又关上了。三百甲士进了瓮城，才发现城头上全是羽林卫的弓。天亮前，姜崇礼在府里被拿下，正在换朝服。",
+     "cond": [
+      {
+       "flag": "yz_trap"
+      }
+     ]
+    },
+    {
+     "text": "命裴照野、谢无咎平乱",
+     "effects": [
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.75,
+         "effects": [
+          {
+           "do": "npcStatus",
+           "who": "actor",
+           "status": "jailed"
+          },
+          {
+           "do": "stat",
+           "key": "prestige",
+           "add": 6
+          },
+          {
+           "do": "stat",
+           "key": "stability",
+           "add": -5
+          },
+          {
+           "do": "npc",
+           "who": "xie_wujiu",
+           "key": "affinity",
+           "add": 10
+          },
+          {
+           "do": "npc",
+           "who": "pei_zhaoye",
+           "key": "loyalty",
+           "add": 8
+          },
+          {
+           "do": "queue",
+           "event": "yz_after",
+           "delay": 0,
+           "keepBinds": true
+          }
+         ],
+         "result": "天亮前，乱兵被堵死在西华门的瓮城里。谢无咎浑身是血地回来复命，第一句话是：“姜崇礼拿下了。”"
+        },
+        {
+         "w": 0.25,
+         "effects": [
+          {
+           "do": "npcStatus",
+           "who": "actor",
+           "status": "jailed"
+          },
+          {
+           "do": "stat",
+           "key": "stability",
+           "add": -14
+          },
+          {
+           "do": "stat",
+           "key": "treasury",
+           "add": -15
+          },
+          {
+           "do": "npc",
+           "who": "xie_wujiu",
+           "key": "health",
+           "add": -40
+          },
+          {
+           "do": "queue",
+           "event": "yz_after",
+           "delay": 0,
+           "keepBinds": true
+          }
+         ],
+         "result": "乱兵一直杀到了乾清门外。谢无咎守在丹墀下，身中三刀没有退一步。天亮时援兵到了，宫里的血，洗了三天。"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "亲登城楼，喊话乱兵",
+     "effects": [
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.6,
+         "effects": [
+          {
+           "do": "npcStatus",
+           "who": "actor",
+           "status": "jailed"
+          },
+          {
+           "do": "stat",
+           "key": "prestige",
+           "add": 12
+          },
+          {
+           "do": "stat",
+           "key": "stability",
+           "add": 3
+          },
+          {
+           "do": "queue",
+           "event": "yz_after",
+           "delay": 0,
+           "keepBinds": true
+          }
+         ],
+         "result": "陛下立在城楼上，火光照着龙袍。“宗正就在城外——你们奉的是谁的命？”底下静了很久，有人先扔了刀，接着是第二个、第三个……"
+        },
+        {
+         "w": 0.4,
+         "effects": [
+          {
+           "do": "npcStatus",
+           "who": "actor",
+           "status": "jailed"
+          },
+          {
+           "do": "stat",
+           "key": "stability",
+           "add": -10
+          },
+          {
+           "do": "health",
+           "add": -20
+          },
+          {
+           "do": "queue",
+           "event": "yz_after",
+           "delay": 0,
+           "keepBinds": true
+          }
+         ],
+         "result": "一支冷箭擦着陛下的肩膀飞过，钉在身后的柱子上。谢无咎把陛下扑倒在城垛后，乱兵是天亮后才被剿灭的。"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "yz_after",
+   "title": "天亮以后",
+   "art": "evt_funeral",
+   "auto": false,
+   "presenter": "npc:xie_wujiu",
+   "text": "宫变平了。宗正梁怀璟被放出来，第一件事是进宫请罪。太傅姜禹瀛在宫门外跪了一夜——没有求情，只请罪。姜崇礼在天牢里只说了一句话：“姜家三朝的规矩，不能坏在一个女人手里。”",
+   "options": [
+    {
+     "text": "赐死姜崇礼，姜氏一族不究",
+     "effects": [
+      {
+       "do": "npcStatus",
+       "who": "actor",
+       "status": "dead"
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 6
+      },
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": 4
+      },
+      {
+       "do": "npc",
+       "who": "jiang_yuying",
+       "key": "awe",
+       "add": 20
+      },
+      {
+       "do": "npc",
+       "who": "jiang_yuying",
+       "key": "owe",
+       "add": 15
+      },
+      {
+       "do": "faction",
+       "id": "jiang",
+       "add": -4
+      }
+     ],
+     "result": "白绫送进天牢那天，姜崇礼换上了当年拜相时的朝服。太傅没有去送。那一夜，太傅府书房的灯亮到天明。"
+    },
+    {
+     "text": "交宗正，以宗法处置",
+     "effects": [
+      {
+       "do": "npcStatus",
+       "who": "actor",
+       "status": "exiled"
+      },
+      {
+       "do": "npc",
+       "who": "liang_huaijing",
+       "key": "affinity",
+       "add": 12
+      },
+      {
+       "do": "npc",
+       "who": "liang_huaijing",
+       "key": "loyalty",
+       "add": 15
+      },
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": 3
+      }
+     ],
+     "result": "梁怀璟以宗法处置：削去姜崇礼一切名位，流放岭南，永不叙用。宗正在太庙里跪了一个时辰，替自己被冒用的名字请罪。"
+    },
+    {
+     "text": "借此清洗姜氏",
+     "effects": [
+      {
+       "do": "npcStatus",
+       "who": "actor",
+       "status": "dead"
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 10
+      },
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": -8
+      },
+      {
+       "do": "faction",
+       "id": "jiang",
+       "add": -15
+      },
+      {
+       "do": "npc",
+       "who": "jiang_yuying",
+       "key": "affinity",
+       "add": -20
+      },
+      {
+       "do": "npc",
+       "who": "jiang_wenshuo",
+       "key": "mood",
+       "add": -40
+      },
+      {
+       "do": "npc",
+       "who": "jiang_lingyi",
+       "key": "mood",
+       "add": -40
+      }
+     ],
+     "result": "姜氏一门，罢官的罢官，下狱的下狱。姜令仪在府门口站了一整天，看着家里的东西一车一车被抬走。"
+    }
+   ],
+   "allowInactive": true
+  },
+  {
+   "id": "yz_truth",
+   "title": "紫檀匣",
+   "art": "evt_night_memo",
+   "auto": true,
+   "once": true,
+   "priority": 60,
+   "weight": 40,
+   "trigger": {
+    "chance": 0.7,
+    "cond": [
+     {
+      "flag": "yz_clue4"
+     },
+     {
+      "flag": "yz_clue5"
+     }
+    ]
+   },
+   "presenter": "npc:xie_wujiu",
+   "text": "所有线索终于拼在一起：先帝驾崩那夜，宗正捧出来的紫檀匣里，是先帝亲笔写下的遗诏——写的就是九娘。改那一味药的人是姜崇礼，他想让先帝死在遗诏写完之前。太傅出殿时袖子上那一片湿痕，是先帝最后吐出的药。太傅什么都知道，只是选择了沉默——因为说出来，姜家就完了。",
+   "options": [
+    {
+     "text": "公之于众",
+     "effects": [
+      {
+       "do": "flag",
+       "set": "edict_legit"
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 10
+      },
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": -4
+      },
+      {
+       "do": "faction",
+       "id": "jiang",
+       "add": -10
+      },
+      {
+       "do": "npc",
+       "who": "jiang_chongli",
+       "key": "conspiracy",
+       "add": -50
+      },
+      {
+       "do": "npc",
+       "who": "jiang_yuying",
+       "key": "awe",
+       "add": 15
+      }
+     ],
+     "result": "遗诏在太庙前宣读。从那天起，京城里再没有人唱那首童谣。太傅递了一道请罪的折子，只有一行字：“臣知而不言，罪在臣。”"
+    },
+    {
+     "text": "只让该知道的人知道",
+     "effects": [
+      {
+       "do": "flag",
+       "set": "edict_legit"
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 4
+      },
+      {
+       "do": "npc",
+       "who": "jiang_yuying",
+       "key": "owe",
+       "add": 25
+      },
+      {
+       "do": "npc",
+       "who": "jiang_yuying",
+       "key": "loyalty",
+       "add": 15
+      },
+      {
+       "do": "npc",
+       "who": "liang_huaijing",
+       "key": "affinity",
+       "add": 8
+      }
+     ],
+     "result": "陛下只召了太傅一个人。太傅看完遗诏，跪了很久。他说：“老臣欠陛下的，这辈子还不完了。”"
+    },
+    {
+     "text": "把匣子封回去",
+     "effects": [
+      {
+       "do": "flag",
+       "set": "yz_burned"
+      },
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": 2
+      }
+     ],
+     "result": "紫檀匣重新上了锁。有些真相，是用来压住别的东西的。"
+    }
+   ]
+  },
+  {
+   "id": "yj_return",
+   "title": "故人归",
+   "art": "evt_court",
+   "auto": true,
+   "once": true,
+   "priority": 55,
+   "trigger": {
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 3
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "xie_yunjing"
+    },
+    "target": {
+     "type": "npc",
+     "id": "luo_dingshan"
+    }
+   },
+   "presenter": "office:bing_bu",
+   "text": "北境换防，一员年轻的校尉随京畿副总兵罗定山回京，补入禁军。他跪在殿下报名：“臣，谢云旌。”抬头时，他笑了一下——像十二年前在上书房，替九公主挨完戒尺之后那样。罗定山在武将班里重重咳了一声，他才把头低下去。",
+   "options": [
+    {
+     "text": "留他在京，统领禁军一营",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 8
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "romance",
+       "add": 4
+      },
+      {
+       "do": "garrison",
+       "who": "jingji",
+       "add": 2000
+      },
+      {
+       "do": "npc",
+       "who": "target",
+       "key": "affinity",
+       "add": -2
+      }
+     ],
+     "result": "他领旨谢恩，起身时没忍住，又看了陛下一眼。罗定山当晚把他叫去校场，让他扎了一夜马步。"
+    },
+    {
+     "text": "赏赐后遣回北境",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -4
+      },
+      {
+       "do": "mood",
+       "who": "actor",
+       "add": -20,
+       "reason": "又被遣回了北境"
+      },
+      {
+       "do": "npc",
+       "who": "target",
+       "key": "affinity",
+       "add": 3
+      }
+     ],
+     "result": "他走的那天，在宫门外站了很久。这一次，陛下也没有来送。"
+    },
+    {
+     "text": "散朝后召他叙旧",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "romance",
+       "add": 6
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "met",
+       "add": 1
+      },
+      {
+       "do": "mood",
+       "who": "actor",
+       "add": 25,
+       "reason": "她还记得我"
+      }
+     ],
+     "result": "两人在上书房后面那棵槐树下站了一个时辰，说的都是小时候的事。他说：“陛下长高了。”说完自己先红了脸。"
+    }
+   ]
+  },
+  {
+   "id": "yj_woodsword",
+   "title": "木剑",
+   "art": "evt_romance",
+   "category": "palace",
+   "auto": true,
+   "once": true,
+   "weight": 25,
+   "trigger": {
+    "cond": [
+     {
+      "q": "npc.xie_yunjing.stage",
+      "op": ">=",
+      "v": 1
+     },
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 4
+     }
+    ],
+    "chance": 0.5
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "xie_yunjing"
+    }
+   },
+   "presenter": "actor",
+   "text": "谢云旌托人送来一个布包。打开，是一把旧木剑，剑柄上刻着歪歪扭扭的两个字：“九九”。附了一张纸条：“陛下说过，等长大了，要臣做陛下的大将军。臣长大了。”",
+   "options": [
+    {
+     "text": "把木剑挂在寝殿",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "romance",
+       "add": 6
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 6
+      },
+      {
+       "do": "flag",
+       "set": "gu_sword_kept"
+      }
+     ],
+     "result": "宫人说，陛下把那把木剑挂在了床头。消息传到谢云旌耳朵里，他在校场上一个人笑了半天。"
+    },
+    {
+     "text": "回赠一把真剑",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 8
+      }
+     ],
+     "result": "剑送到他手里，他捧着看了很久，说：“臣明白了。是大将军，不是别的。”"
+    },
+    {
+     "text": "原样退回",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "romance",
+       "add": -8
+      },
+      {
+       "do": "mood",
+       "who": "actor",
+       "add": -30,
+       "reason": "木剑被退了回来"
+      }
+     ],
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "yj_vs_xu",
+   "title": "宫门相遇",
+   "art": "evt_debate",
+   "category": "palace",
+   "auto": true,
+   "once": true,
+   "weight": 30,
+   "trigger": {
+    "cond": [
+     {
+      "q": "npc.xie_yunjing.romance",
+      "op": ">=",
+      "v": 25
+     },
+     {
+      "q": "npc.xu_zhiheng.romance",
+      "op": ">=",
+      "v": 25
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "xie_yunjing"
+    },
+    "target": {
+     "type": "npc",
+     "id": "xu_zhiheng"
+    }
+   },
+   "presenter": "reporter",
+   "text": "下钥前，谢云旌和许知衡在宫门口撞见了。一个刚从御书房出来，一个正要进去。两人谁也没让路。宫人说，许首辅先开的口：“谢校尉不在营里，来宫里做什么？”谢云旌笑：“许阁老不在内阁，又来做什么？”",
+   "options": [
+    {
+     "text": "召二人一同进来",
+     "effects": [
+      {
+       "do": "relation",
+       "a": "actor",
+       "b": "target",
+       "add": -20
+      },
+      {
+       "do": "relation",
+       "a": "target",
+       "b": "actor",
+       "add": -20
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "romance",
+       "add": 3
+      },
+      {
+       "do": "npc",
+       "who": "target",
+       "key": "romance",
+       "add": 3
+      }
+     ],
+     "result": "三个人坐了一炷香，说的全是北境军务。谁也没提方才那件事，谁也没先走。"
+    },
+    {
+     "text": "只召谢云旌",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "romance",
+       "add": 6
+      },
+      {
+       "do": "npc",
+       "who": "target",
+       "key": "romance",
+       "add": -6
+      },
+      {
+       "do": "mood",
+       "who": "target",
+       "add": -20,
+       "reason": "宫门外的那一幕"
+      }
+     ],
+     "result": "许知衡在宫门外站了一会儿，转身回了内阁。那晚的票拟，写得比平日都长。"
+    },
+    {
+     "text": "只召许知衡",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "target",
+       "key": "romance",
+       "add": 6
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "romance",
+       "add": -6
+      },
+      {
+       "do": "mood",
+       "who": "actor",
+       "add": -20,
+       "reason": "宫门外的那一幕"
+      }
+     ],
+     "result": "谢云旌回了校场，射了一夜的箭。第二天，靶子全碎了。"
+    }
+   ]
+  },
+  {
+   "id": "yj_mentor",
+   "title": "带出来的兵",
+   "art": "evt_family",
+   "auto": true,
+   "once": true,
+   "weight": 30,
+   "trigger": {
+    "cond": [
+     {
+      "q": "npc.xie_yunjing.romance",
+      "op": ">=",
+      "v": 40
+     },
+     {
+      "q": "npc.luo_dingshan.status",
+      "op": "==",
+      "v": "active"
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "luo_dingshan"
+    },
+    "target": {
+     "type": "npc",
+     "id": "xie_yunjing"
+    }
+   },
+   "presenter": "actor",
+   "text": "京畿副总兵罗定山当殿跪下，花白的头发蹭着地砖：“云旌是臣从北境带回来的兵。他枪法好，心眼实，是块做大将军的料——不是做内宠的料。求陛下让他回营里去。”谢云旌在武将班里，拳头攥得发白。",
+   "options": [
+    {
+     "text": "准，让他回营",
+     "effects": [
+      {
+       "do": "mood",
+       "who": "target",
+       "add": -35,
+       "reason": "被罗定山逼回营里"
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "target",
+       "key": "romance",
+       "add": -6
+      }
+     ],
+     "result": "谢云旌回营那天没有回头。半个月后，营里来了一封信，只有一句：“臣守着陛下的宫门。”"
+    },
+    {
+     "text": "“他是朕的将军，不是谁的内宠”",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -6
+      },
+      {
+       "do": "npc",
+       "who": "target",
+       "key": "loyalty",
+       "add": 15
+      },
+      {
+       "do": "npc",
+       "who": "target",
+       "key": "romance",
+       "add": 5
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "awe",
+       "add": 8
+      }
+     ],
+     "result": "罗定山叩首退下，一夜之间老了十岁。谢云旌在宫门外等到陛下散朝，只说了一句：“谢陛下。”"
+    },
+    {
+     "text": "纳谢云旌入宫",
+     "effects": [
+      {
+       "do": "consortAdd",
+       "who": "target"
+      },
+      {
+       "do": "setConsortRank",
+       "who": "target",
+       "rank": 1
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -25
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": -10
+      },
+      {
+       "do": "faction",
+       "id": "junzheng",
+       "add": -6
+      }
+     ],
+     "result": "旨意下去，罗定山在殿上愣了很久，最后只叩了一个头。谢云旌进宫那天，卸了甲，换上了一身红衣。他说：“宫门有别人守。陛下，只有臣守。”",
+     "cond": [
+      {
+       "q": "npc.xie_yunjing.romance",
+       "op": ">=",
+       "v": 45
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "yj_war",
+   "title": "请缨",
+   "art": "evt_war",
+   "auto": true,
+   "once": true,
+   "weight": 25,
+   "trigger": {
+    "chance": 0.4,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 7
+     },
+     {
+      "q": "npc.xie_yunjing.role",
+      "op": "==",
+      "v": "general"
+     },
+     {
+      "q": "npc.xie_yunjing.status",
+      "op": "==",
+      "v": "active"
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "xie_yunjing"
+    }
+   },
+   "presenter": "actor",
+   "text": "北境告急，谢云旌在殿上请缨：“臣愿领三千骑，夺回燕山口。”他说得很平静，散朝后却在宫门外拦住了陛下，把一只香囊塞进陛下手里：“臣要是回不来，这个就当……就当臣没走过。”",
+   "options": [
+    {
+     "text": "准他出征",
+     "effects": [
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.6,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "romance",
+           "add": 8
+          },
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "wu",
+           "add": 5
+          },
+          {
+           "do": "stat",
+           "key": "prestige",
+           "add": 6
+          },
+          {
+           "do": "garrison",
+           "who": "yanzhou",
+           "add": 3000
+          }
+         ],
+         "result": "三个月后，燕山口插上了大梁的旗。谢云旌回京那天，满城的人都去看。他在马上找了很久，终于在城楼上看见了陛下，笑了。"
+        },
+        {
+         "w": 0.4,
+         "effects": [
+          {
+           "do": "npcStatus",
+           "who": "actor",
+           "status": "dead"
+          },
+          {
+           "do": "stat",
+           "key": "prestige",
+           "add": 4
+          },
+          {
+           "do": "queue",
+           "event": "yj_lastletter",
+           "delay": 1
+          }
+         ],
+         "result": "燕山口夺回来了。回来的是他的刀和一面染血的旗。罗定山在灵前站了一夜，第二天就上了告老的折子。"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "不准：朕不要你去送死",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "romance",
+       "add": 4
+      },
+      {
+       "do": "mood",
+       "who": "actor",
+       "add": -10,
+       "reason": "请战被驳"
+      }
+     ],
+     "result": "他红着眼睛领旨，出殿门时却笑了：“陛下舍不得臣。臣知道了。”"
+    }
+   ]
+  },
+  {
+   "id": "yj_lastletter",
+   "title": "遗书",
+   "art": "evt_funeral",
+   "category": "palace",
+   "auto": false,
+   "presenter": "reporter",
+   "text": "谢云旌的遗物里有一封信，没有封口，像是写了很多遍。最后一版只有三行：“九九：木剑我带走了。北境的雪很大，我想起上书房的槐树。你要好好的。”",
+   "options": [
+    {
+     "text": "把信收进木匣",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": -2
+      },
+      {
+       "do": "flag",
+       "set": "gu_letter_kept"
+      }
+     ],
+     "result": "那只木匣，后来一直放在御书房的案头。没有人敢问里面是什么。"
+    },
+    {
+     "text": "追封他为忠武侯，以国礼下葬",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -5
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 3
+      },
+      {
+       "do": "faction",
+       "id": "junzheng",
+       "add": 6
+      }
+     ],
+     "result": "下葬那天，北境的老兵从三百里外赶来，在坟前站了一排。"
+    }
+   ]
+  },
+  {
+   "id": "rom_xie_yunjing_2",
+   "title": "上书房的槐树",
+   "art": "evt_romance",
+   "category": "palace",
+   "auto": false,
+   "presenter": "actor",
+   "text": "谢云旌约陛下去上书房后面看那棵槐树。他指着树干上一道刻痕：“这是陛下十岁那年刻的，说要比我长得高。”他比了比，刻痕只到他胸口，“陛下没长过我。可陛下……长得比我想的还要好。”",
+   "options": [
+    {
+     "text": "在刻痕旁边，再刻一道",
+     "effects": [
+      {
+       "do": "romanceGate",
+       "who": "actor"
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "romance",
+       "add": 4
+      }
+     ],
+     "result": "新的刻痕刻在了他的那一道旁边。他看了很久，没说话，耳朵红得像那天的晚霞。"
+    },
+    {
+     "text": "“都是小时候的事了”",
+     "effects": [
+      {
+       "do": "romanceGate",
+       "who": "actor",
+       "open": false
+      },
+      {
+       "do": "mood",
+       "who": "actor",
+       "add": -15,
+       "reason": "她说那是小时候的事"
+      }
+     ],
+     "result": "“是。”他笑了笑，“都是小时候的事了。”"
+    }
+   ]
+  },
+  {
+   "id": "rom_xie_yunjing_3",
+   "title": "十二年",
+   "art": "evt_romance",
+   "category": "palace",
+   "auto": false,
+   "presenter": "actor",
+   "text": "谢云旌单膝跪在陛下面前，像个真正的将军那样：“臣喜欢陛下，喜欢了十二年。从陛下替臣吹戒尺打肿的手那天起。臣不求名分，只求陛下准臣这辈子都守在您身边。”",
+   "options": [
+    {
+     "text": "扶他起来",
+     "effects": [
+      {
+       "do": "romanceGate",
+       "who": "actor"
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "romance",
+       "add": 5
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 10
+      }
+     ],
+     "result": "他起身时，陛下没有松开他的手。他愣了很久，终于笑了，像十年前那个替她挨戒尺的少年。"
+    },
+    {
+     "text": "“你是朕的将军”",
+     "effects": [
+      {
+       "do": "romanceGate",
+       "who": "actor",
+       "open": false
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 8
+      }
+     ],
+     "result": "“是。”他叩首起身，“臣是陛下的将军。这就够了。”"
+    }
+   ]
+  },
+  {
+   "id": "yj_watch",
+   "title": "值守失误",
+   "art": "evt_night_memo",
+   "auto": true,
+   "once": true,
+   "weight": 18,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 5
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "xie_yunjing"
+    },
+    "target": {
+     "type": "npc",
+     "id": "pei_zhaoye"
+    }
+   },
+   "presenter": "target",
+   "text": "上元夜宫中放灯，有个醉汉翻过西华门的矮墙，一路摸到了御花园才被拿住。那一夜西华门当值的校尉，是谢云旌。羽林卫统领裴照野一早递了折子：失职当罚，不罚，宫门的规矩就没了。",
+   "options": [
+    {
+     "text": "依律杖二十，降为队正",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "awe",
+       "add": 20
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -5
+      },
+      {
+       "do": "mood",
+       "who": "actor",
+       "add": -30,
+       "reason": "值守失误，被降为队正"
+      },
+      {
+       "do": "flag",
+       "set": "yj_demoted"
+      },
+      {
+       "do": "npc",
+       "who": "target",
+       "key": "loyalty",
+       "add": 8
+      }
+     ],
+     "result": "二十杖打完，谢云旌自己站起来，给裴照野行了个军礼。那以后，西华门的墙根下，夜夜都有一个队正提着灯走。"
+    },
+    {
+     "text": "罚俸半年，戴罪立功",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 20
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "target",
+       "key": "affinity",
+       "add": -4
+      }
+     ],
+     "result": "谢云旌领了罚，回营时眼睛是红的。他对罗定山说：“这条命，又欠了一回。”"
+    },
+    {
+     "text": "亲自去看他（精力1）",
+     "effects": [
+      {
+       "do": "ap",
+       "add": -1
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "romance",
+       "add": 4
+      },
+      {
+       "do": "mood",
+       "who": "actor",
+       "add": 15,
+       "reason": "陛下来看他"
+      },
+      {
+       "do": "npc",
+       "who": "target",
+       "key": "affinity",
+       "add": -8
+      },
+      {
+       "do": "npc",
+       "who": "target",
+       "key": "awe",
+       "add": -5
+      }
+     ],
+     "result": "陛下去的时候，他正在擦那杆枪。“臣丢人了。”他不敢抬头。裴照野后来听说了这件事，什么也没说，只是把西华门的值守，换成了他自己。",
+     "cond": [
+      {
+       "q": "ap",
+       "op": ">=",
+       "v": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "palace_lookalike",
+   "title": "替身",
+   "art": "evt_romance",
+   "category": "palace",
+   "auto": true,
+   "once": true,
+   "weight": 20,
+   "trigger": {
+    "chance": 0.4,
+    "cond": [
+     {
+      "q": "npc.xie_yunjing.romance",
+      "op": ">=",
+      "v": 25
+     },
+     {
+      "q": "count.consorts",
+      "op": ">=",
+      "v": 2
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "role": [
+      "consort"
+     ],
+     "where": [
+      {
+       "q": "self.speech",
+       "op": "==",
+       "v": null
+      }
+     ],
+     "pick": "random"
+    },
+    "target": {
+     "type": "npc",
+     "id": "xie_yunjing"
+    }
+   },
+   "presenter": "actor",
+   "text": "{actor.name}在御花园撞见了谢云旌。宫人说，两人对着站了好一会儿——{actor.name}回宫后对着镜子看了一夜。第二天{actor.he}来请安，开口第一句是：“陛下当初选臣，是不是因为臣的眉眼，像一个人？”",
+   "options": [
+    {
+     "text": "“不是。朕选的是你”",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 8
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "romance",
+       "add": 4
+      },
+      {
+       "do": "mood",
+       "who": "actor",
+       "add": 10,
+       "reason": "陛下说选的是他"
+      }
+     ],
+     "result": "{actor.name}看了陛下很久，像是要从陛下脸上找出说谎的痕迹。最后，{actor.he}低下头，笑了。"
+    },
+    {
+     "text": "沉默",
+     "effects": [
+      {
+       "do": "mood",
+       "who": "actor",
+       "add": -40,
+       "reason": "原来自己是替身"
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -15
+      },
+      {
+       "do": "relation",
+       "a": "actor",
+       "b": "target",
+       "add": -40
+      }
+     ],
+     "result": "那以后，{actor.name}换了发式，换了衣裳，连说话的腔调都改了。改到最后，谁也不像了。"
+    }
+   ]
+  },
+  {
+   "id": "palace_water",
+   "title": "太液池",
+   "art": "evt_romance",
+   "category": "palace",
+   "auto": true,
+   "cooldown": 10,
+   "weight": 10,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "count.consorts",
+      "op": ">=",
+      "v": 2
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "role": [
+      "consort"
+     ],
+     "pick": "random"
+    },
+    "target": {
+     "type": "npc",
+     "role": [
+      "consort"
+     ],
+     "pick": "random"
+    }
+   },
+   "presenter": "reporter",
+   "text": [
+    "{target.name}在太液池边落了水，被捞上来时已经没了声息，太医救了半个时辰才缓过来。{target.name}醒来第一句话是：“是{actor.name}推的我。”{actor.name}跪在外面，说自己只是伸手去拉。",
+    "太液池的冰面裂了，{target.name}掉了下去。当时在场的只有{actor.name}一个人。有宫女说看见{actor.name}在岸上站着，站了好一会儿才喊人。"
+   ],
+   "options": [
+    {
+     "text": "彻查",
+     "effects": [
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.4,
+         "effects": [
+          {
+           "do": "consortRank",
+           "who": "actor",
+           "add": 1
+          },
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "affinity",
+           "add": -15
+          }
+         ],
+         "result": "查实了，{actor.name}的宫女招认：是主子让她在岸边抹了油。"
+        },
+        {
+         "w": 0.35,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "target",
+           "key": "affinity",
+           "add": -10
+          },
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "affinity",
+           "add": 8
+          }
+         ],
+         "result": "查到最后，是{target.name}自己跳下去的——{actor.he}算准了{actor.name}会在那里。"
+        },
+        {
+         "w": 0.25,
+         "effects": [
+          {
+           "do": "relation",
+           "a": "actor",
+           "b": "target",
+           "add": -30
+          }
+         ],
+         "result": "那天池边没有别的证人。两个人，各说各的。"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "先看{target.name}（精力1）",
+     "cond": [
+      {
+       "q": "ap",
+       "op": ">=",
+       "v": 1
+      }
+     ],
+     "effects": [
+      {
+       "do": "ap",
+       "add": -1
+      },
+      {
+       "do": "npc",
+       "who": "target",
+       "key": "affinity",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "target",
+       "key": "romance",
+       "add": 4
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -15
+      }
+     ],
+     "result": "{target.name}烧了三天，陛下守了一夜。{actor.name}在宫门外跪了一夜，没人理会。"
+    }
+   ]
+  },
+  {
+   "id": "palace_fake_ill",
+   "title": "又病了",
+   "art": "evt_plague",
+   "category": "palace",
+   "auto": true,
+   "cooldown": 8,
+   "weight": 10,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "count.consorts",
+      "op": ">=",
+      "v": 2
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "role": [
+      "consort"
+     ],
+     "where": [
+      {
+       "q": "self.ambition",
+       "op": ">=",
+       "v": 45
+      }
+     ],
+     "pick": "random"
+    }
+   },
+   "presenter": "reporter",
+   "text": [
+    "{actor.name}又病了。这已经是这个月第三回——每回都是陛下去了别的宫里的那一夜。太医诊了脉，说“心悸”，开了一副安神汤。",
+    "{actor.name}宫里的人半夜来报，说主子发了急病，请陛下过去看看。可陛下前脚刚到，{actor.name}的病就好了一大半。"
+   ],
+   "options": [
+    {
+     "text": "去看看（精力1）",
+     "cond": [
+      {
+       "q": "ap",
+       "op": ">=",
+       "v": 1
+      }
+     ],
+     "effects": [
+      {
+       "do": "ap",
+       "add": -1
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 6
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "ambition",
+       "add": 5
+      }
+     ],
+     "result": "{actor.name}靠在榻上，脸色红润，眼睛亮亮的：“陛下来了，臣就好了。”"
+    },
+    {
+     "text": "让太医开一剂苦药",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -4
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "ambition",
+       "add": -5
+      }
+     ],
+     "result": "药苦得{actor.name}吐了两回。那以后，{actor.name}的病就再没犯过。"
+    },
+    {
+     "text": "派人传话：好生养着",
+     "effects": [
+      {
+       "do": "mood",
+       "who": "actor",
+       "add": -10,
+       "reason": "陛下没来"
+      }
+     ],
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "palace_eavesdrop",
+   "title": "墙角",
+   "art": "evt_intrigue",
+   "category": "palace",
+   "auto": true,
+   "cooldown": 8,
+   "weight": 10,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "count.consorts",
+      "op": ">=",
+      "v": 2
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "role": [
+      "consort"
+     ],
+     "pick": "random"
+    },
+    "target": {
+     "type": "npc",
+     "role": [
+      "official",
+      "noble",
+      "royal"
+     ],
+     "where": [
+      {
+       "q": "self.ambition",
+       "op": ">=",
+       "v": 55
+      }
+     ],
+     "pick": "random"
+    }
+   },
+   "presenter": "reporter",
+   "text": "一个扫洒的小宫女跪在御书房外，抖得说不出整话。她说昨夜在假山后面，听见{actor.name}和{target.name}府上来的人说话，说的是“等那一位没了子嗣……”后面的，她没敢听。",
+   "options": [
+    {
+     "text": "召{actor.name}来对质",
+     "effects": [
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "consortRank",
+           "who": "actor",
+           "add": 1
+          },
+          {
+           "do": "investigate",
+           "who": "target",
+           "add": 30
+          }
+         ],
+         "result": "{actor.name}起初抵赖，看见那个小宫女，脸一下子白了。"
+        },
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "affinity",
+           "add": -6
+          }
+         ],
+         "result": "{actor.name}哭着喊冤，说那个宫女是被人收买的。第二天，小宫女被发现淹死在井里。"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "护住小宫女，暗中查",
+     "effects": [
+      {
+       "do": "investigate",
+       "who": "target",
+       "add": 35
+      },
+      {
+       "do": "investigate",
+       "who": "actor",
+       "add": 20
+      }
+     ],
+     "result": "小宫女被调到了陛下身边。谢无咎看了她一眼，说：“机灵，就是胆子小了点。”"
+    }
+   ]
+  }
+ ]
 }

@@ -82,6 +82,8 @@ FL.Dialogue = (function () {
       var s = S(), a = api.ACTIONS[act], st = n ? FL.Npc.stage(n) : 0;
       if (!n || n.status !== 'active') return '此人不在宫中';
       if (s.phase === 'court') return '上朝中，退朝后再召见';
+      if (n.location === 'abroad') return '远在' + ((FL.Data.nation[n.nation] || {}).name || '异国');
+      if (n.region && !n.office && n.location === 'province') return '远在' + FL.Data.province[n.region].name;
       if (s.ap < a.ap) return '精力不足';
       if (act === 'gift' && s.nation.treasury < NC().giftCost && !FL.Outing.inventoryList().length) return '国库不足';
       if ((act === 'chat' || act === 'care' || act === 'probe') && n.talkedTurn === s.turn && n.talkedAct === act) return '本季已' + a.name + '过';
@@ -116,6 +118,7 @@ FL.Dialogue = (function () {
           n.met++; n.talkedTurn = s.turn; n.talkedAct = act;
           var hb = FL.Life.hobby(n), roll = FL.Rng.next(), bl = st >= 1 ? bondLine(n) : null;
           if (bl && roll < 0.3) text = fill(n, bl);
+          else if (!own(n) && n.say && n.say.length && (st === 0 ? roll < 0.85 : roll < 0.5)) text = fill(n, pickLine(n, 'say', n.say));
           else if (!own(n) && st >= 1 && hb && roll < 0.6) text = fill(n, pickLine(n, 'hobby', hb.chat));
           else if (own(n) && st >= 1 && hb && roll < 0.45) text = fill(n, pickLine(n, 'hobby', hb.chat));
           else text = say(n, 'chat', stageKey(st));
@@ -225,6 +228,8 @@ FL.Dialogue = (function () {
       }
       var st2 = FL.Npc.stage(n);
       if (st2 > st) FL.Npc.chron(n, '与陛下渐渐' + FL.Npc.stageName(n) + '。', 'heart');
+      if (act === 'gift') n.owe = U.clamp((n.owe || 0) + 3, 0, 100);
+      if (act === 'scold') n.awe = U.clamp((n.awe || 0) + 8, 0, 100);
       if (act === 'gift') FL.Npc.chron(n, '受陛下赏赐' + (itemId && FL.Data.item[itemId] ? '「' + FL.Data.item[itemId].name + '」' : '金帛') + '。', 'heart');
       else if (act === 'scold') FL.Npc.chron(n, '挨了陛下一顿训诫。', 'heart');
       else if (act === 'bed') FL.Npc.chron(n, '承召侍寝。', 'heart');
@@ -251,10 +256,10 @@ FL.Dialogue = (function () {
         if (o && o.consult) { var ctx = { binds: { actor: { type: 'npc', id: n.id } }, vars: {}, out: [] }; FL.Effects.run(o.consult, ctx); chips = chips.concat(FL.Effects.preview(o.consult, ctx)); }
         aff(1); FL.Npc.chron(n, '奉召奏对，献策' + (o ? '于' + o.name + '事务' : '') + '。', 'office');
       } else if (mode === 'praise') {
-        text = say(n, 'gift', ''); loy(6); aff(4); n.praised++; if (FL.Life) FL.Life.mood(n, 12, '受了陛下当殿嘉勉');
+        text = say(n, 'gift', ''); loy(6); aff(4); n.praised++; n.owe = U.clamp((n.owe || 0) + 2, 0, 100); if (FL.Life) FL.Life.mood(n, 12, '受了陛下当殿嘉勉');
         FL.Npc.chron(n, '当殿受陛下嘉勉。', 'office');
       } else {
-        text = say(n, 'scold', '') || '臣知罪。'; loy(-3); aff(-5); n.attrs.ambition = U.clamp(n.attrs.ambition - 4, 0, 100);
+        text = say(n, 'scold', '') || '臣知罪。'; loy(-3); aff(-5); n.awe = U.clamp((n.awe || 0) + 6, 0, 100); chips.push({ t: '敬畏+6', good: null }); n.attrs.ambition = U.clamp(n.attrs.ambition - 4, 0, 100);
         if (n.corruption > 0) { n.corruption = U.r1(n.corruption * 0.5); chips.push({ t: '有所收敛', good: true }); }
         if (FL.Life) FL.Life.mood(n, -15, '被陛下当殿申饬'); FL.Npc.chron(n, '当殿挨了陛下申饬。', 'office');
       }

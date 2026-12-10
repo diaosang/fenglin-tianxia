@@ -1,0 +1,6782 @@
+{
+ "_doc": "《大梁女帝_角色设定与100名NPC档案》人物的剧情钩子：每人至少一个会留下后果的事件（关系、立场、资源、职位或后续条件）。repay_* 为“人情”回报事件。",
+ "events": [
+  {
+   "id": "cast_han_crown",
+   "title": "君后的冠服",
+   "art": "evt_debate",
+   "auto": true,
+   "once": true,
+   "weight": 22,
+   "trigger": {
+    "chance": 0.6,
+    "cond": [
+     {
+      "q": "count.queen",
+      "op": ">=",
+      "v": 1
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "han_weizhen"
+    }
+   },
+   "presenter": "actor",
+   "text": "太常寺卿韩维桢捧着礼典上殿：君后是男子，册封大典上戴什么、穿什么，礼典里没有。“戴凤冠，于礼不合；戴通天冠，于名分不合。”他把礼典合上，“礼不可废。可礼里，没有这一页。”",
+   "options": [
+    {
+     "text": "命太常寺新拟一套冠服",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 8
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 6
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 2
+      },
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -5
+      }
+     ],
+     "result": "韩维桢领旨，闭门三月，拿出一套“冕而不旒”的冠服。他说：“臣改了礼。可改得有出处。”那套冠服，后来写进了《大梁会典》。"
+    },
+    {
+     "text": "就戴凤冠",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -10
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -20
+      },
+      {
+       "do": "faction",
+       "id": "jiang",
+       "add": -2
+      },
+      {
+       "do": "npc",
+       "who": "ye_jin",
+       "key": "mood",
+       "add": -10
+      }
+     ],
+     "result": "册封那天，叶锦戴着凤冠走完了全程，一步也没错。只是夜里，他对着镜子看了很久。"
+    },
+    {
+     "text": "冠服随君后自己挑",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "ye_jin",
+       "key": "affinity",
+       "add": 8
+      },
+      {
+       "do": "npc",
+       "who": "ye_jin",
+       "key": "mood",
+       "add": 15
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -5
+      }
+     ],
+     "result": "叶锦挑了一顶最简单的玉冠。韩维桢看了，叹了口气，在礼典的空白处，亲手补了一行小字。"
+    }
+   ]
+  },
+  {
+   "id": "cast_zhou_reconsider",
+   "title": "再议",
+   "art": "evt_court",
+   "auto": true,
+   "once": true,
+   "weight": 12,
+   "trigger": {
+    "chance": 0.4,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 3
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "zhou_weijing"
+    }
+   },
+   "presenter": "actor",
+   "text": "吏部报上来的升迁名单里，有个人被周惟敬压了三回，每回批的都是“再议”。那人叫江问渠，翰林编修，史书写得极好——只是去年在起居注里，如实记了周尚书的一句失言。",
+   "options": [
+    {
+     "text": "当殿问周惟敬：为何再议",
+     "effects": [
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "awe",
+           "add": 12
+          },
+          {
+           "do": "npc",
+           "who": "jiang_wenqu",
+           "key": "owe",
+           "add": 12
+          },
+          {
+           "do": "npc",
+           "who": "jiang_wenqu",
+           "key": "loyalty",
+           "add": 8
+          }
+         ],
+         "result": "周惟敬笑了笑：“臣老糊涂了。准。”散朝后，他对门生说：“这位陛下，记性好。”"
+        },
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "affinity",
+           "add": -6
+          },
+          {
+           "do": "investigate",
+           "who": "actor",
+           "add": 20
+          }
+         ],
+         "result": "周惟敬不慌不忙，报出江问渠三条“不宜升迁”的理由，条条有据。陛下这才明白：他压人，从不留把柄。"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "私下把名单拿来看",
+     "effects": [
+      {
+       "do": "investigate",
+       "who": "actor",
+       "add": 25
+      },
+      {
+       "do": "npc",
+       "who": "jiang_wenqu",
+       "key": "affinity",
+       "add": 4
+      }
+     ],
+     "result": "名单之外，还夹着一张条子：哪些人“可以卖个人情”。字是周惟敬的，墨还新。"
+    },
+    {
+     "text": "吏部的事，听吏部的",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 5
+      },
+      {
+       "do": "npc",
+       "who": "jiang_wenqu",
+       "key": "mood",
+       "add": -15
+      }
+     ],
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "cast_pei_vs_wei",
+   "title": "先报数",
+   "art": "evt_debate",
+   "auto": true,
+   "once": true,
+   "weight": 22,
+   "trigger": {
+    "chance": 0.5,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 2
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "pei_yuandu"
+    },
+    "target": {
+     "type": "npc",
+     "id": "wei_changgeng"
+    }
+   },
+   "presenter": "actor",
+   "text": "户部尚书裴元度和镇北大将军卫长庚在殿上吵起来了。卫长庚说北境三个月没见饷银；裴元度说国库存银只够发两个月，“发了军饷，荆湘的赈银就得停。陛下，臣先报数，再听人情。”",
+   "options": [
+    {
+     "text": "先发军饷",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -20
+      },
+      {
+       "do": "npc",
+       "who": "wei_changgeng",
+       "key": "loyalty",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "wei_changgeng",
+       "key": "owe",
+       "add": 15
+      },
+      {
+       "do": "flag",
+       "set": "wei_paid"
+      },
+      {
+       "do": "npc",
+       "who": "pei_yuandu",
+       "key": "affinity",
+       "add": -6
+      },
+      {
+       "do": "province",
+       "who": "xiangzhou",
+       "key": "support",
+       "add": -4
+      }
+     ],
+     "result": "饷银运出京城那天，卫长庚只说了一句：“能。臣守得住。”裴元度在户部大堂里，把算盘打了一夜。"
+    },
+    {
+     "text": "先保赈银",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "wei_changgeng",
+       "key": "affinity",
+       "add": -10
+      },
+      {
+       "do": "npc",
+       "who": "huo_chenzhou",
+       "key": "conspiracy",
+       "add": 8
+      },
+      {
+       "do": "npc",
+       "who": "pei_yuandu",
+       "key": "owe",
+       "add": 6
+      },
+      {
+       "do": "province",
+       "who": "xiangzhou",
+       "key": "support",
+       "add": 4
+      }
+     ],
+     "result": "卫长庚接旨，没有争。只是北境的折子从那以后短了很多——短得让兵部发慌。"
+    },
+    {
+     "text": "各让一半，朕从内帑补",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -10
+      },
+      {
+       "do": "npc",
+       "who": "wei_changgeng",
+       "key": "owe",
+       "add": 6
+      },
+      {
+       "do": "npc",
+       "who": "pei_yuandu",
+       "key": "owe",
+       "add": 6
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 2
+      }
+     ],
+     "result": "两人都不满意，也都没话说。裴元度出殿时对卫长庚说：“陛下替你我各挨了一刀。”"
+    }
+   ]
+  },
+  {
+   "id": "cast_wei_pillar",
+   "title": "兑现",
+   "art": "evt_war",
+   "auto": true,
+   "once": true,
+   "weight": 25,
+   "trigger": {
+    "chance": 0.6,
+    "cond": [
+     {
+      "flag": "wei_paid"
+     },
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 6
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "wei_changgeng"
+    }
+   },
+   "presenter": "actor",
+   "text": "卫长庚回京述职，在殿上把一面旧军旗放在地上：“这是先帝给的旗。先帝答应过北境的兵，饷不会断。先帝没做到，陛下做到了。”他单膝跪下，“臣能，或者不能——陛下以后不必问，臣都能。”",
+   "options": [
+    {
+     "text": "扶他起来",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 20
+      },
+      {
+       "do": "flag",
+       "set": "wei_loyal"
+      },
+      {
+       "do": "faction",
+       "id": "junzheng",
+       "add": 6
+      },
+      {
+       "do": "npc",
+       "who": "huo_chenzhou",
+       "key": "conspiracy",
+       "add": -10
+      }
+     ],
+     "result": "北境的兵，从此只认一面旗——陛下的旗。"
+    }
+   ]
+  },
+  {
+   "id": "cast_huo_sortie",
+   "title": "擅自出击",
+   "art": "evt_war",
+   "auto": true,
+   "once": true,
+   "weight": 15,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 4
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "huo_chenzhou"
+    }
+   },
+   "presenter": "office:bing_bu",
+   "text": "燕州急报：骑兵副将霍沉舟不等将令，带八百骑出关追击北朔游骑，三天没有消息。卫长庚的折子只有一句：“臣管束不严。请陛下示下。”",
+   "options": [
+    {
+     "text": "等结果",
+     "effects": [
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.55,
+         "effects": [
+          {
+           "do": "stat",
+           "key": "prestige",
+           "add": 4
+          },
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "wu",
+           "add": 3
+          },
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "ambition",
+           "add": 5
+          },
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "conspiracy",
+           "add": 6
+          },
+          {
+           "do": "relation",
+           "a": "actor",
+           "b": "wei_changgeng",
+           "add": -10
+          }
+         ],
+         "result": "第四天，霍沉舟回来了，马鞍上挂着北朔千夫长的人头。他在辕门下大笑：“等将令？等将令，人头早跑了！”"
+        },
+        {
+         "w": 0.45,
+         "effects": [
+          {
+           "do": "stat",
+           "key": "prestige",
+           "add": -3
+          },
+          {
+           "do": "garrison",
+           "who": "yanzhou",
+           "add": -800
+          },
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "mood",
+           "add": -30
+          }
+         ],
+         "result": "第五天，回来了三百骑。霍沉舟身上中了两箭，一句话也没说，自己去军法处领了棍子。"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "传旨：擅自出击，回营领罚",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "awe",
+       "add": 15
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -8
+      },
+      {
+       "do": "npc",
+       "who": "wei_changgeng",
+       "key": "loyalty",
+       "add": 6
+      }
+     ],
+     "result": "霍沉舟接旨时把头盔摔在了地上。可他还是回去了。"
+    },
+    {
+     "text": "传旨：打赢了算他的功",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "conspiracy",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "wei_changgeng",
+       "key": "affinity",
+       "add": -8
+      }
+     ],
+     "result": "霍沉舟的部下都知道了：这位陛下，敢赌。"
+    }
+   ]
+  },
+  {
+   "id": "cast_jiang_wenshuo",
+   "title": "弹章打到自家人",
+   "art": "evt_court",
+   "auto": true,
+   "once": true,
+   "weight": 14,
+   "trigger": {
+    "chance": 0.4,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 3
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "jiang_wenshuo"
+    }
+   },
+   "presenter": "actor",
+   "text": "御史中丞姜闻朔递了一道弹章，参的是姜氏旁支一个县令——侵吞赈粮四千石。满殿的人都看向太傅。姜闻朔站得笔直：“臣姓姜。可臣的弹章，不姓姜。”",
+   "options": [
+    {
+     "text": "准奏，严办",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 6
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 8
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 3
+      },
+      {
+       "do": "npc",
+       "who": "jiang_chongli",
+       "key": "affinity",
+       "add": -8
+      },
+      {
+       "do": "relation",
+       "a": "jiang_chongli",
+       "b": "actor",
+       "add": -25
+      },
+      {
+       "do": "faction",
+       "id": "jiang",
+       "add": -2
+      }
+     ],
+     "result": "那个县令下了狱。姜崇礼在族里当众骂姜闻朔“吃里扒外”。姜闻朔没有还嘴，第二天照常上朝，腰还是挺得笔直。"
+    },
+    {
+     "text": "从轻发落，给太傅留个面子",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "jiang_yuying",
+       "key": "owe",
+       "add": 8
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -25
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -6
+      }
+     ],
+     "result": "姜闻朔领旨时一言不发。后来人们说，他私下去过一趟书坊，买走了所有骂他“沽名钓誉”的小册子。"
+    },
+    {
+     "text": "问他：你是为了清名，还是为了公道",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "awe",
+       "add": 10
+      }
+     ],
+     "result": "姜闻朔愣了很久：“……臣不知道。”这是他入仕以来，第一次在殿上说不知道。"
+    }
+   ]
+  },
+  {
+   "id": "cast_jiang_lingyi",
+   "title": "姜家的婚事",
+   "art": "evt_wedding",
+   "auto": true,
+   "once": true,
+   "category": "palace",
+   "weight": 16,
+   "trigger": {
+    "chance": 0.4,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 4
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "jiang_lingyi"
+    }
+   },
+   "presenter": "actor",
+   "text": "姜令仪请见，开门见山：“家里要把我嫁给宁家的长子。宁家是姜家的姻亲，这门亲事，是拿我去换宁和玉在宫里的位子。”她顿了顿，“我想求陛下一件事——不是退婚，是让我自己选。”",
+   "options": [
+    {
+     "text": "下旨：姜氏嫡女婚事自主",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 25
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 15
+      },
+      {
+       "do": "npc",
+       "who": "jiang_chongli",
+       "key": "affinity",
+       "add": -10
+      },
+      {
+       "do": "flag",
+       "set": "lingyi_free"
+      }
+     ],
+     "result": "旨意到姜府那天，姜令仪在后花园里，一个人下了一整盘棋。后来她常进宫来，京中贵女们的事，陛下知道得比谁都早。"
+    },
+    {
+     "text": "问她：你想选谁",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 6
+      },
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.5,
+         "effects": [],
+         "result": "“我想选我自己。”她笑了，“陛下，这答案够不够？”"
+        },
+        {
+         "w": 0.5,
+         "effects": [],
+         "result": "她没回答，只看了一眼窗外——北朔使团的驼铃，正从宫墙外经过。"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "这是姜家家事",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -25
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -6
+      }
+     ],
+     "result": "姜令仪行礼退下。三个月后，她嫁去了宁家。出嫁那天，她没有哭。"
+    }
+   ]
+  },
+  {
+   "id": "cast_liang_muzhi",
+   "title": "一次赏识",
+   "art": "evt_scholar",
+   "auto": true,
+   "once": true,
+   "weight": 12,
+   "trigger": {
+    "chance": 0.4,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 2
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "liang_muzhi"
+    }
+   },
+   "presenter": "actor",
+   "text": "经筵上，翰林侍讲梁牧之讲《盐铁论》，讲到一半突然停下：“臣斗胆——这一段，与姜大人教的讲法不同。臣以为，姜大人讲错了。”满殿寂静。他的脸白了，可没有改口。",
+   "options": [
+    {
+     "text": "当殿称赞他",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 12
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 12
+      },
+      {
+       "do": "npcSet",
+       "who": "actor",
+       "key": "faction",
+       "value": "neige"
+      },
+      {
+       "do": "npc",
+       "who": "jiang_chongli",
+       "key": "affinity",
+       "add": -6
+      }
+     ],
+     "result": "“讲得好。”只三个字。那天之后，梁牧之不再是“姜氏门生”，他是梁牧之。"
+    },
+    {
+     "text": "私下勉励，殿上不表态",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 6
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": 10
+      }
+     ],
+     "result": "他红着脸谢恩，说话快得像在背书。"
+    },
+    {
+     "text": "训他不知尊师",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "awe",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -25
+      },
+      {
+       "do": "npc",
+       "who": "jiang_chongli",
+       "key": "affinity",
+       "add": 4
+      }
+     ],
+     "result": "梁牧之回去后，把那页讲义烧了。"
+    }
+   ]
+  },
+  {
+   "id": "cast_fang_case",
+   "title": "湘江旧案",
+   "art": "evt_flood",
+   "auto": true,
+   "once": true,
+   "weight": 14,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 4
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "fang_jibai"
+    }
+   },
+   "presenter": "actor",
+   "text": "前湘州巡抚方既白在宫门外跪了一天，递进来一卷旧案：十二年前湘江决堤，朝廷拨的修堤银子三十万两，到堤上只剩九万。“当年臣参了经手的人，被贬到今天。经手的人，是姜家的门客。”",
+   "options": [
+    {
+     "text": "重查此案",
+     "effects": [
+      {
+       "do": "investigate",
+       "who": "jiang_chongli",
+       "add": 35
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 15
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": 30
+      },
+      {
+       "do": "npc",
+       "who": "jiang_chongli",
+       "key": "conspiracy",
+       "add": 8
+      },
+      {
+       "do": "faction",
+       "id": "jiang",
+       "add": -3
+      },
+      {
+       "do": "flag",
+       "set": "fang_reopen"
+      }
+     ],
+     "result": "方既白听到“重查”两个字，跪着的身子晃了一下。他说：“臣等了十二年。再等十二天，也等得起。”"
+    },
+    {
+     "text": "查，但不涉姜家",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 4
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -10
+      },
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": 2
+      }
+     ],
+     "result": "查出来三个小吏，都已经死了。方既白收回案卷，说：“臣明白了。”他什么都明白。"
+    },
+    {
+     "text": "旧案不翻",
+     "effects": [
+      {
+       "do": "mood",
+       "who": "actor",
+       "add": -40,
+       "reason": "旧案不翻"
+      },
+      {
+       "do": "npc",
+       "who": "jiang_chongli",
+       "key": "affinity",
+       "add": 5
+      }
+     ],
+     "result": "方既白回去后，在院子里喝了一夜的酒。天亮时他把那卷案卷收进了箱底——没有烧。"
+    }
+   ]
+  },
+  {
+   "id": "cast_xie_huaizhang",
+   "title": "寒门御史的第一刀",
+   "art": "evt_court",
+   "auto": true,
+   "once": true,
+   "weight": 12,
+   "trigger": {
+    "chance": 0.4,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 3
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "xie_huaizhang"
+    }
+   },
+   "presenter": "actor",
+   "text": "新科御史谢怀章一口气参了七个人，证据摞起来有半尺高。其中六个铁证如山；第七个，是一个管粮仓的小吏，证据只有一张来路不明的账单。",
+   "options": [
+    {
+     "text": "六个严办，第七个再查",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 6
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 2
+      },
+      {
+       "do": "npc",
+       "who": "qin_shuyan",
+       "key": "affinity",
+       "add": 4
+      }
+     ],
+     "result": "再查下去，那张账单是有人故意塞给谢怀章的。他知道以后，在御史台的院子里站了很久：“我差一点，就冤了一个人。”"
+    },
+    {
+     "text": "七个一并严办",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 3
+      },
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": -2
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": 10
+      }
+     ],
+     "result": "七个人都下了狱。三个月后，那个小吏死在牢里。他的女儿到都察院门口跪了七天。"
+    },
+    {
+     "text": "劝他：刀太快，会伤自己",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 6
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -5
+      }
+     ],
+     "result": "“臣不怕伤自己。”他顿了一下，“臣怕伤错人。”"
+    }
+   ]
+  },
+  {
+   "id": "cast_gu_dike",
+   "title": "堤上的人",
+   "art": "evt_flood",
+   "auto": true,
+   "once": true,
+   "weight": 12,
+   "trigger": {
+    "chance": 0.4,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 3
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "gu_mingchuan"
+    }
+   },
+   "presenter": "actor",
+   "text": "工部侍郎顾明川从工地赶回来，靴子上还是泥。他摊开一张图：“这道堤，预算八十万两。可工地上的匠人，这个月摔死了七个——脚手架的木头是朽的。采买木料的，是蜀州罗知州的小舅子。”",
+   "options": [
+    {
+     "text": "停工，彻查木料",
+     "effects": [
+      {
+       "do": "investigate",
+       "who": "luo_mingyuan",
+       "add": 35
+      },
+      {
+       "do": "stat",
+       "key": "wood",
+       "add": -10
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 6
+      }
+     ],
+     "result": "工地停了一个月。复工那天，顾明川亲自爬上新脚手架，在上面走了三个来回。"
+    },
+    {
+     "text": "先赶工期，事后再查",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -5
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -20
+      },
+      {
+       "do": "province",
+       "who": "jingzhou",
+       "key": "support",
+       "add": 3
+      }
+     ],
+     "result": "堤修好了。又摔死了两个人。顾明川把这两个人的名字，刻在了堤脚的一块石头上。"
+    },
+    {
+     "text": "拨银子换新木料",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -15
+      },
+      {
+       "do": "stat",
+       "key": "wood",
+       "add": -15
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 8
+      },
+      {
+       "do": "npc",
+       "who": "zhuo_yuan",
+       "key": "affinity",
+       "add": 4
+      }
+     ],
+     "result": "新木料运到工地，匠人们说：这回的木头，敲起来是响的。"
+    }
+   ]
+  },
+  {
+   "id": "cast_jiang_wenqu",
+   "title": "两本起居注",
+   "art": "evt_scholar",
+   "auto": true,
+   "once": true,
+   "weight": 10,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 5
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "jiang_wenqu"
+    }
+   },
+   "presenter": "actor",
+   "text": "翰林编修江问渠呈上了今年的起居注，又从袖子里拿出薄薄一本：“这是臣自己记的。和官修的那本，有十三处不一样。”他没有说哪一本是真的，只说：“史官最怕的不是刀，是别人替你写好的那一页。”",
+   "options": [
+    {
+     "text": "两本都存进史馆",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 12
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 10
+      },
+      {
+       "do": "flag",
+       "set": "true_history"
+      }
+     ],
+     "result": "江问渠走出宫门时，步子很轻。后来，那本薄薄的私记，被人叫作《大梁实录·别本》。"
+    },
+    {
+     "text": "看看哪里不一样",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 6
+      },
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": -1
+      }
+     ],
+     "result": "十三处里，有九处是替陛下“润色”过的。剩下四处，是替别人润色的——都是同一个人。"
+    },
+    {
+     "text": "只留官修的",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -30
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -6
+      }
+     ],
+     "result": "江问渠没有争。可那本私记，他没有交出来。"
+    }
+   ]
+  },
+  {
+   "id": "cast_song_case",
+   "title": "城南命案",
+   "art": "evt_intrigue",
+   "auto": true,
+   "once": true,
+   "weight": 12,
+   "trigger": {
+    "chance": 0.4,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 3
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "song_yanqiu"
+    }
+   },
+   "presenter": "actor",
+   "text": "大理寺评事宋砚秋呈上一桩命案：城南一个货郎被人勒死，身上搜出一张宫里尚宫局的采买单子。“三月初七，戌时，城南。”她念得很慢，“仵作说的死时，和证人说的，差了半个时辰。差的这半个时辰里，有人进过宫。”",
+   "options": [
+    {
+     "text": "准她查到底，宫里也查",
+     "effects": [
+      {
+       "do": "investigate",
+       "who": "su_wen",
+       "add": 15
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 8
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 8
+      },
+      {
+       "do": "flag",
+       "set": "song_case"
+      }
+     ],
+     "result": "查到最后，货郎是替尚宫局一个管事倒卖宫里的绸缎，被灭了口。尚宫局掌事素问亲自把那个管事绑了送到大理寺：“宫规第十七条，没有例外。”"
+    },
+    {
+     "text": "宫外查，宫里不查",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -15
+      },
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": 1
+      }
+     ],
+     "result": "案子结了，凶手是个过路的强盗。宋砚秋在结案文书上签了字，手很稳。只是那张采买单子，她没有交上来。"
+    },
+    {
+     "text": "问她：许阁老知道吗",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -10
+      },
+      {
+       "do": "npc",
+       "who": "xu_zhiheng",
+       "key": "affinity",
+       "add": 2
+      }
+     ],
+     "result": "宋砚秋的耳朵一下子红了：“……许阁老当年，也问过同样的问题。臣只是照着他教的问。”"
+    }
+   ]
+  },
+  {
+   "id": "cast_qin_verdict",
+   "title": "一份旧判牍",
+   "art": "evt_court",
+   "auto": true,
+   "once": true,
+   "weight": 10,
+   "trigger": {
+    "chance": 0.3,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 5
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "qin_shuyan"
+    }
+   },
+   "presenter": "actor",
+   "text": "刑部郎中秦书言递上一份请罪折子。十年前他签过一份判牍，判一个盗马贼斩立决——如今有人翻出来，那匹马是那人自家的，告他的是邻村的豪强。“律条上，臣没判错。”他说，“例外里，臣判错了。”",
+   "options": [
+    {
+     "text": "罚俸，留任",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 12
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 8
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "awe",
+       "add": 6
+      }
+     ],
+     "result": "秦书言谢恩后，把刑部历年的“例外”整理成了一本册子，册子的第一页，是他自己。"
+    },
+    {
+     "text": "革职",
+     "effects": [
+      {
+       "do": "removeOffice",
+       "who": "actor"
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 2
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -40
+      }
+     ],
+     "result": "秦书言交出官印时说：“陛下判得对。律条和例外，这回都对。”"
+    },
+    {
+     "text": "追封冤死者，抚恤其家",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -3
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 3
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 8
+      }
+     ],
+     "result": "那家人收到了抚恤。老母亲在村口立了一块碑，碑上没写秦书言的名字。"
+    }
+   ]
+  },
+  {
+   "id": "cast_lu_lecture",
+   "title": "经筵直言",
+   "art": "evt_mentor",
+   "auto": true,
+   "once": true,
+   "weight": 10,
+   "trigger": {
+    "chance": 0.4,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 2
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "lu_jiming"
+    }
+   },
+   "presenter": "actor",
+   "text": "翰林侍读陆既明讲经筵，讲到“君舟民水”，忽然话锋一转：“前朝有个皇帝也爱听这一段。他听完，照样加了三成赋。陛下若只想听好听的，臣就不必来了。”姜崇礼当场拂袖：“放肆！”",
+   "options": [
+    {
+     "text": "“先生接着讲”",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 12
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 8
+      },
+      {
+       "do": "npc",
+       "who": "jiang_chongli",
+       "key": "affinity",
+       "add": -5
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 2
+      }
+     ],
+     "result": "陆既明讲到日落。他讲完，陛下说：“明日还来。”"
+    },
+    {
+     "text": "训他失礼",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "awe",
+       "add": 12
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -20
+      },
+      {
+       "do": "npc",
+       "who": "jiang_chongli",
+       "key": "affinity",
+       "add": 4
+      }
+     ],
+     "result": "陆既明叩首退下。下一次经筵，他讲的都是好听的——好听得让人心里空落落的。"
+    },
+    {
+     "text": "赐他一方砚",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 8
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 10
+      }
+     ],
+     "result": "砚台底下刻了一行小字：“直言者，朕之砚也。”陆既明捧着砚，半晌说不出话。"
+    }
+   ]
+  },
+  {
+   "id": "cast_qiao_ledger",
+   "title": "药材账",
+   "art": "evt_plague",
+   "auto": true,
+   "once": true,
+   "category": "palace",
+   "weight": 10,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 3
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "qiao_suwen"
+    }
+   },
+   "presenter": "actor",
+   "text": "太医院女医乔素问拿着一本账求见：“药材账上，人参一年用了四十斤。宫里能吃人参的主子，一年吃不了五斤。”她身后站着女医官卓青萝：“我拒绝在这本账上画押。三年前，我也拒绝过一次——然后就被调去了冷宫看病。”",
+   "options": [
+    {
+     "text": "彻查太医院",
+     "effects": [
+      {
+       "do": "investigate",
+       "who": "lu_jinyan",
+       "add": 20
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "zhuo_qingluo",
+       "key": "owe",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "zhuo_qingluo",
+       "key": "loyalty",
+       "add": 10
+      },
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": 4
+      }
+     ],
+     "result": "查出来，三十多斤人参都进了一家药铺——药铺的东家，是司礼监一个太监的干儿子。乔素问说：“我只想让账和药对得上。”"
+    },
+    {
+     "text": "命她二人掌太医院的账",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "zhuo_qingluo",
+       "key": "loyalty",
+       "add": 10
+      },
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": 2
+      }
+     ],
+     "result": "从那以后，太医院的每一张方子都有两个人画押。院里的老太医们说，这两个女人比御史还难缠。"
+    },
+    {
+     "text": "小事，不必声张",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -20
+      },
+      {
+       "do": "npc",
+       "who": "zhuo_qingluo",
+       "key": "mood",
+       "add": -20
+      }
+     ],
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "cast_tang_mouth",
+   "title": "嘴快",
+   "art": "evt_festival",
+   "auto": true,
+   "once": true,
+   "category": "palace",
+   "weight": 10,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 4
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "tang_qichi"
+    }
+   },
+   "presenter": "actor",
+   "text": "庶吉士唐栖迟在翰林院里说漏了嘴：“我昨天在东市看见吏部周大人的轿子，停在一家当铺门口——余半城的当铺！”话一出口，满屋子的人都低下了头。他这才意识到，自己说了什么。",
+   "options": [
+    {
+     "text": "召他来，让他细说",
+     "effects": [
+      {
+       "do": "investigate",
+       "who": "zhou_weijing",
+       "add": 20
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 6
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -10
+      }
+     ],
+     "result": "唐栖迟一边说一边擦汗：“陛下，臣是不是闯祸了？”“你是闯祸了。”陛下说，“闯得好。”"
+    },
+    {
+     "text": "护着他，别让人找他麻烦",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 15
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 8
+      },
+      {
+       "do": "bond",
+       "who": "actor",
+       "type": "saved"
+      }
+     ],
+     "result": "果然有人想找他麻烦。可吏部的调令刚拟好，就被内阁封还了——许知衡批了四个字：“查无此由。”"
+    },
+    {
+     "text": "一笑置之",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": 5
+      }
+     ],
+     "result": "唐栖迟后来学乖了。至少学乖了三天。"
+    }
+   ]
+  },
+  {
+   "id": "cast_ye_council",
+   "title": "族议",
+   "art": "evt_family",
+   "auto": true,
+   "once": true,
+   "category": "palace",
+   "weight": 14,
+   "trigger": {
+    "chance": 0.4,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 4
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "ye_huaijin"
+    }
+   },
+   "presenter": "ye_chengyun",
+   "text": "叶氏宗长叶怀瑾开了族议，当着全族的面问叶承筠：“锦儿入宫为后，是叶家的福气。桢儿、知微呢？你护着他们，不让他们为家族出力，是什么道理？”叶承筠站着，没有坐。叶清漪替他倒了一杯茶，茶是凉的。",
+   "options": [
+    {
+     "text": "派人去叶府，说陛下想见叶知微",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "ye_chengyun",
+       "key": "owe",
+       "add": 15
+      },
+      {
+       "do": "npc",
+       "who": "ye_furen",
+       "key": "affinity",
+       "add": 8
+      },
+      {
+       "do": "npc",
+       "who": "ye_huaijin",
+       "key": "affinity",
+       "add": -8
+      },
+      {
+       "do": "npc",
+       "who": "ye_younv",
+       "key": "met",
+       "add": 1
+      }
+     ],
+     "result": "陛下一句话，族议散了。叶怀瑾拄着拐杖出门时说：“承筠，你有靠山了。”这话听着像夸，其实是警告。"
+    },
+    {
+     "text": "不插手叶家家事",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "ye_chengyun",
+       "key": "mood",
+       "add": -20
+      },
+      {
+       "do": "npc",
+       "who": "ye_huaijin",
+       "key": "affinity",
+       "add": 4
+      }
+     ],
+     "result": "族议定了：叶桢去北境押粮，叶知微许给淮扬一户盐商。叶清漪当夜去了祠堂，跪了一夜。"
+    },
+    {
+     "text": "召叶怀瑾进宫“叙话”",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "ye_huaijin",
+       "key": "awe",
+       "add": 15
+      },
+      {
+       "do": "npc",
+       "who": "ye_huaijin",
+       "key": "affinity",
+       "add": -5
+      },
+      {
+       "do": "npc",
+       "who": "ye_chengyun",
+       "key": "affinity",
+       "add": 6
+      }
+     ],
+     "result": "叶怀瑾进宫时腰板挺直，出宫时扶着拐杖。没人知道陛下说了什么。"
+    }
+   ]
+  },
+  {
+   "id": "cast_ye_ledger",
+   "title": "一笔说不清的银子",
+   "art": "evt_merchant",
+   "auto": true,
+   "once": true,
+   "category": "palace",
+   "weight": 12,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 5
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "ye_huaian"
+    }
+   },
+   "presenter": "actor",
+   "text": "叶氏旁支的账房叶淮安托人递了一本账进宫，夹着一张纸条：“田庄账上，每年有八万两说不清去向。我查到最后，收银子的人姓邢——淮扬那个私盐贩子邢四海。我只是个旁支账房。我怕。”",
+   "options": [
+    {
+     "text": "命谢无咎顺着账查",
+     "effects": [
+      {
+       "do": "investigate",
+       "who": "ye_jinghe",
+       "add": 35
+      },
+      {
+       "do": "investigate",
+       "who": "xing_sihai",
+       "add": 30
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 15
+      },
+      {
+       "do": "bond",
+       "who": "actor",
+       "type": "saved"
+      }
+     ],
+     "result": "顺着账查到了叶璟和。叶家分支的盐铁商路，一半走的是私盐的道。"
+    },
+    {
+     "text": "把账交给叶承筠，让叶家自己处置",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "ye_chengyun",
+       "key": "owe",
+       "add": 12
+      },
+      {
+       "do": "npc",
+       "who": "ye_jinghe",
+       "key": "affinity",
+       "add": -10
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -15
+      }
+     ],
+     "result": "叶承筠连夜开了祠堂。叶璟和被罚跪了三天，商路照走。叶淮安被调去了最远的一处田庄。"
+    },
+    {
+     "text": "当没看见",
+     "effects": [],
+     "result": "那张纸条被烧了。叶淮安等了很久，没等来任何消息。"
+    }
+   ]
+  },
+  {
+   "id": "cast_ye_wenyin",
+   "title": "贵女们的茶会",
+   "art": "evt_festival",
+   "auto": true,
+   "once": true,
+   "category": "palace",
+   "weight": 10,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 4
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "ye_wenyin"
+    }
+   },
+   "presenter": "actor",
+   "text": "叶家堂妹叶文茵进宫请安，闲聊了半个时辰，句句都是京中贵女的家长里短。临走时她像是随口一提：“对了，姜家的令仪姐姐，前日去北朔使团的驿馆送了一盒点心。送点心的丫鬟，在里面待了一个时辰。”",
+   "options": [
+    {
+     "text": "谢她提醒",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 8
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 4
+      },
+      {
+       "do": "investigate",
+       "who": "jiang_lingyi",
+       "add": 15
+      }
+     ],
+     "result": "叶文茵笑着行礼：“陛下想知道什么，我都可以去茶会上听。”这话是好意，也是一份投名状。"
+    },
+    {
+     "text": "问她：你和令仪有过节？",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "awe",
+       "add": 8
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -4
+      }
+     ],
+     "result": "叶文茵的笑僵了一下：“陛下明鉴。是有过节——十二岁那年，她抢了我的风筝。”"
+    },
+    {
+     "text": "茶会上的事，听听就好",
+     "effects": [],
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "cast_ye_zhongshu",
+   "title": "赌局",
+   "art": "evt_festival",
+   "auto": true,
+   "once": true,
+   "category": "palace",
+   "weight": 10,
+   "trigger": {
+    "chance": 0.3,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 3
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "ye_zhongshu"
+    }
+   },
+   "presenter": "actor",
+   "text": "叶氏远房子弟叶仲书在城南赌坊输了三千两，又跟人打了一架，把对方的胳膊打折了。被打的人是余半城的外甥。叶仲书被扣在赌坊里，托人带话进宫：“我不靠叶家！可……可能不能先借我三千两？”",
+   "options": [
+    {
+     "text": "派人把他赎出来",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -3
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 20
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "yu_bancheng",
+       "key": "affinity",
+       "add": -5
+      },
+      {
+       "do": "bond",
+       "who": "actor",
+       "type": "saved"
+      }
+     ],
+     "result": "叶仲书出来时脸上还挂着彩，一见陛下派来的人，扑通一声跪下了：“这钱，我一定还！”"
+    },
+    {
+     "text": "让叶家自己去赎",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "ye_chengyun",
+       "key": "mood",
+       "add": -10
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -20
+      }
+     ],
+     "result": "叶家赎了人，叶仲书被关了三个月禁闭。出来以后，他说什么也不肯再进叶府的门。"
+    },
+    {
+     "text": "让他在里面多待几天",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "awe",
+       "add": 15
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -25
+      }
+     ],
+     "result": "七天后，叶仲书自己从赌坊里走了出来——他替赌坊扛了七天麻袋，抵了一半的债。"
+    }
+   ]
+  },
+  {
+   "id": "cast_ye_mingshu",
+   "title": "琴中话",
+   "art": "evt_festival",
+   "auto": true,
+   "once": true,
+   "category": "palace",
+   "weight": 10,
+   "trigger": {
+    "chance": 0.3,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 4
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "ye_mingshu"
+    }
+   },
+   "presenter": "actor",
+   "text": "宫宴上，叶明姝弹了一曲《广陵散》。弹到一半，弦断了。宴后她托人递来一张琴谱，谱子的空白处写着两行小字：“宴前，叶璟和与淮扬盐运使在假山后密谈。‘这批货走完，就不必再看承筠的脸色了。’”",
+   "options": [
+    {
+     "text": "收下琴谱",
+     "effects": [
+      {
+       "do": "investigate",
+       "who": "ye_jinghe",
+       "add": 25
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 8
+      }
+     ],
+     "result": "叶明姝没有再来。只是此后每次宫宴，她都弹那首曲子——每次都在同一个地方，弦断。"
+    },
+    {
+     "text": "赐她一张新琴",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 12
+      },
+      {
+       "do": "npc",
+       "who": "rong_zhiyi",
+       "key": "affinity",
+       "add": 4
+      }
+     ],
+     "result": "新琴送到时，叶明姝弹了一曲《阳关》。这一回，弦没有断。"
+    }
+   ]
+  },
+  {
+   "id": "cast_ye_genealogy",
+   "title": "旧族谱",
+   "art": "evt_family",
+   "auto": true,
+   "once": true,
+   "category": "palace",
+   "weight": 10,
+   "trigger": {
+    "chance": 0.3,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 6
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "ye_yuanli"
+    }
+   },
+   "presenter": "ye_chengyun",
+   "text": "叶氏族中执事叶元礼抱着一本旧族谱来见叶承筠，说族谱上记着：叶承筠这一房，三代以前是过继来的。“按家法，过继一房不得承宗长之位。”叶怀瑾听说了，在族里放出话来：“族谱上写着的，就是叶家的规矩。”",
+   "options": [
+    {
+     "text": "命宗正查验族谱真伪",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "liang_huaijing",
+       "key": "met",
+       "add": 1
+      },
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "ye_yuanli",
+           "key": "awe",
+           "add": 15
+          },
+          {
+           "do": "npc",
+           "who": "ye_chengyun",
+           "key": "owe",
+           "add": 15
+          }
+         ],
+         "result": "宗正查了三天：那一页的墨，比别的页新了四十年。叶元礼跪在宗人府外，说是叶怀瑾让他改的。"
+        },
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "ye_chengyun",
+           "key": "mood",
+           "add": -20
+          }
+         ],
+         "result": "族谱是真的。叶承筠看完，只说了一句：“过继的，也是叶家的人。”"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "这是叶家家事",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "ye_chengyun",
+       "key": "mood",
+       "add": -15
+      }
+     ],
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "cast_ye_ladies",
+   "title": "两位夫人",
+   "art": "evt_family",
+   "auto": true,
+   "once": true,
+   "category": "palace",
+   "weight": 8,
+   "trigger": {
+    "chance": 0.3,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 3
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "shen_lanyin"
+    }
+   },
+   "presenter": "actor",
+   "text": "叶家旁支夫人沈兰因进宫请安，说起自家孩子，眼睛都在发光：“我家那孩子十二岁就能背《左传》了——清漪姐姐家的知微，听说还在描红？”话是笑着说的，可宫人都听出来了：这是来求一个国子监的名额。",
+   "options": [
+    {
+     "text": "准了国子监的名额",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 12
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 6
+      },
+      {
+       "do": "npc",
+       "who": "ye_furen",
+       "key": "affinity",
+       "add": -4
+      }
+     ],
+     "result": "消息传回叶府，叶清漪什么也没说，只是那天晚上，叶知微的描红纸多了一倍。"
+    },
+    {
+     "text": "请叶清漪也进宫来坐坐",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "ye_furen",
+       "key": "affinity",
+       "add": 6
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -8
+      }
+     ],
+     "result": "两位夫人在宫里喝了一下午茶，说的全是家常。出宫时，沈兰因的脸色不太好看。"
+    }
+   ]
+  },
+  {
+   "id": "cast_qin_lie",
+   "title": "那一仗",
+   "art": "evt_war",
+   "auto": true,
+   "once": true,
+   "weight": 10,
+   "trigger": {
+    "chance": 0.3,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 5
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "qin_lie"
+    }
+   },
+   "presenter": "actor",
+   "text": "西陲老将秦烈回京述职，喝多了，在兵部的酒席上拍着桌子说起十五年前那场败仗：“三万人，死在流沙里！不是打不过——是有人把行军图卖了！”说到这里，他突然闭了嘴，看了一眼席上的某个人。",
+   "options": [
+    {
+     "text": "召秦烈来，问他看的是谁",
+     "effects": [
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "investigate",
+           "who": "zhou_weijing",
+           "add": 25
+          },
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "affinity",
+           "add": 8
+          }
+         ],
+         "result": "秦烈沉默了很久：“那年在兵部管行军图的，是如今的吏部尚书。”"
+        },
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "affinity",
+           "add": -4
+          }
+         ],
+         "result": "秦烈酒醒了，什么也不认：“臣喝多了，胡说的。”他护着的，也许是个早已改过的人。"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "不追问，给西陲加饷",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -8
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 12
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 10
+      },
+      {
+       "do": "garrison",
+       "who": "longxi",
+       "add": 2000
+      }
+     ],
+     "result": "秦烈回西陲时，带走了足饷。他说：“粮饷给够了，西陲就是铁打的。”"
+    }
+   ]
+  },
+  {
+   "id": "cast_su_report",
+   "title": "伪造的边报",
+   "art": "evt_night_memo",
+   "auto": true,
+   "once": true,
+   "weight": 12,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 5
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "su_yanhui"
+    }
+   },
+   "presenter": "actor",
+   "text": "斥候统领苏雁回连夜进京，带回一份边报的原件和抄件：“原件上写北朔游骑八百，抄件上写的是八千。抄件，是从燕州大营发出去的。”她看着陛下，“有人想让朝廷以为要打大仗。我的消息是真是假，陛下等三天就知道了。”",
+   "options": [
+    {
+     "text": "信她，按兵不动",
+     "effects": [
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.7,
+         "effects": [
+          {
+           "do": "stat",
+           "key": "treasury",
+           "add": 6
+          },
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "loyalty",
+           "add": 15
+          },
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "owe",
+           "add": 10
+          },
+          {
+           "do": "investigate",
+           "who": "huo_chenzhou",
+           "add": 25
+          }
+         ],
+         "result": "三天后，北朔游骑到了，八百，不多不少。伪造边报的人想要的，是朝廷的八十万两军费。"
+        },
+        {
+         "w": 0.3,
+         "effects": [
+          {
+           "do": "garrison",
+           "who": "yanzhou",
+           "add": -2000
+          },
+          {
+           "do": "stat",
+           "key": "prestige",
+           "add": -3
+          }
+         ],
+         "result": "三天后来的是三千骑。苏雁回的消息只对了一半——另一半，被人截了。"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "按边报调兵，以防万一",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -10
+      },
+      {
+       "do": "garrison",
+       "who": "yanzhou",
+       "add": 3000
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -20
+      }
+     ],
+     "result": "大军开到燕州，扑了个空。苏雁回什么也没说，回了关外。"
+    }
+   ]
+  },
+  {
+   "id": "cast_helan_trade",
+   "title": "互市",
+   "art": "evt_merchant",
+   "auto": true,
+   "once": true,
+   "weight": 10,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 4
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "helan_shuo"
+    }
+   },
+   "presenter": "office:bing_bu",
+   "text": "北境守将贺兰朔私下开了一处互市，用茶叶和盐换北朔的马。朝中有人参他“私通外邦”。贺兰朔的辩折很长，前半篇讲粮道，中间讲马价，最后一句才是：“边民换盐换茶，不换刀子。臣担保。”",
+   "options": [
+    {
+     "text": "准他开互市",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": 5
+      },
+      {
+       "do": "nation",
+       "who": "shuomo",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 12
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 8
+      },
+      {
+       "do": "npc",
+       "who": "wuyan_mingzhu",
+       "key": "affinity",
+       "add": 6
+      }
+     ],
+     "result": "互市开了一年，燕州多了三千匹马，少了两场仗。"
+    },
+    {
+     "text": "关了互市，罚俸",
+     "effects": [
+      {
+       "do": "nation",
+       "who": "shuomo",
+       "add": -8
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -20
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "awe",
+       "add": 10
+      }
+     ],
+     "result": "贺兰朔关了互市。第二年冬天，北朔人没换到盐，自己来抢了。"
+    }
+   ]
+  },
+  {
+   "id": "cast_cheng_grain",
+   "title": "九千石",
+   "art": "evt_harvest",
+   "auto": true,
+   "once": true,
+   "weight": 12,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 4
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "cheng_buyi"
+    }
+   },
+   "presenter": "actor",
+   "text": "军需转运官程不疑抱着三本账求见：“账上发出去三万石，营里收到两万一千石。这九千石，臣找了三个月。”他一页页翻给陛下看，“每一道关卡都少一点，少得刚刚好，刚刚好不会被发现。臣不是胆小，臣是算过了——揭出来，要得罪二十七个人。”",
+   "options": [
+    {
+     "text": "揭，朕替你挡着",
+     "effects": [
+      {
+       "do": "investigate",
+       "who": "luo_mingyuan",
+       "add": 15
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 20
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 15
+      },
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": -3
+      },
+      {
+       "do": "stat",
+       "key": "grain",
+       "add": 9
+      },
+      {
+       "do": "npc",
+       "who": "wei_changgeng",
+       "key": "affinity",
+       "add": 6
+      }
+     ],
+     "result": "二十七个人，罢了十一个。程不疑后来每次见到陛下，都要先报一遍那年的数：“三万石，到营三万石。”"
+    },
+    {
+     "text": "只办最大的那三个",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "grain",
+       "add": 4
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 5
+      }
+     ],
+     "result": "最大的三个落马了。剩下二十四个，从此都很客气地给程不疑让路。"
+    },
+    {
+     "text": "账，烧了吧",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -35
+      },
+      {
+       "do": "npc",
+       "who": "wei_changgeng",
+       "key": "affinity",
+       "add": -6
+      }
+     ],
+     "result": "程不疑没有烧。他把账抄了三份，藏在三个地方。"
+    }
+   ]
+  },
+  {
+   "id": "cast_luo_xie",
+   "title": "认得他",
+   "art": "evt_mentor",
+   "auto": true,
+   "once": true,
+   "category": "palace",
+   "weight": 12,
+   "trigger": {
+    "chance": 0.3,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 6
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "luo_dingshan"
+    }
+   },
+   "presenter": "actor",
+   "text": "罗定山在宫门口撞见谢无咎，愣住了。当夜老将军求见：“陛下身边那个近侍……二十年前，臣在北境救过一个孩子，从死人堆里扒出来的。那孩子肩后有一块刺青——一只鹰。”他停了停，“臣不知道该不该说。说了，那孩子就活不成了。”",
+   "options": [
+    {
+     "text": "“那就别说了”",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "xie_wujiu",
+       "key": "owe",
+       "add": 15
+      },
+      {
+       "do": "flag",
+       "set": "luo_silent"
+      }
+     ],
+     "result": "罗定山松了口气。后来有人看见，老将军和谢无咎在校场边站了一炷香，谁也没说话。"
+    },
+    {
+     "text": "“说下去”",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "xie_wujiu",
+       "key": "affinity",
+       "add": -5
+      },
+      {
+       "do": "investigate",
+       "who": "xie_wujiu",
+       "add": 30
+      }
+     ],
+     "result": "“那只鹰……是先帝朝罪臣萧氏的家徽。”罗定山说完，像是老了十岁。"
+    },
+    {
+     "text": "问谢无咎自己",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "xie_wujiu",
+       "key": "affinity",
+       "add": 6
+      }
+     ],
+     "result": "谢无咎听完，沉默了很久：“奴才不记得了。”他说的是实话——或者，是他唯一能说的话。"
+    }
+   ]
+  },
+  {
+   "id": "cast_chang_an",
+   "title": "刻意的路过",
+   "art": "evt_night_memo",
+   "auto": true,
+   "once": true,
+   "category": "palace",
+   "weight": 10,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 3
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "chang_an"
+    }
+   },
+   "presenter": "actor",
+   "text": "御前内侍总管常安一边换茶一边说：“陛下，这个月有三位大人‘碰巧’在御花园遇见陛下。一位是宁家的，一位是姜家的，还有一位——奴才说不好，他总在陛下批折子的时辰从窗外经过。”",
+   "options": [
+    {
+     "text": "“哪一位？”",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 6
+      },
+      {
+       "do": "investigate",
+       "who": "liu_huaigu",
+       "add": 15
+      }
+     ],
+     "result": "常安笑了：“郡丞柳怀谷，从豫州来述职的。述职三个月了，还没回去。”"
+    },
+    {
+     "text": "“以后这种事，直接拦下”",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 6
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 6
+      }
+     ],
+     "result": "常安应了。从那天起，御花园里的“碰巧”少了一大半。"
+    },
+    {
+     "text": "赏常安",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 5
+      }
+     ],
+     "result": "常安谢了赏，转身就把银子分给了手下的小太监。“都是带出来的人。”他说。"
+    }
+   ]
+  },
+  {
+   "id": "cast_qing_he",
+   "title": "青禾",
+   "art": "evt_festival",
+   "auto": true,
+   "once": true,
+   "category": "palace",
+   "weight": 8,
+   "trigger": {
+    "chance": 0.3,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 4
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "qing_he"
+    }
+   },
+   "presenter": "actor",
+   "text": "青禾整理折子时，把一份奏报压在了最底下。陛下翻到时，她小声说：“这一份……奴婢觉得是在骗陛下。数字太好看了，好看得像是抄的。”那是蜀州知州罗明远的政绩奏报。",
+   "options": [
+    {
+     "text": "升她为御前掌事女官",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 12
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 10
+      },
+      {
+       "do": "npcSet",
+       "who": "actor",
+       "key": "title",
+       "value": "御前掌事女官"
+      },
+      {
+       "do": "investigate",
+       "who": "luo_mingyuan",
+       "add": 20
+      }
+     ],
+     "result": "青禾跪着谢恩，起来时差点踩到裙角。她说：“奴婢……我会做好的。”"
+    },
+    {
+     "text": "提醒她：折子不能乱放",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "awe",
+       "add": 8
+      }
+     ],
+     "result": "青禾红着脸认了错。可那天晚上，她还是悄悄把罗明远的折子又抽出来看了一遍。"
+    }
+   ]
+  },
+  {
+   "id": "cast_su_wen",
+   "title": "私刑",
+   "art": "evt_intrigue",
+   "auto": true,
+   "once": true,
+   "category": "palace",
+   "weight": 8,
+   "trigger": {
+    "chance": 0.3,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 3
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "su_wen"
+    }
+   },
+   "presenter": "actor",
+   "text": "尚宫局掌事素问跪在殿外：浣衣局有个小宫女被管事嬷嬷罚跪碎瓷，膝盖烂了。“宫规第十七条，宫人不得私罚宫人。奴婢已经把那个嬷嬷拿下了。”她抬起头，“可那个嬷嬷，是寿安宫沈太妃身边出来的。”",
+   "options": [
+    {
+     "text": "依宫规办",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 6
+      },
+      {
+       "do": "npc",
+       "who": "shen_yaohua",
+       "key": "affinity",
+       "add": -4
+      },
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": 1
+      }
+     ],
+     "result": "沈太妃听说后，亲自派人送了药去浣衣局：“我的人犯了错，按规矩办。”素问后来说，那是她在宫里见过最体面的一件事。"
+    },
+    {
+     "text": "看太妃的面子，从轻",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -20
+      },
+      {
+       "do": "npc",
+       "who": "shen_yaohua",
+       "key": "affinity",
+       "add": 4
+      }
+     ],
+     "result": "那个嬷嬷被调走了。小宫女的膝盖好了，可从此走路有点跛。"
+    },
+    {
+     "text": "命素问整顿六局宫规",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 12
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 8
+      },
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": 2
+      }
+     ],
+     "result": "素问整顿了三个月，宫里少了很多哭声，也多了很多怨言——都是冲着她去的。"
+    }
+   ]
+  },
+  {
+   "id": "cast_liu_hanzhang",
+   "title": "赎身钱",
+   "art": "evt_family",
+   "auto": true,
+   "once": true,
+   "category": "palace",
+   "weight": 8,
+   "trigger": {
+    "chance": 0.3,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 4
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "liu_hanzhang"
+    }
+   },
+   "presenter": "actor",
+   "text": "近身宫女柳含章替陛下梳头时，手停了一下。“陛下……奴婢家是湘州的。前年闹饥荒，爹娘带着弟弟逃荒，就再没消息了。奴婢攒的钱够赎他们了，可不知道该去哪里赎。”",
+   "options": [
+    {
+     "text": "命湘州刺史帮着找人",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 20
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 12
+      },
+      {
+       "do": "bond",
+       "who": "actor",
+       "type": "saved"
+      },
+      {
+       "do": "flag",
+       "set": "hanzhang_search"
+      }
+     ],
+     "result": "三个月后，湘州来了信：找到了，娘还在，弟弟也在。爹没熬过那个冬天。柳含章拿着信，在廊下哭了很久。"
+    },
+    {
+     "text": "赏她银子",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 6
+      }
+     ],
+     "result": "柳含章收了银子，谢了恩。第二天梳头时，她什么也没说，手很稳。"
+    },
+    {
+     "text": "宫里的人，不该想宫外的事",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -30
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "awe",
+       "add": 10
+      }
+     ],
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "cast_ning_ye",
+   "title": "同处深宫",
+   "art": "evt_romance",
+   "auto": true,
+   "once": true,
+   "category": "palace",
+   "weight": 14,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "npc.ning_heyu.role",
+      "op": "==",
+      "v": "consort"
+     },
+     {
+      "q": "npc.ye_jin.role",
+      "op": "==",
+      "v": "consort"
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "ning_heyu"
+    },
+    "target": {
+     "type": "npc",
+     "id": "ye_jin"
+    }
+   },
+   "presenter": "actor",
+   "text": "宁和玉和叶锦在御花园里下了一盘棋，下了整整一个下午。宫人说，两人起先客客气气，后来就笑出了声。可第二天，宁家来人进宫探望，宁和玉回去以后，就再没去过君后宫里。",
+   "options": [
+    {
+     "text": "召宁和玉来问",
+     "effects": [
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "ning_heyu",
+           "key": "affinity",
+           "add": 8
+          },
+          {
+           "do": "relation",
+           "a": "ning_heyu",
+           "b": "ye_jin",
+           "add": 20
+          }
+         ],
+         "result": "宁和玉低着头说：“家里不让臣与君后来往。臣……想来往。”陛下说：“那就来往。”"
+        },
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "ning_heyu",
+           "key": "mood",
+           "add": -15
+          },
+          {
+           "do": "relation",
+           "a": "ning_heyu",
+           "b": "ye_jin",
+           "add": -10
+          }
+         ],
+         "result": "宁和玉说：“臣是宁家的人。君后是叶家的人。下棋可以，交心不行。”他说这话时，眼睛没看陛下。"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "召叶锦来问",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "ye_jin",
+       "key": "affinity",
+       "add": 6
+      }
+     ],
+     "result": "叶锦想了想：“他棋下得好，人也好。只是他心里有一根线，那头牵在宫外。”"
+    }
+   ]
+  },
+  {
+   "id": "cast_rong_tune",
+   "title": "那夜的琴弦",
+   "art": "evt_festival",
+   "auto": true,
+   "once": true,
+   "category": "palace",
+   "weight": 10,
+   "trigger": {
+    "chance": 0.3,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 5
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "rong_zhiyi"
+    }
+   },
+   "presenter": "actor",
+   "text": "乐署乐官容知意在御花园弹琵琶，弹的是一支没人听过的曲子。她说是先帝驾崩那夜写的：“那夜我在乐署值夜，宫门开了三次——第一次，我的弦断了；第二次，我换了弦；第三次，我写下了这一句。”她拨了一下，声音很急，“陛下听，这就是第三次开门的声音。”",
+   "options": [
+    {
+     "text": "“那三次开门，都是什么时辰？”",
+     "effects": [
+      {
+       "do": "flag",
+       "set": "yz_clue_tune"
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 8
+      },
+      {
+       "do": "investigate",
+       "who": "jiang_chongli",
+       "add": 15
+      }
+     ],
+     "result": "容知意一一说了：子时、丑时、寅时。“寅时那一次，开的是西华门。进来的人，穿着姜府的靴子。”"
+    },
+    {
+     "text": "把曲谱收进乐署",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 10
+      }
+     ],
+     "result": "容知意的曲子有了名字：《三更》。她说，这是她第一首不为贵人写的曲子。"
+    }
+   ]
+  },
+  {
+   "id": "cast_cheng_relief",
+   "title": "截留",
+   "art": "evt_drought",
+   "auto": true,
+   "once": true,
+   "weight": 12,
+   "trigger": {
+    "chance": 0.4,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 2
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "cheng_shouyue"
+    }
+   },
+   "presenter": "actor",
+   "text": "湘州刺史程守岳的奏报写得很实：朝廷拨的赈银，到州里只剩六成，“臣知道钱在哪一层被截了，可臣没有证据。”他附了一张单子，上面是湘州十三个县今年饿死的人数，每一个数字都工工整整。",
+   "options": [
+    {
+     "text": "派御史下去，一层层查",
+     "effects": [
+      {
+       "do": "investigate",
+       "who": "luo_mingyuan",
+       "add": 10
+      },
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": 5
+      },
+      {
+       "do": "province",
+       "who": "xiangzhou",
+       "key": "support",
+       "add": 5
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "gu_congjian",
+       "key": "affinity",
+       "add": 4
+      }
+     ],
+     "result": "顾从简派去的御史查了两个月，截留的银子追回了三成。程守岳在州衙门口，把追回的银子当众分了下去。"
+    },
+    {
+     "text": "再拨一笔，直接发到县里",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -15
+      },
+      {
+       "do": "province",
+       "who": "xiangzhou",
+       "key": "support",
+       "add": 8
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 8
+      }
+     ],
+     "result": "银子直接到了县里。这一回，十三个县的单子上，数字小了很多。"
+    }
+   ]
+  },
+  {
+   "id": "cast_luo_numbers",
+   "title": "好看的数字",
+   "art": "evt_harvest",
+   "auto": true,
+   "once": true,
+   "weight": 12,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 3
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "luo_mingyuan"
+    }
+   },
+   "presenter": "actor",
+   "text": "蜀州知州罗明远的政绩奏报又到了：垦田增三成，户口增两成，赋税增四成，“蜀州今岁丰稔，民心大悦！”同一天，蜀州的一个猎户在县衙门口击鼓，说村里已经三个月没有盐吃了。",
+   "options": [
+    {
+     "text": "派人去蜀州核查",
+     "effects": [
+      {
+       "do": "investigate",
+       "who": "actor",
+       "add": 35
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "awe",
+       "add": 12
+      },
+      {
+       "do": "province",
+       "who": "shuzhou",
+       "key": "support",
+       "add": 3
+      }
+     ],
+     "result": "核查的人回来说：垦田是真的——垦的是百姓的祖坟地；户口是真的——把流民都编了进去；赋税也是真的。"
+    },
+    {
+     "text": "嘉奖罗明远",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 6
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 6
+      },
+      {
+       "do": "province",
+       "who": "shuzhou",
+       "key": "support",
+       "add": -6
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": -1
+      }
+     ],
+     "result": "嘉奖的旨意到了蜀州。那个击鼓的猎户，被当成“刁民”打了二十板子。"
+    },
+    {
+     "text": "召那个猎户进京",
+     "effects": [
+      {
+       "do": "debut",
+       "who": "chen_qi"
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -10
+      },
+      {
+       "do": "province",
+       "who": "shuzhou",
+       "key": "support",
+       "add": 2
+      }
+     ],
+     "result": "猎户叫陈七。他进京那天，在宫门口把每一个侍卫的鞋底都看了一遍。"
+    }
+   ]
+  },
+  {
+   "id": "cast_song_dike",
+   "title": "河谷县的堤",
+   "art": "evt_flood",
+   "auto": true,
+   "once": true,
+   "weight": 14,
+   "trigger": {
+    "chance": 0.5,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 3
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "song_zhiwei"
+    }
+   },
+   "presenter": "actor",
+   "text": "河谷县令宋知微的公文到了：县里的堤坝该修了，可堤下那片地被当地豪族霸了三十年，豪族的家丁把丈量的衙役打了出去。“臣有现场记录、有百姓证词、有豪族的假地契。”公文的最后一行是：“没有世家撑腰？那就请陛下撑腰。”",
+   "options": [
+    {
+     "text": "下旨：堤坝用地，依法收回",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 15
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 12
+      },
+      {
+       "do": "province",
+       "who": "jingzhou",
+       "key": "support",
+       "add": 6
+      },
+      {
+       "do": "faction",
+       "id": "ye",
+       "add": -2
+      },
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": -1
+      }
+     ],
+     "result": "圣旨到了河谷县，豪族闭门三天，最后让出了地。宋知微站在新堤上，对县里的百姓说：“这堤，是陛下替你们修的。”"
+    },
+    {
+     "text": "让荆州刺史去调停",
+     "effects": [
+      {
+       "do": "province",
+       "who": "jingzhou",
+       "key": "support",
+       "add": 2
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -10
+      }
+     ],
+     "result": "调停了半年，豪族让出了一半的地。堤修了一半。"
+    },
+    {
+     "text": "派赵石泉带乡兵去丈量",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "zhao_shiquan",
+       "key": "owe",
+       "add": 6
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 10
+      },
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.6,
+         "effects": [
+          {
+           "do": "province",
+           "who": "jingzhou",
+           "key": "support",
+           "add": 5
+          }
+         ],
+         "result": "赵石泉带着乡兵把地量完了。豪族的家丁看见乡兵的枪，没敢出门。"
+        },
+        {
+         "w": 0.4,
+         "effects": [
+          {
+           "do": "province",
+           "who": "jingzhou",
+           "key": "support",
+           "add": -7
+          },
+          {
+           "do": "stat",
+           "key": "stability",
+           "add": -2
+          }
+         ],
+         "result": "量地那天打起来了。死了两个家丁、一个乡兵。豪族在县里散布谣言：“女帝要抢百姓的地。”"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "cast_xu_registers",
+   "title": "户籍副本",
+   "art": "evt_scholar",
+   "auto": true,
+   "once": true,
+   "weight": 10,
+   "trigger": {
+    "chance": 0.4,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 5
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "xu_weimin"
+    }
+   },
+   "presenter": "actor",
+   "text": "一箱旧册子运进了京城，是荆州一个老县丞许惟民托人送来的：二十年的户籍副本，一本没少。附信写得战战兢兢：“小的胆子小，这些年不敢说。可小的算过，荆州隐田，少说也有八十万亩。”",
+   "options": [
+    {
+     "text": "据此清丈荆州田亩",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": 10
+      },
+      {
+       "do": "province",
+       "who": "jingzhou",
+       "key": "support",
+       "add": -3
+      },
+      {
+       "do": "faction",
+       "id": "ye",
+       "add": -3
+      },
+      {
+       "do": "faction",
+       "id": "jiang",
+       "add": -2
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 12
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 10
+      }
+     ],
+     "result": "清丈了一年，荆州的赋税多了三成。许惟民被人在门口泼了狗血，他把门口洗干净，接着算。"
+    },
+    {
+     "text": "封存副本，从长计议",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -15
+      }
+     ],
+     "result": "箱子进了户部的库房。许惟民等了很久，等来的是一纸“已阅”。"
+    }
+   ]
+  },
+  {
+   "id": "cast_tian_granary",
+   "title": "仓册与实粮",
+   "art": "evt_harvest",
+   "auto": true,
+   "once": true,
+   "weight": 10,
+   "trigger": {
+    "chance": 0.4,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 4
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "tian_shoucheng"
+    }
+   },
+   "presenter": "actor",
+   "text": "淮扬州仓的老粮官田守成上了一道只有一句话的折子：“仓册与实粮不符，请朝廷派人来点。”派去的人点完了：仓册上十二万石，实粮八万石。田守成说，这四万石，有一半是他上任前就没了的；另一半，是有人栽到他头上的。",
+   "options": [
+    {
+     "text": "查四万石的去向",
+     "effects": [
+      {
+       "do": "investigate",
+       "who": "xing_sihai",
+       "add": 25
+      },
+      {
+       "do": "investigate",
+       "who": "ye_jinghe",
+       "add": 15
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 10
+      },
+      {
+       "do": "stat",
+       "key": "grain",
+       "add": 5
+      }
+     ],
+     "result": "一半的粮，十年前就被拿去填了先帝修园子的账；另一半，跟着私盐的船走了。"
+    },
+    {
+     "text": "田守成失察，革职",
+     "effects": [
+      {
+       "do": "removeOffice",
+       "who": "actor"
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -40
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 1
+      }
+     ],
+     "result": "田守成交了钥匙，走出仓门时，用手指在门框上算了最后一笔账。"
+    }
+   ]
+  },
+  {
+   "id": "cast_du_inn",
+   "title": "驿站的消息",
+   "art": "evt_merchant",
+   "auto": true,
+   "once": true,
+   "weight": 10,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 5
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "du_yunniang"
+    }
+   },
+   "presenter": "actor",
+   "text": "豫州驿站的女掌柜杜云娘托官差带了一包点心进宫，点心里夹着一张纸条：“这半个月，往北去的官差里有三拨骑的是军马，可穿的是驿卒的衣服。第三拨人在我店里喝醉了，说‘燕州那边等不及了’。”",
+   "options": [
+    {
+     "text": "命人顺着驿路查",
+     "effects": [
+      {
+       "do": "investigate",
+       "who": "huo_chenzhou",
+       "add": 25
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 8
+      }
+     ],
+     "result": "查出来，那是霍沉舟派往京城的私信使——信是写给姜府的。"
+    },
+    {
+     "text": "赏她，以后有消息直接报",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -1
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 12
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 10
+      }
+     ],
+     "result": "杜云娘的驿站门口多了一块匾，没写字。来往的官差都知道，那是宫里赏的。"
+    }
+   ]
+  },
+  {
+   "id": "cast_chen_qi",
+   "title": "山里的骡队",
+   "art": "evt_intrigue",
+   "auto": true,
+   "once": true,
+   "weight": 12,
+   "trigger": {
+    "chance": 0.5,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 6
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "chen_qi"
+    }
+   },
+   "presenter": "actor",
+   "text": "猎户陈七说他在蜀州的山道上，夜里看见一支骡队，驮的是长条的木箱，箱缝里露出来的是铁。“我跟了他们三天，他们往北走。”他想了想，又说，“领头的人，鞋底是军靴的纹。”",
+   "options": [
+    {
+     "text": "命他带路，截下骡队",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 15
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 12
+      },
+      {
+       "do": "investigate",
+       "who": "huo_chenzhou",
+       "add": 20
+      },
+      {
+       "do": "stat",
+       "key": "ore",
+       "add": 6
+      },
+      {
+       "do": "npc",
+       "who": "zhuo_yuan",
+       "key": "affinity",
+       "add": 3
+      }
+     ],
+     "result": "骡队截下了：一百二十把刀、三百个枪头，都是军器监的制式。陈七拿到了赏钱，第一件事是托人把他娘接出了那个村子。"
+    },
+    {
+     "text": "赏他银子，让他回去",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 6
+      }
+     ],
+     "result": "陈七回去了。三个月后，那支骡队又出现了——这回，有人在山道上捡到了陈七的弓。"
+    }
+   ]
+  },
+  {
+   "id": "cast_sun_popo",
+   "title": "接生婆",
+   "art": "evt_birth",
+   "auto": true,
+   "once": true,
+   "category": "palace",
+   "weight": 14,
+   "trigger": {
+    "chance": 0.5,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 8
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "sun_popo"
+    }
+   },
+   "presenter": "actor",
+   "text": "湘州乡下的接生婆孙婆婆被人送进了京，说是有话要当面跟陛下说。老人家在宫里坐不住，絮絮叨叨了半天，最后才说：“二十六年前，有个贵人在我们村里生了个儿子。孩子肩上，我亲手给点过一颗痣——痣边上，后来有人刺了一只鹰。”",
+   "options": [
+    {
+     "text": "“那个孩子呢？”",
+     "effects": [
+      {
+       "do": "flag",
+       "set": "xie_origin_known"
+      },
+      {
+       "do": "npc",
+       "who": "xie_wujiu",
+       "key": "affinity",
+       "add": 4
+      },
+      {
+       "do": "investigate",
+       "who": "xie_wujiu",
+       "add": 20
+      }
+     ],
+     "result": "“被一个当兵的抱走了，说是要送去北境。”孙婆婆抹了抹眼睛，“那孩子哭起来，声音可大了。”"
+    },
+    {
+     "text": "送老人家回乡，厚赏",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 10
+      },
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -1
+      }
+     ],
+     "result": "孙婆婆回乡前，硬塞给陛下一包草药：“治旧伤的。宫里那个孩子，肩膀阴雨天会疼。”"
+    }
+   ]
+  },
+  {
+   "id": "cast_shen_guild",
+   "title": "商会的价码",
+   "art": "evt_merchant",
+   "auto": true,
+   "once": true,
+   "weight": 10,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 3
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "shen_wanchuan"
+    }
+   },
+   "presenter": "actor",
+   "text": "京城商会会首沈万川求见，开口就是一个数：“商会愿捐三十万两修运河。”他笑得和和气气，“只求一件事：运河修好以后，漕运的特许状，给商会一张。”",
+   "options": [
+    {
+     "text": "准",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": 30
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "zheng_baichuan",
+       "key": "affinity",
+       "add": -6
+      },
+      {
+       "do": "flag",
+       "set": "guild_charter"
+      }
+     ],
+     "result": "运河修好那年，商会的船占了一半的河道。沈万川说：“陛下这句话，值三十万两——现在看，值三百万。”"
+    },
+    {
+     "text": "收钱，特许状另议",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": 15
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -10
+      }
+     ],
+     "result": "沈万川只捐了一半。他说：“生意人，不做没有下文的买卖。”"
+    },
+    {
+     "text": "朝廷的事，不跟商人谈价",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -8
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 1
+      }
+     ],
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "cast_liang_grain",
+   "title": "平价粮",
+   "art": "evt_drought",
+   "auto": true,
+   "once": true,
+   "weight": 10,
+   "trigger": {
+    "chance": 0.4,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 3
+     },
+     {
+      "q": "nation.grain",
+      "op": "<",
+      "v": 40
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "liang_chunsheng"
+    }
+   },
+   "presenter": "actor",
+   "text": "粮商梁春生的仓里囤着三万石米。灾年米价翻了三倍，同行都在等价钱再涨。他托人递话进宫：“我小时候饿过。我愿意平价卖——可平价卖了，我就赔了家底。陛下能不能给条路？”",
+   "options": [
+    {
+     "text": "朝廷按原价收他一半",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -10
+      },
+      {
+       "do": "stat",
+       "key": "grain",
+       "add": 15
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 15
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 10
+      },
+      {
+       "do": "province",
+       "who": "xiangzhou",
+       "key": "support",
+       "add": 4
+      }
+     ],
+     "result": "梁春生开仓那天，城南的百姓排了三里长的队。他在仓门口看着，一句话也没说，眼睛是红的。"
+    },
+    {
+     "text": "下旨：灾年囤粮者，按律平粜",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "grain",
+       "add": 10
+      },
+      {
+       "do": "province",
+       "who": "xiangzhou",
+       "key": "support",
+       "add": 5
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -20
+      },
+      {
+       "do": "npc",
+       "who": "shen_wanchuan",
+       "key": "affinity",
+       "add": -6
+      }
+     ],
+     "result": "梁春生平价卖光了米。第二年，他的粮行关了门。"
+    },
+    {
+     "text": "让他自己决定",
+     "effects": [],
+     "result": "他还是平价卖了。卖完，他在仓里坐了一夜。"
+    }
+   ]
+  },
+  {
+   "id": "cast_wenren_pamphlet",
+   "title": "匿名小册",
+   "art": "evt_scholar",
+   "auto": true,
+   "once": true,
+   "weight": 10,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 4
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "wenren_su"
+    }
+   },
+   "presenter": "actor",
+   "text": "京中流传一本匿名小册子，叫《百官图》，把满朝大臣画成了各种禽兽：周惟敬是狐狸，裴元度是算盘精，姜崇礼是一只老乌龟。顺天府查到，书是从闻人素的书坊里流出去的。",
+   "options": [
+    {
+     "text": "禁书，封书坊",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": 2
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -10
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -25
+      },
+      {
+       "do": "npc",
+       "who": "liu_xiaoman",
+       "key": "affinity",
+       "add": -4
+      }
+     ],
+     "result": "书坊封了，《百官图》反而卖到了十两银子一本。"
+    },
+    {
+     "text": "召闻人素来，问作者是谁",
+     "effects": [
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "affinity",
+           "add": 6
+          }
+         ],
+         "result": "闻人素笑着说：“陛下真想知道？——是翰林院的唐栖迟，喝醉了画的。”"
+        },
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "awe",
+           "add": 10
+          }
+         ],
+         "result": "“我不知道。”她直视着陛下，“就算知道，我也不说。书是会长腿的。”"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "一笑置之，自己也买一本",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 10
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 1
+      },
+      {
+       "do": "npc",
+       "who": "zhou_weijing",
+       "key": "affinity",
+       "add": -4
+      }
+     ],
+     "result": "据说陛下翻到“老乌龟”那一页时，笑出了声。这话传出去，姜崇礼三天没上朝。"
+    }
+   ]
+  },
+  {
+   "id": "cast_helan_relic",
+   "title": "刻痕",
+   "art": "evt_mentor",
+   "auto": true,
+   "once": true,
+   "category": "palace",
+   "weight": 10,
+   "trigger": {
+    "chance": 0.4,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 5
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "helan_zhu"
+    }
+   },
+   "presenter": "actor",
+   "text": "东市的金玉匠人贺兰珠修复一只旧玉匣时，在匣底发现了一道刻痕。她不擅长说话，只把玉匣捧到了能说话的人面前：“这不是磨损，是有人故意刻的。您看——是一个‘九’字。”玉匣是从余半城的当铺里流出来的。",
+   "options": [
+    {
+     "text": "买下玉匣，追查来历",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -2
+      },
+      {
+       "do": "investigate",
+       "who": "yu_bancheng",
+       "add": 20
+      },
+      {
+       "do": "flag",
+       "set": "yz_clue_relic"
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 8
+      }
+     ],
+     "result": "当票上写着：典当人，司礼监小太监，典当日期——先帝驾崩后第七天。"
+    },
+    {
+     "text": "赏她，让她继续修",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 10
+      }
+     ],
+     "result": "贺兰珠修好了玉匣。那道刻痕，她没有磨掉。"
+    }
+   ]
+  },
+  {
+   "id": "cast_ji_water",
+   "title": "怪病",
+   "art": "evt_plague",
+   "auto": true,
+   "once": true,
+   "weight": 10,
+   "trigger": {
+    "chance": 0.4,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 6
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "ji_rusong"
+    }
+   },
+   "presenter": "actor",
+   "text": "游医纪如松托人递了一份病案：他在湘、荆、蜀三州见过同一种怪病，手脚发麻、牙龈发黑，得病的人都住在矿场下游。“这不是病，是水。”他写道，“矿上洗矿的水，流进了井里。”",
+   "options": [
+    {
+     "text": "命矿场改道排水",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "ore",
+       "add": -8
+      },
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -6
+      },
+      {
+       "do": "province",
+       "who": "shuzhou",
+       "key": "support",
+       "add": 5
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 12
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 10
+      }
+     ],
+     "result": "矿场改了道。第二年，下游的村子里，又有孩子出生了。"
+    },
+    {
+     "text": "请他进太医院",
+     "effects": [
+      {
+       "do": "joinCourt",
+       "who": "actor",
+       "role": "palace"
+      },
+      {
+       "do": "npc",
+       "who": "qiao_suwen",
+       "key": "affinity",
+       "add": 6
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 8
+      }
+     ],
+     "result": "纪如松进了太医院，和乔素问、卓青萝吵了三天三夜，吵出了一本《水土病考》。"
+    },
+    {
+     "text": "矿不能停",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "ore",
+       "add": 4
+      },
+      {
+       "do": "province",
+       "who": "shuzhou",
+       "key": "support",
+       "add": -5
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -25
+      }
+     ],
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "cast_xu_school",
+   "title": "女学",
+   "art": "evt_scholar",
+   "auto": true,
+   "once": true,
+   "weight": 10,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 4
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "xu_qinghe"
+    }
+   },
+   "presenter": "actor",
+   "text": "城南的女塾师许青禾被乡绅告到了顺天府，罪名是“聚众伤风”——她在城南坊办了个女学，收了二十几个穷人家的女孩。她在堂上只说了一句：“乡绅说女学伤风败俗。我问他，伤的是谁家的风？”",
+   "options": [
+    {
+     "text": "下旨：准京畿各县设女学",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 20
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 15
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 3
+      },
+      {
+       "do": "faction",
+       "id": "jiang",
+       "add": -2
+      },
+      {
+       "do": "npc",
+       "who": "han_weizhen",
+       "key": "affinity",
+       "add": -5
+      }
+     ],
+     "result": "圣旨下来，许青禾的女学挂上了匾。第一年，京畿设了七所女学。韩维桢上了三道折子，说“于礼不合”。陛下在折子上批：“礼，也是人定的。”"
+    },
+    {
+     "text": "只放了许青禾，女学不提",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 6
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -10
+      }
+     ],
+     "result": "许青禾回去接着教。只是来上学的女孩，从二十几个变成了七个。"
+    },
+    {
+     "text": "这是顺天府的事",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -30
+      }
+     ],
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "cast_zhuo_blade",
+   "title": "军器监的刀",
+   "art": "evt_war",
+   "auto": true,
+   "once": true,
+   "weight": 10,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 5
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "zhuo_yuan"
+    }
+   },
+   "presenter": "actor",
+   "text": "铁匠卓远在铺子里收了一把要回炉的刀，他拿到亮处看了很久。“这把刀不是民间的样式。刃口的淬火，是军器监的法子。”他说，“这个月，我收了十一把。”",
+   "options": [
+    {
+     "text": "命兵部查军器监的账",
+     "effects": [
+      {
+       "do": "investigate",
+       "who": "huo_chenzhou",
+       "add": 15
+      },
+      {
+       "do": "investigate",
+       "who": "wen_tingyue",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "cheng_buyi",
+       "key": "affinity",
+       "add": 4
+      }
+     ],
+     "result": "军器监的账上，这一年“报废”了三千把刀。报废的刀，都去了城南的黑市。"
+    },
+    {
+     "text": "请他进工部的作坊",
+     "effects": [
+      {
+       "do": "joinCourt",
+       "who": "actor",
+       "role": "official"
+      },
+      {
+       "do": "npc",
+       "who": "gu_mingchuan",
+       "key": "affinity",
+       "add": 6
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 8
+      }
+     ],
+     "result": "卓远进了工部。他说他不懂做官，只懂火候。顾明川说：“够了。”"
+    }
+   ]
+  },
+  {
+   "id": "cast_xia_play",
+   "title": "新戏",
+   "art": "evt_festival",
+   "auto": true,
+   "once": true,
+   "weight": 10,
+   "trigger": {
+    "chance": 0.4,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 3
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "xia_yingxiu"
+    }
+   },
+   "presenter": "actor",
+   "text": "梨园戏楼上了一出新戏《牝鸡记》，演的是前朝一个女主乱政、最后被忠臣逼死的故事。场场爆满。戏班班主夏盈袖在后台卸妆时对人说：“戏里的奸臣，陛下看他像谁，他就是谁。”",
+   "options": [
+    {
+     "text": "禁戏",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": 1
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -8
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -20
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": -1
+      }
+     ],
+     "result": "戏禁了。京城里开始流传一句话：“《牝鸡记》不能唱，因为唱的是真的。”"
+    },
+    {
+     "text": "微服去看一场（精力1）",
+     "effects": [
+      {
+       "do": "ap",
+       "add": -1
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 10
+      },
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "stat",
+           "key": "prestige",
+           "add": 3
+          },
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "owe",
+           "add": 6
+          }
+         ],
+         "result": "戏散了，夏盈袖在后台认出了陛下，愣了半天，突然笑了：“我改一个结尾——这回，女主赢。”"
+        },
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "stat",
+           "key": "prestige",
+           "add": -2
+          }
+         ],
+         "result": "陛下看完了整出戏，没有说话。回宫路上，青禾小声说：“那个忠臣，长得有点像姜崇礼。”"
+        }
+       ]
+      }
+     ],
+     "result": "",
+     "cond": [
+      {
+       "q": "ap",
+       "op": ">=",
+       "v": 1
+      }
+     ]
+    },
+    {
+     "text": "让人写一出新戏对着唱",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -3
+      },
+      {
+       "do": "npc",
+       "who": "xia_yingxiu",
+       "key": "affinity",
+       "add": -4
+      },
+      {
+       "do": "npc",
+       "who": "liu_xiaoman",
+       "key": "affinity",
+       "add": 6
+      }
+     ],
+     "result": "新戏叫《凤鸣岐山》，柳小满在茶馆里替它吆喝了一个月。两出戏打擂台，京城的百姓看得不亦乐乎。"
+    }
+   ]
+  },
+  {
+   "id": "cast_liu_tale",
+   "title": "说书人的线索",
+   "art": "evt_festival",
+   "auto": true,
+   "once": true,
+   "category": "palace",
+   "weight": 10,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 5
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "liu_xiaoman"
+    }
+   },
+   "presenter": "actor",
+   "text": "醉仙楼的说书人柳小满新编了一段《夜半西华门》，说先帝驾崩那夜，有人从西华门抬出去一口箱子。“列位看官——欲知箱子里装的是什么，且听下回分解！”茶客们哄笑，只有角落里一个穿青衣的人放下茶钱，走了。",
+   "options": [
+    {
+     "text": "派人跟着那个青衣人",
+     "effects": [
+      {
+       "do": "investigate",
+       "who": "jiang_chongli",
+       "add": 15
+      },
+      {
+       "do": "flag",
+       "set": "yz_clue_tale"
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 4
+      }
+     ],
+     "result": "青衣人进了姜府的后门。"
+    },
+    {
+     "text": "召柳小满来问：故事是哪来的",
+     "effects": [
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "affinity",
+           "add": 8
+          }
+         ],
+         "result": "柳小满挠挠头：“是一个老太监喝醉了说的。我添了点油，加了点醋——真不真，我也不知道。”"
+        },
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "mood",
+           "add": -10
+          }
+         ],
+         "result": "“编的！全是编的！”她吓得脸都白了。第二天，醉仙楼换了个说书人。"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "不理会",
+     "effects": [],
+     "result": "“下回分解”一直没有讲。柳小满说，有人给了她二十两银子，让她换个段子。"
+    }
+   ]
+  },
+  {
+   "id": "cast_zheng_cargo",
+   "title": "不该出现的货",
+   "art": "evt_merchant",
+   "auto": true,
+   "once": true,
+   "category": "palace",
+   "weight": 10,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 6
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "zheng_baichuan"
+    }
+   },
+   "presenter": "actor",
+   "text": "漕运船商郑百川求见，慢声细语从一条河说起，说了半天才说到正题：“三年前，臣的船运过一批货，封条是户部的，货单上写的是丝绸。卸货时箱子摔破了一只——里面是铠甲。”他叩首，“臣愿意说出收货的人。只求陛下保臣一家平安。”",
+   "options": [
+    {
+     "text": "答应他",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 20
+      },
+      {
+       "do": "bond",
+       "who": "actor",
+       "type": "saved"
+      },
+      {
+       "do": "investigate",
+       "who": "huo_chenzhou",
+       "add": 25
+      },
+      {
+       "do": "investigate",
+       "who": "jiang_chongli",
+       "add": 15
+      }
+     ],
+     "result": "收货的人在燕州。收货的那天，霍沉舟的亲兵在码头上站了一夜。"
+    },
+    {
+     "text": "先查，再说保不保",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -6
+      },
+      {
+       "do": "investigate",
+       "who": "huo_chenzhou",
+       "add": 10
+      }
+     ],
+     "result": "郑百川回去后，把船队交给了儿子，自己搬去了江东。"
+    }
+   ]
+  },
+  {
+   "id": "cast_qin_wujiu",
+   "title": "消息的价钱",
+   "art": "evt_intrigue",
+   "auto": true,
+   "once": true,
+   "category": "palace",
+   "weight": 12,
+   "trigger": {
+    "chance": 0.4,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 4
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "qin_wujiu"
+    }
+   },
+   "presenter": "actor",
+   "text": "城南一间茶铺的后堂，消息行会的首领秦无咎给陛下倒了一杯茶：“陛下想知道的，我都有。只是价钱，我不说死。”他把茶推过来，“顺便提一句——谢无咎的人，在我这里买过三次消息。他没告诉您吧？”",
+   "options": [
+    {
+     "text": "买：姜府这半年的来客（国库-5）",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -5
+      },
+      {
+       "do": "investigate",
+       "who": "jiang_chongli",
+       "add": 30
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 6
+      },
+      {
+       "do": "npc",
+       "who": "xie_wujiu",
+       "key": "affinity",
+       "add": -3
+      }
+     ],
+     "result": "秦无咎给了一张名单，三十七个名字。最后一个名字被墨涂掉了——“这个，另外的价钱。”"
+    },
+    {
+     "text": "问他：谢无咎买的是什么",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "xie_wujiu",
+       "key": "affinity",
+       "add": -5
+      },
+      {
+       "do": "relation",
+       "a": "qin_wujiu",
+       "b": "xie_wujiu",
+       "add": -10
+      }
+     ],
+     "result": "“一个人的下落。”秦无咎笑了，“一个二十六年前在北境失踪的女人。”"
+    },
+    {
+     "text": "“朕不跟你做买卖”",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "awe",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -5
+      }
+     ],
+     "result": "秦无咎起身送客，礼数周全：“陛下会回来的。来这里的人，都会回来。”"
+    }
+   ]
+  },
+  {
+   "id": "cast_a_qi",
+   "title": "送错的信",
+   "art": "evt_night_memo",
+   "auto": true,
+   "once": true,
+   "weight": 12,
+   "trigger": {
+    "chance": 0.45,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 3
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "a_qi"
+    }
+   },
+   "presenter": "actor",
+   "text": "驿路信使阿七跪在宫门口，浑身发抖：他送错了一封信，信是姜府写给燕州的，他送到了兵部。现在姜府和兵部的人都在找他。“我、我什么都没看！信是封着的！”他摸着袖口，“可我姐姐……被卖到哪儿去了，我还没找到。我不能死。”",
+   "options": [
+    {
+     "text": "收留他，信交上来",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 25
+      },
+      {
+       "do": "bond",
+       "who": "actor",
+       "type": "saved"
+      },
+      {
+       "do": "investigate",
+       "who": "jiang_chongli",
+       "add": 25
+      },
+      {
+       "do": "npc",
+       "who": "jiang_chongli",
+       "key": "conspiracy",
+       "add": 5
+      }
+     ],
+     "result": "信是密写的，谢无咎用醋泡了一夜才看清：“西华门，下月十五。”阿七被安排进了御马监，他说：“我会还的。”"
+    },
+    {
+     "text": "给他盘缠，让他出京",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 8
+      },
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -1
+      }
+     ],
+     "result": "阿七走了。那封信，他到底没交出来——他说，那是他保命的东西。"
+    }
+   ]
+  },
+  {
+   "id": "cast_yu_debts",
+   "title": "把柄",
+   "art": "evt_merchant",
+   "auto": true,
+   "once": true,
+   "category": "palace",
+   "weight": 10,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 5
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "yu_bancheng"
+    }
+   },
+   "presenter": "actor",
+   "text": "余半城的当铺里押着半个京城官员的东西。他亲自送了一本账进宫：“小本买卖，小本买卖。这本账，记着十九位大人欠的债，利滚利，滚得有点远。”他搓着手，“小人想洗白，求陛下给个出身。”",
+   "options": [
+    {
+     "text": "收账本，给他一个皇商的名头",
+     "effects": [
+      {
+       "do": "investigate",
+       "who": "zhou_weijing",
+       "add": 20
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 10
+      },
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": 5
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": -2
+      }
+     ],
+     "result": "账本上第一页，是吏部尚书周惟敬。陛下没有动他——账本在手里，比动他更有用。"
+    },
+    {
+     "text": "收账本，抄了当铺",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": 12
+      },
+      {
+       "do": "npcStatus",
+       "who": "actor",
+       "status": "jailed"
+      },
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": -2
+      }
+     ],
+     "result": "当铺抄了，账本却只有半本。另外半本，余半城说，在一个“不会让陛下找到的地方”。"
+    },
+    {
+     "text": "不碰这本账",
+     "effects": [],
+     "result": "余半城笑着告退：“陛下仁厚。”他转身就把账本卖给了秦无咎。"
+    }
+   ]
+  },
+  {
+   "id": "cast_duan_double",
+   "title": "扮谁像谁",
+   "art": "evt_festival",
+   "auto": true,
+   "once": true,
+   "weight": 10,
+   "trigger": {
+    "chance": 0.3,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 6
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "duan_li"
+    }
+   },
+   "presenter": "actor",
+   "text": "梨园的变装师段离被人抓到了宫门口：有人看见他扮成了司礼监的一个太监，大摇大摆进了宫，在御花园转了一圈又出去了。他被押上来时还在笑：“我扮过很多人。这回是有人出了一百两，让我扮一个已经死了的人。”",
+   "options": [
+    {
+     "text": "“谁出的钱？扮的是谁？”",
+     "effects": [
+      {
+       "do": "investigate",
+       "who": "jiang_chongli",
+       "add": 20
+      },
+      {
+       "do": "flag",
+       "set": "yz_clue_double"
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "awe",
+       "add": 8
+      }
+     ],
+     "result": "“扮的是先帝的院判。”段离收起了笑，“出钱的人说，只要让寿安宫的沈太妃看见就行。”"
+    },
+    {
+     "text": "收他进内廷当差",
+     "effects": [
+      {
+       "do": "joinCourt",
+       "who": "actor",
+       "role": "palace"
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 15
+      },
+      {
+       "do": "npc",
+       "who": "chang_an",
+       "key": "affinity",
+       "add": -4
+      }
+     ],
+     "result": "段离进了宫。常安说：“这人能用，可是得盯着。”"
+    }
+   ]
+  },
+  {
+   "id": "cast_bai_deal",
+   "title": "旧交易",
+   "art": "evt_merchant",
+   "auto": true,
+   "once": true,
+   "category": "palace",
+   "weight": 10,
+   "trigger": {
+    "chance": 0.4,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 6
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "bai_yuan"
+    }
+   },
+   "presenter": "actor",
+   "text": "女行商白鸢带着驼队进京，第一件事就是托人带话给谢无咎：“上回那笔生意，尾款还没结。”谢无咎把话原样转给了陛下，又加了一句：“奴才三年前托她找一个人。她找到了，奴才没付钱——因为那个人已经死了。”",
+   "options": [
+    {
+     "text": "替谢无咎把尾款结了",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -2
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "xie_wujiu",
+       "key": "owe",
+       "add": 12
+      },
+      {
+       "do": "npc",
+       "who": "xie_wujiu",
+       "key": "affinity",
+       "add": 6
+      }
+     ],
+     "result": "白鸢收了钱，临走时对谢无咎说：“那个人临死前，说了你的小名。”谢无咎站在宫墙下，很久没有动。"
+    },
+    {
+     "text": "请白鸢替朝廷跑一条商路",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 8
+      },
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": 4
+      },
+      {
+       "do": "nation",
+       "who": "chisha",
+       "add": 6
+      }
+     ],
+     "result": "白鸢的驼队成了大梁最远的眼睛。她说：“先讲条件，再讲缘由。陛下的条件，我接了。”"
+    }
+   ]
+  },
+  {
+   "id": "cast_qi_witness",
+   "title": "牢中的证人",
+   "art": "evt_night_memo",
+   "auto": true,
+   "once": true,
+   "weight": 12,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 7
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "qi_zhao"
+    }
+   },
+   "presenter": "actor",
+   "text": "京畿典狱官祁照深夜求见：牢里关着一个盗贼，今天突然说要见陛下，说他手里有一份关于“先帝驾崩那夜”的证词。“三位大人来提过人，臣都按程序挡回去了。”祁照的脸冷得像铁，“明天，第四位大人要来——拿的是刑部的批文。”",
+   "options": [
+    {
+     "text": "今夜就把人提进宫",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 10
+      },
+      {
+       "do": "flag",
+       "set": "yz_clue_witness"
+      },
+      {
+       "do": "investigate",
+       "who": "jiang_chongli",
+       "add": 20
+      }
+     ],
+     "result": "盗贼说，那夜他在西华门外偷东西，看见一个穿姜府靴子的人，抱着一个包袱出了宫。"
+    },
+    {
+     "text": "按程序，让刑部提人",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -15
+      }
+     ],
+     "result": "第二天，那个盗贼在押解途中“暴病身亡”。祁照在牢门口站了一夜。"
+    }
+   ]
+  },
+  {
+   "id": "cast_rong_cup",
+   "title": "宫里的盏",
+   "art": "evt_merchant",
+   "auto": true,
+   "once": true,
+   "category": "palace",
+   "weight": 8,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 5
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "rong_wan"
+    }
+   },
+   "presenter": "actor",
+   "text": "东市的古物铺女东家容晚收到一只茶盏，胎底有宫里的印，年号被磨掉了。“我不问客人是谁，只问东西从哪里来。”她把茶盏放在陛下面前，“客人说，是先帝私库里流出来的。先帝私库里，还有很多这样的东西——这些年，一件一件地流出来。”",
+   "options": [
+    {
+     "text": "命户部清点先帝私库",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": 8
+      },
+      {
+       "do": "investigate",
+       "who": "lu_jinyan",
+       "add": 20
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 6
+      }
+     ],
+     "result": "清点下来，先帝私库少了三成。经手的人，从司礼监到内务府，换了三拨。"
+    },
+    {
+     "text": "赏她，让她把流出来的东西都收回来",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -4
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 8
+      }
+     ],
+     "result": "容晚收回来十七件。她说，其中有一件，是她家当年被抄走的东西。"
+    }
+   ]
+  },
+  {
+   "id": "cast_tao_missing",
+   "title": "失踪的同袍",
+   "art": "evt_war",
+   "auto": true,
+   "once": true,
+   "weight": 10,
+   "trigger": {
+    "chance": 0.3,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 7
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "tao_jiu"
+    }
+   },
+   "presenter": "actor",
+   "text": "前军中斥候陶九在京兆府门口拦下了御史顾从简，递上一张名单：十五年前流沙一战，“阵亡”的斥候里有七个人，其实没死——他们被派去执行了一个任务，回来以后就消失了。“我查了十五年。空头命令我不接，可这件事，我得有人撑腰。”",
+   "options": [
+    {
+     "text": "准他查，归顾从简调度",
+     "effects": [
+      {
+       "do": "investigate",
+       "who": "zhou_weijing",
+       "add": 15
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 12
+      },
+      {
+       "do": "npc",
+       "who": "gu_congjian",
+       "key": "affinity",
+       "add": 4
+      },
+      {
+       "do": "npc",
+       "who": "qin_lie",
+       "key": "affinity",
+       "add": 4
+      }
+     ],
+     "result": "陶九查到第二个人时，找到了一座新坟——坟里的人，死了不到三年。"
+    },
+    {
+     "text": "给他抚恤，劝他放下",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -20
+      },
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -1
+      }
+     ],
+     "result": "陶九收了抚恤，没有放下。他换了个地方，接着查。"
+    }
+   ]
+  },
+  {
+   "id": "cast_xing_salt",
+   "title": "招安还是查办",
+   "art": "evt_merchant",
+   "auto": true,
+   "once": true,
+   "weight": 10,
+   "trigger": {
+    "chance": 0.4,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 6
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "xing_sihai"
+    }
+   },
+   "presenter": "actor",
+   "text": "淮扬的私盐贩子邢四海托人递话：他愿意把手下三千盐丁交给朝廷，换一张官盐的执照。“好说，好说！什么都好说——先谈条件嘛。”他的条件写了满满一页纸，最后一条是：叶家分支那边的账，一笔勾销。",
+   "options": [
+    {
+     "text": "招安",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "ye_jinghe",
+       "key": "affinity",
+       "add": 8
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": -2
+      },
+      {
+       "do": "flag",
+       "set": "xing_amnesty"
+      }
+     ],
+     "result": "邢四海成了官盐商。淮扬的私盐少了一半——另一半，换了个名目，接着卖。"
+    },
+    {
+     "text": "查办",
+     "effects": [
+      {
+       "do": "npcStatus",
+       "who": "actor",
+       "status": "jailed"
+      },
+      {
+       "do": "investigate",
+       "who": "ye_jinghe",
+       "add": 30
+      },
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": 6
+      },
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": -2
+      },
+      {
+       "do": "province",
+       "who": "huaiyang",
+       "key": "support",
+       "add": -3
+      }
+     ],
+     "result": "邢四海被抓的那天，淮扬三个盐场的盐丁一起罢了工。"
+    },
+    {
+     "text": "拖着，看他还能给什么",
+     "effects": [
+      {
+       "do": "investigate",
+       "who": "actor",
+       "add": 15
+      }
+     ],
+     "result": "邢四海等了半年，又加了一个条件：他知道叶璟和的盐船，夜里装的不全是盐。"
+    }
+   ]
+  },
+  {
+   "id": "cast_mingzhu",
+   "title": "公主骑马进城",
+   "art": "evt_envoy",
+   "auto": true,
+   "once": true,
+   "weight": 16,
+   "trigger": {
+    "chance": 0.6,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 2
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "wuyan_mingzhu"
+    }
+   },
+   "presenter": "office:li_bu2",
+   "text": "北朔使团的主事乌延明珠骑着马进了宫门，下马时把鞭子扔给了侍卫。她在殿上笑着行礼，笑着说话，笑着提了三个条件：互市、岁赐、还有——“陛下的使团里，能不能有一位女官？我们北朔的女人，想看看大梁的女人是怎么做官的。”",
+   "options": [
+    {
+     "text": "三个条件都谈",
+     "effects": [
+      {
+       "do": "nation",
+       "who": "shuomo",
+       "add": 15
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 10
+      },
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -5
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 6
+      }
+     ],
+     "result": "谈了一个月，互市开了，岁赐减了一半，女官的事——乌延明珠点名要姜令仪。"
+    },
+    {
+     "text": "只谈互市",
+     "effects": [
+      {
+       "do": "nation",
+       "who": "shuomo",
+       "add": 6
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 4
+      }
+     ],
+     "result": "乌延明珠笑容不变：“陛下是个会做买卖的人。我们慢慢谈。”"
+    },
+    {
+     "text": "一个都不谈",
+     "effects": [
+      {
+       "do": "nation",
+       "who": "shuomo",
+       "add": -10
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -15
+      }
+     ],
+     "result": "她笑着告退，第二天就骑马出了城——走的时候，在宫门口回头看了一眼。"
+    }
+   ]
+  },
+  {
+   "id": "cast_wuyan_ce",
+   "title": "北朔王子",
+   "art": "evt_envoy",
+   "auto": true,
+   "once": true,
+   "weight": 14,
+   "trigger": {
+    "chance": 0.5,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 6
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "wuyan_ce"
+    }
+   },
+   "presenter": "npc:wei_changgeng",
+   "text": "北朔王子乌延策在边境约见镇北大将军卫长庚，两人隔着一条河喝了一坛酒。卫长庚的折子写得很短：“此人可谈。他要王位，我们要太平——可以换。”乌延策托他带了一句话给大梁女帝：“我不绕弯子。你要是敢，就派人来当面谈。”",
+   "options": [
+    {
+     "text": "派使臣去谈",
+     "effects": [
+      {
+       "do": "nation",
+       "who": "shuomo",
+       "add": 12
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 8
+      },
+      {
+       "do": "npc",
+       "who": "wei_changgeng",
+       "key": "owe",
+       "add": 6
+      },
+      {
+       "do": "flag",
+       "set": "wuyan_deal"
+      }
+     ],
+     "result": "使臣回来说，乌延策答应：他登上王位那年，北朔退出云州。"
+    },
+    {
+     "text": "派卫长庚去谈",
+     "effects": [
+      {
+       "do": "nation",
+       "who": "shuomo",
+       "add": 8
+      },
+      {
+       "do": "npc",
+       "who": "wei_changgeng",
+       "key": "loyalty",
+       "add": 8
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 6
+      },
+      {
+       "do": "relation",
+       "a": "wuyan_ce",
+       "b": "wei_changgeng",
+       "add": 20
+      }
+     ],
+     "result": "两个武人又喝了一坛酒。卫长庚回来说：“能。”"
+    },
+    {
+     "text": "不跟蛮夷谈",
+     "effects": [
+      {
+       "do": "nation",
+       "who": "shuomo",
+       "add": -6
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -10
+      }
+     ],
+     "result": "乌延策把那坛酒倒进了河里。"
+    }
+   ]
+  },
+  {
+   "id": "cast_dongyue",
+   "title": "投我以木桃",
+   "art": "evt_envoy",
+   "auto": true,
+   "once": true,
+   "weight": 14,
+   "trigger": {
+    "chance": 0.5,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 4
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "he_qingchuan"
+    }
+   },
+   "presenter": "office:li_bu2",
+   "text": "东越使臣贺清川递上国书和一卷东越国主萧承礼亲笔抄的《诗经》。礼部员外郎沈砚舟看完国书，脸色变了：“陛下，国书上称大梁为‘大梁国’，称东越为‘东越朝’——这个字不能这样写。‘朝’与‘国’，差的是名分。”",
+   "options": [
+    {
+     "text": "退回国书，请改一字",
+     "effects": [
+      {
+       "do": "nation",
+       "who": "haidong",
+       "add": -4
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 3
+      },
+      {
+       "do": "npc",
+       "who": "shen_yanzhou",
+       "key": "owe",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "shen_yanzhou",
+       "key": "loyalty",
+       "add": 8
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "awe",
+       "add": 8
+      }
+     ],
+     "result": "贺清川拿着国书回了驿馆。三天后，国书改好了——改的不止那一个字，还多了一份通商的条款。"
+    },
+    {
+     "text": "收下，回赠一卷《楚辞》",
+     "effects": [
+      {
+       "do": "nation",
+       "who": "haidong",
+       "add": 10
+      },
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": 3
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": -2
+      },
+      {
+       "do": "npc",
+       "who": "shen_yanzhou",
+       "key": "mood",
+       "add": -15
+      }
+     ],
+     "result": "萧承礼收到《楚辞》，回了一封更长的信。沈砚舟把那封信看了三遍，没找出毛病。"
+    },
+    {
+     "text": "问贺清川：这个字是谁写的",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 6
+      },
+      {
+       "do": "nation",
+       "who": "haidong",
+       "add": 3
+      }
+     ],
+     "result": "贺清川沉默了一下：“外臣不敢擅改——也不敢擅收。是外臣写的。外臣以为，大梁会看出来。”"
+    }
+   ]
+  },
+  {
+   "id": "cast_ashina",
+   "title": "旧约",
+   "art": "evt_envoy",
+   "auto": true,
+   "once": true,
+   "weight": 14,
+   "trigger": {
+    "chance": 0.5,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 5
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "ashina_chiye"
+    }
+   },
+   "presenter": "office:li_bu2",
+   "text": "西陲诸部的首领阿史那赤野派人送来一支箭，箭杆上刻着先帝时与大梁立的旧约：凉州以西的水草地，归诸部放牧。可今年，大梁的屯田兵把那片地犁了。“我们发过誓。誓言比刀快。”使者说完，把箭插在了殿前的地砖缝里。",
+   "options": [
+    {
+     "text": "退屯田，守旧约",
+     "effects": [
+      {
+       "do": "nation",
+       "who": "chisha",
+       "add": 15
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 12
+      },
+      {
+       "do": "province",
+       "who": "liangzhou",
+       "key": "support",
+       "add": -2
+      },
+      {
+       "do": "stat",
+       "key": "grain",
+       "add": -4
+      },
+      {
+       "do": "npc",
+       "who": "mohe_yan",
+       "key": "affinity",
+       "add": -6
+      }
+     ],
+     "result": "阿史那赤野回了一支箭，箭杆上刻着：“大梁守约。”摄政王摩诃延听说后，三天没出王帐。"
+    },
+    {
+     "text": "屯田照旧，补偿牛羊",
+     "effects": [
+      {
+       "do": "nation",
+       "who": "chisha",
+       "add": 2
+      },
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -6
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -2
+      }
+     ],
+     "result": "阿史那赤野收下了牛羊，没有回箭。"
+    },
+    {
+     "text": "拔箭，扔出殿外",
+     "effects": [
+      {
+       "do": "nation",
+       "who": "chisha",
+       "add": -15
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -15
+      },
+      {
+       "do": "npc",
+       "who": "mohe_yan",
+       "key": "affinity",
+       "add": 8
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 2
+      }
+     ],
+     "result": "摩诃延派人送来贺礼：“诸部分散，于谁都不好。大梁若愿意，本王可以替陛下管着诸部。”"
+    }
+   ]
+  },
+  {
+   "id": "cast_mohe",
+   "title": "善意的提醒",
+   "art": "evt_envoy",
+   "auto": true,
+   "once": true,
+   "weight": 12,
+   "trigger": {
+    "chance": 0.45,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 9
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "mohe_yan"
+    }
+   },
+   "presenter": "office:li_bu2",
+   "text": "西陲摄政王摩诃延的使者带来一句话：“诸部若乱，于大梁何益？”使者又说，摄政王愿意出兵替大梁“管束”阿史那赤野——只要大梁承认他是诸部共主。",
+   "options": [
+    {
+     "text": "承认他",
+     "effects": [
+      {
+       "do": "nation",
+       "who": "chisha",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "ashina_chiye",
+       "key": "affinity",
+       "add": -15
+      },
+      {
+       "do": "flag",
+       "set": "mohe_backed"
+      }
+     ],
+     "result": "摩诃延成了诸部共主。阿史那赤野带着他的部族，往西退了三百里。临走时，他把那支刻着旧约的箭折断了。"
+    },
+    {
+     "text": "两边都不站",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -4
+      },
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": 1
+      }
+     ],
+     "result": "西陲安静了一年。安静得像暴风雨之前。"
+    },
+    {
+     "text": "暗中扶持阿史那赤野",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -6
+      },
+      {
+       "do": "npc",
+       "who": "ashina_chiye",
+       "key": "affinity",
+       "add": 12
+      },
+      {
+       "do": "npc",
+       "who": "ashina_chiye",
+       "key": "owe",
+       "add": 15
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "conspiracy",
+       "add": 10
+      },
+      {
+       "do": "nation",
+       "who": "chisha",
+       "add": -5
+      }
+     ],
+     "result": "一批铁器和粮食从凉州出关，往西去了。摩诃延的使者再来时，脸上没有笑。"
+    }
+   ]
+  },
+  {
+   "id": "cast_sai_han",
+   "title": "旧商道",
+   "art": "evt_plague",
+   "auto": true,
+   "once": true,
+   "weight": 10,
+   "trigger": {
+    "chance": 0.4,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 7
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "sai_han"
+    }
+   },
+   "presenter": "actor",
+   "text": "西陲女医赛罕在凉州边关治好了一场疫病。守将来报，她临走时说起一条“绕开关隘的旧商道”。陛下派人去问，她讲了一个故事：从前有一匹白骆驼，迷了路，走了四十天，走出了一条没有人走过的路——“那条路，现在还在。只是诸部的人，不想让大梁知道。”",
+   "options": [
+    {
+     "text": "请她画出商道",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 8
+      },
+      {
+       "do": "npc",
+       "who": "ashina_chiye",
+       "key": "affinity",
+       "add": -6
+      },
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": 4
+      },
+      {
+       "do": "flag",
+       "set": "old_road"
+      }
+     ],
+     "result": "赛罕画了。她说：“我画给你，是因为打仗死的，大多是没说过话的人。”"
+    },
+    {
+     "text": "送她回西陲，厚赏",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 10
+      },
+      {
+       "do": "nation",
+       "who": "chisha",
+       "add": 6
+      },
+      {
+       "do": "npc",
+       "who": "ashina_chiye",
+       "key": "affinity",
+       "add": 6
+      }
+     ],
+     "result": "赛罕回到西陲，对阿史那赤野说：“大梁的皇帝，是个肯听故事的人。”"
+    }
+   ]
+  },
+  {
+   "id": "cast_su_lian",
+   "title": "特许状",
+   "art": "evt_merchant",
+   "auto": true,
+   "once": true,
+   "weight": 12,
+   "trigger": {
+    "chance": 0.5,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 7
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "su_lian"
+    }
+   },
+   "presenter": "office:hu_bu",
+   "text": "海贸邦商团主事苏黎安在礼部门口等了三天，终于见到了陛下。她直接摊开一张单子：“收益三成，风险两成，剩下五成看天。我们要沿海三个港口的特许状，朝廷每年抽一成。”她身后的随从抬着一只箱子——里面是一块大梁从没见过的黑色石头，烧起来比木炭还旺。",
+   "options": [
+    {
+     "text": "准，开三港",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": 15
+      },
+      {
+       "do": "stat",
+       "key": "ore",
+       "add": 6
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 6
+      },
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": -2
+      },
+      {
+       "do": "flag",
+       "set": "sea_charter"
+      }
+     ],
+     "result": "三港开了。第一年，商税多了十五万两；第二年，海上多了一些不明来历的船。"
+    },
+    {
+     "text": "只开一港，试一年",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": 6
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 4
+      }
+     ],
+     "result": "苏黎安笑着签了约：“陛下谨慎。谨慎的人，赚得慢，但赚得久。”"
+    },
+    {
+     "text": "海禁不开",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -10
+      },
+      {
+       "do": "npc",
+       "who": "shen_wanchuan",
+       "key": "affinity",
+       "add": 4
+      }
+     ],
+     "result": "苏黎安走了。她的船去了东越。"
+    }
+   ]
+  },
+  {
+   "id": "cast_dai_lin",
+   "title": "异国的友人",
+   "art": "evt_festival",
+   "auto": true,
+   "once": true,
+   "category": "palace",
+   "weight": 12,
+   "trigger": {
+    "chance": 0.5,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 8
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "dai_lin"
+    }
+   },
+   "presenter": "actor",
+   "text": "海贸邦的小王女黛琳在御花园里迷了路，撞见了正在喂猫的陛下。她蹲下来一起喂，问了一连串问题：“为什么你们的官要拜三次？为什么皇帝不能自己出去买东西？为什么你看起来这么累？”",
+   "options": [
+    {
+     "text": "一个一个回答她",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 15
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "romance",
+       "add": 3
+      },
+      {
+       "do": "nation",
+       "who": "haimao",
+       "add": 6
+      },
+      {
+       "do": "health",
+       "add": 3
+      }
+     ],
+     "result": "黛琳听完，认真地说：“我回去以后，要写一本书，叫《一个很累的皇帝》。”陛下笑了。青禾说，很久没见陛下这样笑过。"
+    },
+    {
+     "text": "“这些问题，朕也想知道”",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 10
+      },
+      {
+       "do": "mood",
+       "who": "actor",
+       "add": 15,
+       "reason": "和陛下一起喂了猫"
+      }
+     ],
+     "result": "两人一起喂完了猫。黛琳走的时候说：“下次我带海那边的鱼干来！”"
+    }
+   ]
+  },
+  {
+   "id": "cast_shen_zhaolin",
+   "title": "质子",
+   "art": "evt_envoy",
+   "auto": true,
+   "once": true,
+   "category": "palace",
+   "weight": 12,
+   "trigger": {
+    "chance": 0.4,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 8
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "shen_zhaolin"
+    }
+   },
+   "presenter": "actor",
+   "text": "南诏国中生变：老王病重，两位王子争位。南诏质子沈照临被两边同时召回——一边许他王位，一边许他性命。他来辞行，语气温润：“在大梁住了十年，回南诏的路，我都快忘了。陛下问我站哪一边？我站在……能活下去的那一边。”",
+   "options": [
+    {
+     "text": "放他回去，送他一程兵马",
+     "effects": [
+      {
+       "do": "nation",
+       "who": "nanyue",
+       "add": 15
+      },
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -5
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 25
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 10
+      },
+      {
+       "do": "npcSet",
+       "who": "actor",
+       "key": "inCapital",
+       "value": false
+      }
+     ],
+     "result": "沈照临回了南诏。一年后，南诏新王登基，第一道国书是发给大梁的：“愿世为兄弟之邦。”"
+    },
+    {
+     "text": "留他在京，静观其变",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -20
+      },
+      {
+       "do": "nation",
+       "who": "nanyue",
+       "add": -6
+      }
+     ],
+     "result": "沈照临留了下来，每天照常下棋喝茶。只是夜里，他的院子里常有南诏口音的人出入。"
+    },
+    {
+     "text": "问他：你想回去吗",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 8
+      },
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "romance",
+           "add": 5
+          }
+         ],
+         "result": "他想了很久：“我想留下。可我不能。”"
+        },
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "loyalty",
+           "add": 8
+          }
+         ],
+         "result": "“我想回去，把南诏变成一个不用送质子的国家。”这是他第一次，说出了自己想要的东西。"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "repay_court",
+   "title": "还人情",
+   "art": "evt_court",
+   "auto": true,
+   "cooldown": 6,
+   "weight": 14,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 5
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "role": [
+      "official",
+      "general",
+      "noble",
+      "palace",
+      "royal"
+     ],
+     "where": [
+      {
+       "q": "self.owe",
+       "op": ">=",
+       "v": 30
+      },
+      {
+       "q": "self.affinity",
+       "op": ">=",
+       "v": 0
+      }
+     ],
+     "pick": "max:owe"
+    }
+   },
+   "presenter": "actor",
+   "text": [
+    "{actor.name}求见，屏退了左右。“陛下当年帮过臣。臣一直记着。”{actor.he}从袖子里拿出一样东西，放在案上，“如今朝里不太平，臣能做的，就是这个。”",
+    "{actor.name}托人递了一封信进宫，信很短：“臣欠陛下一个人情。今日来还。”"
+   ],
+   "options": [
+    {
+     "text": "收下",
+     "effects": [
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.35,
+         "effects": [
+          {
+           "do": "stat",
+           "key": "treasury",
+           "add": 12
+          }
+         ],
+         "result": "是一张银票。{actor.name}说：“是臣这些年攒下的。陛下比臣更用得着。”"
+        },
+        {
+         "w": 0.35,
+         "effects": [
+          {
+           "do": "investigate",
+           "who": "mostAmbitious",
+           "add": 25
+          }
+         ],
+         "result": "是一份名单——近来私下往来频繁的几位大人，时辰、地点，一笔一笔。"
+        },
+        {
+         "w": 0.3,
+         "effects": [
+          {
+           "do": "stat",
+           "key": "stability",
+           "add": 4
+          },
+          {
+           "do": "stat",
+           "key": "prestige",
+           "add": 2
+          }
+         ],
+         "result": "{actor.name}在朝上替陛下扛下了一件得罪人的事。满朝都看见了，没人知道为什么。"
+        }
+       ]
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": -35
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 6
+      }
+     ],
+     "result": "人情还了，{actor.name}看起来轻松了许多。"
+    },
+    {
+     "text": "“这份人情，你留着”",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": 12
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 10
+      }
+     ],
+     "result": "{actor.name}愣了一下，深深叩首。那以后，{actor.he}对陛下的忠心，又深了一层。"
+    }
+   ]
+  },
+  {
+   "id": "repay_folk",
+   "title": "市井的人情",
+   "art": "evt_merchant",
+   "auto": true,
+   "cooldown": 6,
+   "category": "palace",
+   "weight": 12,
+   "trigger": {
+    "chance": 0.3,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 5
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "role": [
+      "commoner",
+      "merchant",
+      "foreign"
+     ],
+     "where": [
+      {
+       "q": "self.owe",
+       "op": ">=",
+       "v": 30
+      }
+     ],
+     "pick": "max:owe"
+    }
+   },
+   "presenter": "actor",
+   "text": [
+    "宫门口来了一个人，指名要见陛下身边的人。是{actor.name}。“我欠宫里那位贵人的，今天来还。”{actor.he}把一个布包交给侍卫，转身就走。",
+    "{actor.name}托常安带了一句话进来：“有件事，我觉得那位贵人该知道。就当是还当年的情。”"
+   ],
+   "options": [
+    {
+     "text": "打开布包 / 听他说",
+     "effects": [
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.4,
+         "effects": [
+          {
+           "do": "stat",
+           "key": "treasury",
+           "add": 6
+          }
+         ],
+         "result": "布包里是一包碎银和一张字条：“不多，是心意。”"
+        },
+        {
+         "w": 0.6,
+         "effects": [
+          {
+           "do": "investigate",
+           "who": "mostCorrupt",
+           "add": 25
+          }
+         ],
+         "result": "是一条消息：京城某位大人，最近在当铺押了三回东西，押的都是不该在他手里的东西。"
+        }
+       ]
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": -35
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 8
+      }
+     ],
+     "result": ""
+    }
+   ]
+  }
+ ]
+}

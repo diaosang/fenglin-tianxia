@@ -9,9 +9,9 @@ FL.Screens = (function () {
   /* ---------- 标题 ---------- */
   function title() {
     var el = document.getElementById('screen-title'), g = G();
-    el.innerHTML = '<div class="t-wrap"><h1>' + UI.esc(g.title) + '</h1><div class="sub">' + UI.esc(g.dynastyName) + ' · 十九岁的女帝 · 朝堂与人心</div><div class="menu">' +
+    el.innerHTML = '<div class="t-wrap"><h1>' + UI.esc(g.title) + '</h1><div class="sub">十九岁的女帝 · 朝堂与人心 · 百人众生</div><div class="menu">' +
       '<button class="btn big gold" data-new>新的王朝</button>' + (FL.Save.has() ? '<button class="btn big" data-load>继续执政</button>' : '') +
-      '<button class="btn big ghost" data-help>玩法说明</button></div></div><div class="foot">架空古代宫廷权谋 × 女帝养成 × 人物关系模拟<br>网页原型 · 逻辑与配表可直接移植 Unity · 立绘与插图均为 AI 生成</div>';
+      '<button class="btn big ghost" data-help>玩法说明</button></div></div><div class="foot">架空古代宫廷权谋 × 女帝养成 × 百名人物的故事模拟<br>网页原型 · 逻辑与配表可直接移植 Unity · 立绘与插图均为 AI 生成</div>';
     UI.showScreen('title');
     el.querySelector('[data-new]').onclick = function () { create(); };
     var ld = el.querySelector('[data-load]');
@@ -23,6 +23,7 @@ FL.Screens = (function () {
     UI.modal('<div style="width:800px;font-size:14px;line-height:1.8"><div class="title-bar">玩法说明</div>' +
       '<p><b>每一季</b>循环：<b>上朝</b> → <b>议策</b>（政务难题，两种方案，看各派立场与执行官能力）→ <b>奏报</b>（臣子的私事、家族事务与隐藏事件）→ <b>退朝</b>后自由行动 → <b>结束本季</b>结算钱粮、地方、人物与事件。</p>' +
       '<p><b>两池点数</b>：<b>朝政点</b>只在上朝时用（问策、嘉勉、申饬、颁圣旨、任免查办、天下图上的政令），退朝清零；<b>精力</b>在下朝后用于宫廷互动和出宫。威望 ≥ 70 时朝政点 +1。</p>' +
+      '<p><b>百人众生</b>：朝堂、内廷、世家、军中、州郡、市井、江湖、外邦共一百人，陆续登场。除好感、忠诚、心意外，人还会<b>敬畏</b>你（训诫、惩处）或<b>欠你人情</b>（赏赐、救助）——欠够了的人，危急时会来还。</p>' +
       '<p><b>外敌</b>：第 ' + FL.Data.config.military.invasionFirst + ' 季起，每隔几季必有外敌来犯，来之前会有边报。早做准备：增兵边州、遣使探虚实，或者让大都督出马。</p>' +
       '<p><b>议策</b>：每个方案都标出支持（▲）与反对（▼）的派系，选了就会改变各派好感与其领袖对你的态度；带「督办」的方案，收益随执行官的能力浮动，官位空缺会打折扣。</p>' +
       '<p><b>资源</b>：顶栏的国库、粮食、木材、矿产、稳定度是治国的底子。营建要银两与木材、募兵要银两与矿产；未开发的西陲山地可遣工部开发，换来铁与木。</p>' +

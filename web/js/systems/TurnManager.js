@@ -28,7 +28,7 @@ FL.Goals = {
 };
 
 FL.Save = {
-  KEY: 'fltx_save_v2',
+  KEY: 'daliang_save_v3',
   has: function () { try { return !!localStorage.getItem(this.KEY); } catch (e) { return false; } },
   save: function () { try { localStorage.setItem(this.KEY, JSON.stringify(FL.state)); return true; } catch (e) { console.warn(e); return false; } },
   load: function () { try { var raw = localStorage.getItem(this.KEY); if (!raw) return false; FL.state = JSON.parse(raw); return true; } catch (e) { console.warn(e); return false; } },

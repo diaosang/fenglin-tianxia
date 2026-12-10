@@ -1,78 +1,92 @@
 [
-  {
-    "id": "empire",
-    "name": "大梁",
-    "color": "#c8102e",
-    "isPlayer": true,
-    "desc": "制度仿明的大一统王朝。先帝骤崩，十九岁的第九公主在姜、叶两方推动下即位，表面礼法森严，内里暗流涌动。"
-  },
-  {
-    "id": "rebels",
-    "name": "乱民",
-    "color": "#d9a400",
-    "isRebel": true,
-    "leader": null,
-    "desc": "地方民心尽失时揭竿而起的乱民。"
-  },
-  {
-    "id": "shuomo",
-    "name": "朔漠汗国",
-    "color": "#5b6b8c",
-    "ruler": "贺鲁可汗",
-    "attitude": -45,
-    "treaty": "war",
-    "aggression": 0.8,
-    "reserve": 15000,
-    "desc": "北方草原霸主，铁骑来去如风，先帝晚年夺走云州。",
-    "wants": "岁币与互市",
-    "nomad": true,
-    "provisional": true
-  },
-  {
-    "id": "chisha",
-    "name": "赤沙国",
-    "color": "#c27a3a",
-    "ruler": "女王阿伊莎",
-    "attitude": 10,
-    "treaty": "peace",
-    "aggression": 0.2,
-    "reserve": 4000,
-    "desc": "西北绿洲商国，富于玉石香料，畏朔漠而亲中原。",
-    "wants": "通商",
-    "provisional": true
-  },
-  {
-    "id": "nanyue",
-    "name": "南越",
-    "color": "#3f8f5a",
-    "ruler": "越王赵佗玄",
-    "attitude": 0,
-    "treaty": "peace",
-    "aggression": 0.35,
-    "reserve": 5000,
-    "desc": "岭外古国，与大梁南境时有摩擦。",
-    "wants": "和亲",
-    "provisional": true
-  },
-  {
-    "id": "haidong",
-    "name": "海东国",
-    "color": "#4a7fb5",
-    "ruler": "海东王",
-    "attitude": 25,
-    "treaty": "peace",
-    "aggression": 0.0,
-    "reserve": 0,
-    "offMap": true,
-    "desc": "东海之外的岛国，慕华风，海商频至。",
-    "wants": "互市与册封",
-    "provisional": true
-  },
-  {
-    "id": "wild",
-    "name": "未开发",
-    "color": "#8c8a76",
-    "isWild": true,
-    "desc": "尚未纳入治理的资源区域，可花费钱财与木材开发。"
-  }
+ {
+  "id": "empire",
+  "name": "大梁",
+  "color": "#c8102e",
+  "isPlayer": true,
+  "desc": "制度仿明的大一统王朝。先帝骤崩，十九岁的第九公主在姜、叶两方推动下即位，表面礼法森严，内里暗流涌动。"
+ },
+ {
+  "id": "rebels",
+  "name": "乱民",
+  "color": "#d9a400",
+  "isRebel": true,
+  "leader": null,
+  "desc": "地方民心尽失时揭竿而起的乱民。"
+ },
+ {
+  "id": "shuomo",
+  "name": "北朔",
+  "color": "#5b6b8c",
+  "ruler": "乌延可汗",
+  "attitude": -45,
+  "treaty": "war",
+  "aggression": 0.8,
+  "reserve": 15000,
+  "desc": "北方草原王庭，铁骑来去如风，先帝晚年夺走云州。老可汗病重，王子乌延策声势正盛。",
+  "wants": "岁币与互市",
+  "nomad": true,
+  "provisional": true
+ },
+ {
+  "id": "chisha",
+  "name": "西陲诸部",
+  "color": "#c27a3a",
+  "ruler": "摄政王摩诃延",
+  "attitude": 10,
+  "treaty": "peace",
+  "aggression": 0.2,
+  "reserve": 4000,
+  "desc": "西陲诸部散居水草之地，摄政王摩诃延与部族首领阿史那赤野争夺诸部领导权。",
+  "wants": "通商",
+  "provisional": true
+ },
+ {
+  "id": "nanyue",
+  "name": "南诏",
+  "color": "#3f8f5a",
+  "ruler": "南诏王",
+  "attitude": 0,
+  "treaty": "peace",
+  "aggression": 0.35,
+  "reserve": 5000,
+  "desc": "西南山国，送了一位王子在大梁做质子。国中权争不休。",
+  "wants": "和亲",
+  "provisional": true
+ },
+ {
+  "id": "haidong",
+  "name": "东越",
+  "color": "#4a7fb5",
+  "ruler": "国主萧承礼",
+  "attitude": 25,
+  "treaty": "peace",
+  "aggression": 0.0,
+  "reserve": 0,
+  "offMap": true,
+  "desc": "东海之滨的越人之国，慕华风，以海贸立国。愿以文化交流换通商，却不愿结军事同盟。",
+  "wants": "互市与册封",
+  "provisional": true
+ },
+ {
+  "id": "wild",
+  "name": "未开发",
+  "color": "#8c8a76",
+  "isWild": true,
+  "desc": "尚未纳入治理的资源区域，可花费钱财与木材开发。"
+ },
+ {
+  "id": "haimao",
+  "name": "海贸邦",
+  "color": "#3f8f8a",
+  "ruler": "商团议会",
+  "attitude": 20,
+  "treaty": "peace",
+  "aggression": 0.0,
+  "reserve": 0,
+  "offMap": true,
+  "desc": "远洋而来的海商邦国，不属于任何一国，只认契约。货船带来稀缺物资，也可能夹带禁运品。",
+  "wants": "沿海贸易特许",
+  "provisional": true
+ }
 ]

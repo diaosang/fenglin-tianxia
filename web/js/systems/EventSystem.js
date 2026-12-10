@@ -59,7 +59,7 @@ FL.Events = (function () {
         var k = keys[i];
         if (binds[k]) {
           var r = binds[k];
-          if (r.type === 'npc' && (!S().npcs[r.id] || (S().npcs[r.id].status !== 'active' && ev.id !== 'funeral'))) return null;
+          if (r.type === 'npc' && (!S().npcs[r.id] || (S().npcs[r.id].status !== 'active' && ev.id !== 'funeral' && !ev.allowInactive))) return null;
           continue;
         }
         var ref = bindOne(spec[k], binds);
@@ -67,7 +67,7 @@ FL.Events = (function () {
         binds[k] = ref;
       }
       // 预设绑定的人物须仍可用（葬礼事件除外）
-      for (var b in binds) { var rr = binds[b]; if (rr.type === 'npc' && ev.id !== 'funeral' && (!S().npcs[rr.id] || S().npcs[rr.id].status !== 'active')) return null; }
+      for (var b in binds) { var rr = binds[b]; if (rr.type === 'npc' && ev.id !== 'funeral' && !ev.allowInactive && (!S().npcs[rr.id] || S().npcs[rr.id].status !== 'active')) return null; }
       return binds;
     },
     makeVars: function (ev, binds, extra) {

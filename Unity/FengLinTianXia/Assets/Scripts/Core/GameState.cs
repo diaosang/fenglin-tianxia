@@ -114,6 +114,7 @@ namespace FengLin.Core
 
     [Serializable] public class ActivePolicy { public string id; public int since; }
     [Serializable] public class InvasionPlan { public string nation, target; public bool cancelled; }
+    [Serializable] public class DebutInfo { public int? turn; public double? chance; public string text; }
     [Serializable] public class InvasionInfo { public string nation, target; public double force; public int turn; }
     [Serializable] public class LogEntry { public int turn; public string text, type; }
     [Serializable] public class GameOverInfo { public string reason, text; }
@@ -271,6 +272,14 @@ namespace FengLin.Core
         public double? romanceCap;
         /// <summary>心意门槛剧情已排队待处理；没接住时在此回合前不再触发</summary>
         public bool beatPending; public int beatCooldown;
+        /// <summary>敬畏（被申饬、见威仪而生）与亏欠（受赏、受恩）0~100：压住野心、催生回报，见 DialogueSystem / NpcAI</summary>
+        public double awe, owe;
+        /// <summary>角色档案：口吻 voice / 长期目标 longGoal / 常备台词 say / 所在州郡 region / 所属国家 nation / 常驻京城 inCapital</summary>
+        public string voice = "", longGoal = "";
+        public List<string> say;
+        public string region, nation; public bool inCapital;
+        /// <summary>登场条件（角色档案：分批登场，见 NpcSystem.CheckDebuts）</summary>
+        public DebutInfo debut;
         /// <summary>上次召对的回合（每季一次）</summary>
         public int? consultTurn;
         /// <summary>编年记事（NpcSystem.Chron 写入）</summary>
@@ -309,6 +318,9 @@ namespace FengLin.Core
                 case "romanceCap": return romanceCap.HasValue ? (object)romanceCap.Value : Js.Undefined;
                 case "beatPending": return beatPending; case "beatCooldown": return (double)beatCooldown;
                 case "consultTurn": return consultTurn.HasValue ? (object)(double)consultTurn.Value : Js.Undefined;
+                case "awe": return awe; case "owe": return owe; case "voice": return voice; case "longGoal": return longGoal;
+                case "say": return say; case "region": return region; case "nation": return nation; case "inCapital": return inCapital;
+                case "debut": return debut;
                 case "traits": return traits; case "parents": return parents; case "children": return children;
             }
             return Js.Undefined;
@@ -326,6 +338,8 @@ namespace FengLin.Core
                 case "consortRank": consortRank = (int)v; break; case "birthTurn": birthTurn = (int)v; break;
                 case "lastTalk": lastTalk = (int)v; break; case "rumorsHeard": rumorsHeard = (int)v; break;
                 case "romance": romance = v; break; case "beatCooldown": beatCooldown = (int)v; break;
+                case "awe": awe = v; break; case "owe": owe = v; break;
+                case "inCapital": inCapital = v != 0; break;
                 default: GameLog.Warn("NpcState 未知数值字段 " + key); break;
             }
         }
@@ -359,6 +373,15 @@ namespace FengLin.Core
                 case "hobby": hobby = isNull ? null : (string)v; break;
                 case "provisional": break;   // 仅标注总纲待定的字段，逻辑层不用
                 case "history": break;       // 开局前往事：FromDef 里转成 chronicle 的 past 条目
+                case "docNo": break; case "group": break; case "hook": break;   // 角色档案的说明性字段，逻辑层不用
+                case "voice": voice = isNull ? "" : (string)v; break;
+                case "longGoal": longGoal = isNull ? "" : (string)v; break;
+                case "say": say = v.ToObject<List<string>>(); break;
+                case "region": region = isNull ? null : (string)v; break;
+                case "nation": nation = isNull ? null : (string)v; break;
+                case "inCapital": inCapital = v.Type == JTokenType.Boolean && (bool)v; break;
+                case "home": break;          // LifeSystem 的地点，未移植
+                case "debut": debut = isNull ? null : new DebutInfo { turn = v["turn"] != null && v["turn"].Type != JTokenType.Null ? (int)v["turn"] : (int?)null, chance = v["chance"] != null && v["chance"].Type != JTokenType.Null ? (double)v["chance"] : (double?)null, text = v["text"] != null && v["text"].Type != JTokenType.Null ? (string)v["text"] : null }; break;
                 case "consortRank": consortRank = isNull ? (int?)null : (int)v; break;
                 default:
                     if (v != null && (v.Type == JTokenType.Integer || v.Type == JTokenType.Float)) SetNum(key, v.Value<double>());

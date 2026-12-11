@@ -95,6 +95,7 @@ namespace FengLin.Systems
             DiplomacySystem.ApplyTurn(report);
             FactionSystem.ApplyTurn(report);
             NpcSystem.ApplyTurn(report);
+            NpcSystem.CheckDebuts(report);   // 网页版在 Life.applyTurn 开头调用；LifeSystem 未移植，放在此处随机数顺序相同
             DynastySystem.ApplyTurn(report);
             if (s.corruptionThisTurn > 0.5)
                 report.lines.Add(new ReportLine("本季约有 " + Js.NumToStr(Js.R1(s.corruptionThisTurn)) + " 万两公帑被贪墨（可让御史台、刑部查办）。", true));

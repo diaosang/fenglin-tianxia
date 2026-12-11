@@ -119,7 +119,7 @@ namespace FengLin.Systems
                     BindRef r;
                     if (binds.TryGetValue(k, out r) && r != null)
                     {
-                        if (r.type == "npc" && (S.npcs.Get(r.id) == null || (S.npcs[r.id].status != "active" && ev.id != "funeral"))) return null;
+                        if (r.type == "npc" && (S.npcs.Get(r.id) == null || (S.npcs[r.id].status != "active" && ev.id != "funeral" && !ev.allowInactive))) return null;
                         continue;
                     }
                     var rf = BindOne(ev.bind[k], binds);
@@ -131,7 +131,7 @@ namespace FengLin.Systems
             foreach (var kv in binds)
             {
                 var rr = kv.Value;
-                if (rr != null && rr.type == "npc" && ev.id != "funeral" && NpcUnavailable(rr.id)) return null;
+                if (rr != null && rr.type == "npc" && ev.id != "funeral" && !ev.allowInactive && NpcUnavailable(rr.id)) return null;
             }
             return binds;
         }

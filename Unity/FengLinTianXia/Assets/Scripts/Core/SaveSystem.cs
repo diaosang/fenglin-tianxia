@@ -6,12 +6,12 @@ using Newtonsoft.Json.Serialization;
 namespace FengLin.Core
 {
     /// <summary>
-    /// 存档（TurnManager.js 的 FL.Save）：GameState 整体序列化为 JSON，写到 Application.persistentDataPath/fltx_save_v2.json。
+    /// 存档（TurnManager.js 的 FL.Save）：GameState 整体序列化为 JSON，写到 Application.persistentDataPath/daliang_save_v3.json。
     /// JSON 结构与网页版 localStorage 里的存档相同（字段名一致），随机数状态也在其中，读档后随机序列不变。
     /// </summary>
     public static class SaveSystem
     {
-        public const string KEY = "fltx_save_v2";
+        public const string KEY = "daliang_save_v3";
         /// <summary>可选：覆盖存档目录（批处理模拟时写到临时目录）</summary>
         public static string DirectoryOverride;
 

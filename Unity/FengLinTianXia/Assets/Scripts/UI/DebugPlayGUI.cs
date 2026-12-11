@@ -252,9 +252,12 @@ namespace FengLin.UI
             var s = S;
             GUILayout.BeginHorizontal();
             scroll = GUILayout.BeginScrollView(scroll, GUILayout.Width(360));
+            // 只列已登场（active）的人；外邦、外放的人标出所在（见不着，不能召见）
             foreach (var n in NpcSystem.List(x => x.role != "ruler" && x.role != "rebel"))
             {
-                string label = n.name + " · " + NpcSystem.Title(n) + "  " + NpcSystem.StageName(n) + " 好感" + N(n.affinity) + " 忠" + N(n.loyalty) + (n.romance > 0 ? " 心意" + N(n.romance) : "");
+                var where = NpcSystem.LocationOf(n);
+                string tag = where == "abroad" ? " [外邦·远在异国]" : where == "province" ? " [外放]" : n.role == "foreign" ? " [外邦·在京]" : "";
+                string label = n.name + " · " + NpcSystem.Title(n) + tag + "  " + NpcSystem.StageName(n) + " 好感" + N(n.affinity) + " 忠" + N(n.loyalty) + (n.romance > 0 ? " 心意" + N(n.romance) : "");
                 var id = n.id;
                 if (GUILayout.Toggle(selNpc == id, label, GUI.skin.button)) { if (selNpc != id) Do(() => { selNpc = id; lastInteract = null; lastReportText = null; }); }
             }
@@ -272,6 +275,21 @@ namespace FengLin.UI
                     N(sel.Attr("wen")), N(sel.Attr("wu")), N(sel.Attr("de")), N(sel.Attr("mei")), N(sel.Attr("ambition")), N(sel.health), N(sel.loyalty), N(sel.affinity),
                     N(sel.romance), NpcSystem.RomanceTier(sel) > 0 ? "（" + NpcSystem.RomanceTierName(NpcSystem.RomanceTier(sel)) + "）" : ""), wrap);
                 GUILayout.Label("立绘：" + (PortraitSystem.Key(sel) ?? "无") + (string.IsNullOrEmpty(sel.courtesy) ? "" : "  字" + sel.courtesy) + (string.IsNullOrEmpty(sel.goal) ? "" : "  所求：" + sel.goal), small);
+                // 敬畏 / 亏欠 / 口吻 / 眼下目标 / 所在（外邦、外放的人见不着）
+                string locName = sel.region != null ? Game.Data.province[sel.region].name : null;
+                string place;
+                var loc = NpcSystem.LocationOf(sel);
+                if (loc == "abroad") { NationDef nd; Game.Data.nation.TryGetValue(sel.nation ?? "", out nd); place = "<color=#ff8c80>远在" + (nd != null ? nd.name : "异国") + "</color>"; }
+                else if (loc == "province") place = "<color=#ffb680>外放" + (locName ?? "州郡") + "</color>";
+                else if (loc == "palace") place = "宫中";
+                else if (loc == "office") place = "衙门当值";
+                else if (loc == "jail") place = "天牢";
+                else place = "府中";
+                GUILayout.Label("敬畏" + N(sel.awe) + "  亏欠" + N(sel.owe) + (string.IsNullOrEmpty(sel.voice) ? "" : "  口吻：" + sel.voice)
+                    + (sel.nation != null ? "  所属：" + (Game.Data.nation.ContainsKey(sel.nation) ? Game.Data.nation[sel.nation].name : sel.nation) : "")
+                    + (sel.inCapital ? "（常驻京城）" : "") + "  所在：" + place, small);
+                var goal = NpcSystem.CurrentGoal(sel);
+                if (!string.IsNullOrEmpty(goal)) GUILayout.Label("眼下：" + goal, small);
                 GUILayout.Label("特质：" + string.Join("、", sel.traits.Select(t => Game.Data.trait.ContainsKey(t) ? Game.Data.trait[t].name : t).ToArray()), wrap);
                 if (sel.wish != null && Game.Data.wishes.ContainsKey(sel.wish)) GUILayout.Label("心愿：" + Game.Data.wishes[sel.wish].name + (sel.wishDone ? "（已达成）" : ""), wrap);
                 if (sel.secret != null && (sel.secretRevealed || sel.secretProgress > 0))
@@ -415,7 +433,8 @@ namespace FengLin.UI
                         if (GUILayout.Button(ns != null && ns.treaty != "war" ? "宣战出征" : "出征", GUILayout.Width(80)))
                             Do(() => { var rep = MilitarySystem.Attack(from, id, troops, gen != null ? gen.id : null); message = BattleText(rep); });
                         GUI.enabled = true;
-                        GUILayout.Label("自" + MapSystem.Name(from) + "出兵" + GameUtil.Troops(troops) + (gen != null ? "，" + gen.name + "统兵" : "") + (err != null ? "  " + err : ""), small);
+                        GUILayout.Label("自" + MapSystem.Name(from) + "出兵" + GameUtil.Troops(troops) + (gen != null ? "，" + gen.name + "统兵" : "")
+                            + (MilitarySystem.BySea(from, pid) ? "  <color=#ffb680>渡海（战力 ×0.7）</color>" : "") + (err != null ? "  " + err : ""), small);
                     }
                 }
                 GUILayout.FlexibleSpace();
@@ -484,12 +503,30 @@ namespace FengLin.UI
         {
             var s = S;
             scroll = GUILayout.BeginScrollView(scroll);
+            GUILayout.Label("外邦国情（点开看君主、国都、疆域与人物；外交动作每国每季一次、耗朝政点 1）", small);
             foreach (var nid in DiplomacySystem.List())
             {
                 var n = s.nations[nid]; var d = Game.Data.nation[nid];
+                var provs = DiplomacySystem.Provinces(nid);
+                var ruler = d.rulerNpc != null ? s.npcs.Get(d.rulerNpc) : null;
+                if (ruler != null && ruler.status != "active") ruler = null;
+                var heir = d.heir != null ? s.npcs.Get(d.heir) : null;
+                if (heir != null && heir.status != "active") heir = null;
+                var cap = d.capital != null && Game.Data.province.ContainsKey(d.capital) ? Game.Data.province[d.capital] : null;
+                double pop = 0; foreach (var pid in provs) pop += s.provinces[pid].pop;
+                var lost = Game.Data.provinces.FindAll(pd => pd.homeland && s.provinces[pd.id].owner == nid);
                 GUILayout.BeginVertical(boxStyle);
-                GUILayout.Label("<b>" + d.name + "</b>（" + d.ruler + "）  " + DiplomacySystem.TreatyName(n.treaty) + "  好感" + N(n.attitude) + (n.trade ? "  互市中" : "")
-                    + "  兵力约" + GameUtil.Troops(DiplomacySystem.Strength(nid)) + "\n" + d.desc, wrap);
+                GUILayout.Label("<b>" + d.name + "</b>  " + DiplomacySystem.TreatyName(n.treaty) + "  好感" + N(n.attitude) + (n.trade ? "  互市中" : "")
+                    + (n.treaty == "truce" ? "（停战至 T" + n.truceUntil + "）" : "") + "  兵力约" + GameUtil.Troops(DiplomacySystem.Strength(nid)), wrap);
+                GUILayout.Label((d.rulerTitle ?? "君主") + "：" + (ruler != null ? ruler.name + "（" + NpcSystem.Title(ruler) + "）" : (d.ruler ?? "？"))
+                    + (heir != null ? "  王储/权臣：" + heir.name : "")
+                    + "\n国都：" + (cap != null ? cap.name : "—") + "  疆土 " + provs.Count + " 州 · 人口约 " + N(pop) + " 万  所求：" + (d.wants ?? "—") + "  好战：" + N(d.aggression)
+                    + "\n" + d.desc
+                    + (lost.Count > 0 ? "\n<color=#ff8c80>占据大梁故土：" + string.Join("、", lost.Select(x => x.name).ToArray()) + "</color>" : ""), wrap);
+                GUILayout.Label("疆域：" + string.Join("、", provs.Select(pid => Game.Data.province[pid].name + (Game.Data.province[pid].nationCapital ? "（都）" : "")
+                    + (s.provinces[pid].owner == nid ? "" : "·失")).ToArray()), small);
+                var ppl = NpcSystem.List(x => x.nation == nid);
+                if (ppl.Count > 0) GUILayout.Label("人物：" + string.Join("、", ppl.Select(x => x.name + "（" + NpcSystem.Title(x) + (x.inCapital ? "·在京" : "") + "）").ToArray()), small);
                 GUILayout.BeginHorizontal();
                 foreach (var a in DiplomacySystem.Actions(nid))
                 {

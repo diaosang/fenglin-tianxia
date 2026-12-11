@@ -39,7 +39,8 @@ namespace FengLin.Systems
                 w["scheme"] = (n.Attr("ambition") >= 70 && n.loyalty <= 35) ? 6 : 0;
                 if (n.role == "general" || n.Attr("wu") >= 65) w["train"] = n.Attr("wu") / 10;
                 // 布衣（LifeSystem 生成）与世家子弟（无官身）各有不同的行为倾向
-                if (n.role == "commoner") { w["impeach"] = 0; w["scheme"] = 0; w["clique"] = 1; w["diligent"] = 6; w["study"] = 4; }
+                if (n.role == "commoner" || n.role == "merchant") { w["impeach"] = 0; w["scheme"] = n.secret == "conspiracy" ? 4 : 0; w["clique"] = 1; w["diligent"] = 6; w["study"] = 4; }
+                if (n.role == "foreign") { w["impeach"] = 0; w["embezzle"] = 0; w["clique"] = 0; w["lobby"] = 0; w["diligent"] = 6; w["study"] = 3; w["seekFavor"] = n.inCapital ? 3 : 0; }
                 if (n.role == "noble") { w["diligent"] = 0; w["embezzle"] = 0; w["impeach"] = 0; w["lobby"] = 4 + n.Attr("ambition") / 12; w["study"] = 3; }
             }
             foreach (var t in n.traits)
@@ -86,7 +87,7 @@ namespace FengLin.Systems
                     }
                 case "clique":
                     {
-                        var mates = NpcSystem.List(x => x.faction != null && x.faction == n.faction && x.id != n.id && x.role != "child");
+                        var mates = NpcSystem.List(x => x.faction != null && x.faction == n.faction && x.id != n.id && x.role != "child" && (NpcSystem.Near(n, x) || GameRandom.Chance(0.3)));
                         var mate = GameRandom.Pick(mates);
                         if (mate != null) { NpcSystem.ChangeRelation(n, mate.id, 5); NpcSystem.ChangeRelation(mate, n.id, 5); }
                         NpcSystem.Remember(n, "clique", mate != null ? mate.id : null); break;
@@ -108,7 +109,7 @@ namespace FengLin.Systems
                     }
                 case "befriend":
                     {
-                        var others = NpcSystem.List(x => x.id != n.id && x.role != "child" && x.role != "ruler" && x.role != "rebel");
+                        var others = NpcSystem.List(x => x.id != n.id && x.role != "child" && x.role != "ruler" && x.role != "rebel" && NpcSystem.Near(n, x));
                         var o = GameRandom.Pick(others);
                         if (o != null) { double g = 3 + n.Attr("mei") / 20; NpcSystem.ChangeRelation(n, o.id, g); NpcSystem.ChangeRelation(o, n.id, g); }
                         NpcSystem.Remember(n, "befriend", o != null ? o.id : null); break;
@@ -116,7 +117,7 @@ namespace FengLin.Systems
                 case "romance":
                     {
                         var cands = NpcSystem.List(x => x.id != n.id && x.gender != n.gender && x.spouse == null && x.age >= 18 && x.age <= 50 && x.role != "child"
-                            && x.role != "ruler" && x.role != "rebel" && (x.role != "consort" || n.role != "consort"));
+                            && x.role != "ruler" && x.role != "rebel" && (x.role != "consort" || n.role != "consort") && NpcSystem.Near(n, x));
                         Js.StableSort(cands, (a, b) => NpcSystem.Rel(n, b.id) - NpcSystem.Rel(n, a.id));
                         var c = cands.Count > 0 ? cands[0] : null;
                         // 心仪的人恰好也被陛下看上：三角关系
@@ -147,7 +148,8 @@ namespace FengLin.Systems
                     if (n.governorOf != null && s.provinces.ContainsKey(n.governorOf)) s.provinces[n.governorOf].garrison = Js.Round(s.provinces[n.governorOf].garrison * 1.03);
                     NpcSystem.Remember(n, "train", null, pname); break;
                 case "scheme":
-                    n.conspiracy = Js.Clamp(n.conspiracy + GameRandom.Int(8, 15), 0, 200);
+                    // 敬畏压住野心
+                    n.conspiracy = Js.Clamp(n.conspiracy + Js.Round(GameRandom.Int(8, 15) * (1 - n.awe / 200)), 0, 200);
                     NpcSystem.Remember(n, "scheme");
                     if (n.conspiracy >= 100 && n.governorOf != null && s.provinces[n.governorOf].owner == K.Player)
                     {

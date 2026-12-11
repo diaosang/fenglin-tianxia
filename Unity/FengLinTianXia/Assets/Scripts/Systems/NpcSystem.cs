@@ -51,7 +51,8 @@ namespace FengLin.Systems
                 if (prop.Name != "attrs" && prop.Name != "relations") n.SetFromJson(prop.Name, prop.Value.DeepClone());
             n.attrs = def.attrs != null ? def.attrs.Clone() : n.attrs;
             n.relations = def.relations != null ? def.relations.Clone() : new OrderedMap<double>();
-            n.surname = fam != null ? fam.surname : (def.surname ?? "");
+            // 姓氏：def.surname 非空（或没有家族）时以它为准，否则用家族姓氏
+            n.surname = def.surname != null && (def.surname.Length > 0 || fam == null) ? def.surname : (fam != null ? fam.surname : "");
             n.name = !string.IsNullOrEmpty(def.displayName) ? def.displayName : n.surname + n.given;
             n.faction = def.raw["faction"] != null ? (def.raw["faction"].Type == Newtonsoft.Json.Linq.JTokenType.Null ? null : (string)def.raw["faction"]) : (fam != null ? fam.faction : null);
             n.health = 75 + GameRandom.Int(0, 20) - Math.Max(0, n.age - 50);
@@ -166,6 +167,7 @@ namespace FengLin.Systems
             foreach (var d in D.npcDefs)
             {
                 var n = FromDef(d);
+                if (d.debut != null) n.status = "offstage";   // 角色档案：按条件分批登场
                 state.npcs[n.id] = n;
                 if (d.office != null && d.office != "governor") state.offices[d.office] = n.id;
                 if (d.office == "governor" && d.governorOf != null) state.provinces[d.governorOf].governor = n.id;
@@ -230,6 +232,56 @@ namespace FengLin.Systems
             }
         }
         public static void ChronById(string id, string text, string kind = null) { Chron(id != null ? S.npcs.Get(id) : null, text, kind); }
+
+        /* ---------- 分批登场（角色档案：100 人不必开局全部出现，按回合与概率陆续进入视野） ---------- */
+        /// <summary>每季结算时调用（网页版在 Life.applyTurn 开头；LifeSystem 未移植，改在 NpcSystem.ApplyTurn 之后调用，随机数顺序相同）</summary>
+        public static void CheckDebuts(TurnReport report)
+        {
+            var s = S;
+            foreach (var n in ListAll(x => x.status == "offstage" && x.debut != null))
+            {
+                var d = n.debut; if (s.turn + 1 < (d.turn ?? 1)) continue;
+                if (!GameRandom.Chance(d.chance ?? 0.3)) continue;
+                BringOn(n, report);
+            }
+        }
+        public static void BringOn(NpcState n, TurnReport report = null)
+        {
+            if (n == null || n.status != "offstage") return;
+            n.status = "active";
+            var t = n.debut != null && !string.IsNullOrEmpty(n.debut.text) ? n.debut.text : (n.name + "（" + Title(n) + "）开始在京中走动。");
+            Chron(n, "登场：" + t, "fate");
+            // 网页版另有 FL.Life.locate(n) 与见闻 feed（LifeSystem 未移植）
+            GameUtil.Log("【新面孔】" + t, "people");
+            if (report != null) report.lines.Add(new ReportLine("【新面孔】" + t, false));
+        }
+        /// <summary>眼下的目标：随处境变化（长期目标 longGoal 不变）</summary>
+        public static string CurrentGoal(NpcState n)
+        {
+            var s = S;
+            if (n.status == "jailed") return "活着走出天牢";
+            if (n.role == "consort" && s.turn - n.lastVisit >= 4) return "再见陛下一面";
+            // 网页版此处看 mood（LifeSystem 未移植，n.moodReason 恒为空），故跳过该分支
+            if (n.owe >= 30) return "还陛下一个人情";
+            if (RomanceTier(n) >= 2 && n.role != "consort") return "离陛下再近一点";
+            if (n.awe >= 60) return "别再出错，别再惹陛下不快";
+            if (n.wishDone && !string.IsNullOrEmpty(n.longGoal)) return n.longGoal;
+            return !string.IsNullOrEmpty(n.goal) ? n.goal : (n.longGoal ?? "");
+        }
+        /// <summary>当前位置（网页版 FL.Life.locate 的非随机分支；LifeSystem 未移植）</summary>
+        public static string LocationOf(NpcState n)
+        {
+            if (n.status == "jailed") return "jail";
+            if (n.status != "active") return null;
+            if (n.role == "foreign") return n.inCapital ? "mansions" : "abroad";
+            if (n.region != null && n.office == null) return "province";
+            var role = n.role;
+            if (role == "ruler" || role == "consort" || role == "child" || role == "candidate") return "palace";
+            if (role == "rebel") return "province";
+            if (n.office != null || role == "official" || role == "general" || role == "palace") return "office";
+            if (role == "commoner" || role == "merchant" || role == "noble" || role == "npc_child") return "home";
+            return "home";
+        }
 
         /* ---------- 查询 ---------- */
         /// <summary>在世（status=active）的人物，按加入顺序</summary>
@@ -361,6 +413,16 @@ namespace FengLin.Systems
             }
             return "";
         }
+        /// <summary>人在哪一处：京城 / 某州 / 某国（结交、相恋只发生在见得着面的人之间）</summary>
+        public static string PlaceOf(NpcState n)
+        {
+            if (n.role == "foreign" && !n.inCapital) return "nation:" + n.nation;
+            if (n.governorOf != null) return "prov:" + n.governorOf;
+            if (n.region != null && n.office == null) return "prov:" + n.region;
+            return "capital";
+        }
+        public static bool Near(NpcState a, NpcState b) { return PlaceOf(a) == PlaceOf(b); }
+
         public static double Rel(NpcState a, string bid) { return a.relations.Get(bid, 0); }
         public static void ChangeRelation(NpcState a, string bid, double d) { a.relations[bid] = Js.Clamp(Js.Round(a.relations.Get(bid, 0) + d), -100, 100); }
         public static void Remember(NpcState n, string type, string targetId = null, string detail = null)
@@ -511,6 +573,19 @@ namespace FengLin.Systems
             n.secretRevealed = true; n.secretProgress = 100;
             var sd = Game.Data.secrets[n.secret];
             var binds = GameUtil.Binds("actor", BindRef.Npc(n.id));
+            // 需要“对方”的隐情（旧案、受人指使等）若没指定对象，就找一位野心勃勃的权贵
+            if ((n.secretTarget == null || !s.npcs.ContainsKey(n.secretTarget)))
+            {
+                EventDef evDef;
+                Game.Data.@event.TryGetValue(sd.revealEvent ?? "", out evDef);
+                bool needsTarget = (sd.reveal ?? "").IndexOf("{target", StringComparison.Ordinal) >= 0
+                    || (evDef != null && evDef.text != null && evDef.text.ToString(Newtonsoft.Json.Formatting.None).IndexOf("{target", StringComparison.Ordinal) >= 0);
+                if (needsTarget)
+                {
+                    var tg = GameRandom.Pick(List(x => x.id != n.id && x.role != "ruler" && (x.office != null || x.role == "noble") && x.Attr("ambition") >= 55));
+                    if (tg != null) n.secretTarget = tg.id;
+                }
+            }
             if (n.secretTarget != null && s.npcs.ContainsKey(n.secretTarget)) binds["target"] = BindRef.Npc(n.secretTarget);
             var vars = GameUtil.Vars("amount", Math.Max(5, Js.Round(n.corruption + n.wealth * 0.3)));
             Chron(n, "隐情败露：" + Js.Fmt(sd.reveal, GameUtil.Vars("name", n.name, "target", binds.ContainsKey("target") ? s.npcs[n.secretTarget].name : "")), "fate");

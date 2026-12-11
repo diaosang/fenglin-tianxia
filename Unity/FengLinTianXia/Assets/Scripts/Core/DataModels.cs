@@ -114,6 +114,10 @@ namespace FengLin.Core
         public double pop, support; public OrderedMap<double> buildings; public double taxLevel, garrison;
         public string specialty; public double rebels; public string desc;
         public double[] label, bbox; public List<string> adj; public bool capital;
+        /// <summary>只隔海相邻的州郡（渡海作战战力打七折，见 MilitarySystem.BySea）</summary>
+        public List<string> seaAdj;
+        /// <summary>本国都城所在州郡</summary>
+        public bool nationCapital;
         /// <summary>故土（收复时威望加成更高；心愿 homelandAll 检查）</summary>
         public bool homeland;
         public ProvinceDev dev;
@@ -122,6 +126,8 @@ namespace FengLin.Core
     {
         public string id, name, color; public bool isPlayer, isRebel, isWild, offMap, nomad, provisional; public string desc, leader, ruler;
         public double attitude; public string treaty; public double aggression, reserve; public string wants;
+        /// <summary>都城州郡 / 君主 NPC / 君主的自称 / 储君 NPC / 地图标签位置（归一化）</summary>
+        public string capital, rulerNpc, rulerTitle, heir; public double[] mapLabel;
 
         /// <summary>Query 用的通用字段读取（nd[key]）</summary>
         public object GetField(string key)
@@ -138,6 +144,8 @@ namespace FengLin.Core
                 case "leader": return leader ?? Js.Undefined; case "ruler": return ruler ?? Js.Undefined;
                 case "attitude": return attitude; case "treaty": return treaty ?? Js.Undefined;
                 case "aggression": return aggression; case "reserve": return reserve; case "wants": return wants ?? Js.Undefined;
+                case "capital": return capital ?? Js.Undefined; case "rulerNpc": return rulerNpc ?? Js.Undefined;
+                case "rulerTitle": return rulerTitle ?? Js.Undefined; case "heir": return heir ?? Js.Undefined;
             }
             return Js.Undefined;
         }
@@ -210,12 +218,20 @@ namespace FengLin.Core
         public OrderedMap<double> attrs; public double loyalty, affinity; public List<string> traits;
         public string wish, wishTarget, secret, secretTarget; public double wealth; public string bio, standout;
         public string portrait, speech, goal, hobby, spouse; public List<string> parents, children; public int met;
+        /// <summary>角色档案：docNo 档案号 / group 所属 / voice 口吻 / longGoal 长期目标 / hook 剧情钩子 / say 常备台词</summary>
+        public string docNo, group, voice, longGoal, hook; public List<string> say;
+        /// <summary>分批登场：到 turn 之后按 chance 概率进入视野，登场时播报 text</summary>
+        public DebutDef debut;
+        /// <summary>户籍：region 所在州郡 / nation 所属国家（外邦）/ inCapital 是否常驻京城</summary>
+        public string region, nation; public bool? inCapital; public string home;
         public OrderedMap<double> relations;
         /// <summary>开局前的往事（转为人物记事里 kind=past 的条目）</summary>
         public List<HistoryEntry> history;
         /// <summary>原始 JSON：fromDef 需要“把 def 的每个键都拷给人物”，以及判断 faction 键是否存在。</summary>
         [JsonIgnore] public JObject raw;
     }
+    /// <summary>角色档案里的登场条件（npcs.json → npcs[].debut）</summary>
+    public class DebutDef { public int? turn; public double? chance; public string text; }
     /// <summary>人物预设里的往事：when 为“十年前”之类的时间描述</summary>
     public class HistoryEntry { public string when, text; }
     /// <summary>开局各部堂官的生成规格（npcs.json → seedOffices，网页版 bundle 键 npcSeedOffices）</summary>
@@ -258,6 +274,8 @@ namespace FengLin.Core
     public class EventDef
     {
         public string id, title, art; public bool auto, once; public double priority, weight; public int cooldown;
+        /// <summary>绑定人物即使已不在世/未登场也允许（如追叙、传言）</summary>
+        public bool allowInactive;
         /// <summary>policy=议策 / memorial=奏报（缺省 memorial），朝议分别配额</summary>
         public string kind;
         public string category; public EventTrigger trigger; public OrderedMap<BindSpec> bind; public string presenter;

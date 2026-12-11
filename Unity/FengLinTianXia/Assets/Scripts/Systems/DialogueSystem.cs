@@ -141,6 +141,14 @@ namespace FengLin.Systems
             var s = S; var a = ACTIONS[act];
             if (n == null || n.status != "active") return "此人不在宫中";
             if (s.phase == "court") return "上朝中，退朝后再召见";
+            // 人在外邦 / 外放州郡时见不着（网页版看 Life.locate 的 location；LifeSystem 未移植，用 NpcSystem.LocationOf 的同等规则）
+            var loc = NpcSystem.LocationOf(n);
+            if (loc == "abroad")
+            {
+                NationDef nd; Game.Data.nation.TryGetValue(n.nation ?? "", out nd);
+                return "远在" + (nd != null ? nd.name : "异国");
+            }
+            if (n.region != null && n.office == null && loc == "province") return "远在" + Game.Data.province[n.region].name;
             if (s.ap < a.ap) return "精力不足";
             if (act == "gift" && s.nation.treasury < NC.giftCost) return "国库不足";   // 网页版另可用背包物品赏赐（OutingSystem 未移植）
             if ((act == "chat" || act == "care" || act == "probe") && n.talkedTurn == s.turn && n.talkedAct == act) return "本季已" + a.name + "过";
@@ -183,9 +191,12 @@ namespace FengLin.Systems
                 case "chat":
                     {
                         n.met++; n.talkedTurn = s.turn; n.talkedAct = act;
-                        // 网页版：先掷 roll，按 往事台词(30%) / 爱好闲谈 / 通用 选句；无 LifeSystem 时恒为通用句
-                        GameRandom.Next();
-                        text = Say(n, "chat", StageKey(st));
+                        // 网页版：先掷 roll，按 往事台词(30%) / 角色档案常备台词 / 爱好闲谈 / 通用 选句
+                        // 往事与爱好依赖 LifeSystem（未移植，bl/hb 恒为空），故只剩 常备台词 与 通用句
+                        double roll = GameRandom.Next();
+                        if (Own(n) == null && n.say != null && n.say.Count > 0 && (st == 0 ? roll < 0.85 : roll < 0.5))
+                            text = Fill(n, PickLine(n, "say", n.say));
+                        else text = Say(n, "chat", StageKey(st));
                         text = Cue(n) + text;
                         aff(Js.Round(2 + r.Attr("mei") / 30 + (n.persona == "aoqi" ? -1 : 0)));
                         // 熟络之后，偶尔透露旁人的传闻（隐情线索）
@@ -246,6 +257,7 @@ namespace FengLin.Systems
                                 if (l != null && l.id != n.id) NpcSystem.ChangeRelation(l, n.id, -2);
                             }
                         }
+                        n.owe = Js.Clamp(n.owe + 3, 0, 100);   // 受赏 → 亏欠
                         if (n.role == "consort") foreach (var c in DynastySystem.Consorts()) if (c.id != n.id) NpcSystem.ChangeRelation(c, n.id, -3);
                         break;
                     }
@@ -313,6 +325,7 @@ namespace FengLin.Systems
             }
             // 记事：亲疏升档、赏赐、训诫、侍寝
             if (NpcSystem.Stage(n) > st) NpcSystem.Chron(n, "与陛下渐渐" + NpcSystem.StageName(n) + "。", "heart");
+            if (act == "scold") n.awe = Js.Clamp(n.awe + 8, 0, 100);              // 挨训 → 敬畏
             if (act == "gift") NpcSystem.Chron(n, "受陛下赏赐金帛。", "heart");   // 网页版赏赐物品时写物品名（OutingSystem 未移植）
             else if (act == "scold") NpcSystem.Chron(n, "挨了陛下一顿训诫。", "heart");
             else if (act == "bed") NpcSystem.Chron(n, "承召侍寝。", "heart");
@@ -351,13 +364,14 @@ namespace FengLin.Systems
             }
             else if (mode == "praise")
             {
-                text = Say(n, "gift", ""); loy(6); aff(4); n.praised++;   // 网页版另有 Life.mood（未移植）
+                text = Say(n, "gift", ""); loy(6); aff(4); n.praised++; n.owe = Js.Clamp(n.owe + 2, 0, 100);   // 网页版另有 Life.mood（未移植）
                 NpcSystem.Chron(n, "当殿受陛下嘉勉。", "office");
             }
             else
             {
                 text = Say(n, "scold", ""); if (string.IsNullOrEmpty(text)) text = "臣知罪。";
-                loy(-3); aff(-5); n.attrs["ambition"] = Js.Clamp(n.Attr("ambition") - 4, 0, 100);
+                loy(-3); aff(-5); n.awe = Js.Clamp(n.awe + 6, 0, 100); chips.Add(new Chip("敬畏+6", null));
+                n.attrs["ambition"] = Js.Clamp(n.Attr("ambition") - 4, 0, 100);
                 if (n.corruption > 0) { n.corruption = Js.R1(n.corruption * 0.5); chips.Add(new Chip("有所收敛", true)); }
                 NpcSystem.Chron(n, "当殿挨了陛下申饬。", "office");
             }

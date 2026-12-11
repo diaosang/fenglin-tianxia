@@ -20,7 +20,8 @@ namespace FengLin.Rules
     /// consortRank / setConsortRank / tryConceive / confiscate / setOwner / rebels / rebelsReturn / princeRevolt / payDebt / selection /
     /// health / ap / log / if / random / develop / resource / recruit / consortAdd / revealSecret / spawnKin /
     /// romanceGate（剧情放开心意门槛）/ grudge（派系积怨账）/ uprising（民变）/ setSecret（给人物安上隐情）/
-    /// cancelInvasion（取消预定的外敌来犯）/ invasionDefend（迎敌）/ relieveLowest（民心最低的几州民心上升）。
+    /// cancelInvasion（取消预定的外敌来犯）/ invasionDefend（迎敌）/ relieveLowest（民心最低的几州民心上升）/
+    /// npcSet（设置派系/头衔/常驻京城）/ debut（人物登场）。
     /// 人物目标另有 mostCorrupt / mostAmbitious，州郡目标另有 border（本国边州）。
     /// LifeSystem / OutingSystem 尚未移植：mood / bond / lifeEvent / item / rumor 在这里是空操作（保留分支以免告警）。
     /// </summary>
@@ -173,7 +174,7 @@ namespace FengLin.Rules
                     {
                         string key = Str(e, "key");
                         if (n.HasAttr(key)) ApplyNum(() => n.attrs[key], v => n.attrs[key] = v, e, ctx, 0, 100);
-                        else if (key == "loyalty" || key == "health" || key == "conspiracy")
+                        else if (key == "loyalty" || key == "health" || key == "conspiracy" || key == "awe" || key == "owe")
                             ApplyNum(() => OrZero(n.GetField(key)), v => n.SetNum(key, v), e, ctx, 0, key == "conspiracy" ? 200 : 100);
                         else if (key == "affinity") ApplyNum(() => n.affinity, v => n.affinity = v, e, ctx, -100, 100);
                         else if (key == "mood") { }   // 网页版 FL.Life.mood（LifeSystem 未移植）：空操作
@@ -186,6 +187,18 @@ namespace FengLin.Rules
                         else ApplyNum(() => OrZero(n.GetField(key)), v => n.SetNum(key, v), e, ctx, 0, 1e9);
                     }
                     break;
+                case "npcSet":
+                    {
+                        // 设置人物的文本字段（派系、头衔、是否常驻京城）；其余键忽略
+                        string key = Str(e, "key");
+                        if (key != "faction" && key != "title" && key != "inCapital") break;
+                        var val = e["value"];
+                        foreach (var n in NpcTargets(Str(e, "who"), ctx))
+                            if (key == "inCapital") n.inCapital = val != null && val.Type == JTokenType.Boolean && (bool)val;
+                            else n.SetFromJson(key, val != null ? val.DeepClone() : JValue.CreateNull());
+                        break;
+                    }
+                case "debut": foreach (var n in NpcTargets(Str(e, "who"), ctx)) NpcSystem.BringOn(n); break;
                 case "npcStatus": foreach (var n in NpcTargets(Str(e, "who"), ctx)) NpcSystem.SetStatus(n, Str(e, "status")); break;
                 case "removeOffice": foreach (var n in NpcTargets(Str(e, "who"), ctx)) NpcSystem.RemoveOffice(n); break;
                 case "appoint": foreach (var n in NpcTargets(Str(e, "who"), ctx)) NpcSystem.Appoint(n.id, Str(e, "office"), Str(e, "province")); break;

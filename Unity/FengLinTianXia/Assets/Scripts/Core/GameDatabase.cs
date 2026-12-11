@@ -11,7 +11,7 @@ namespace FengLin.Core
     /// 数据注册表（FL.Data）。从 StreamingAssets/Data/*.json 载入全部配置并建索引。
     /// Data/*.json 是唯一数据源，由 tools/build_data.py 同步到 StreamingAssets，请勿手改副本。
     /// 事件表 = events.json + events_drama.json（宫斗与随机故事）+ events_arcs.json（长线收束）+ events_court.json（前朝与外敌）
-    /// + events_intrigue.json（权谋暗线），顺序与网页版 bundle 相同，只少 events_life。圣旨表 decrees.json。
+    /// + events_intrigue.json（权谋暗线）+ events_cast.json（角色档案的个人剧情），顺序与网页版 bundle 相同，只少 events_life。圣旨表 decrees.json。
     /// 注：网页版另打包 events_life / life / city / items（LifeSystem、OutingSystem），Unity 端尚未移植这两个系统，故不载入。
     /// </summary>
     public class GameDatabase
@@ -93,7 +93,7 @@ namespace FengLin.Core
             ws = Parse<WishesSecrets>(read("wishes_secrets.json"));
             events = Parse<EventsFile>(read("events.json")).events;
             // 追加事件表（网页版顺序：events + events_life + events_drama + events_arcs + events_court + events_intrigue；Unity 端不含 events_life）
-            foreach (var extraFile in new[] { "events_drama.json", "events_arcs.json", "events_court.json", "events_intrigue.json" })
+            foreach (var extraFile in new[] { "events_drama.json", "events_arcs.json", "events_court.json", "events_intrigue.json", "events_cast.json" })
             {
                 string extraText = null;
                 try { extraText = read(extraFile); } catch (FileNotFoundException) { }
@@ -183,6 +183,13 @@ namespace FengLin.Core
             foreach (var of in offices) walk(of.consult, "consult:" + of.id);
             foreach (var s in ws.secrets)
                 if (!@event.ContainsKey(s.revealEvent)) problems.Add("秘密 " + s.id + " 的揭示事件不存在 " + s.revealEvent);
+            // 州郡邻接必须对称（与 build_data.py 同一检查）
+            foreach (var p in provinces)
+                foreach (var a in p.adj)
+                {
+                    ProvinceDef q;
+                    if (!province.TryGetValue(a, out q) || q.adj.IndexOf(p.id) < 0) problems.Add("州郡邻接不对称：" + p.id + " - " + a);
+                }
             foreach (var f in factions)
                 if (!string.IsNullOrEmpty(f.escalation) && !@event.ContainsKey(f.escalation)) problems.Add("派系 " + f.id + " 的积怨事件不存在 " + f.escalation);
             var seen = new HashSet<string>();

@@ -29,7 +29,7 @@ namespace FengLin.Systems
     public class SuppressCostInfo { public double silver, grain; public bool privilege; }
 
     /// <summary>
-    /// MilitarySystem（MilitarySystem.js）：战斗结算、出征、镇压与招安（均耗朝政点）、外敌入侵（探报 → 来犯 → 迎敌）、叛军与敌国 AI。
+    /// MilitarySystem（MilitarySystem.js）：战斗结算、出征（渡海 ×0.7）、镇压与招安（均耗朝政点）、外敌入侵（探报 → 来犯 → 迎敌）、叛军与敌国 AI。
     /// </summary>
     public static class MilitarySystem
     {
@@ -62,6 +62,11 @@ namespace FengLin.Systems
             var m = NationSystem.ModsNow(); var mc = Cfg.military;
             double g = general != null ? 1 + general.Attr("wu") / mc.generalBonusDiv : 1;
             return troops * g * Math.Max(0.5, 1 + m["armyPower"]) * (S.Flag("army_drilled") ? 1.2 : 1);
+        }
+        /// <summary>两州是否只隔海相邻（province.seaAdj；渡海作战战力打七折）</summary>
+        public static bool BySea(string from, string to)
+        {
+            ProvinceDef d; return from != null && to != null && Game.Data.province.TryGetValue(from, out d) && d.seaAdj != null && d.seaAdj.IndexOf(to) >= 0;
         }
         public static double DefensePower(string pid)
         {
@@ -110,7 +115,7 @@ namespace FengLin.Systems
                 if (ns.treaty != "war") DiplomacySystem.DeclareWar(owner, true);
             }
             if (!string.IsNullOrEmpty(gid)) s.usedGenerals[gid] = s.turn;
-            double atk = AttackPower(troops, general), def = DefensePower(to);
+            double atk = AttackPower(troops, general) * (BySea(from, to) ? 0.7 : 1), def = DefensePower(to);
             double defTroops = owner == K.Rebel ? b.rebels : b.garrison;
             var r = Resolve(atk, def);
             double atkLoss = Js.Round(troops * r.atkLossFrac), defLoss = Js.Round(defTroops * r.defLossFrac);
@@ -348,7 +353,7 @@ namespace FengLin.Systems
             foreach (var kv in s.nations)
             {
                 var nd = Game.Data.nation[kv.Key];
-                if (!nd.offMap && kv.Value.treaty != "tributary" && kv.Value.treaty != "alliance" && DiplomacySystem.Borders(kv.Key)) cands.Add(kv.Key);
+                if (!nd.offMap && nd.aggression > 0 && kv.Value.treaty != "tributary" && kv.Value.treaty != "alliance" && DiplomacySystem.Borders(kv.Key)) cands.Add(kv.Key);
             }
             if (cands.Count == 0) return null;
             var nid = GameRandom.Weighted(cands, id => Js.Or(Game.Data.nation[id].aggression, 0.3) * (1 + Math.Max(0, -s.nations[id].attitude) / 40) * (s.nations[id].treaty == "war" ? 1.5 : 1));

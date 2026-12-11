@@ -76,6 +76,21 @@ bundle = {
 }
 with open(os.path.join(DATA, 'map', 'province_id.png'), 'rb') as f:
     bundle['mapIdPng'] = 'data:image/png;base64,' + base64.b64encode(f.read()).decode('ascii')
+def _png_size(path):
+    with open(path, 'rb') as f: h = f.read(24)
+    return int.from_bytes(h[16:20], 'big'), int.from_bytes(h[20:24], 'big')
+def _jpg_size(path):
+    with open(path, 'rb') as f: data = f.read()
+    i = 2
+    while i < len(data):
+        if data[i] != 0xFF: i += 1; continue
+        mk = data[i + 1]; ln = int.from_bytes(data[i + 2:i + 4], 'big')
+        if mk in (0xC0, 0xC1, 0xC2): return int.from_bytes(data[i + 7:i + 9], 'big'), int.from_bytes(data[i + 5:i + 7], 'big')
+        i += 2 + ln
+    raise ValueError('bad jpeg')
+_iw, _ih = _png_size(os.path.join(DATA, 'map', 'province_id.png'))
+_bw, _bh = _jpg_size(os.path.join(ROOT, 'web', 'assets', 'map', 'map_base.jpg'))
+bundle['mapInfo'] = {'idW': _iw, 'idH': _ih, 'worldW': _bw, 'worldH': _bh}
 
 # ---------- 3. 校验 ----------
 problems = []
@@ -85,6 +100,10 @@ off_ids = {o['id'] for o in bundle['offices']}
 fac_ids = {f['id'] for f in bundle['factions']}
 npc_ids = {n['id'] for n in bundle['npcs']}
 prov_ids = {p['id'] for p in bundle['provinces']}
+for _p in bundle['provinces']:
+    for _a in _p['adj']:
+        _q = next((x for x in bundle['provinces'] if x['id'] == _a), None)
+        if not _q or _p['id'] not in _q['adj']: problems.append('州郡邻接不对称：%s - %s' % (_p['id'], _a))
 nation_ids = {n['id'] for n in bundle['nations']}
 fam_ids = {f['id'] for f in bundle['families']}
 # 效果名：从 Rules.js 的处理函数表中提取

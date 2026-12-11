@@ -28,6 +28,8 @@ FL.Military = (function () {
       var g = general ? 1 + general.attrs.wu / mc.generalBonusDiv : 1;
       return troops * g * Math.max(0.5, 1 + m.armyPower) * (S().flags.army_drilled ? 1.2 : 1);
     },
+    /** 两州是否只隔海相邻（渡海作战战力打七折） */
+    bySea: function (from, to) { var d = FL.Data.province[from]; return !!(d && (d.seaAdj || []).indexOf(to) >= 0); },
     defensePower: function (pid) {
       var s = S(), p = s.provinces[pid], mc = cfg().military;
       var troops = p.owner === FL.K.rebel ? p.rebels : p.garrison;
@@ -69,7 +71,7 @@ FL.Military = (function () {
         if (ns.treaty !== 'war') FL.Diplomacy.declareWar(owner, true);
       }
       if (gid) s.usedGenerals[gid] = s.turn;
-      var atk = api.attackPower(troops, general), def = api.defensePower(to);
+      var atk = api.attackPower(troops, general) * (api.bySea(from, to) ? 0.7 : 1), def = api.defensePower(to);
       var defTroops = owner === FL.K.rebel ? b.rebels : b.garrison;
       var r = api.resolve(atk, def);
       var atkLoss = Math.round(troops * r.atkLossFrac), defLoss = Math.round(defTroops * r.defLossFrac);
@@ -248,7 +250,7 @@ FL.Military = (function () {
       var s = S();
       var cands = Object.keys(s.nations).filter(function (nid) {
         var ns = s.nations[nid], nd = FL.Data.nation[nid];
-        return !nd.offMap && ns.treaty !== 'tributary' && ns.treaty !== 'alliance' && FL.Diplomacy.borders(nid);
+        return !nd.offMap && (nd.aggression || 0) > 0 && ns.treaty !== 'tributary' && ns.treaty !== 'alliance' && FL.Diplomacy.borders(nid);
       });
       if (!cands.length) return null;
       var nid = FL.Rng.weighted(cands, function (id) { return (FL.Data.nation[id].aggression || 0.3) * (1 + Math.max(0, -s.nations[id].attitude) / 40) * (s.nations[id].treaty === 'war' ? 1.5 : 1); });

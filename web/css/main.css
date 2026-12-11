@@ -237,8 +237,8 @@ h4.h { margin: 10px 0 4px; color: var(--crimson); font-size: 15px; letter-spacin
 /* ---------- 地图 ---------- */
 #view-map { background: #0e2a33; cursor: grab; }
 #view-map.drag { cursor: grabbing; }
-.map-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; width: 2496px; height: 1664px; }
-.map-world img, .map-world canvas { position: absolute; left: 0; top: 0; width: 2496px; height: 1664px; }
+.map-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.map-world img, .map-world canvas, .map-world svg { position: absolute; left: 0; top: 0; }
 .map-world canvas { image-rendering: auto; pointer-events: none; }
 .map-labels { position: absolute; left: 0; top: 0; width: 2496px; height: 1664px; pointer-events: none; }
 .plabel { position: absolute; transform: translate(-50%, -50%); text-align: center; white-space: nowrap; }
@@ -490,3 +490,32 @@ table.t tr:hover td { background: rgba(255, 255, 255, .4); }
 .rel-dims b{color:#8a1c24;font-weight:600}
 .rel-dims .voice{flex-basis:100%;color:#8b7b6a;font-style:italic;line-height:1.5}
 .gs.new{background:#2f7d6b}
+
+/* 天下全图：外邦国名、国都、海路（大地图） */
+.map-world svg.sea-lanes { pointer-events: none; }
+.sea-lanes line { stroke: rgba(255, 246, 220, .55); stroke-width: 3; stroke-dasharray: 10 9; }
+.map-nations { position: absolute; left: 0; top: 0; }
+.nlabel { position: absolute; transform: translate(-50%, -50%); text-align: center; cursor: pointer; white-space: nowrap; z-index: 2; }
+.nlabel b { display: block; font-size: 64px; font-weight: 900; letter-spacing: 18px; color: #fff3d6; opacity: .9; text-shadow: 0 0 10px #2a160c, 0 0 4px #2a160c, 0 3px 0 var(--nc, #2a160c); }
+.nlabel small { display: inline-block; margin-top: 2px; font-family: var(--sans); font-size: 20px; padding: 1px 12px; border-radius: 12px; background: rgba(27, 18, 16, .72); color: #fbe7bd; border: 2px solid var(--nc, #d4ad57); }
+.nlabel.war small { background: rgba(160, 30, 36, .9); color: #fff; }
+.nlabel:hover b { opacity: 1; color: #ffe8a8; }
+.plabel.foreign .n { font-size: 25px; color: #f4e9d2; }
+.plabel .n.ncap::before { content: "◆"; color: #ffd75e; margin-right: 4px; font-size: 20px; }
+.map-legend .lg-n { cursor: pointer; }
+.map-legend .lg-n:hover { color: #fff; text-decoration: underline; }
+.np-head { display: flex; gap: 12px; align-items: center; padding-right: 26px; border-bottom: 2px solid var(--nc); padding-bottom: 8px; margin-bottom: 8px; }
+.np-head h3 { margin: 0; font-size: 24px; letter-spacing: 4px; }
+.np-flag { width: 46px; height: 46px; border-radius: 6px; background: var(--nc); color: #fff8e6; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 900; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .4); }
+.np-ruler { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; font-size: 14px; }
+.np-noface { width: 52px; height: 64px; border-radius: 6px; background: rgba(138, 28, 36, .12); display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--crimson); border: 1px solid var(--gold3); }
+.np-link { cursor: pointer; color: var(--crimson); }
+.np-provs { display: flex; flex-wrap: wrap; gap: 6px; }
+.np-prov { border: 1px solid var(--gold3); background: rgba(255, 250, 238, .8); border-radius: 5px; padding: 3px 8px; font-size: 13px; cursor: pointer; }
+.np-prov small { margin-left: 5px; color: var(--muted); }
+.np-people { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.np-p { display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; padding: 4px; border-radius: 6px; font-size: 13px; }
+.np-p:hover { background: rgba(212, 173, 87, .18); }
+.np-p small { font-size: 11px; color: var(--muted); line-height: 1.3; }
+.np-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.np-news { margin: 0; padding-left: 16px; font-size: 13px; line-height: 1.6; }

@@ -261,8 +261,8 @@
  },
  "map_base": {
   "res": "Art/map/map_base",
-  "w": 2496,
-  "h": 1664
+  "w": 3344,
+  "h": 1882
  },
  "c_f_1": {
   "res": "Art/portraits/c_f_1",

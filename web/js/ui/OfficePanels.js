@@ -49,7 +49,7 @@ FL.Offices = (function () {
       var rows = FL.Diplomacy.list().map(function (nid) {
         var ns = s.nations[nid], nd = FL.Data.nation[nid];
         var acts = FL.Diplomacy.actions(nid).map(function (a) { return '<button class="btn small' + (a.id === 'war' ? ' paper' : '') + '" data-dip="' + nid + ':' + a.id + '" data-tip="' + UI.esc(a.desc + (a.err ? '\n（' + a.err + '）' : '')) + '"' + (a.err ? ' disabled' : '') + '>' + a.name + '</button>'; }).join(' ');
-        return '<tr><td><b style="color:' + nd.color + '">' + nd.name + '</b><br><small class="muted">' + UI.esc(nd.ruler) + (nd.offMap ? ' · 海外' : '') + '</small></td><td style="width:150px">' + UI.bar(ns.attitude + 100, 200, ns.attitude < 0 ? 'red' : 'jade') + '<small>好感 ' + ns.attitude + '</small></td>' +
+        return '<tr><td><b style="color:' + nd.color + '">' + nd.name + '</b><br><small class="muted">' + UI.esc(nd.ruler) + (nd.capital ? ' · 都' + FL.Data.province[nd.capital].name : '') + '</small></td><td style="width:150px">' + UI.bar(ns.attitude + 100, 200, ns.attitude < 0 ? 'red' : 'jade') + '<small>好感 ' + ns.attitude + '</small></td>' +
           '<td>' + FL.Diplomacy.TREATY[ns.treaty] + (ns.treaty === 'truce' ? '<br><small class="muted">至' + U.dateText(ns.truceUntil) + '</small>' : '') + (ns.trade ? '<br><small class="good">互市中</small>' : '') + '</td><td>' + (nd.offMap ? '—' : U.troops(FL.Diplomacy.strength(nid))) + '</td><td><small class="muted">' + UI.esc(nd.wants || '') + '</small></td><td>' + acts + '</td></tr>';
       }).join('');
       var tsl = FL.Data.config.dynasty.selectionIntervalTurns - (s.turn - s.dynasty.lastSelectionTurn);

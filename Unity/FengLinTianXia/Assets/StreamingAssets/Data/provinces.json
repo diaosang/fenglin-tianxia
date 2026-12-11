@@ -1,582 +1,168 @@
 [
  {
-  "id": "jingji",
-  "name": "京畿",
-  "idx": 11,
-  "owner": "empire",
-  "terrain": "plain",
-  "pop": 160,
-  "support": 58,
-  "buildings": {
-   "farm": 3,
-   "market": 3,
-   "wall": 4,
-   "school": 2,
-   "lumber": 0,
-   "mine": 0
-  },
-  "taxLevel": 1,
-  "garrison": 30000,
-  "specialty": null,
-  "rebels": 0,
-  "desc": "帝都所在，天子脚下，百官云集。",
-  "label": [
-   0.5865,
-   0.4279
-  ],
-  "bbox": [
-   0.5248,
-   0.3197,
-   0.6883,
-   0.5312
-  ],
-  "adj": [
-   "hedong",
-   "huaiyang",
-   "yanzhou",
-   "yunzhou",
-   "yuzhou"
-  ],
-  "capital": true,
-  "homeland": true
- },
- {
-  "id": "hedong",
-  "name": "河东",
-  "idx": 10,
-  "owner": "empire",
-  "terrain": "plateau",
-  "pop": 95,
-  "support": 52,
-  "buildings": {
-   "farm": 2,
-   "market": 1,
-   "wall": 2,
-   "school": 1,
-   "lumber": 0,
-   "mine": 1
-  },
-  "taxLevel": 1,
-  "garrison": 14000,
-  "specialty": "iron",
-  "rebels": 0,
-  "desc": "表里山河，铁冶甲于天下。",
-  "label": [
-   0.4591,
-   0.387
-  ],
-  "bbox": [
-   0.367,
-   0.256,
-   0.5369,
-   0.5276
-  ],
-  "adj": [
-   "jingji",
-   "liangzhou",
-   "longxi",
-   "mobei",
-   "yunzhou",
-   "yuzhou"
-  ],
-  "capital": false,
-  "homeland": true
- },
- {
-  "id": "yunzhou",
-  "name": "云州",
-  "idx": 7,
-  "owner": "shuomo",
-  "terrain": "steppe",
-  "pop": 60,
-  "support": 24,
-  "buildings": {
-   "farm": 1,
-   "market": 1,
-   "wall": 2,
-   "school": 0,
-   "lumber": 0,
-   "mine": 0
-  },
-  "taxLevel": 1,
-  "garrison": 18000,
-  "specialty": "horse",
-  "rebels": 0,
-  "desc": "北疆门户，先帝晚年为北朔所夺，遗民日夜南望。（暂定设定）",
-  "label": [
-   0.5505,
-   0.2596
-  ],
-  "bbox": [
-   0.4551,
-   0.1466,
-   0.6266,
-   0.3558
-  ],
-  "adj": [
-   "hedong",
-   "jingji",
-   "mobei",
-   "yanzhou",
-   "yinshan"
-  ],
-  "capital": false,
-  "homeland": true
- },
- {
-  "id": "yanzhou",
-  "name": "燕州",
-  "idx": 8,
-  "owner": "empire",
-  "terrain": "forest",
-  "pop": 85,
-  "support": 50,
-  "buildings": {
-   "farm": 2,
-   "market": 1,
-   "wall": 3,
-   "school": 1,
-   "lumber": 1,
-   "mine": 0
-  },
-  "taxLevel": 1,
-  "garrison": 15000,
-  "specialty": null,
-  "rebels": 0,
-  "desc": "燕山林海，民风劲悍，扼守东北。",
-  "label": [
-   0.6819,
-   0.2837
-  ],
-  "bbox": [
-   0.6162,
-   0.1214,
-   0.7636,
-   0.4363
-  ],
-  "adj": [
-   "huaiyang",
-   "jingji",
-   "qingzhou",
-   "yinshan",
-   "yunzhou"
-  ],
-  "capital": false,
-  "homeland": true
- },
- {
-  "id": "qingzhou",
-  "name": "青州",
-  "idx": 9,
-  "owner": "empire",
-  "terrain": "coast",
-  "pop": 80,
-  "support": 55,
-  "buildings": {
-   "farm": 2,
-   "market": 2,
-   "wall": 2,
-   "school": 1,
-   "lumber": 0,
-   "mine": 0
-  },
-  "taxLevel": 1,
-  "garrison": 6000,
-  "specialty": "salt",
-  "rebels": 0,
-  "desc": "海滨鱼盐之地，湖泽星罗。",
-  "label": [
-   0.7845,
-   0.3377
-  ],
-  "bbox": [
-   0.6931,
-   0.2452,
-   0.8574,
-   0.4531
-  ],
-  "adj": [
-   "huaiyang",
-   "jiangdong",
-   "yanzhou"
-  ],
-  "capital": false,
-  "homeland": true
- },
- {
-  "id": "liangzhou",
-  "name": "凉州",
-  "idx": 6,
-  "owner": "empire",
+  "id": "gaochang",
+  "name": "高昌",
+  "owner": "chisha",
   "terrain": "desert",
-  "pop": 45,
-  "support": 48,
+  "pop": 30,
+  "support": 50,
   "buildings": {
    "farm": 1,
-   "market": 1,
+   "market": 2,
    "wall": 3,
    "school": 0,
    "lumber": 0,
    "mine": 0
   },
   "taxLevel": 1,
-  "garrison": 14000,
-  "specialty": "horse",
+  "garrison": 9000,
+  "specialty": null,
   "rebels": 0,
-  "desc": "河西走廊，出良马，控扼西陲商道。",
+  "desc": "西陲诸部的王城，摄政王摩诃延的王帐就扎在城外。葡萄与火州之名，远播中原。",
+  "idx": 1,
   "label": [
-   0.3317,
-   0.3389
+   0.1633,
+   0.1041
   ],
   "bbox": [
-   0.2452,
-   0.149,
-   0.4239,
-   0.4615
+   0.0885,
+   -0.0011,
+   0.2667,
+   0.2115
   ],
   "adj": [
-   "congling",
-   "hedong",
    "liusha",
-   "longxi",
-   "mobei"
+   "qiuci",
+   "yinshan",
+   "yutian"
   ],
   "capital": false,
-  "homeland": true
+  "homeland": false,
+  "nationCapital": true
  },
  {
-  "id": "longxi",
-  "name": "陇西",
-  "idx": 12,
-  "owner": "empire",
-  "terrain": "hill",
-  "pop": 55,
+  "id": "qiuci",
+  "name": "龟兹",
+  "owner": "chisha",
+  "terrain": "desert",
+  "pop": 25,
   "support": 50,
   "buildings": {
-   "farm": 2,
+   "farm": 1,
    "market": 1,
    "wall": 2,
-   "school": 1,
-   "lumber": 1,
-   "mine": 1
+   "school": 0,
+   "lumber": 0,
+   "mine": 0
   },
   "taxLevel": 1,
-  "garrison": 12000,
+  "garrison": 7000,
   "specialty": null,
   "rebels": 0,
-  "desc": "大河上游，羌汉杂居，山川险要。",
+  "desc": "绿洲大城，乐舞之乡。阿史那赤野的部族在城外放牧。",
+  "idx": 2,
   "label": [
-   0.3373,
-   0.5433
+   0.0532,
+   0.1254
   ],
   "bbox": [
-   0.2308,
-   0.3726,
-   0.4062,
-   0.6514
+   -0.0006,
+   -0.0011,
+   0.1172,
+   0.2455
   ],
   "adj": [
-   "congling",
-   "hedong",
-   "jingzhou",
-   "liangzhou",
-   "shuzhou",
-   "xueling",
-   "yuzhou"
+   "gaochang",
+   "yutian"
   ],
   "capital": false,
-  "homeland": true
+  "homeland": false
  },
  {
-  "id": "yuzhou",
-  "name": "豫州",
-  "idx": 13,
-  "owner": "empire",
-  "terrain": "plain",
-  "pop": 140,
-  "support": 54,
+  "id": "yutian",
+  "name": "于阗",
+  "owner": "chisha",
+  "terrain": "desert",
+  "pop": 20,
+  "support": 50,
   "buildings": {
-   "farm": 3,
-   "market": 2,
-   "wall": 2,
-   "school": 2,
-   "lumber": 0,
-   "mine": 0
-  },
-  "taxLevel": 1,
-  "garrison": 10000,
-  "specialty": "grain",
-  "rebels": 0,
-  "desc": "天下之中，沃野千里，号称粮仓。",
-  "label": [
-   0.5232,
-   0.5601
-  ],
-  "bbox": [
-   0.3934,
-   0.4555,
-   0.5954,
-   0.6647
-  ],
-  "adj": [
-   "hedong",
-   "huaiyang",
-   "jingji",
-   "jingzhou",
-   "longxi",
-   "xiangzhou"
-  ],
-  "capital": false,
-  "homeland": true
- },
- {
-  "id": "huaiyang",
-  "name": "淮扬",
-  "idx": 14,
-  "owner": "empire",
-  "terrain": "river",
-  "pop": 110,
-  "support": 56,
-  "buildings": {
-   "farm": 2,
-   "market": 3,
-   "wall": 2,
-   "school": 2,
-   "lumber": 0,
-   "mine": 0
-  },
-  "taxLevel": 1,
-  "garrison": 8000,
-  "specialty": "salt",
-  "rebels": 0,
-  "desc": "大河入海处，盐商富甲一方。",
-  "label": [
-   0.6554,
-   0.5445
-  ],
-  "bbox": [
-   0.5897,
-   0.4375,
-   0.734,
-   0.6334
-  ],
-  "adj": [
-   "jiangdong",
-   "jingji",
-   "minzhou",
-   "qingzhou",
-   "xiangzhou",
-   "yanzhou",
-   "yuzhou"
-  ],
-  "capital": false,
-  "homeland": true
- },
- {
-  "id": "jiangdong",
-  "name": "江东",
-  "idx": 15,
-  "owner": "empire",
-  "terrain": "lake",
-  "pop": 130,
-  "support": 60,
-  "buildings": {
-   "farm": 2,
-   "market": 3,
-   "wall": 2,
-   "school": 3,
-   "lumber": 0,
-   "mine": 0
-  },
-  "taxLevel": 1,
-  "garrison": 10000,
-  "specialty": "silk",
-  "rebels": 0,
-  "desc": "湖光山色，丝绸之乡，文风鼎盛。",
-  "label": [
-   0.8005,
-   0.5228
-  ],
-  "bbox": [
-   0.7107,
-   0.4231,
-   0.9095,
-   0.6334
-  ],
-  "adj": [
-   "huaiyang",
-   "minzhou",
-   "qingzhou"
-  ],
-  "capital": false,
-  "homeland": true
- },
- {
-  "id": "shuzhou",
-  "name": "蜀州",
-  "idx": 16,
-  "owner": "empire",
-  "terrain": "forest",
-  "pop": 100,
-  "support": 55,
-  "buildings": {
-   "farm": 3,
-   "market": 1,
-   "wall": 3,
-   "school": 1,
-   "lumber": 1,
-   "mine": 0
-  },
-  "taxLevel": 1,
-  "garrison": 10000,
-  "specialty": "grain",
-  "rebels": 0,
-  "desc": "群山环抱的天府之国，道路艰险。",
-  "label": [
-   0.3301,
-   0.75
-  ],
-  "bbox": [
-   0.2532,
-   0.6202,
-   0.4319,
-   0.8786
-  ],
-  "adj": [
-   "jiaozhi",
-   "jingzhou",
-   "longxi"
-  ],
-  "capital": false,
-  "homeland": true
- },
- {
-  "id": "jingzhou",
-  "name": "荆州",
-  "idx": 17,
-  "owner": "empire",
-  "terrain": "terrace",
-  "pop": 105,
-  "support": 20,
-  "buildings": {
-   "farm": 2,
-   "market": 1,
-   "wall": 2,
-   "school": 1,
-   "lumber": 1,
-   "mine": 0
-  },
-  "taxLevel": 2,
-  "garrison": 8000,
-  "specialty": null,
-  "rebels": 0,
-  "desc": "梯田层叠的鱼米之乡。去岁饥荒，民怨未平，地方官压不住。",
-  "label": [
-   0.4728,
-   0.6875
-  ],
-  "bbox": [
-   0.3838,
-   0.5577,
-   0.5449,
-   0.8065
-  ],
-  "adj": [
-   "jiaozhi",
-   "longxi",
-   "shuzhou",
-   "xiangjun",
-   "xiangzhou",
-   "yuzhou"
-  ],
-  "capital": false,
-  "homeland": true
- },
- {
-  "id": "xiangzhou",
-  "name": "湘州",
-  "idx": 18,
-  "owner": "empire",
-  "terrain": "terrace",
-  "pop": 80,
-  "support": 18,
-  "buildings": {
-   "farm": 2,
+   "farm": 1,
    "market": 1,
    "wall": 1,
-   "school": 1,
-   "lumber": 1,
-   "mine": 0
-  },
-  "taxLevel": 2,
-  "garrison": 6000,
-  "specialty": null,
-  "rebels": 0,
-  "desc": "湘水之滨，流民聚集，乡间已有人私下结社。",
-  "label": [
-   0.5913,
-   0.7224
-  ],
-  "bbox": [
-   0.5112,
-   0.6154,
-   0.6619,
-   0.8257
-  ],
-  "adj": [
-   "huaiyang",
-   "jingzhou",
-   "minzhou",
-   "xiangjun",
-   "yuzhou"
-  ],
-  "capital": false,
-  "homeland": true
- },
- {
-  "id": "minzhou",
-  "name": "闽州",
-  "idx": 19,
-  "owner": "empire",
-  "terrain": "forest",
-  "pop": 60,
-  "support": 50,
-  "buildings": {
-   "farm": 1,
-   "market": 2,
-   "wall": 2,
-   "school": 1,
-   "lumber": 1,
+   "school": 0,
+   "lumber": 0,
    "mine": 0
   },
   "taxLevel": 1,
   "garrison": 6000,
-  "specialty": "tea",
+  "specialty": null,
   "rebels": 0,
-  "desc": "山海之间，茶园遍野，海商往来。",
+  "desc": "昆仑山下的玉石之国，驼队往来不绝。",
+  "idx": 3,
   "label": [
-   0.6891,
-   0.6995
+   0.0867,
+   0.2827
   ],
   "bbox": [
-   0.6338,
-   0.5745,
-   0.762,
-   0.8317
+   -0.0006,
+   0.1775,
+   0.1531,
+   0.3666
   ],
   "adj": [
-   "huaiyang",
-   "jiangdong",
-   "xiangjun",
-   "xiangzhou"
+   "congling",
+   "gaochang",
+   "liusha",
+   "qiuci"
   ],
   "capital": false,
-  "homeland": true
+  "homeland": false
+ },
+ {
+  "id": "liusha",
+  "name": "流沙",
+  "idx": 4,
+  "owner": "chisha",
+  "terrain": "desert",
+  "pop": 20,
+  "support": 45,
+  "buildings": {
+   "farm": 0,
+   "market": 1,
+   "wall": 2,
+   "school": 0,
+   "lumber": 0,
+   "mine": 0
+  },
+  "taxLevel": 1,
+  "garrison": 10000,
+  "specialty": null,
+  "rebels": 0,
+  "desc": "西陲诸部东端的绿洲，驼铃不绝，与大梁凉州隔着一道沙梁。",
+  "label": [
+   0.1998,
+   0.2519
+  ],
+  "bbox": [
+   0.1328,
+   0.1318,
+   0.2667,
+   0.3666
+  ],
+  "adj": [
+   "congling",
+   "gaochang",
+   "liangzhou",
+   "yinshan",
+   "yutian"
+  ],
+  "capital": false,
+  "homeland": false
  },
  {
   "id": "mobei",
   "name": "漠北",
-  "idx": 1,
+  "idx": 5,
   "owner": "shuomo",
   "terrain": "steppe",
   "pop": 30,
@@ -593,31 +179,30 @@
   "garrison": 26000,
   "specialty": null,
   "rebels": 0,
-  "desc": "北朔王庭所在，牧帐如云。",
+  "desc": "北朔王庭所在，牧帐如云。老可汗病重，诸王子各怀心思。",
   "label": [
-   0.4479,
-   0.1478
+   0.4516,
+   0.1126
   ],
   "bbox": [
-   0.3742,
-   0.0397,
-   0.5561,
-   0.2632
+   0.3708,
+   -0.0011,
+   0.5437,
+   0.2285
   ],
   "adj": [
-   "hedong",
-   "liangzhou",
-   "liusha",
+   "hanhai",
    "yinshan",
    "yunzhou"
   ],
   "capital": false,
-  "homeland": false
+  "homeland": false,
+  "nationCapital": true
  },
  {
   "id": "yinshan",
   "name": "阴山",
-  "idx": 2,
+  "idx": 6,
   "owner": "shuomo",
   "terrain": "mountain",
   "pop": 25,
@@ -636,16 +221,59 @@
   "rebels": 0,
   "desc": "阴山南北，北朔铁骑南下的跳板。",
   "label": [
-   0.6114,
-   0.1394
+   0.3242,
+   0.1222
   ],
   "bbox": [
-   0.5409,
-   0.0457,
-   0.734,
-   0.244
+   0.2661,
+   -0.0011,
+   0.4139,
+   0.237
   ],
   "adj": [
+   "gaochang",
+   "hedong",
+   "liangzhou",
+   "liusha",
+   "mobei",
+   "yunzhou"
+  ],
+  "capital": false,
+  "homeland": false
+ },
+ {
+  "id": "hanhai",
+  "name": "瀚海",
+  "owner": "shuomo",
+  "terrain": "steppe",
+  "pop": 20,
+  "support": 45,
+  "buildings": {
+   "farm": 0,
+   "market": 0,
+   "wall": 1,
+   "school": 0,
+   "lumber": 0,
+   "mine": 0
+  },
+  "taxLevel": 1,
+  "garrison": 12000,
+  "specialty": "horse",
+  "rebels": 0,
+  "desc": "千里草海，北朔诸部的夏牧场。王子乌延策的部众在此聚集。",
+  "idx": 7,
+  "label": [
+   0.5951,
+   0.1126
+  ],
+  "bbox": [
+   0.5203,
+   -0.0011,
+   0.6746,
+   0.2327
+  ],
+  "adj": [
+   "heishui",
    "mobei",
    "yanzhou",
    "yunzhou"
@@ -654,40 +282,40 @@
   "homeland": false
  },
  {
-  "id": "liusha",
-  "name": "流沙",
-  "idx": 3,
-  "owner": "chisha",
-  "terrain": "desert",
-  "pop": 20,
+  "id": "heishui",
+  "name": "黑水",
+  "owner": "shuomo",
+  "terrain": "forest",
+  "pop": 18,
   "support": 45,
   "buildings": {
    "farm": 0,
    "market": 1,
-   "wall": 2,
+   "wall": 1,
    "school": 0,
    "lumber": 0,
    "mine": 0
   },
   "taxLevel": 1,
-  "garrison": 10000,
+  "garrison": 8000,
   "specialty": null,
   "rebels": 0,
-  "desc": "西陲诸部的绿洲城邦，驼铃不绝。",
+  "desc": "黑水林海，北朔东部的渔猎部族，皮毛与人参闻名。",
+  "idx": 8,
   "label": [
-   0.2772,
-   0.2055
+   0.7458,
+   0.1158
   ],
   "bbox": [
-   0.1603,
-   0.1022,
-   0.3846,
-   0.3077
+   0.6585,
+   -0.0011,
+   0.8385,
+   0.237
   ],
   "adj": [
-   "congling",
-   "liangzhou",
-   "mobei"
+   "hanhai",
+   "qingzhou",
+   "yanzhou"
   ],
   "capital": false,
   "homeland": false
@@ -695,7 +323,7 @@
  {
   "id": "congling",
   "name": "葱岭",
-  "idx": 5,
+  "idx": 9,
   "owner": "wild",
   "terrain": "mountain",
   "pop": 6,
@@ -714,20 +342,21 @@
   "rebels": 0,
   "desc": "尚未纳入治理的高原山地，林木茂密，山民散居。",
   "label": [
-   0.1883,
-   0.2873
+   0.0467,
+   0.4453
   ],
   "bbox": [
-   0.1082,
-   0.1659,
-   0.2604,
-   0.4123
+   -0.0006,
+   0.3518,
+   0.201,
+   0.542
   ],
   "adj": [
    "liangzhou",
    "liusha",
    "longxi",
-   "xueling"
+   "xueling",
+   "yutian"
   ],
   "capital": false,
   "homeland": false,
@@ -741,7 +370,7 @@
  {
   "id": "xueling",
   "name": "雪岭",
-  "idx": 4,
+  "idx": 10,
   "owner": "wild",
   "terrain": "mountain",
   "pop": 8,
@@ -760,18 +389,20 @@
   "rebels": 0,
   "desc": "终年积雪的群峰，山中有铁矿，道路艰险。",
   "label": [
-   0.1426,
-   0.4495
+   0.137,
+   0.5622
   ],
   "bbox": [
-   0.0601,
-   0.2788,
-   0.2516,
-   0.5613
+   -0.0006,
+   0.4474,
+   0.201,
+   0.661
   ],
   "adj": [
    "congling",
-   "longxi"
+   "erhai",
+   "longxi",
+   "yongchang"
   ],
   "capital": false,
   "homeland": false,
@@ -783,9 +414,91 @@
   }
  },
  {
+  "id": "erhai",
+  "name": "洱海",
+  "owner": "nanyue",
+  "terrain": "lake",
+  "pop": 40,
+  "support": 50,
+  "buildings": {
+   "farm": 2,
+   "market": 2,
+   "wall": 2,
+   "school": 0,
+   "lumber": 0,
+   "mine": 0
+  },
+  "taxLevel": 1,
+  "garrison": 12000,
+  "specialty": "tea",
+  "rebels": 0,
+  "desc": "南诏王都，苍山洱海，城郭依水而建。",
+  "idx": 11,
+  "label": [
+   0.1525,
+   0.7705
+  ],
+  "bbox": [
+   0.0813,
+   0.6344,
+   0.2877,
+   0.9575
+  ],
+  "adj": [
+   "jiaozhi",
+   "longxi",
+   "shuzhou",
+   "xiangjun",
+   "xueling",
+   "yongchang"
+  ],
+  "capital": false,
+  "homeland": false,
+  "nationCapital": true
+ },
+ {
+  "id": "yongchang",
+  "name": "永昌",
+  "owner": "nanyue",
+  "terrain": "jungle",
+  "pop": 25,
+  "support": 48,
+  "buildings": {
+   "farm": 1,
+   "market": 1,
+   "wall": 1,
+   "school": 0,
+   "lumber": 0,
+   "mine": 0
+  },
+  "taxLevel": 1,
+  "garrison": 8000,
+  "specialty": null,
+  "rebels": 0,
+  "desc": "南诏西境，山高林密，出产象牙与琥珀。",
+  "idx": 12,
+  "label": [
+   0.0508,
+   0.7535
+  ],
+  "bbox": [
+   -0.0006,
+   0.6493,
+   0.122,
+   0.8905
+  ],
+  "adj": [
+   "erhai",
+   "jiaozhi",
+   "xueling"
+  ],
+  "capital": false,
+  "homeland": false
+ },
+ {
   "id": "jiaozhi",
   "name": "交趾",
-  "idx": 20,
+  "idx": 13,
   "owner": "nanyue",
   "terrain": "jungle",
   "pop": 40,
@@ -802,21 +515,21 @@
   "garrison": 12000,
   "specialty": null,
   "rebels": 0,
-  "desc": "南诏国都，湿热多瘴。",
+  "desc": "南诏南境，湿热多瘴，城寨藏在雨林深处。",
   "label": [
-   0.4455,
-   0.8642
+   0.0843,
+   0.916
   ],
   "bbox": [
-   0.375,
-   0.7849,
-   0.524,
-   0.9459
+   -0.0006,
+   0.8215,
+   0.1752,
+   1.0
   ],
   "adj": [
-   "jingzhou",
-   "shuzhou",
-   "xiangjun"
+   "erhai",
+   "xiangjun",
+   "yongchang"
   ],
   "capital": false,
   "homeland": false
@@ -824,7 +537,7 @@
  {
   "id": "xiangjun",
   "name": "象郡",
-  "idx": 21,
+  "idx": 14,
   "owner": "nanyue",
   "terrain": "jungle",
   "pop": 35,
@@ -843,20 +556,912 @@
   "rebels": 0,
   "desc": "南诏北境，多象兵。",
   "label": [
-   0.5433,
-   0.8654
+   0.2422,
+   0.9129
   ],
   "bbox": [
-   0.4968,
-   0.7897,
-   0.6795,
-   0.9423
+   0.1711,
+   0.6939,
+   0.3146,
+   1.0
   ],
   "adj": [
+   "erhai",
    "jiaozhi",
+   "lingnan",
+   "shuzhou"
+  ],
+  "capital": false,
+  "homeland": false
+ },
+ {
+  "id": "jingji",
+  "name": "京畿",
+  "idx": 15,
+  "owner": "empire",
+  "terrain": "plain",
+  "pop": 160,
+  "support": 58,
+  "buildings": {
+   "farm": 3,
+   "market": 3,
+   "wall": 4,
+   "school": 2,
+   "lumber": 0,
+   "mine": 0
+  },
+  "taxLevel": 1,
+  "garrison": 30000,
+  "specialty": null,
+  "rebels": 0,
+  "desc": "帝都所在，天子脚下，百官云集。",
+  "label": [
+   0.4815,
+   0.3879
+  ],
+  "bbox": [
+   0.4085,
+   0.2582,
+   0.5628,
+   0.6057
+  ],
+  "adj": [
+   "hedong",
+   "huaiyang",
+   "jingzhou",
+   "yanzhou",
+   "yunzhou",
+   "yuzhou"
+  ],
+  "capital": true,
+  "homeland": true
+ },
+ {
+  "id": "yunzhou",
+  "name": "云州",
+  "idx": 16,
+  "owner": "shuomo",
+  "terrain": "steppe",
+  "pop": 60,
+  "support": 24,
+  "buildings": {
+   "farm": 1,
+   "market": 1,
+   "wall": 2,
+   "school": 0,
+   "lumber": 0,
+   "mine": 0
+  },
+  "taxLevel": 1,
+  "garrison": 18000,
+  "specialty": "horse",
+  "rebels": 0,
+  "desc": "北疆门户，先帝晚年为北朔所夺，遗民日夜南望。（暂定设定）",
+  "label": [
+   0.4396,
+   0.271
+  ],
+  "bbox": [
+   0.378,
+   0.2232,
+   0.5437,
+   0.3783
+  ],
+  "adj": [
+   "hanhai",
+   "hedong",
+   "jingji",
+   "mobei",
+   "yanzhou",
+   "yinshan"
+  ],
+  "capital": false,
+  "homeland": true
+ },
+ {
+  "id": "yanzhou",
+  "name": "燕州",
+  "idx": 17,
+  "owner": "empire",
+  "terrain": "forest",
+  "pop": 85,
+  "support": 50,
+  "buildings": {
+   "farm": 2,
+   "market": 1,
+   "wall": 3,
+   "school": 1,
+   "lumber": 1,
+   "mine": 0
+  },
+  "taxLevel": 1,
+  "garrison": 15000,
+  "specialty": null,
+  "rebels": 0,
+  "desc": "燕山林海，民风劲悍，扼守东北。",
+  "label": [
+   0.6286,
+   0.3135
+  ],
+  "bbox": [
+   0.5371,
+   0.2253,
+   0.6902,
+   0.4123
+  ],
+  "adj": [
+   "hanhai",
+   "heishui",
+   "huaiyang",
+   "jiangdong",
+   "jingji",
+   "qingzhou",
+   "yunzhou"
+  ],
+  "capital": false,
+  "homeland": true
+ },
+ {
+  "id": "qingzhou",
+  "name": "青州",
+  "idx": 18,
+  "owner": "empire",
+  "terrain": "coast",
+  "pop": 80,
+  "support": 55,
+  "buildings": {
+   "farm": 2,
+   "market": 2,
+   "wall": 2,
+   "school": 1,
+   "lumber": 0,
+   "mine": 0
+  },
+  "taxLevel": 1,
+  "garrison": 6000,
+  "specialty": "salt",
+  "rebels": 0,
+  "desc": "海滨鱼盐之地，湖泽星罗。",
+  "label": [
+   0.7392,
+   0.3305
+  ],
+  "bbox": [
+   0.6794,
+   0.2019,
+   0.8164,
+   0.475
+  ],
+  "adj": [
+   "dongou",
+   "heishui",
+   "jiangdong",
+   "yanzhou"
+  ],
+  "capital": false,
+  "homeland": true,
+  "seaAdj": [
+   "dongou"
+  ]
+ },
+ {
+  "id": "hedong",
+  "name": "河东",
+  "idx": 19,
+  "owner": "empire",
+  "terrain": "plateau",
+  "pop": 95,
+  "support": 52,
+  "buildings": {
+   "farm": 2,
+   "market": 1,
+   "wall": 2,
+   "school": 1,
+   "lumber": 0,
+   "mine": 1
+  },
+  "taxLevel": 1,
+  "garrison": 14000,
+  "specialty": "iron",
+  "rebels": 0,
+  "desc": "表里山河，铁冶甲于天下。",
+  "label": [
+   0.3535,
+   0.3518
+  ],
+  "bbox": [
+   0.2955,
+   0.2232,
+   0.4139,
+   0.4793
+  ],
+  "adj": [
+   "jingji",
+   "liangzhou",
+   "longxi",
+   "yinshan",
+   "yunzhou",
+   "yuzhou"
+  ],
+  "capital": false,
+  "homeland": true
+ },
+ {
+  "id": "liangzhou",
+  "name": "凉州",
+  "idx": 20,
+  "owner": "empire",
+  "terrain": "desert",
+  "pop": 45,
+  "support": 48,
+  "buildings": {
+   "farm": 1,
+   "market": 1,
+   "wall": 3,
+   "school": 0,
+   "lumber": 0,
+   "mine": 0
+  },
+  "taxLevel": 1,
+  "garrison": 14000,
+  "specialty": "horse",
+  "rebels": 0,
+  "desc": "河西走廊，出良马，控扼西陲商道。",
+  "label": [
+   0.2602,
+   0.3433
+  ],
+  "bbox": [
+   0.1782,
+   0.2147,
+   0.3026,
+   0.4325
+  ],
+  "adj": [
+   "congling",
+   "hedong",
+   "liusha",
+   "longxi",
+   "yinshan"
+  ],
+  "capital": false,
+  "homeland": true
+ },
+ {
+  "id": "longxi",
+  "name": "陇西",
+  "idx": 21,
+  "owner": "empire",
+  "terrain": "hill",
+  "pop": 55,
+  "support": 50,
+  "buildings": {
+   "farm": 2,
+   "market": 1,
+   "wall": 2,
+   "school": 1,
+   "lumber": 1,
+   "mine": 1
+  },
+  "taxLevel": 1,
+  "garrison": 12000,
+  "specialty": null,
+  "rebels": 0,
+  "desc": "大河上游，羌汉杂居，山川险要。",
+  "label": [
+   0.247,
+   0.5377
+  ],
+  "bbox": [
+   0.1501,
+   0.3964,
+   0.3092,
+   0.6674
+  ],
+  "adj": [
+   "congling",
+   "erhai",
+   "hedong",
+   "liangzhou",
+   "shuzhou",
+   "xueling",
+   "yuzhou"
+  ],
+  "capital": false,
+  "homeland": true
+ },
+ {
+  "id": "yuzhou",
+  "name": "豫州",
+  "idx": 22,
+  "owner": "empire",
+  "terrain": "plain",
+  "pop": 140,
+  "support": 54,
+  "buildings": {
+   "farm": 3,
+   "market": 2,
+   "wall": 2,
+   "school": 2,
+   "lumber": 0,
+   "mine": 0
+  },
+  "taxLevel": 1,
+  "garrison": 10000,
+  "specialty": "grain",
+  "rebels": 0,
+  "desc": "天下之中，沃野千里，号称粮仓。",
+  "label": [
+   0.384,
+   0.5228
+  ],
+  "bbox": [
+   0.3014,
+   0.3932,
+   0.4551,
+   0.6355
+  ],
+  "adj": [
+   "hedong",
+   "jingji",
+   "jingzhou",
+   "longxi",
+   "shuzhou"
+  ],
+  "capital": false,
+  "homeland": true
+ },
+ {
+  "id": "huaiyang",
+  "name": "淮扬",
+  "idx": 23,
+  "owner": "empire",
+  "terrain": "river",
+  "pop": 110,
+  "support": 56,
+  "buildings": {
+   "farm": 2,
+   "market": 3,
+   "wall": 2,
+   "school": 2,
+   "lumber": 0,
+   "mine": 0
+  },
+  "taxLevel": 1,
+  "garrison": 8000,
+  "specialty": "salt",
+  "rebels": 0,
+  "desc": "大河入海处，盐商富甲一方。",
+  "label": [
+   0.5981,
+   0.491
+  ],
+  "bbox": [
+   0.5144,
+   0.3518,
+   0.6699,
+   0.6652
+  ],
+  "adj": [
+   "jiangdong",
+   "jingji",
    "jingzhou",
    "minzhou",
+   "xiangzhou",
+   "yanzhou"
+  ],
+  "capital": false,
+  "homeland": true
+ },
+ {
+  "id": "jiangdong",
+  "name": "江东",
+  "idx": 24,
+  "owner": "empire",
+  "terrain": "lake",
+  "pop": 130,
+  "support": 60,
+  "buildings": {
+   "farm": 2,
+   "market": 3,
+   "wall": 2,
+   "school": 3,
+   "lumber": 0,
+   "mine": 0
+  },
+  "taxLevel": 1,
+  "garrison": 10000,
+  "specialty": "silk",
+  "rebels": 0,
+  "desc": "湖光山色，丝绸之乡，文风鼎盛。",
+  "label": [
+   0.7129,
+   0.5324
+  ],
+  "bbox": [
+   0.6411,
+   0.3974,
+   0.7919,
+   0.6631
+  ],
+  "adj": [
+   "huaiyang",
+   "linhai",
+   "minzhou",
+   "qingzhou",
+   "yanzhou"
+  ],
+  "capital": false,
+  "homeland": true,
+  "seaAdj": [
+   "linhai"
+  ]
+ },
+ {
+  "id": "shuzhou",
+  "name": "蜀州",
+  "idx": 25,
+  "owner": "empire",
+  "terrain": "forest",
+  "pop": 100,
+  "support": 55,
+  "buildings": {
+   "farm": 3,
+   "market": 1,
+   "wall": 3,
+   "school": 1,
+   "lumber": 1,
+   "mine": 0
+  },
+  "taxLevel": 1,
+  "garrison": 10000,
+  "specialty": "grain",
+  "rebels": 0,
+  "desc": "群山环抱的天府之国，道路艰险。",
+  "label": [
+   0.323,
+   0.6599
+  ],
+  "bbox": [
+   0.2368,
+   0.5441,
+   0.3888,
+   0.882
+  ],
+  "adj": [
+   "erhai",
+   "jingzhou",
+   "lingnan",
+   "longxi",
+   "xiangjun",
+   "yuzhou"
+  ],
+  "capital": false,
+  "homeland": true
+ },
+ {
+  "id": "jingzhou",
+  "name": "荆州",
+  "idx": 26,
+  "owner": "empire",
+  "terrain": "terrace",
+  "pop": 105,
+  "support": 20,
+  "buildings": {
+   "farm": 2,
+   "market": 1,
+   "wall": 2,
+   "school": 1,
+   "lumber": 1,
+   "mine": 0
+  },
+  "taxLevel": 2,
+  "garrison": 8000,
+  "specialty": null,
+  "rebels": 0,
+  "desc": "梯田层叠的鱼米之乡。去岁饥荒，民怨未平，地方官压不住。",
+  "label": [
+   0.4474,
+   0.695
+  ],
+  "bbox": [
+   0.381,
+   0.5781,
+   0.5185,
+   0.83
+  ],
+  "adj": [
+   "huaiyang",
+   "jingji",
+   "lingnan",
+   "shuzhou",
+   "xiangzhou",
+   "yuzhou"
+  ],
+  "capital": false,
+  "homeland": true
+ },
+ {
+  "id": "xiangzhou",
+  "name": "湘州",
+  "idx": 27,
+  "owner": "empire",
+  "terrain": "terrace",
+  "pop": 80,
+  "support": 18,
+  "buildings": {
+   "farm": 2,
+   "market": 1,
+   "wall": 1,
+   "school": 1,
+   "lumber": 1,
+   "mine": 0
+  },
+  "taxLevel": 2,
+  "garrison": 6000,
+  "specialty": null,
+  "rebels": 0,
+  "desc": "湘水之滨，流民聚集，乡间已有人私下结社。",
+  "label": [
+   0.5377,
+   0.7736
+  ],
+  "bbox": [
+   0.4522,
+   0.6079,
+   0.6238,
+   0.898
+  ],
+  "adj": [
+   "huaiyang",
+   "jingzhou",
+   "lingnan",
+   "minzhou"
+  ],
+  "capital": false,
+  "homeland": true
+ },
+ {
+  "id": "minzhou",
+  "name": "闽州",
+  "idx": 28,
+  "owner": "empire",
+  "terrain": "forest",
+  "pop": 60,
+  "support": 50,
+  "buildings": {
+   "farm": 1,
+   "market": 2,
+   "wall": 2,
+   "school": 1,
+   "lumber": 1,
+   "mine": 0
+  },
+  "taxLevel": 1,
+  "garrison": 6000,
+  "specialty": "tea",
+  "rebels": 0,
+  "desc": "山海之间，茶园遍野，海商往来。",
+  "label": [
+   0.6579,
+   0.6823
+  ],
+  "bbox": [
+   0.5795,
+   0.5664,
+   0.7434,
+   0.8332
+  ],
+  "adj": [
+   "gouzhang",
+   "huaiyang",
+   "jiangdong",
+   "xiangyu",
    "xiangzhou"
+  ],
+  "capital": false,
+  "homeland": true,
+  "seaAdj": [
+   "gouzhang",
+   "xiangyu"
+  ]
+ },
+ {
+  "id": "lingnan",
+  "name": "岭南",
+  "owner": "empire",
+  "terrain": "hill",
+  "pop": 55,
+  "support": 46,
+  "buildings": {
+   "farm": 1,
+   "market": 1,
+   "wall": 2,
+   "school": 0,
+   "lumber": 0,
+   "mine": 0
+  },
+  "taxLevel": 1,
+  "garrison": 6000,
+  "specialty": null,
+  "rebels": 0,
+  "desc": "五岭以南，瘴疠之乡，历来是朝廷贬谪之地。荔枝熟时，驿马要跑七天七夜才到京城。",
+  "idx": 29,
+  "label": [
+   0.3846,
+   0.848
+  ],
+  "bbox": [
+   0.2829,
+   0.7694,
+   0.4892,
+   0.9851
+  ],
+  "adj": [
+   "jingzhou",
+   "shuzhou",
+   "xiangjun",
+   "xiangyu",
+   "xiangzhou"
+  ],
+  "seaAdj": [
+   "xiangyu"
+  ],
+  "capital": false,
+  "homeland": true
+ },
+ {
+  "id": "dongou",
+  "name": "东瓯",
+  "owner": "haidong",
+  "terrain": "forest",
+  "pop": 30,
+  "support": 55,
+  "buildings": {
+   "farm": 1,
+   "market": 1,
+   "wall": 1,
+   "school": 0,
+   "lumber": 0,
+   "mine": 0
+  },
+  "taxLevel": 1,
+  "garrison": 6000,
+  "specialty": null,
+  "rebels": 0,
+  "desc": "东越北部的山地，伐木造船，与大梁青州隔海相望。",
+  "idx": 30,
+  "label": [
+   0.8911,
+   0.3231
+  ],
+  "bbox": [
+   0.8361,
+   0.2242,
+   0.9743,
+   0.4081
+  ],
+  "adj": [
+   "linhai",
+   "qingzhou"
+  ],
+  "seaAdj": [
+   "qingzhou"
+  ],
+  "capital": false,
+  "homeland": false
+ },
+ {
+  "id": "linhai",
+  "name": "临海",
+  "owner": "haidong",
+  "terrain": "coast",
+  "pop": 50,
+  "support": 58,
+  "buildings": {
+   "farm": 2,
+   "market": 3,
+   "wall": 2,
+   "school": 1,
+   "lumber": 0,
+   "mine": 0
+  },
+  "taxLevel": 1,
+  "garrison": 10000,
+  "specialty": "silk",
+  "rebels": 0,
+  "desc": "东越国都，海港千帆。国主萧承礼在城中的书楼里写诗，也在码头上收税。",
+  "idx": 31,
+  "label": [
+   0.884,
+   0.4304
+  ],
+  "bbox": [
+   0.8313,
+   0.3762,
+   0.9761,
+   0.5027
+  ],
+  "adj": [
+   "dongou",
+   "gouzhang",
+   "jiangdong"
+  ],
+  "seaAdj": [
+   "jiangdong"
+  ],
+  "capital": false,
+  "homeland": false,
+  "nationCapital": true
+ },
+ {
+  "id": "gouzhang",
+  "name": "句章",
+  "owner": "haidong",
+  "terrain": "coast",
+  "pop": 30,
+  "support": 55,
+  "buildings": {
+   "farm": 1,
+   "market": 2,
+   "wall": 1,
+   "school": 0,
+   "lumber": 0,
+   "mine": 0
+  },
+  "taxLevel": 1,
+  "garrison": 6000,
+  "specialty": "salt",
+  "rebels": 0,
+  "desc": "东越南部的港口，盐田连片，商船南下海贸诸岛。",
+  "idx": 32,
+  "label": [
+   0.9067,
+   0.5579
+  ],
+  "bbox": [
+   0.8445,
+   0.4676,
+   0.9677,
+   0.6291
+  ],
+  "adj": [
+   "linhai",
+   "minzhou",
+   "yinzhou"
+  ],
+  "seaAdj": [
+   "minzhou",
+   "yinzhou"
+  ],
+  "capital": false,
+  "homeland": false
+ },
+ {
+  "id": "yinzhou",
+  "name": "银洲",
+  "owner": "haimao",
+  "terrain": "coast",
+  "pop": 20,
+  "support": 60,
+  "buildings": {
+   "farm": 0,
+   "market": 3,
+   "wall": 1,
+   "school": 0,
+   "lumber": 0,
+   "mine": 0
+  },
+  "taxLevel": 1,
+  "garrison": 5000,
+  "specialty": null,
+  "rebels": 0,
+  "desc": "海贸邦商团议会所在的岛，银库与船坞一样多。",
+  "idx": 33,
+  "label": [
+   0.924,
+   0.7747
+  ],
+  "bbox": [
+   0.8726,
+   0.7205,
+   0.9946,
+   0.9479
+  ],
+  "adj": [
+   "gouzhang",
+   "liuqiu"
+  ],
+  "seaAdj": [
+   "gouzhang",
+   "liuqiu"
+  ],
+  "capital": false,
+  "homeland": false,
+  "nationCapital": true
+ },
+ {
+  "id": "xiangyu",
+  "name": "香屿",
+  "owner": "haimao",
+  "terrain": "coast",
+  "pop": 15,
+  "support": 60,
+  "buildings": {
+   "farm": 1,
+   "market": 2,
+   "wall": 1,
+   "school": 0,
+   "lumber": 0,
+   "mine": 0
+  },
+  "taxLevel": 1,
+  "garrison": 3000,
+  "specialty": null,
+  "rebels": 0,
+  "desc": "盛产香料的岛屿，海船从这里驶向更远的南方。",
+  "idx": 34,
+  "label": [
+   0.8164,
+   0.8066
+  ],
+  "bbox": [
+   0.7309,
+   0.7609,
+   0.872,
+   0.9681
+  ],
+  "adj": [
+   "lingnan",
+   "liuqiu",
+   "minzhou"
+  ],
+  "seaAdj": [
+   "lingnan",
+   "liuqiu",
+   "minzhou"
+  ],
+  "capital": false,
+  "homeland": false
+ },
+ {
+  "id": "liuqiu",
+  "name": "流求",
+  "owner": "haimao",
+  "terrain": "coast",
+  "pop": 12,
+  "support": 60,
+  "buildings": {
+   "farm": 0,
+   "market": 1,
+   "wall": 1,
+   "school": 0,
+   "lumber": 0,
+   "mine": 0
+  },
+  "taxLevel": 1,
+  "garrison": 3000,
+  "specialty": null,
+  "rebels": 0,
+  "desc": "群岛中最小的一座，灯塔照着往来的商船。",
+  "idx": 35,
+  "label": [
+   0.8804,
+   0.8629
+  ],
+  "bbox": [
+   0.8469,
+   0.814,
+   0.9342,
+   0.9182
+  ],
+  "adj": [
+   "xiangyu",
+   "yinzhou"
+  ],
+  "seaAdj": [
+   "xiangyu",
+   "yinzhou"
   ],
   "capital": false,
   "homeland": false

@@ -26,7 +26,13 @@
   "desc": "北方草原王庭，铁骑来去如风，先帝晚年夺走云州。老可汗病重，王子乌延策声势正盛。",
   "wants": "岁币与互市",
   "nomad": true,
-  "provisional": true
+  "provisional": true,
+  "capital": "mobei",
+  "heir": "wuyan_ce",
+  "mapLabel": [
+   0.5292,
+   0.1158
+  ]
  },
  {
   "id": "chisha",
@@ -35,11 +41,17 @@
   "ruler": "摄政王摩诃延",
   "attitude": 10,
   "treaty": "peace",
-  "aggression": 0.2,
+  "aggression": 0.25,
   "reserve": 4000,
   "desc": "西陲诸部散居水草之地，摄政王摩诃延与部族首领阿史那赤野争夺诸部领导权。",
   "wants": "通商",
-  "provisional": true
+  "provisional": true,
+  "capital": "gaochang",
+  "rulerNpc": "mohe_yan",
+  "mapLabel": [
+   0.1258,
+   0.191
+  ]
  },
  {
   "id": "nanyue",
@@ -52,7 +64,12 @@
   "reserve": 5000,
   "desc": "西南山国，送了一位王子在大梁做质子。国中权争不休。",
   "wants": "和亲",
-  "provisional": true
+  "provisional": true,
+  "capital": "erhai",
+  "mapLabel": [
+   0.1325,
+   0.8382
+  ]
  },
  {
   "id": "haidong",
@@ -62,11 +79,16 @@
   "attitude": 25,
   "treaty": "peace",
   "aggression": 0.0,
-  "reserve": 0,
-  "offMap": true,
-  "desc": "东海之滨的越人之国，慕华风，以海贸立国。愿以文化交流换通商，却不愿结军事同盟。",
+  "reserve": 3000,
+  "desc": "东海之上的越人岛国，与大梁隔海相望。慕华风，以海贸立国；愿以文化交流换通商，却不愿结军事同盟。",
   "wants": "互市与册封",
-  "provisional": true
+  "provisional": true,
+  "capital": "linhai",
+  "rulerNpc": "xiao_chengli",
+  "mapLabel": [
+   0.8939,
+   0.4371
+  ]
  },
  {
   "id": "wild",
@@ -83,10 +105,16 @@
   "attitude": 20,
   "treaty": "peace",
   "aggression": 0.0,
-  "reserve": 0,
-  "offMap": true,
+  "reserve": 2000,
   "desc": "远洋而来的海商邦国，不属于任何一国，只认契约。货船带来稀缺物资，也可能夹带禁运品。",
   "wants": "沿海贸易特许",
-  "provisional": true
+  "provisional": true,
+  "capital": "yinzhou",
+  "rulerNpc": "su_lian",
+  "rulerTitle": "商团主事",
+  "mapLabel": [
+   0.8736,
+   0.8147
+  ]
  }
 ]

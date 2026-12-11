@@ -6,27 +6,29 @@
  * ========================================================= */
 FL.MapView = (function () {
   var UI = FL.UI, U = FL.U;
-  var VW = 1490, VH = 666, WW = 2496, WH = 1664, IW = 1248, IH = 832;   // VW/VH 随舞台尺寸变化（见 dims）
+  var VW = 1490, VH = 666, WW = 3344, WH = 1882, IW = 1672, IH = 941;   // 世界尺寸来自 GAME_DATA.mapInfo；VW/VH 随舞台尺寸变化（见 dims）
+  var SX = 2, SY = 2;   // 世界坐标 / ID 贴图像素
   var built = false, idArr = null, borderN = null, provPixels = {}, ctxO = null, ctxH = null, imgO = null, imgH = null;
-  var k = 0.62, tx = 0, ty = 0, mode = 'owner', selected = null, hover = 0, form = {};
+  var k = 0.62, tx = 0, ty = 0, mode = 'owner', selected = null, nationSel = null, hover = 0, form = {};
   var el, world;
 
   function hex(c) { var n = parseInt(c.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
   function ownerColor(owner) { return (FL.Data.nation[owner] || { color: '#888' }).color; }
   function dims() { if (el && el.clientWidth) { VW = el.clientWidth; VH = el.clientHeight; } }
-  function clampView() { dims(); tx = U.clamp(tx, VW - WW * k, 0); ty = U.clamp(ty, VH - WH * k, 0); world.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + k + ')'; }
+  function clampView() { dims(); tx = WW * k >= VW ? U.clamp(tx, VW - WW * k, 0) : (VW - WW * k) / 2; ty = WH * k >= VH ? U.clamp(ty, VH - WH * k, 0) : (VH - WH * k) / 2; world.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + k + ')'; }
   function toLocal(e) { var r = el.getBoundingClientRect(); return { x: (e.clientX - r.left) / UI.scale, y: (e.clientY - r.top) / UI.scale }; }
   function idxAt(sx, sy) {
-    var wx = (sx - tx) / k, wy = (sy - ty) / k, ix = Math.floor(wx / 2), iy = Math.floor(wy / 2);
+    var wx = (sx - tx) / k, wy = (sy - ty) / k, ix = Math.floor(wx / SX), iy = Math.floor(wy / SY);
     if (ix < 0 || iy < 0 || ix >= IW || iy >= IH) return 0;
     return idArr[iy * IW + ix];
   }
 
   function build() {
+    var mi = window.GAME_DATA.mapInfo; if (mi) { IW = mi.idW; IH = mi.idH; WW = mi.worldW; WH = mi.worldH; SX = WW / IW; SY = WH / IH; }
     el = document.getElementById('view-map');
-    el.innerHTML = '<div class="map-world"><img src="assets/map/map_base.jpg" draggable="false"><canvas class="ov" width="' + IW + '" height="' + IH + '"></canvas><canvas class="hl" width="' + IW + '" height="' + IH + '"></canvas><div class="map-labels"></div></div>' +
+    el.innerHTML = '<div class="map-world" style="width:' + WW + 'px;height:' + WH + 'px"><img src="assets/map/map_base.jpg" draggable="false" style="width:' + WW + 'px;height:' + WH + 'px"><canvas class="ov" width="' + IW + '" height="' + IH + '" style="width:' + WW + 'px;height:' + WH + 'px"></canvas><canvas class="hl" width="' + IW + '" height="' + IH + '" style="width:' + WW + 'px;height:' + WH + 'px"></canvas><svg class="sea-lanes" width="' + WW + '" height="' + WH + '"></svg><div class="map-nations"></div><div class="map-labels"></div></div>' +
       '<div class="map-tools"><button class="tab on" data-mode="owner">归属</button><button class="tab" data-mode="support">民心</button><button class="tab" data-mode="army">兵力</button></div>' +
-      '<div class="map-zoom"><button data-z="1">＋</button><button data-z="-1">－</button><button data-z="0" style="font-size:14px">京</button></div><div class="map-legend"></div><div class="prov-panel paper frame hidden"></div>';
+      '<div class="map-zoom"><button data-z="1">＋</button><button data-z="-1">－</button><button data-z="0" style="font-size:14px" title="回到京师">京</button><button data-z="9" style="font-size:14px" title="天下全图">全</button></div><div class="map-legend"></div><div class="prov-panel paper frame hidden"></div>';
     world = el.querySelector('.map-world');
     ctxO = el.querySelector('canvas.ov').getContext('2d'); ctxH = el.querySelector('canvas.hl').getContext('2d');
     imgO = ctxO.createImageData(IW, IH); imgH = ctxH.createImageData(IW, IH);
@@ -74,15 +76,16 @@ FL.MapView = (function () {
       e.preventDefault(); var p = toLocal(e); zoomAt(p.x, p.y, e.deltaY < 0 ? 1.12 : 1 / 1.12);
     }, { passive: false });
     UI.$$('[data-mode]', el).forEach(function (b) { b.onclick = function () { mode = b.getAttribute('data-mode'); UI.$$('[data-mode]', el).forEach(function (x) { x.classList.toggle('on', x === b); }); api.renderOverlay(); legend(); }; });
-    UI.$$('[data-z]', el).forEach(function (b) { b.onclick = function () { var z = +b.getAttribute('data-z'); if (z === 0) center(FL.K.capital); else zoomAt(VW / 2 - 200, VH / 2, z > 0 ? 1.25 : 0.8); }; });
+    UI.$$('[data-z]', el).forEach(function (b) { b.onclick = function () { var z = +b.getAttribute('data-z'); if (z === 0) center(FL.K.capital); else if (z === 9) { dims(); k = Math.max(VW / WW, VH / WH); tx = (VW - WW * k) / 2; ty = (VH - WH * k) / 2; clampView(); } else zoomAt(VW / 2 - 200, VH / 2, z > 0 ? 1.25 : 0.8); }; });
     FL.Bus.on('resize', function () { if (built && world) clampView(); });
     built = true;
     dims();
-    center(FL.K.capital);
+    k = Math.min(VW / WW, VH / WH);    // 开局看全天下；不再一上来就贴着京畿
+    tx = 0; ty = 0; clampView();
     legend();
   }
   function zoomAt(sx, sy, f) {
-    dims(); var nk = U.clamp(k * f, Math.max(VW / WW, VH / WH), 1.6);
+    dims(); var nk = U.clamp(k * f, Math.min(VW / WW, VH / WH), 1.6);
     tx = sx - (sx - tx) * nk / k; ty = sy - (sy - ty) * nk / k; k = nk; clampView();
   }
   function center(pid) {
@@ -91,7 +94,8 @@ FL.MapView = (function () {
   }
   function legend() {
     var lg = el.querySelector('.map-legend');
-    if (mode === 'owner') lg.innerHTML = FL.Data.nations.filter(function (n) { return n.isPlayer || n.isRebel || n.isWild; }).map(function (n) { return '<span><i style="background:' + n.color + '"></i>' + n.name + '</span>'; }).join('') + FL.Data.nations.filter(function (n) { return !n.isPlayer && !n.isRebel && !n.isWild && !n.offMap; }).map(function (n) { return '<span><i style="background:' + n.color + '"></i>' + n.name + '</span>'; }).join('');
+    if (mode === 'owner') { lg.innerHTML = FL.Data.nations.filter(function (n) { return n.isPlayer || n.isRebel || n.isWild; }).map(function (n) { return '<span><i style="background:' + n.color + '"></i>' + n.name + '</span>'; }).join('') + FL.Data.nations.filter(function (n) { return !n.isPlayer && !n.isRebel && !n.isWild; }).map(function (n) { return '<span class="lg-n" data-nation="' + n.id + '"><i style="background:' + n.color + '"></i>' + n.name + '</span>'; }).join('');
+      UI.$$('[data-nation]', lg).forEach(function (b) { b.onclick = function () { api.selectNation(b.getAttribute('data-nation'), true); }; }); }
     else if (mode === 'support') lg.innerHTML = '<span><i style="background:#c0392b"></i>民怨</span><span><i style="background:#e0b23a"></i>一般</span><span><i style="background:#3e9a5a"></i>归心</span><span class="muted">低于' + FL.Data.config.rebellion.threshold + '有叛变之虞</span>';
     else lg.innerHTML = '<span><i style="background:#3a6fc0"></i>本国驻军</span><span><i style="background:#b0302c"></i>敌军/叛军</span><span class="muted">颜色越深兵越多</span>';
   }
@@ -123,9 +127,9 @@ FL.MapView = (function () {
     form.troops = U.clamp(form.troops, 0, maxT);
     var gens = FL.Military.generals();
     var g = form.gen && s.npcs[form.gen];
-    var atk = FL.Military.attackPower(form.troops, g), def = FL.Military.defensePower(t);
+    var sea = FL.Military.bySea(form.from, t), atk = FL.Military.attackPower(form.troops, g) * (sea ? 0.7 : 1), def = FL.Military.defensePower(t);
     var ratio = atk / Math.max(1, def);
-    var html = '<div class="field"><span>出兵自</span><select data-f="from">' + froms.map(function (f) { return '<option value="' + f + '"' + (f === form.from ? ' selected' : '') + '>' + FL.Map.name(f) + '（' + U.troops(s.provinces[f].garrison) + '）</option>'; }).join('') + '</select></div>' +
+    var html = '<div class="field"><span>出兵自</span><select data-f="from">' + froms.map(function (f) { return '<option value="' + f + '"' + (f === form.from ? ' selected' : '') + '>' + FL.Map.name(f) + (FL.Military.bySea(f, t) ? '·渡海' : '') + '（' + U.troops(s.provinces[f].garrison) + '）</option>'; }).join('') + '</select></div>' +
       '<div class="field"><span>兵力</span><input type="range" min="0" max="' + maxT + '" step="1000" value="' + form.troops + '" data-f="troops"><b style="width:56px">' + U.troops(form.troops) + '</b></div>' +
       '<div class="field"><span>统帅</span><select data-f="gen"><option value="">（无将领）</option>' + gens.map(function (x) { var used = FL.Military.generalUsed(x.id); return '<option value="' + x.id + '"' + (x.id === form.gen ? ' selected' : '') + (used ? ' disabled' : '') + '>' + UI.esc(x.name) + ' 武' + x.attrs.wu + (used ? '（已出战）' : '') + '</option>'; }).join('') + '</select></div>' +
       '<p style="font-size:13px;font-family:var(--sans);margin:4px 0">我军战力 <b>' + U.troops(atk) + '</b> 对 敌守备 <b>' + U.troops(def) + '</b>　胜算：<b class="' + (ratio > 1.2 ? 'good' : ratio > 0.9 ? '' : 'bad') + '">' + (ratio > 1.5 ? '十拿九稳' : ratio > 1.15 ? '颇有把握' : ratio > 0.9 ? '五五之数' : '凶多吉少') + '</b>（' + U.r1(ratio) + '）</p>';
@@ -195,7 +199,8 @@ FL.MapView = (function () {
       html += '<div class="kv"><div><small>守军</small><b>' + U.troops(p.garrison) + '</b></div><div><small>好感</small><b class="' + (ns.attitude < 0 ? 'bad' : 'good') + '">' + ns.attitude + '</b></div><div><small>关系</small><b>' + FL.Diplomacy.TREATY[ns.treaty] + '</b></div></div>' +
         '<p style="font-size:13px;line-height:1.7">' + UI.esc(nd.desc) + '<br><span class="muted">君主：' + UI.esc(nd.ruler) + ' · 所求：' + UI.esc(nd.wants || '') + ' · 全国兵力约 ' + U.troops(FL.Diplomacy.strength(own)) + '</span></p>' +
         (d.homeland ? '<p class="bad" style="font-size:13px">此乃' + FL.Data.config.game.dynastyName + '故土，收复可大涨威望。</p>' : '') +
-        '<div class="sec"><h4>出征</h4>' + campaignHtml(false) + '</div><div class="sec"><button class="btn small paper" data-act="diplo">礼部交涉</button></div>';
+        '<div class="sec"><button class="btn small paper" data-nation-open="' + own + '">' + UI.esc(nd.name) + '国情 · 外交</button></div>' +
+        (FL.Map.adj(pid).some(function (a) { return s.provinces[a].owner === FL.K.player; }) ? '<div class="sec"><h4>出征' + ((FL.Data.province[pid].seaAdj || []).some(function (a) { return s.provinces[a].owner === FL.K.player; }) && !FL.Data.province[pid].adj.filter(function (a) { return (FL.Data.province[pid].seaAdj || []).indexOf(a) < 0; }).some(function (a) { return s.provinces[a].owner === FL.K.player; }) ? '<small class="muted" style="font-size:11px">渡海作战，战力打七折</small>' : '') + '</h4>' + campaignHtml(false) + '</div>' : '<p class="muted" style="font-size:12px">与大梁疆土不接壤，无法直接出兵。</p>');
     }
     return html + '</div>';
   }
@@ -210,7 +215,7 @@ FL.MapView = (function () {
     renderOverlay: function () {
       if (!idArr) return;
       var s = FL.state, data = imgO.data, cache = {};
-      for (var idx = 1; idx <= 32; idx++) {
+      for (var idx = 1; idx <= 250; idx++) {
         var pd = FL.Data.provinceByIdx[idx]; if (!pd) continue;
         var p = s.provinces[pd.id], c, a;
         if (mode === 'owner') { c = hex(ownerColor(p.owner)); a = p.owner === FL.K.player ? 66 : (p.owner === FL.K.wild ? 80 : 105); }
@@ -248,8 +253,20 @@ FL.MapView = (function () {
       if (selected) paint(FL.Data.province[selected].idx, 70, true);
       ctxH.putImageData(imgH, 0, 0);
     },
+    renderNations: function () {
+      var s = FL.state, box = el.querySelector('.map-nations'); if (!box) return;
+      box.innerHTML = FL.Data.nations.filter(function (n) { return n.mapLabel && s.nations[n.id]; }).map(function (n) {
+        var ns = s.nations[n.id], tr = FL.Diplomacy.TREATY[ns.treaty];
+        return '<div class="nlabel' + (ns.treaty === 'war' ? ' war' : '') + '" data-nation="' + n.id + '" style="left:' + (n.mapLabel[0] * WW) + 'px;top:' + (n.mapLabel[1] * WH - (n.mapLabel[1] > 0.7 ? 170 : 70)) + 'px;--nc:' + n.color + '"><b>' + UI.esc(n.name) + '</b><small>' + tr + ' · 好感 ' + ns.attitude + '</small></div>';
+      }).join('');
+      UI.$$('[data-nation]', box).forEach(function (b) { b.onpointerdown = function (e) { e.stopPropagation(); }; b.onclick = function (e) { e.stopPropagation(); api.selectNation(b.getAttribute('data-nation')); }; });
+      // 海路：虚线连接隔海相邻的州郡
+      var svg = el.querySelector('.sea-lanes'), seen = {}, lines = '';
+      FL.Data.provinces.forEach(function (d) { (d.seaAdj || []).forEach(function (o) { var key = [d.id, o].sort().join('|'); if (seen[key]) return; seen[key] = 1; var e = FL.Data.province[o]; lines += '<line x1="' + d.label[0] * WW + '" y1="' + d.label[1] * WH + '" x2="' + e.label[0] * WW + '" y2="' + e.label[1] * WH + '"/>'; }); });
+      if (svg) svg.innerHTML = lines;
+    },
     renderLabels: function () {
-      var s = FL.state, box = el.querySelector('.map-labels');
+      var s = FL.state, box = el.querySelector('.map-labels'); api.renderNations();
       box.innerHTML = FL.Data.provinces.map(function (d) {
         var p = s.provinces[d.id], tags = [];
         if (p.owner === FL.K.rebel) tags.push('<span class="tg fire">叛 ' + U.troops(p.rebels) + '</span>');
@@ -260,11 +277,18 @@ FL.MapView = (function () {
         if (p.disaster) tags.push('<span class="tg dis">灾</span>');
         if (p.owner === FL.K.player && p.support < FL.Data.config.rebellion.threshold) tags.push('<span class="tg war">危</span>');
         else if (p.owner === FL.K.player && p.support < 30) tags.push('<span class="tg war">民怨</span>');
-        return '<div class="plabel" style="left:' + (d.label[0] * WW) + 'px;top:' + (d.label[1] * WH) + 'px"><div class="n' + (d.capital ? ' cap' : '') + '">' + d.name + '</div><div class="tags">' + tags.join('') + '</div></div>';
+        return '<div class="plabel' + (p.owner !== FL.K.player && p.owner !== FL.K.rebel && p.owner !== FL.K.wild ? ' foreign' : '') + '" style="left:' + (d.label[0] * WW) + 'px;top:' + (d.label[1] * WH) + 'px"><div class="n' + (d.capital ? ' cap' : (d.nationCapital ? ' ncap' : '')) + '">' + d.name + '</div><div class="tags">' + tags.join('') + '</div></div>';
       }).join('');
     },
+    /** 外邦：国情面板（君主、国力、人物、外交动作） */
+    selectNation: function (nid, centerOn) {
+      api.ensure(); selected = null; nationSel = nid; api.renderHighlight();
+      var nd = FL.Data.nation[nid];
+      if (centerOn && nd.mapLabel) { dims(); tx = (VW - 400) / 2 - nd.mapLabel[0] * WW * k; ty = VH / 2 - nd.mapLabel[1] * WH * k; clampView(); }
+      api.renderPanel();
+    },
     select: function (pid, centerOn) {
-      api.ensure();
+      api.ensure(); nationSel = null;
       if (selected !== pid) freshForm(pid);
       selected = pid;
       if (centerOn) center(pid);
@@ -272,6 +296,7 @@ FL.MapView = (function () {
     },
     renderPanel: function () {
       var pn = el.querySelector('.prov-panel');
+      if (!selected && nationSel) { pn.classList.remove('hidden'); pn.innerHTML = '<button class="close" data-act="close" title="收起">×</button>' + FL.NationPanel.html(nationSel); FL.NationPanel.bind(pn, nationSel, function () { FL.App.refresh(true); api.render(); }); pn.querySelector('[data-act=close]').onclick = function () { nationSel = null; api.renderPanel(); }; UI.$$('[data-goto]', pn).forEach(function (b) { b.onclick = function () { api.select(b.getAttribute('data-goto'), true); }; }); return; }
       if (!selected) { pn.classList.add('hidden'); return; }
       pn.classList.remove('hidden');
       var sc = pn.querySelector('.body') ? pn.querySelector('.body').scrollTop : 0;
@@ -310,7 +335,7 @@ FL.MapView = (function () {
         UI.pickNpc('任命' + FL.Map.name(pid) + '刺史（按文才排序）', FL.Npc.eligibleFor('governor'), function (n) { return '<td>文 <b>' + n.attrs.wen + '</b> 德 ' + n.attrs.de + '</td><td>忠 ' + Math.round(n.loyalty) + '</td><td><small class="muted">' + UI.esc(FL.Npc.title(n)) + '</small></td>'; },
           function (n) { if (FL.Turn.useCP(1)) return; FL.Npc.appoint(n.id, 'governor', pid); after('任命' + n.name + '为刺史'); });
       });
-      act('diplo', function () { FL.Offices.open('li_bu2'); });
+      UI.$$('[data-nation-open]', pn).forEach(function (b) { b.onclick = function () { api.selectNation(b.getAttribute('data-nation-open')); }; });
       act('attack', function () {
         var target = form.atkTo;
         function go() { var rep = FL.Military.attack(form.from, target, form.troops, form.gen || null); if (rep.error) return UI.toast(rep.error); FL.Modals.battle(rep, function () { freshForm(selected); api.render(); }); FL.App.refresh(true); api.render(); }

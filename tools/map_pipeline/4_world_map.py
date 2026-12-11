@@ -2,7 +2,7 @@
 import numpy as np, json, sys, os
 from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(HERE, 'world_f.png')
+SRC = os.path.join(HERE, 'world_src.png')   # 由 0_layout_guide.py 的布局图生成的内置生图结果
 src = Image.open(SRC).convert('RGB'); W, H = src.size          # 1672 x 941
 im = np.asarray(src).astype(np.float32) / 255
 r, g, b = im[..., 0], im[..., 1], im[..., 2]

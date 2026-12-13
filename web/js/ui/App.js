@@ -27,12 +27,18 @@ FL.App = (function () {
     enterGame: function (fresh) {
       FL.MapView.reset();
       FL.Life.ensure(); FL.Outing.ensure();
+      // 老存档兼容：不让更新前的进度误触发新手夺权期限。
+      if (!FL.state.rights) {
+        FL.state.rights = { level: 5, history: [] };
+        FL.state.powerStruggleResolved = true;
+      }
+      if (FL.state.nextCrisisTurn == null) FL.state.nextCrisisTurn = (Math.floor((FL.state.turn - 1) / 10) + 1) * 10;
       FL.Npc.listAll().forEach(function (n) { if (!n.bonds) FL.Life.initNpc(n); });
       UI.showScreen('game');
       api.view = FL.state.phase === 'court' ? 'court' : 'palace';
       api.refresh();
-      if (fresh) setTimeout(function () { UI.toast('新君首次临朝。先看右侧的议策与奏报吧。'); }, 300);
-      api.popPending();
+      if (fresh) FL.Modals.tutorial(function () { api.popPending(); });
+      else api.popPending();
     },
     show: function (v) {
       api.view = v;
@@ -66,11 +72,12 @@ FL.App = (function () {
         UI.confirm('选秀之期已到，各家的人选都在殿前候着。现在就去看看吗？', function () { FL.Screens.selection(false); }, '去看看');
         return;
       }
+      if (s.crisis && s.crisis.lastShownTurn !== s.turn) { FL.Modals.crisis(s.crisis); return; }
       var pe = (s.palaceEvents || []).find(function (x) { return !x.done; });
       if (pe && (s.phase === 'palace' || api.view === 'palace')) { FL.Modals.event(pe, function () { api.refresh(); }); return; }
       if (s.phase === 'court') {
-        var urgent = s.agenda.find(function (x) { return !x.done && x.urgent; });
-        if (urgent) FL.Modals.event(urgent);
+        var next = s.agenda.find(function (x) { return !x.done; });
+        if (next) { FL.Modals.event(next); return; }
       }
     },
     endTurn: function () {

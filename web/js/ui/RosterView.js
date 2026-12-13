@@ -69,7 +69,7 @@ FL.Roster = (function () {
         }).join('') + '</div></div>';
       UI.$$('[data-f]', el).forEach(function (b) { b.onclick = function () { filter = b.getAttribute('data-f'); api.render(); }; });
       // 每张卡片分别绑定点击，避免列表容器的事件委托在部分嵌套元素上失效。
-      UI.$('.rcard[data-id]', el).forEach(function (card) {
+      Array.prototype.forEach.call(el.querySelectorAll('.rcard[data-id]'), function (card) {
         var id = card.getAttribute('data-id');
         card.onclick = function (e) {
           e.preventDefault();

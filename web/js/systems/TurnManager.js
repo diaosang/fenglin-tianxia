@@ -99,6 +99,77 @@ var CRISIS_DEFS = [
       { text: '拨银修堤，安置灾民', cost: { treasury: 14, grain: 10 }, effect: { support: 6, stability: 4 }, result: '堤防暂时合龙，灾民得到安置。' },
       { text: '征调工役抢修河堤', cost: { wood: 12 }, need: { authority: 38 }, effect: { support: -1, stability: 5 }, result: '河堤抢修完成，但强征工役招来一些怨言。' }
     ]
+
+  },
+  { id: 'consort_rumor', title: '椒房疑云', category: '后宫争斗',
+    desc: '一名宫人夜里撞见有人在贵妃宫外焚毁药渣。次日，几位嫔妃同时称病，宫中开始流传有人暗中下毒。若处理失当，后宫将人人自危，连前朝也会借题发挥。',
+    options: [
+      { text: '封锁宫门，交太医署与刑房会审', cost: { treasury: 10 }, effect: { stability: 5, prestige: 2 }, result: '涉事宫人被分开审问，药渣来历渐渐清楚。' },
+      { text: '赏赐各宫，暂缓追查', cost: { treasury: 18 }, effect: { support: 1, stability: 2, prestige: -2 }, result: '宫中暂时安静下来，只是那包药渣再也找不到了。' }
+    ]
+  },
+  { id: 'heir_sickness', title: '储君病重', category: '皇嗣危机',
+    desc: '东宫忽然传出急报，储君高热不退。太医说病势凶险，民间却已经有人散布“国本不稳”的流言。几家宗亲连夜递牌，请求入宫探视。',
+    options: [
+      { text: '广召名医，封赏药材', cost: { treasury: 16 }, effect: { stability: 5, prestige: 3 }, result: '名医会诊，储君病势渐稳，宗亲也暂时收声。' },
+      { text: '命宗正寺封锁消息，严查谣言', cost: { treasury: 6 }, need: { authority: 42 }, effect: { stability: 3, prestige: 2 }, result: '流言被压下，东宫得以清静养病。' }
+    ]
+  },
+  { id: 'forged_edict', title: '伪诏现世', category: '朝堂阴谋',
+    desc: '京中忽然出现一份盖有旧玺的诏书，称先帝曾命太傅代行监国。几位老臣已经在私下传阅，真假尚未查明，朝堂却先乱了起来。',
+    options: [
+      { text: '召集三司，当殿验玺', cost: { treasury: 8 }, need: { authority: 40 }, effect: { prestige: 5, stability: 5 }, result: '旧玺印泥与内府档案对不上，伪诏被当众焚毁。' },
+      { text: '先收缴抄本，暂不公开', cost: { treasury: 12 }, effect: { prestige: -3, stability: 2 }, result: '风波暂时压下，但仍有人相信那份诏书是真的。' }
+    ]
+  },
+  { id: 'general_defection', title: '边将请命', category: '军中离心',
+    desc: '镇守北境的将领上书，请求给边军加饷，并要求朝廷承认其临机专断之权。军中已有将校附和，若一味驳斥，恐怕会逼出兵变。',
+    options: [
+      { text: '补发军饷，派可信监军同往', cost: { treasury: 20, grain: 8 }, need: { army: 6000 }, effect: { stability: 5, prestige: 3 }, result: '军饷发到营中，监军也顺利接手军册。' },
+      { text: '召其入京面圣，暂收兵符', cost: { treasury: 8 }, need: { authority: 48 }, effect: { stability: 4, prestige: 4 }, result: '边将奉诏入京，兵符暂交副将保管。' }
+    ]
+  },
+  { id: 'ye_pressure', title: '叶氏请封', category: '世家施压',
+    desc: '叶家以先帝旧恩为由，请求将数名族人加封实职，并要求朝廷将两处盐务交由叶氏经营。若不应允，几位在朝的叶氏门生便准备联名封还诏书。',
+    options: [
+      { text: '以盐税换取叶氏暂时支持', cost: { treasury: 10 }, effect: { stability: 3, prestige: -2 }, result: '叶氏暂时不再封还诏书，但盐务从此多了一层牵制。' },
+      { text: '驳回请封，公开核查盐务账册', cost: { treasury: 8 }, need: { authority: 50 }, effect: { stability: 5, prestige: 5, support: 2 }, result: '盐务账册被送入御史台，叶家暂时收敛锋芒。' }
+    ]
+  },
+  { id: 'court_strike', title: '百官封还', category: '朝堂对峙',
+    desc: '一份新政诏书被六部联名封还，衙门里无人肯盖印。有人称这是文官守制，也有人说首辅早已与几家大族通了气。',
+    options: [
+      { text: '亲临政事堂逐一问责', cost: { treasury: 5 }, need: { authority: 45 }, effect: { prestige: 4, stability: 4 }, result: '几名摇摆官员当殿表态，诏书终于得以颁行。' },
+      { text: '撤回新政，另拟折中章程', cost: { treasury: 3 }, effect: { stability: 2, prestige: -3 }, result: '百官恢复办公，但这次退让被各派记在心里。' }
+    ]
+  },
+  { id: 'secret_letters', title: '密信出宫', category: '内廷疑案',
+    desc: '巡夜侍卫在宫墙根下拾到一封未封口的密信，收信人竟是城外一处私宅。信中只写着“旧约照常”，落款却被火漆遮住。',
+    options: [
+      { text: '交锦衣卫暗中追查', cost: { treasury: 8 }, need: { authority: 38 }, effect: { prestige: 3, stability: 4 }, result: '暗线被摸到，宫外私宅也被盯上了。' },
+      { text: '暂时放出假消息，引蛇出洞', cost: { treasury: 4 }, effect: { stability: 2 }, result: '假消息送出宫墙，究竟谁会上钩，还要再看几日。' }
+    ]
+  },
+  { id: 'salt_merchants', title: '盐商停运', category: '财赋风波',
+    desc: '数家盐商突然停运，沿江盐价飞涨，户部称其中有人囤货牟利。可盐引多出自世家之手，贸然查办可能牵出一串朝臣。',
+    options: [
+      { text: '开放官仓平价售盐', cost: { treasury: 18 }, effect: { support: 5, stability: 3 }, result: '官盐入市，盐价渐渐回落。' },
+      { text: '派巡盐御史查封囤货', cost: { treasury: 8 }, need: { authority: 45 }, effect: { prestige: 4, support: 2 }, result: '私仓被封，几家盐商连夜递来求和的帖子。' }
+    ]
+  },
+  { id: 'royal_dispute', title: '宗亲争爵', category: '宗室争端',
+    desc: '宗室几支旁系为一处旧封地争得不可开交，甚至有人拿出先帝生前的口谕作证。宗正寺不敢裁断，只得将案卷送到御前。',
+    options: [
+      { text: '命宗正寺重查族谱与旧档', cost: { treasury: 6 }, need: { authority: 38 }, effect: { stability: 4, prestige: 3 }, result: '族谱与旧档相互印证，争爵双方暂时服判。' },
+      { text: '各退一步，重新分封俸田', cost: { treasury: 16 }, effect: { stability: 2, prestige: -1 }, result: '宗亲不再争闹，但国库又添一笔长期支出。' }
+    ]
+  },
+  { id: 'palace_guard', title: '宿卫换防', category: '宫禁异动',
+    desc: '宫门换防名册与禁军大营的记录对不上，几个新面孔竟在夜里进入内廷。值守校尉声称奉了上命，却没人能说清是哪一道旨意。',
+    options: [
+      { text: '调可信将领接管宫门', cost: { treasury: 12 }, need: { army: 5000 }, effect: { stability: 6, prestige: 3 }, result: '宫门重新换防，旧名册被封存核查。' },
+      { text: '逐一核验腰牌与出入簿', cost: { treasury: 5 }, need: { authority: 42 }, effect: { stability: 4 }, result: '几名假冒宿卫被拿下，宫中暂时恢复秩序。' }
+    ]
   }
 ];
 

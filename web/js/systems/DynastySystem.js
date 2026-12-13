@@ -37,14 +37,12 @@ FL.Dynasty = (function () {
     cpMax: function () {
       var g = cfg().game, cp = api.isRegency() ? (g.regencyCourtPoints || 2) : (g.courtPoints || 4);
       if (S().nation.prestige >= 70) cp += 1;
+      if (S().rights && S().rights.level >= 1) cp += 1;
       return cp;
     },
     /** 精力：退朝后用于宫廷互动与微服出宫 */
     apMax: function () {
-      var g = cfg().game, r = api.ruler();
-      var ap = api.isRegency() ? g.regencyActionPoints : g.actionPoints;
-      if (r.health < 30) ap -= 1;
-      return Math.max(1, ap);
+      return 15;
     },
 
     /* ---------- 后宫 ---------- */

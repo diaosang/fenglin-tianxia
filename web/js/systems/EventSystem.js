@@ -107,25 +107,27 @@ FL.Events = (function () {
         used[ev.id] = 1;
       }
       // 1) 到期的排队事件（系统与 NPC 触发）
-      var rest = [], minorCount = 0;
+      var rest = [], minorCount = 0, queueCount = 0;
       s.queue.forEach(function (q) {
         if (q.turn > s.turn) { rest.push(q); return; }
         var ev = FL.Data.event[q.event];
         var minor = api.MINOR.indexOf(ev.id) >= 0;
-        // 次要的人事类事件每回合最多两件，同类只取一件，其余顺延（最多积压两回合）
+        // 排队事件每季最多先呈两件；其余保留到下一季，避免朝堂被挤满。
+        if (queueCount >= 2) { rest.push(q); return; }
         if (minor && (used[ev.id] || minorCount >= 2)) { if (s.turn - q.turn < 2) rest.push(q); return; }
         var binds = api.bind(ev, q.binds);
         if (!binds) return;
         push(ev, binds, q.vars);
+        queueCount++;
         if (minor) minorCount++;
       });
       s.queue = rest;
-      // 2) 自动事件：先必发（priority≥50），再按权重随机补足
+      // 2) 自动事件：每季先呈报至多两件高优先级剧情，其余也进入随机池。
       var autos = FL.Data.events.filter(function (ev) { return !used[ev.id] && api.eligible(ev); });
-      autos.filter(function (ev) { return (ev.priority || 0) >= 50; }).sort(function (a, b) { return b.priority - a.priority; }).forEach(function (ev) {
+      autos.filter(function (ev) { return (ev.priority || 0) >= 50; }).sort(function (a, b) { return b.priority - a.priority; }).slice(0, 2).forEach(function (ev) {
         var binds = api.bind(ev, {}); if (binds) push(ev, binds);
       });
-      var pool = autos.filter(function (ev) { return (ev.priority || 0) < 50 && ev.category !== 'palace'; });
+      var pool = autos.filter(function (ev) { return !used[ev.id] && ev.category !== 'palace'; });
       // 宫中私事（人物求见、邀约等）单独配额，每季最多两件
       var ppool = autos.filter(function (ev) { return (ev.priority || 0) < 50 && ev.category === 'palace'; }), pg = 0;
       var palaceCap = 4;

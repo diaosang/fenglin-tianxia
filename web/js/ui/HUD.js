@@ -38,6 +38,7 @@ FL.HUD = (function () {
         '</div><div class="right"><div class="pools"><div class="ap cp" data-tip="朝政点：上朝时处理前朝政务——营建、募兵、调兵、出征、外交、国策、任免、召对问策、下圣旨。退朝后作废。">朝政 ' + cdots + '</div>' +
         '<div class="ap" data-tip="精力：退朝后用于宫廷互动（闲谈、关心、赏赐、试探、暧昧、侍寝）与微服出宫。部分奏报的选项也要耗精力。">精力 ' + dots + '</div></div>' +
         '<button class="btn ghost small" data-act="factions">朝局</button><button class="btn ghost small" data-act="log">起居注</button><button class="btn ghost small" data-act="menu">≡</button>' +
+        (s.crisis ? '<button class="btn paper small" data-act="crisis">危机</button>' : '') +
         '<button class="btn gold" data-act="end">结束本季</button></div>';
       var ec = cfg.economy;
       var tips = {
@@ -60,6 +61,8 @@ FL.HUD = (function () {
       hud.querySelector('[data-act=log]').onclick = FL.Modals.log;
       hud.querySelector('[data-act=factions]').onclick = FL.Modals.factions;
       hud.querySelector('[data-act=menu]').onclick = api.menu;
+      var crisisBtn = hud.querySelector('[data-act=crisis]');
+      if (crisisBtn) crisisBtn.onclick = function () { if (FL.state.crisis) FL.Modals.crisis(FL.state.crisis); };
       api.renderNav(); api.renderGoals();
     },
     renderNav: function () {

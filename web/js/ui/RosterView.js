@@ -68,23 +68,21 @@ FL.Roster = (function () {
             '<div><b>' + UI.esc(n.name) + '</b><small>' + UI.esc(FL.Npc.title(n)) + '</small><small class="lastc">' + UI.esc((api.lastChron(n, 1)[0] || { text: FL.Life.moodInfo(n).name + ' · ' + FL.Life.locName(n.location) }).text) + '</small>' + UI.hearts(n) + '</div></div>';
         }).join('') + '</div></div>';
       UI.$$('[data-f]', el).forEach(function (b) { b.onclick = function () { filter = b.getAttribute('data-f'); api.render(); }; });
-      var grid = el.querySelector('.grid');
-      if (grid) {
-        grid.onclick = function (e) {
-          var card = e.target.closest ? e.target.closest('.rcard[data-id]') : null;
-          if (!card || !grid.contains(card)) return;
-          var npc = FL.Npc.get(card.getAttribute('data-id'));
-          if (npc) api.detail(npc);
-        };
-        grid.onkeydown = function (e) {
-          if (e.key !== 'Enter' && e.key !== ' ') return;
-          var card = e.target.closest ? e.target.closest('.rcard[data-id]') : null;
-          if (!card || !grid.contains(card)) return;
+      // 每张卡片分别绑定点击，避免列表容器的事件委托在部分嵌套元素上失效。
+      UI.$('.rcard[data-id]', el).forEach(function (card) {
+        var id = card.getAttribute('data-id');
+        card.onclick = function (e) {
           e.preventDefault();
-          var npc = FL.Npc.get(card.getAttribute('data-id'));
+          var npc = FL.state.npcs[id];
           if (npc) api.detail(npc);
         };
-      }
+        card.onkeydown = function (e) {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          e.preventDefault();
+          var npc = FL.state.npcs[id];
+          if (npc) api.detail(npc);
+        };
+      });
     },
     detail: function (n) {
       var s = FL.state, st = FL.Npc.stage(n), fam = n.family ? FL.Data.family[n.family] : null;

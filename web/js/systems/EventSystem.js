@@ -98,8 +98,8 @@ FL.Events = (function () {
     },
     /** 生成本回合的朝议与宫中事务 */
     buildAgenda: function () {
-      var s = S(), g = FL.Data.config.game, max = g.maxAgendaPerTurn, agenda = [], palace = [], used = {};
-      var cap = { policy: g.maxPolicyPerTurn || 2, memorial: g.maxMemorialPerTurn || 2 };
+      var s = S(), g = FL.Data.config.game, max = 4, agenda = [], palace = [], used = {};
+      var cap = { policy: 1, memorial: 3 };
       function countKind(k) { return agenda.filter(function (it) { return it.kind === k; }).length; }
       function push(ev, binds, vars) {
         var item = { uid: U.newId('ag'), event: ev.id, kind: kindOf(ev), binds: binds, vars: api.makeVars(ev, binds, vars), done: false };
@@ -128,7 +128,7 @@ FL.Events = (function () {
       var pool = autos.filter(function (ev) { return (ev.priority || 0) < 50 && ev.category !== 'palace'; });
       // 宫中私事（人物求见、邀约等）单独配额，每季最多两件
       var ppool = autos.filter(function (ev) { return (ev.priority || 0) < 50 && ev.category === 'palace'; }), pg = 0;
-      var palaceCap = g.maxPalacePerTurn || 3;
+      var palaceCap = 4;
       while (palace.length < palaceCap && ppool.length && pg++ < 30) {
         var pev = FL.Rng.weighted(ppool, function (e) { return e.weight || 10; }); ppool.splice(ppool.indexOf(pev), 1);
         var pt = pev.trigger || {}; if (pt.chance !== undefined && !FL.Rng.chance(pt.chance)) continue;

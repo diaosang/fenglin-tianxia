@@ -306,8 +306,8 @@ FL.MapView = (function () {
       function after(msg) { if (msg) UI.toast(msg); FL.App.refresh(true); api.render(); }
       var st = pn.querySelector('[data-tipk=support]');
       if (st) UI.tip(st, function () { var t = FL.Map.supportTarget(pid, FL.Nation.mods()); return '民心每季向目标值靠拢 25%：\n' + t.parts.map(function (x) { return x[0] + ' ' + (x[1] > 0 ? '+' : '') + x[1]; }).join('\n') + '\n= ' + t.value; });
-      UI.$$('[data-tax]', pn).forEach(function (b) { b.onclick = function () { FL.Map.setTax(pid, +b.getAttribute('data-tax')); after(); }; });
-      UI.$$('[data-bld]', pn).forEach(function (b) { b.onclick = function () { if (FL.Map.build(pid, b.getAttribute('data-bld'))) after('营建完成'); }; });
+      UI.$('[data-tax]', pn).forEach(function (b) { b.onclick = function () { if ((s.rights ? s.rights.level : 5) < 3) return UI.toast('尚未掌握财赋调度权。'); FL.Map.setTax(pid, +b.getAttribute('data-tax')); after(); }; });
+      UI.$('[data-bld]', pn).forEach(function (b) { b.onclick = function () { if ((s.rights ? s.rights.level : 5) < 3) return UI.toast('尚未掌握财赋调度权。'); if (FL.Map.build(pid, b.getAttribute('data-bld'))) after('营建完成'); }; });
       UI.$$('[data-f]', pn).forEach(function (inp) {
         var f = inp.getAttribute('data-f');
         if (inp.type === 'range') {
@@ -326,24 +326,26 @@ FL.MapView = (function () {
       var act = function (name, fn) { var b = pn.querySelector('[data-act=' + name + ']'); if (b) b.onclick = fn; };
       act('close', function () { selected = null; api.renderHighlight(); api.renderPanel(); });
       act('relief', function () { if (FL.Map.relief(pid)) after('开仓赈济，民心回升'); });
-      act('recruit', function () { if (FL.Map.recruit(pid)) after('募得新兵'); });
-      act('disband', function () { if (FL.Map.disband(pid)) after('裁撤兵员，遣散归农'); });
+      act('recruit', function () { if ((s.rights ? s.rights.level : 5) < 4) return UI.toast('尚未掌握禁军调度权。'); if (FL.Map.recruit(pid)) after('募得新兵'); });
+      act('disband', function () { if ((s.rights ? s.rights.level : 5) < 4) return UI.toast('尚未掌握禁军调度权。'); if (FL.Map.disband(pid)) after('裁撤兵员，遣散归农'); });
       act('develop', function () { if (FL.Map.develop(pid)) { freshForm(pid); after(FL.Map.name(pid) + '设治开发，纳入版图'); } });
-      act('move', function () { if (FL.Map.move(pid, form.moveTo, form.moveAmt)) after('调兵完成'); });
+      act('move', function () { if ((s.rights ? s.rights.level : 5) < 4) return UI.toast('尚未掌握禁军调度权。'); if (FL.Map.move(pid, form.moveTo, form.moveAmt)) after('调兵完成'); });
       act('gov', function () {
+        if ((s.rights ? s.rights.level : 5) < 2) return UI.toast('尚未掌握人事任免权。');
         var ce = FL.Turn.cpErr(1); if (ce) return UI.toast(ce);
         UI.pickNpc('任命' + FL.Map.name(pid) + '刺史（按文才排序）', FL.Npc.eligibleFor('governor'), function (n) { return '<td>文 <b>' + n.attrs.wen + '</b> 德 ' + n.attrs.de + '</td><td>忠 ' + Math.round(n.loyalty) + '</td><td><small class="muted">' + UI.esc(FL.Npc.title(n)) + '</small></td>'; },
           function (n) { if (FL.Turn.useCP(1)) return; FL.Npc.appoint(n.id, 'governor', pid); after('任命' + n.name + '为刺史'); });
       });
       UI.$$('[data-nation-open]', pn).forEach(function (b) { b.onclick = function () { api.selectNation(b.getAttribute('data-nation-open')); }; });
       act('attack', function () {
+        if ((s.rights ? s.rights.level : 5) < 4) return UI.toast('尚未掌握禁军调度权。');
         var target = form.atkTo;
         function go() { var rep = FL.Military.attack(form.from, target, form.troops, form.gen || null); if (rep.error) return UI.toast(rep.error); FL.Modals.battle(rep, function () { freshForm(selected); api.render(); }); FL.App.refresh(true); api.render(); }
         var owner = s.provinces[target].owner;
         if (owner !== FL.K.rebel && s.nations[owner] && s.nations[owner].treaty !== 'war') UI.confirm('出兵' + FL.Map.name(target) + '即与' + FL.Data.nation[owner].name + '开战，确定？', go, '出兵'); else go();
       });
-      act('suppress', function () { var rep = FL.Military.suppress(pid, form.from, form.troops, form.gen || null); if (rep.error) return UI.toast(rep.error); FL.Modals.battle(rep, function () { freshForm(selected); api.render(); FL.App.popPending(); }); FL.App.refresh(true); api.render(); });
-      act('amnesty', function () { var r = FL.Military.amnesty(pid); if (r.error) return UI.toast(r.error); UI.toast(r.text); after(); FL.App.popPending(); });
+      act('suppress', function () { if ((s.rights ? s.rights.level : 5) < 4) return UI.toast('尚未掌握禁军调度权。'); var rep = FL.Military.suppress(pid, form.from, form.troops, form.gen || null); if (rep.error) return UI.toast(rep.error); FL.Modals.battle(rep, function () { freshForm(selected); api.render(); FL.App.popPending(); }); FL.App.refresh(true); api.render(); });
+      act('amnesty', function () { if ((s.rights ? s.rights.level : 5) < 4) return UI.toast('尚未掌握禁军调度权。'); var r = FL.Military.amnesty(pid); if (r.error) return UI.toast(r.error); UI.toast(r.text); after(); FL.App.popPending(); });
     }
   };
   return api;

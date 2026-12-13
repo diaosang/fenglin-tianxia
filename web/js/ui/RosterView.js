@@ -68,7 +68,23 @@ FL.Roster = (function () {
             '<div><b>' + UI.esc(n.name) + '</b><small>' + UI.esc(FL.Npc.title(n)) + '</small><small class="lastc">' + UI.esc((api.lastChron(n, 1)[0] || { text: FL.Life.moodInfo(n).name + ' · ' + FL.Life.locName(n.location) }).text) + '</small>' + UI.hearts(n) + '</div></div>';
         }).join('') + '</div></div>';
       UI.$$('[data-f]', el).forEach(function (b) { b.onclick = function () { filter = b.getAttribute('data-f'); api.render(); }; });
-      UI.$$('.rcard', el).forEach(function (c) { c.onclick = function () { api.detail(FL.state.npcs[c.getAttribute('data-id')]); }; });
+      var grid = el.querySelector('.grid');
+      if (grid) {
+        grid.onclick = function (e) {
+          var card = e.target.closest ? e.target.closest('.rcard[data-id]') : null;
+          if (!card || !grid.contains(card)) return;
+          var npc = FL.Npc.get(card.getAttribute('data-id'));
+          if (npc) api.detail(npc);
+        };
+        grid.onkeydown = function (e) {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          var card = e.target.closest ? e.target.closest('.rcard[data-id]') : null;
+          if (!card || !grid.contains(card)) return;
+          e.preventDefault();
+          var npc = FL.Npc.get(card.getAttribute('data-id'));
+          if (npc) api.detail(npc);
+        };
+      }
     },
     detail: function (n) {
       var s = FL.state, st = FL.Npc.stage(n), fam = n.family ? FL.Data.family[n.family] : null;

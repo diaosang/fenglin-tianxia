@@ -61,6 +61,13 @@ FL.Court = (function () {
         (s.phase === 'court' ? '<button class="btn big" data-retire style="width:100%">退 朝</button>' : '<div class="muted" style="font-size:12px;line-height:1.7;text-align:center">已退朝。可去「天下」调度州郡，<br>去「宫廷」召见人物，最后「结束本季」。</div>') + '</div>';
       el.innerHTML = html;
       speech = null;
+      var rb = el.querySelector('[data-retire]');
+      if (rb) rb.onclick = function () {
+        var left = s.agenda.filter(function (a) { return !a.done; }).length;
+        function go() { FL.Turn.endCourt(); FL.App.refresh(); UI.toast('退朝。下朝后可自由安排。'); FL.App.popPending(); }
+        var warn = []; if (left) warn.push('还有 ' + left + ' 件未批，退朝将「留中不发」，威望 -' + left); if (s.cp > 0) warn.push('还剩 ' + s.cp + ' 点朝政未用（退朝后作废）');
+        if (warn.length) UI.confirm(warn.join('；') + '。确定退朝？', go, '退朝'); else go();
+      };
       UI.$$('.official', el).forEach(function (t) { t.onclick = function (e) { e.stopPropagation(); api.audience(t.getAttribute('data-o'), t); }; });
       Array.prototype.forEach.call(el.querySelectorAll('.ag-item'), function (a) { a.onclick = function () {
         var it = s.agenda.find(function (x) { return x.uid === a.getAttribute('data-uid'); });
@@ -69,13 +76,6 @@ FL.Court = (function () {
         if (it && !it.done) FL.Modals.event(it);
       }; });
       UI.$$('.plaque', el).forEach(function (p) { p.onclick = function () { FL.Offices.open(p.getAttribute('data-p')); }; });
-      var rb = el.querySelector('[data-retire]');
-      if (rb) rb.onclick = function () {
-        var left = s.agenda.filter(function (a) { return !a.done; }).length;
-        function go() { FL.Turn.endCourt(); FL.App.refresh(); UI.toast('退朝。下朝后可自由安排。'); FL.App.popPending(); }
-        var warn = []; if (left) warn.push('还有 ' + left + ' 件未批，退朝将「留中不发」，威望 -' + left); if (s.cp > 0) warn.push('还剩 ' + s.cp + ' 点朝政未用（退朝后作废）');
-        if (warn.length) UI.confirm(warn.join('；') + '。确定退朝？', go, '退朝'); else go();
-      };
       el.onclick = closeSpeech;
     },
     /** 接见奏事：有待批事项就直接呈上，否则听其汇报 */

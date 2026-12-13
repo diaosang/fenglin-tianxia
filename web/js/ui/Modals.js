@@ -5,20 +5,62 @@
 FL.Modals = (function () {
   var UI = FL.UI, U = FL.U;
   var api = {
-    /** 事件：呈报人 + 插图 + 正文 + 选项（含效果预览） */
+    tutorial: function (onDone) {
+      var html = '<div style="width:760px;line-height:1.85"><div class="title-bar">即位 · 夺回实权</div>' +
+        '<h2 style="color:var(--crimson);margin:8px 0">你有皇位，却还没有真正的权力。</h2>' +
+        '<p>先帝骤崩，姜家与叶家合力扶你登基。太傅把持朝议，世家控制钱粮，禁军也未必只认御前的令牌。你要在十回合内把名分变成真正的王权。</p>' +
+        '<div class="blk"><h4>王权如何增长</h4>王权由民心、威望、百官忠诚与派系支持共同决定。达到门槛后，会依次解锁奏章裁定、人事任免、财赋调度、禁军调度与国策圣裁。前十回合至少拿回前三项，否则权臣将挟天子，故事以傀儡结局告终。</div>' +
+        '<div class="blk"><h4>每回合怎么进行</h4>上朝时，几位大臣会随机呈报奏章，请按顺序处理；退朝后有 <b>15 点行动值</b>，可召见人物、经营关系、微服出宫、探查宫闱；结束本季后结算国势与人物生活。</div>' +
+        '<div class="blk"><h4>大事与宫斗</h4>每十回合会发生一场随机大事，可能是敌国入侵、疫病、民变、宫变或天灾。危机持续期间会损伤民心与稳定，须在期限内满足条件、调动物资平息，否则王朝覆亡。宫中人物也会结党、争宠、通婚、结怨，许多后果不会提前告诉你。</div>' +
+        '<p class="muted">记住：眼前的选择不一定是最划算的选择。有人会记恩，也有人会记仇；你要经营的是一群会自己生活、也会自己生事的人。</p>' +
+        '<div style="text-align:right"><button class="btn big gold" data-tutorial-ok>开始临朝</button></div></div>';
+      var m = UI.modal(html, { closable: false });
+      m.el.querySelector('[data-tutorial-ok]').onclick = function () {
+        m.close();
+        if (onDone) onDone();
+      };
+    },
+    crisis: function (crisis) {
+      var s = FL.state, choices = FL.Turn.crisisChoices();
+      var remaining = Math.max(0, crisis.deadline - s.turn + 1);
+      var opts = choices.map(function (o) {
+        return '<button class="ev-opt" data-crisis="' + o.index + '"' + (o.ok ? '' : ' disabled') + '><span class="ot">' + UI.esc(o.text) + '</span>' +
+          (o.ok ? '' : '<small class="muted">' + UI.esc(o.reason) + '</small>') + '</button>';
+      }).join('');
+      var html = '<div style="width:760px"><div class="title-bar">十回合大事 · ' + UI.esc(crisis.category) + '<span class="bad">还可处置 ' + remaining + ' 回合</span></div>' +
+        '<h2 class="ev-title">' + UI.esc(crisis.title) + '</h2><div class="ev-text">' + UI.esc(crisis.desc) + '</div>' +
+        '<div class="blk"><b>局势正在恶化。</b> 每拖延一回合，朝局稳定与各州民心都会继续受损。请在期限内处理，否则将直接进入王朝覆亡结局。</div>' +
+        '<div class="ev-opts">' + opts + '</div><div style="text-align:right;margin-top:10px"><button class="btn paper" data-crisis-later>暂缓处置</button></div></div>';
+      var m = UI.modal(html, { closable: false });
+      UI.$('[data-crisis]', m.el).forEach(function (b) {
+        b.onclick = function () {
+          var result = FL.Turn.resolveCrisis(+b.getAttribute('data-crisis'));
+          if (result.error) return UI.toast(result.error);
+          m.close();
+          UI.toast(result.text);
+          FL.App.refresh();
+          FL.App.popPending();
+        };
+      });
+      m.el.querySelector('[data-crisis-later]').onclick = function () {
+        crisis.lastShownTurn = s.turn;
+        m.close();
+        UI.toast('危机暂时搁置，朝局仍在恶化。');
+      };
+    },
+    /** 事件：呈报人 + 插图 + 正文 + 选项 */
     event: function (item, onDone) {
       var ev = FL.Data.event[item.event], who = FL.Events.presenter(item);
       var opts = FL.Events.options(item), isPolicy = ev.kind === 'policy', isPalace = ev.category === 'palace' || ev.category === 'outing';
       var art = FL.Assets.url(ev.art) || FL.Assets.url('evt_court');
       var kindTag = isPolicy ? '<span class="ev-kind">议策</span>' : (isPalace ? '<span class="ev-kind m">宫中</span>' : '<span class="ev-kind m">奏报</span>');
       function optHtml(o) {
-        var ex = o.exec ? '<div class="exec">督办：' + UI.esc(o.exec.officeName) + (o.exec.npc ? ' ' + UI.esc(o.exec.npc.name) + '（' + { wen: '文', wu: '武', de: '德', mei: '魅' }[o.exec.attr] + o.exec.value + '·忠' + o.exec.loyalty + '）· 成效 <b>×' + o.exec.mul + '</b>' +
-          (o.exec.risk > 0 ? ' · <span class="bad">' + (o.exec.opposed ? '其派系反对，' : '') + '恐阳奉阴违 ' + Math.round(o.exec.risk * 100) + '%</span>' : '') : ' <span class="bad">空缺 · 成效 ×' + o.exec.mul + '</span>') + '</div>' : '';
-        return '<button class="ev-opt" data-i="' + o.index + '"' + (o.ok ? '' : ' disabled') + '><span class="ot">' + UI.esc(o.text) + '</span>' + (o.ok ? '' : ' <span class="chip b">条件不足</span>') + UI.stance(o.stance) + UI.chips(o.chips) + ex + '</button>';
+        return '<button class="ev-opt" data-i="' + o.index + '"' + (o.ok ? '' : ' disabled') + '><span class="ot">' + UI.esc(o.text) + '</span>' +
+          (o.ok ? '' : ' <small class="muted">暂不可行</small>') + '</button>';
       }
       var html = '<div class="ev-modal"><div><div class="ev-art" style="background-image:url(' + art + ')"></div>' +
         (who ? '<div class="ev-who">' + UI.portrait(who, 0) + '<div><b>' + UI.esc(who.name) + '</b><small>' + UI.esc(FL.Npc.title(who)) + ' · ' + UI.factionName(who.faction) + '</small>' + (FL.Npc.stage(who) ? '<small>' + UI.hearts(who) + ' ' + FL.Npc.stageName(who) + '</small>' : '') + '</div></div>' : '') +
-        (isPolicy ? '<p class="muted" style="font-size:12px;line-height:1.6;margin:10px 0 0">议策：▲ 为支持该方案的派系、▼ 为反对者。选定后支持方好感上升、反对方不满，其领袖对陛下的态度也随之变化。</p>' : '') +
+        (isPolicy ? '<p class="muted" style="font-size:12px;line-height:1.6;margin:10px 0 0">朝中各方自有立场，旨意下达后，真正的反应与后果会逐渐显现。</p>' : '') +
         '</div><div><h2 class="ev-title">' + UI.esc(ev.title) + kindTag + '</h2><div class="ev-text">' + UI.esc(FL.Events.text(item)) + '</div><div class="ev-opts' + (isPolicy ? ' policy' : '') + '">' +
         opts.map(optHtml).join('') + '</div><div class="ev-res"></div></div></div>';
       var m = UI.modal(html, { closable: false });

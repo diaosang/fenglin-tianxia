@@ -42,28 +42,32 @@ FL.Court = (function () {
           (sp ? '<div class="bubble">' + (FL.Data.event[sp.event].kind === 'policy' ? '臣有一议' : '臣有本奏') + '</div>' : '') + UI.portrait(h, pos.w) +
           '<div class="plate">' + (h && h.faction ? '<i class="fdot" style="background:' + UI.factionColor(h.faction) + '"></i>' : '') + (h ? UI.esc(h.name) : '（空缺）') + '<small>' + o.name + '</small></div></div>';
       }
-      var lefts = FL.Data.offices.filter(function (o) { return o.column === 'left'; }), rights = FL.Data.offices.filter(function (o) { return o.column === 'right'; });
+      var lefts = FL.Data.offices.filter(function (o) { var h = FL.Npc.officeHolder(o.id); return o.column === 'left' && h && pres[h.id]; });
+      var rights = FL.Data.offices.filter(function (o) { var h = FL.Npc.officeHolder(o.id); return o.column === 'right' && h && pres[h.id]; });
       var lp = slots(hallW, hallH, -1, lefts.length), rp = slots(hallW, hallH, 1, rights.length);
       lefts.forEach(function (o, i) { html += token(o.id, lp[i]); });
       rights.forEach(function (o, i) { html += token(o.id, rp[i]); });
       if (s.phase !== 'court') html += '<div class="court-closed">已退朝</div>';
       html += '<div class="office-bar">' + PLAQUES.map(function (p) { return '<button class="plaque" data-p="' + p[0] + '"><b>' + p[1] + '</b><small>' + p[2] + '</small></button>'; }).join('') + '</div></div>';
-      // 事务栏：议策在前，奏报在后
-      var items = s.agenda, pol = items.filter(function (a) { return a.kind === 'policy'; }), mem = items.filter(function (a) { return a.kind !== 'policy'; });
+      // 本季奏报合并为一条清晰队列，按顺序逐件呈上。
+      var items = s.agenda;
       function itemHtml(it) {
-        var p = FL.Events.presenter(it), isP = it.kind === 'policy';
-        return '<div class="ag-item' + (it.done ? ' done' : '') + '" data-uid="' + it.uid + '">' + UI.portrait(p, 0) + '<div><b><span class="kind' + (isP ? '' : ' m') + '">' + (isP ? '策' : '奏') + '</span>' + UI.esc(FL.Events.title(it)) + '</b><small>' +
-          (p ? UI.esc(FL.Npc.title(p) + ' ' + p.name) : '') + (it.done ? (it.choice < 0 ? ' · 留中不发' : ' · 已批') : ' · 待批') + '</small></div></div>';
+        var p = FL.Events.presenter(it);
+        return '<div class="ag-item' + (it.done ? ' done' : '') + '" data-uid="' + it.uid + '">' + UI.portrait(p, 0) + '<div><b>' + UI.esc(FL.Events.title(it)) + '</b><small>' +
+          (p ? UI.esc(FL.Npc.title(p) + ' ' + p.name) : '朝廷来报') + (it.done ? (it.choice < 0 ? ' · 留中不发' : ' · 已批') : ' · 待批') + '</small></div></div>';
       }
-      html += '<div class="agenda paper frame"><div class="title-bar">' + (s.phase === 'court' ? '今日朝议' : '本季朝议') + '<span class="muted">' + items.filter(function (a) { return a.done; }).length + '/' + items.length + '</span></div><div class="list">' +
-        (items.length ? '<div class="ag-sec">议策<small>政务难题 · 两种方案 · 各派立场</small></div>' + (pol.length ? pol.map(itemHtml).join('') : '<p class="muted" style="font-size:12px;margin:2px 0 6px">本季无大议。</p>') +
-          '<div class="ag-sec">奏报<small>私事 · 家族 · 隐情</small></div>' + (mem.length ? mem.map(itemHtml).join('') : '<p class="muted" style="font-size:12px;margin:2px 0">本季无人上奏。</p>')
-          : '<p class="muted" style="font-size:13px;line-height:1.8">今日无本奏报。<br>可点殿上的大臣，听他们汇报各部情形。</p>') + '</div>' +
+      html += '<div class="agenda paper frame"><div class="title-bar">' + (s.phase === 'court' ? '本季奏报' : '已退朝') + '<span class="muted">' + items.filter(function (a) { return a.done; }).length + '/' + items.length + '</span></div><div class="list">' +
+        (items.length ? items.map(itemHtml).join('') : '<p class="muted" style="font-size:13px;line-height:1.8">暂无急奏，朝堂暂得片刻安宁。</p>') + '</div>' +
         (s.phase === 'court' ? '<button class="btn big" data-retire style="width:100%">退 朝</button>' : '<div class="muted" style="font-size:12px;line-height:1.7;text-align:center">已退朝。可去「天下」调度州郡，<br>去「宫廷」召见人物，最后「结束本季」。</div>') + '</div>';
       el.innerHTML = html;
       speech = null;
       UI.$$('.official', el).forEach(function (t) { t.onclick = function (e) { e.stopPropagation(); api.audience(t.getAttribute('data-o'), t); }; });
-      UI.$$('.ag-item', el).forEach(function (a) { a.onclick = function () { var it = s.agenda.find(function (x) { return x.uid === a.getAttribute('data-uid'); }); if (it && !it.done) FL.Modals.event(it); }; });
+      UI.$('.ag-item', el).forEach(function (a) { a.onclick = function () {
+        var it = s.agenda.find(function (x) { return x.uid === a.getAttribute('data-uid'); });
+        var first = s.agenda.find(function (x) { return !x.done; });
+        if (it && !it.done && first && it.uid !== first.uid) return UI.toast('请先阅完眼前这份奏报。');
+        if (it && !it.done) FL.Modals.event(it);
+      }; });
       UI.$$('.plaque', el).forEach(function (p) { p.onclick = function () { FL.Offices.open(p.getAttribute('data-p')); }; });
       var rb = el.querySelector('[data-retire]');
       if (rb) rb.onclick = function () {
@@ -85,7 +89,7 @@ FL.Court = (function () {
       var x = tokenEl.offsetLeft, y = tokenEl.offsetTop, half = hall.clientWidth / 2;
       var left = x < half ? x + tokenEl.offsetWidth / 2 + 8 : x - tokenEl.offsetWidth / 2 - 368;
       speech = UI.h('<div class="speech paper frame" style="left:' + Math.max(8, Math.min(left, hall.clientWidth - 368)) + 'px;top:' + Math.max(8, Math.min(y - 10, hall.clientHeight - 200)) + 'px"><div class="who">' + UI.esc(FL.Data.office[oid].name + ' ' + h.name) + ' 奏：</div><div class="sp-text">' + UI.esc(text) + '</div>' +
-        '<div class="consult">' + ['ask', 'praise', 'rebuke'].map(function (m) { return '<button class="btn small' + (m === 'rebuke' ? ' paper' : '') + '" data-cs="' + m + '"' + (cerr ? ' disabled data-tip="' + UI.esc(cerr) + '"' : ' data-tip="' + { ask: '问策：听其详奏，按官职得一点实利（朝政1）', praise: '嘉勉：忠诚与好感上升（朝政1）', rebuke: '申饬：贪墨收敛、野心受挫，好感下降（朝政1）' }[m] + '"') + '>' + FL.Dialogue.CONSULT[m] + '</button>'; }).join('') + '</div><div class="consult-res"></div></div>');
+        '<div class="consult">' + ['ask', 'praise', 'rebuke'].map(function (m) { return '<button class="btn small' + (m === 'rebuke' ? ' paper' : '') + '" data-cs="' + m + '"' + (cerr ? ' disabled data-tip="' + UI.esc(cerr) + '"' : '') + '>' + FL.Dialogue.CONSULT[m] + '</button>'; }).join('') + '</div><div class="consult-res"></div></div>');
       speech.onclick = function (e) { e.stopPropagation(); if (!e.target.closest('[data-cs]')) closeSpeech(); };
       UI.$$('[data-cs]', speech).forEach(function (b) {
         b.onclick = function (e) {

@@ -30,6 +30,7 @@ FL.HUD = (function () {
         res(R.stability, Math.round(n.stability), null, n.stability < 30) +
         '</div><div class="sub">' +
         stat('support', '民心', d.support + (lowSup ? '<small style="color:#ff9b8a;font-size:11px"> ' + lowSup + '州危</small>' : ''), d.support < 40 || lowSup) +
+        stat('authority', '王权', FL.Turn.authority() + '/100', FL.Turn.authority() < 40) +
         stat('prestige', '威望', Math.round(n.prestige), n.prestige < 20) +
         stat('army', '兵力', U.troops(d.army)) +
         (n.debt > 0 ? stat('debt', '欠款', Math.round(n.debt), true) : '') +
@@ -46,6 +47,7 @@ FL.HUD = (function () {
         ore: function () { return '本季矿产 +' + U.r1(b.oreIn) + '、军械损耗 ' + U.r1(b.oreOut) + ' 万担。\n来自山地与矿场，铁产地另有加成。募兵每次需矿产 ' + FL.Map.recruitOre() + '。\n户部可花银采买（每万两 ' + ec.oreBuyRate + ' 万担）。'; },
         stability: function () { var sp = cfg.rebellion.suppress; return '稳定度：取决于各派好感、威望、叛乱与战争。\n过低会出现罢朝、刺杀等祸事。\n稳定度 ≥ ' + sp.stabilityPrivilege + ' 时镇压免威望条件、军费减半（暂定）。'; },
         support: function () { return '各州民心按人口加权平均。\n民心低于 ' + cfg.rebellion.threshold + ' 的州有叛变风险；驻军、刺史德行与朝局稳定会压低风险。\n减税、赈济、书院、好刺史都能提高民心。'; },
+        authority: function () { return '王权由民心、威望、百官忠诚与派系支持共同决定。达到门槛后会逐级解锁奏章裁定、任免、财赋、兵权与国策圣裁。'; },
         prestige: function () { return '威望：打胜仗、平叛、祭天会提升，败仗、失信会下降。\n威望 ≥ ' + cfg.rebellion.suppress.minPrestige + ' 才能镇压叛乱，≥ ' + cfg.rebellion.amnesty.minPrestige + ' 才能招安，每 ' + cfg.policy.prestigePerSlot + ' 点多一个国策栏位。'; },
         loyalty: function () { return '在任官员的平均忠诚。取决于派系好感、对陛下的好感、心愿是否达成和自身野心。'; },
         debt: function () { return '欠' + cfg.start.debtCreditor + ' ' + U.r1(n.debt) + ' 万两，每季利息 ' + U.r1(b.expense.interest) + '。可在户部偿还。'; },
@@ -72,9 +74,19 @@ FL.HUD = (function () {
     renderGoals: function () {
       var el = document.getElementById('goals'), st = FL.Goals.status(), nx = FL.Goals.next();
       el.className = goalsOpen ? '' : 'compact';
-      el.innerHTML = '<div class="gt"><span>当务之急</span><span style="font-size:12px">' + (goalsOpen ? '收起 ▴' : '全部 ▾') + '</span></div>' +
-        (nx ? '<div class="next"><b>' + UI.esc(nx.title) + '</b><br>' + UI.esc(nx.hint) + '</div>' : '<div class="next">诸事已定，陛下可放手经营，培养储君，传承大统。</div>') +
-        '<ul>' + st.map(function (g) { return '<li class="' + (g.done ? 'done' : g.failed ? 'fail' : '') + '">' + (g.done ? '✓ ' : g.failed ? '✗ ' : '○ ') + UI.esc(g.title) + '</li>'; }).join('') + '</ul>';
+      if (!FL.state.powerStruggleResolved) {
+        var rights = FL.Turn.rightsList(), level = FL.state.rights ? FL.state.rights.level : 0, authority = FL.Turn.authority(), nextRight = FL.Turn.nextRight();
+        el.innerHTML = '<div class="gt"><span>第一阶段 · 夺回实权</span><span style="font-size:12px">' + (goalsOpen ? '收起 ▴' : '全部 ▾') + '</span></div>' +
+          '<div class="next"><b>第 ' + Math.min(10, FL.state.turn) + ' / 10 回合 · 王权 ' + authority + ' / 100</b><br>' +
+          (nextRight ? '下一步：' + UI.esc(nextRight.name) + '（需要 ' + nextRight.threshold + '）' : '前三项权柄已收回。') +
+          '<div style="margin-top:5px">' + UI.bar(authority, 100, 'red') + '</div></div>' +
+          '<ul>' + rights.map(function (r, i) { var done = i < level; return '<li class="' + (done ? 'done' : '') + '">' + (done ? '✓ ' : '○ ') + UI.esc(r.name) + '</li>'; }).join('') + '</ul>' +
+          '<small class="muted">十回合内至少掌握前三项，否则权臣摄政。</small>';
+      } else {
+        el.innerHTML = '<div class="gt"><span>当务之急</span><span style="font-size:12px">' + (goalsOpen ? '收起 ▴' : '全部 ▾') + '</span></div>' +
+          (nx ? '<div class="next"><b>' + UI.esc(nx.title) + '</b><br>' + UI.esc(nx.hint) + '</div>' : '<div class="next">诸事已定，陛下可放手经营，培养储君，传承大统。</div>') +
+          '<ul>' + st.map(function (g) { return '<li class="' + (g.done ? 'done' : g.failed ? 'fail' : '') + '">' + (g.done ? '✓ ' : g.failed ? '✗ ' : '○ ') + UI.esc(g.title) + '</li>'; }).join('') + '</ul>';
+      }
       el.querySelector('.gt').onclick = function () { goalsOpen = !goalsOpen; api.renderGoals(); };
       el.style.display = (FL.App.view === 'court' || FL.App.view === 'map') ? '' : 'none';
     },

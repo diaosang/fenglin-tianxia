@@ -1,0 +1,109 @@
+/* =========================================================
+ * CourtView：上朝 —— 大殿（中央御座、左右两班百官）、右侧事务栏（议策 / 奏报）、底部衙门牌
+ * 点大臣 = 接见奏事；事务栏 = 本季议策与奏报；衙门牌 = 六部与国策面板
+ * 百官站位按大殿区域的实际宽高计算（锚点布局），横屏各比例下都不重叠。
+ * Unity 对应：UI/Screens/CourtScreen.cs（OfficialToken、AgendaList、OfficePlaqueBar）
+ * ========================================================= */
+FL.Court = (function () {
+  var UI = FL.UI, U = FL.U;
+  var PLAQUES = [['li_bu', '吏部', '任免官员'], ['hu_bu', '户部', '钱粮物资'], ['li_bu2', '礼部', '外交选秀'], ['bing_bu', '兵部', '军务'], ['xing_bu', '刑部', '刑狱查案'], ['gong_bu', '工部', '营造开发'], ['policy', '国策', '颁布政令'], ['decree', '圣旨', '即时政令']];
+  var speech = null;
+
+  function presenterIds() {
+    var s = FL.state, m = {};
+    if (s.phase !== 'court') return m;
+    s.agenda.forEach(function (it) { if (it.done) return; var p = FL.Events.presenter(it); if (p && !m[p.id]) m[p.id] = it; });
+    return m;
+  }
+  function closeSpeech() { if (speech) { speech.remove(); speech = null; } }
+  /** 两班站位：每侧两排、每排至多三人；前排小（离御座远看着小一些）后排大 */
+  function slots(hallW, hallH, side, count) {
+    var out = [], cx = hallW / 2, perRow = 3;
+    for (var i = 0; i < count; i++) {
+      var row = Math.floor(i / perRow), col = i % perRow;
+      var w = row === 0 ? 58 : 68;
+      var gap = Math.min(150, (hallW / 2 - 130) / 3);
+      var x = cx + side * (130 + col * gap + row * gap * 0.35);
+      var y = Math.round(hallH * (row === 0 ? 0.25 : 0.52));
+      out.push({ x: Math.round(x), y: y, w: w });
+    }
+    return out;
+  }
+
+  var api = {
+    render: function () {
+      var s = FL.state, el = document.getElementById('view-court'), r = FL.Dynasty.ruler();
+      var agW = Math.max(340, Math.min(470, el.clientWidth * 0.3)), hallW = el.clientWidth - agW - 24, hallH = el.clientHeight;
+      var pres = presenterIds();
+      var html = '<div class="court-hall"><div class="throne">' + UI.portrait(r, 0) + '<div class="rn">' + UI.esc(r.name) + '</div></div>';
+      function token(oid, pos) {
+        var o = FL.Data.office[oid], h = FL.Npc.officeHolder(oid), sp = h && pres[h.id];
+        return '<div class="official' + (h ? '' : ' vacant') + (sp ? ' speaking' : '') + '" data-o="' + oid + '" style="left:' + pos.x + 'px;top:' + pos.y + 'px">' +
+          (sp ? '<div class="bubble">' + (FL.Data.event[sp.event].kind === 'policy' ? '臣有一议' : '臣有本奏') + '</div>' : '') + UI.portrait(h, pos.w) +
+          '<div class="plate">' + (h && h.faction ? '<i class="fdot" style="background:' + UI.factionColor(h.faction) + '"></i>' : '') + (h ? UI.esc(h.name) : '（空缺）') + '<small>' + o.name + '</small></div></div>';
+      }
+      var lefts = FL.Data.offices.filter(function (o) { var h = FL.Npc.officeHolder(o.id); return o.column === 'left' && h && pres[h.id]; });
+      var rights = FL.Data.offices.filter(function (o) { var h = FL.Npc.officeHolder(o.id); return o.column === 'right' && h && pres[h.id]; });
+      var lp = slots(hallW, hallH, -1, lefts.length), rp = slots(hallW, hallH, 1, rights.length);
+      lefts.forEach(function (o, i) { html += token(o.id, lp[i]); });
+      rights.forEach(function (o, i) { html += token(o.id, rp[i]); });
+      if (s.phase !== 'court') html += '<div class="court-closed">已退朝</div>';
+      html += '<div class="office-bar">' + PLAQUES.map(function (p) { return '<button class="plaque" data-p="' + p[0] + '"><b>' + p[1] + '</b><small>' + p[2] + '</small></button>'; }).join('') + '</div></div>';
+      // 本季奏报合并为一条清晰队列，按顺序逐件呈上。
+      var items = s.agenda;
+      function itemHtml(it) {
+        var p = FL.Events.presenter(it);
+        return '<div class="ag-item' + (it.done ? ' done' : '') + '" data-uid="' + it.uid + '">' + UI.portrait(p, 0) + '<div><b>' + UI.esc(FL.Events.title(it)) + '</b><small>' +
+          (p ? UI.esc(FL.Npc.title(p) + ' ' + p.name) : '朝廷来报') + (it.done ? (it.choice < 0 ? ' · 留中不发' : ' · 已批') : ' · 待批') + '</small></div></div>';
+      }
+      html += '<div class="agenda paper frame"><div class="title-bar">' + (s.phase === 'court' ? '本季奏报' : '已退朝') + '<span class="muted">' + items.filter(function (a) { return a.done; }).length + '/' + items.length + '</span></div><div class="list">' +
+        (items.length ? items.map(itemHtml).join('') : '<p class="muted" style="font-size:13px;line-height:1.8">暂无急奏，朝堂暂得片刻安宁。</p>') + '</div>' +
+        (s.phase === 'court' ? '<button class="btn big" data-retire style="width:100%">退 朝</button>' : '<div class="muted" style="font-size:12px;line-height:1.7;text-align:center">已退朝。可去「天下」调度州郡，<br>去「宫廷」召见人物，最后「结束本季」。</div>') + '</div>';
+      el.innerHTML = html;
+      speech = null;
+      UI.$$('.official', el).forEach(function (t) { t.onclick = function (e) { e.stopPropagation(); api.audience(t.getAttribute('data-o'), t); }; });
+      Array.prototype.forEach.call(el.querySelectorAll('.ag-item'), function (a) { a.onclick = function () {
+        var it = s.agenda.find(function (x) { return x.uid === a.getAttribute('data-uid'); });
+        var first = s.agenda.find(function (x) { return !x.done; });
+        if (it && !it.done && first && it.uid !== first.uid) return UI.toast('请先阅完眼前这份奏报。');
+        if (it && !it.done) FL.Modals.event(it);
+      }; });
+      UI.$$('.plaque', el).forEach(function (p) { p.onclick = function () { FL.Offices.open(p.getAttribute('data-p')); }; });
+      var rb = el.querySelector('[data-retire]');
+      if (rb) rb.onclick = function () {
+        var left = s.agenda.filter(function (a) { return !a.done; }).length;
+        function go() { FL.Turn.endCourt(); FL.App.refresh(); UI.toast('退朝。下朝后可自由安排。'); FL.App.popPending(); }
+        var warn = []; if (left) warn.push('还有 ' + left + ' 件未批，退朝将「留中不发」，威望 -' + left); if (s.cp > 0) warn.push('还剩 ' + s.cp + ' 点朝政未用（退朝后作废）');
+        if (warn.length) UI.confirm(warn.join('；') + '。确定退朝？', go, '退朝'); else go();
+      };
+      el.onclick = closeSpeech;
+    },
+    /** 接见奏事：有待批事项就直接呈上，否则听其汇报 */
+    audience: function (oid, tokenEl) {
+      closeSpeech();
+      var h = FL.Npc.officeHolder(oid), pres = presenterIds();
+      if (!h) { UI.toast(FL.Data.office[oid].name + '空缺，可在吏部任命'); return; }
+      if (pres[h.id]) { FL.Modals.event(pres[h.id]); return; }
+      var text = FL.Dialogue.report(h), cerr = FL.Dialogue.canConsult(h);
+      var hall = document.querySelector('#view-court .court-hall');
+      var x = tokenEl.offsetLeft, y = tokenEl.offsetTop, half = hall.clientWidth / 2;
+      var left = x < half ? x + tokenEl.offsetWidth / 2 + 8 : x - tokenEl.offsetWidth / 2 - 368;
+      speech = UI.h('<div class="speech paper frame" style="left:' + Math.max(8, Math.min(left, hall.clientWidth - 368)) + 'px;top:' + Math.max(8, Math.min(y - 10, hall.clientHeight - 200)) + 'px"><div class="who">' + UI.esc(FL.Data.office[oid].name + ' ' + h.name) + ' 奏：</div><div class="sp-text">' + UI.esc(text) + '</div>' +
+        '<div class="consult">' + ['ask', 'praise', 'rebuke'].map(function (m) { return '<button class="btn small' + (m === 'rebuke' ? ' paper' : '') + '" data-cs="' + m + '"' + (cerr ? ' disabled data-tip="' + UI.esc(cerr) + '"' : '') + '>' + FL.Dialogue.CONSULT[m] + '</button>'; }).join('') + '</div><div class="consult-res"></div></div>');
+      speech.onclick = function (e) { e.stopPropagation(); if (!e.target.closest('[data-cs]')) closeSpeech(); };
+      UI.$$('[data-cs]', speech).forEach(function (b) {
+        b.onclick = function (e) {
+          e.stopPropagation();
+          var r = FL.Dialogue.consult(h.id, b.getAttribute('data-cs'));
+          if (r.error) return UI.toast(r.error);
+          speech.querySelector('.sp-text').textContent = r.text;
+          speech.querySelector('.consult-res').innerHTML = UI.chips(r.chips);
+          UI.$$('[data-cs]', speech).forEach(function (x) { x.disabled = true; });
+          FL.App.refresh(true);
+        };
+      });
+      hall.appendChild(speech);
+    }
+  };
+  return api;
+})();

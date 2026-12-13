@@ -86,7 +86,7 @@ FL.HUD = (function () {
           '<ul>' + rights.map(function (r, i) { var done = i < level; return '<li class="' + (done ? 'done' : '') + '">' + (done ? '✓ ' : '○ ') + UI.esc(r.name) + '</li>'; }).join('') + '</ul>' +
           '<small class="muted">十回合内至少掌握前三项，否则权臣摄政。</small>';
       } else {
-        el.innerHTML = '<div class="gt"><span>当务之急</span><span style="font-size:12px">' + (goalsOpen ? '收起 ▴' : '全部 ▾') + '</span></div>' +
+        el.innerHTML = '<div class="gt"><span>第二阶段 · 世代经营</span><span style="font-size:12px">' + (goalsOpen ? '收起 ▴' : '全部 ▾') + '</span></div>' +
           (nx ? '<div class="next"><b>' + UI.esc(nx.title) + '</b><br>' + UI.esc(nx.hint) + '</div>' : '<div class="next">诸事已定，陛下可放手经营，培养储君，传承大统。</div>') +
           '<ul>' + st.map(function (g) { return '<li class="' + (g.done ? 'done' : g.failed ? 'fail' : '') + '">' + (g.done ? '✓ ' : g.failed ? '✗ ' : '○ ') + UI.esc(g.title) + '</li>'; }).join('') + '</ul>';
       }

@@ -37,10 +37,10 @@ FL.Save = {
 
 var POWER_RIGHTS = [
   { id: 'memorial', name: '奏章裁定权', threshold: 28, desc: '朝议点数上限增加，能亲自裁定更多奏章。' },
-  { id: 'appoint', name: '人事任免权', threshold: 38, desc: '解锁吏部任免百官，开始安插可信之人。' },
-  { id: 'finance', name: '财赋调度权', threshold: 48, desc: '解锁户部赋税与钱粮调度。' },
-  { id: 'military', name: '禁军调度权', threshold: 60, desc: '解锁兵部军务，能够真正调动兵马。' },
-  { id: 'edict', name: '国策圣裁权', threshold: 74, desc: '解锁国策与圣旨，政令不再受权臣掣肘。' }
+  { id: 'appoint', name: '人事任免权', threshold: 36, desc: '解锁吏部任免百官，开始安插可信之人。' },
+  { id: 'finance', name: '财赋调度权', threshold: 44, desc: '解锁户部赋税与钱粮调度。' },
+  { id: 'military', name: '禁军调度权', threshold: 57, desc: '解锁兵部军务，能够真正调动兵马。' },
+  { id: 'edict', name: '国策圣裁权', threshold: 70, desc: '解锁国策与圣旨，政令不再受权臣掣肘。' }
 ];
 
 var CRISIS_DEFS = [
@@ -115,7 +115,7 @@ FL.Turn = {
   },
   updateRights: function (report) {
     var s = FL.state;
-    if (!s || s.powerStruggleResolved) return;
+    if (!s || s.powerStruggleResolved || s.gameOver) return;
     s.rights = s.rights || { level: 0, history: [] };
     s.rights.history = s.rights.history || [];
     var score = FL.Turn.authority(), next = POWER_RIGHTS[s.rights.level];

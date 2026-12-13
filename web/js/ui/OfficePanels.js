@@ -125,6 +125,13 @@ FL.Offices = (function () {
 
   var api = {
     open: function (key) {
+      var required = { li_bu: 2, hu_bu: 3, bing_bu: 4, policy: 5, decree: 5 };
+      var need = required[key] || 0, level = FL.state.rights ? FL.state.rights.level : 5;
+      if (need && level < need) {
+        var right = FL.Turn.rightsList()[need - 1];
+        UI.toast('尚未掌握「' + right.name + '」，先稳住朝局、积累王权。');
+        return;
+      }
       var m = UI.modal('<div class="panel-modal">' + P[key]() + '</div>', { onClose: function () { cur = null; FL.App.refresh(); } });
       cur = { key: key, m: m };
       var el = m.el, s = FL.state;

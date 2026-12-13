@@ -32,7 +32,7 @@ FL.App = (function () {
         FL.state.rights = { level: 5, history: [] };
         FL.state.powerStruggleResolved = true;
       }
-      if (FL.state.nextCrisisTurn == null) FL.state.nextCrisisTurn = (Math.floor((FL.state.turn - 1) / 10) + 1) * 10;
+      if (FL.state.nextCrisisTurn == null) FL.state.nextCrisisTurn = (Math.floor(FL.state.turn / 10) + 1) * 10;
       FL.Npc.listAll().forEach(function (n) { if (!n.bonds) FL.Life.initNpc(n); });
       UI.showScreen('game');
       api.view = FL.state.phase === 'court' ? 'court' : 'palace';

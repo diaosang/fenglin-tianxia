@@ -62,7 +62,7 @@ FL.Court = (function () {
       el.innerHTML = html;
       speech = null;
       UI.$$('.official', el).forEach(function (t) { t.onclick = function (e) { e.stopPropagation(); api.audience(t.getAttribute('data-o'), t); }; });
-      UI.$('.ag-item', el).forEach(function (a) { a.onclick = function () {
+      Array.prototype.forEach.call(el.querySelectorAll('.ag-item'), function (a) { a.onclick = function () {
         var it = s.agenda.find(function (x) { return x.uid === a.getAttribute('data-uid'); });
         var first = s.agenda.find(function (x) { return !x.done; });
         if (it && !it.done && first && it.uid !== first.uid) return UI.toast('请先阅完眼前这份奏报。');

@@ -64,7 +64,7 @@ FL.Roster = (function () {
       el.innerHTML = '<div class="roster paper frame"><div class="title-bar">名册<span class="muted" style="font-size:13px">' + list.length + ' 人 · 点人物查看详情</span></div><div class="tabs">' +
         FILTERS.map(function (f) { return '<button class="tab' + (filter === f[0] ? ' on' : '') + '" data-f="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '</div><div class="grid">' +
         list.map(function (n) {
-          return '<div class="rcard" data-id="' + n.id + '"><span class="fac" style="background:' + UI.factionColor(n.faction) + '" title="' + UI.factionName(n.faction) + '"></span>' + UI.portrait(n, 0) +
+          return '<div class="rcard" data-id="' + n.id + '" tabindex="0" role="button"><span class="fac" style="background:' + UI.factionColor(n.faction) + '" title="' + UI.factionName(n.faction) + '"></span>' + UI.portrait(n, 0) +
             '<div><b>' + UI.esc(n.name) + '</b><small>' + UI.esc(FL.Npc.title(n)) + '</small><small class="lastc">' + UI.esc((api.lastChron(n, 1)[0] || { text: FL.Life.moodInfo(n).name + ' · ' + FL.Life.locName(n.location) }).text) + '</small>' + UI.hearts(n) + '</div></div>';
         }).join('') + '</div></div>';
       UI.$$('[data-f]', el).forEach(function (b) { b.onclick = function () { filter = b.getAttribute('data-f'); api.render(); }; });

@@ -67,6 +67,14 @@ FL.Court = (function () {
         (s.phase === 'court' ? '<button class="btn big" data-retire style="width:100%">退 朝</button>' : '<div class="muted" style="font-size:12px;line-height:1.7;text-align:center">已退朝。可去「天下」调度州郡，<br>去「宫廷」召见人物，最后「结束本季」。</div>') + '</div>';
       el.innerHTML = html;
       speech = null;
+      // 先绑定退朝：后续可选交互（大臣、奏报、衙门）出错也不会连累退朝
+      var rb = el.querySelector('[data-retire]');
+      if (rb) rb.onclick = function () {
+        var left = s.agenda.filter(function (a) { return !a.done; }).length;
+        function go() { FL.Turn.endCourt(); FL.App.refresh(); UI.toast('退朝。下朝后可自由安排。'); FL.App.popPending(); }
+        var warn = []; if (left) warn.push('还有 ' + left + ' 件未批，退朝将「留中不发」，威望 -' + left); if (s.cp > 0) warn.push('还剩 ' + s.cp + ' 点朝政未用（退朝后作废）');
+        if (warn.length) UI.confirm(warn.join('；') + '。确定退朝？', go, '退朝'); else go();
+      };
       UI.$$('.official', el).forEach(function (t) { t.onclick = function (e) { e.stopPropagation(); api.audience(t.getAttribute('data-o'), t); }; });
       UI.$$('.ag-item', el).forEach(function (a) { a.onclick = function () { var it = s.agenda.find(function (x) { return x.uid === a.getAttribute('data-uid'); }); if (it && !it.done) FL.Modals.event(it); }; });
       UI.$$('.plaque', el).forEach(function (p) { p.onclick = function () { FL.Offices.open(p.getAttribute('data-p')); }; });
@@ -81,13 +89,6 @@ FL.Court = (function () {
           UI.toast(r.win ? '陛下当殿驳斥' + r.name + '，王权大涨！' : r.name + '寸步不让，殿上一片寂静。');
           FL.App.refresh(true); api.render();
         }, '发难');
-      };
-      var rb = el.querySelector('[data-retire]');
-      if (rb) rb.onclick = function () {
-        var left = s.agenda.filter(function (a) { return !a.done; }).length;
-        function go() { FL.Turn.endCourt(); FL.App.refresh(); UI.toast('退朝。下朝后可自由安排。'); FL.App.popPending(); }
-        var warn = []; if (left) warn.push('还有 ' + left + ' 件未批，退朝将「留中不发」，威望 -' + left); if (s.cp > 0) warn.push('还剩 ' + s.cp + ' 点朝政未用（退朝后作废）');
-        if (warn.length) UI.confirm(warn.join('；') + '。确定退朝？', go, '退朝'); else go();
       };
       el.onclick = closeSpeech;
     },

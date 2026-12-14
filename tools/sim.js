@@ -4,7 +4,7 @@ const WEB = path.join(__dirname, '..', 'web') + '/';
 const store = {};
 const ctx = { console, Math, JSON, Date, setTimeout, localStorage: { getItem: k => store[k] || null, setItem: (k, v) => { store[k] = v; }, removeItem: k => { delete store[k]; } } };
 ctx.window = ctx; vm.createContext(ctx);
-const files = ['data/bundle.js', 'js/core/Core.js', 'js/core/Rules.js', 'js/systems/NationSystem.js', 'js/systems/MapSystem.js', 'js/systems/MilitarySystem.js',
+const files = ['data/bundle.js', 'js/core/Core.js', 'js/core/Rules.js', 'js/systems/AuthoritySystem.js', 'js/systems/CrisisSystem.js', 'js/systems/NationSystem.js', 'js/systems/MapSystem.js', 'js/systems/MilitarySystem.js',
   'js/systems/DiplomacySystem.js', 'js/systems/FactionSystem.js', 'js/systems/NpcSystem.js', 'js/systems/EventSystem.js', 'js/systems/DialogueSystem.js',
   'js/systems/DynastySystem.js', 'js/systems/PortraitSystem.js', 'js/systems/LifeSystem.js', 'js/systems/OutingSystem.js', 'js/systems/TurnManager.js'];
 for (const f of files) vm.runInContext(fs.readFileSync(WEB + f, 'utf8'), ctx, { filename: f });
@@ -49,6 +49,14 @@ vm.runInContext(`
         if (gens.length && tr > s.provinces[pid].rebels * 1.2) { var rep = FL.Military.suppress(pid, from, tr, gens[0].id); if (verbose && !rep.error) console.log('  镇压', pid, rep.win); }
       });
       var dk = FL.Rng.pick(FL.Data.decrees); if (dk && !FL.Nation.canDecree(dk.id)) FL.Nation.decree(dk.id);
+      // 危机处置：模拟玩家每季尽量解掉最急的一桩（与界面 CrisisPanel 同样的调用）
+      FL.Crisis.active().sort(function (x, y) { return x.deadline - y.deadline; }).forEach(function (cr) {
+        if (cr.deadline - s.turn > 4) return;
+        var opts = FL.Crisis.options(cr).filter(function (o) { return o.ok; });
+        var prefer = cr.kind === 'invasion' ? ['hold', 'fight', 'pay'] : ['pay', 'relief', 'pray', 'fight', 'hold', 'challenge'];
+        opts.sort(function (x, y) { return prefer.indexOf(x.id) - prefer.indexOf(y.id); });
+        for (var pi = 0; pi < opts.length; pi++) { var rs = FL.Crisis.act(cr.id, opts[pi].id); if (!rs || !rs.error) break; }
+      });
       FL.Turn.endCourt();
       for (var j = 0; j < s.palaceEvents.length; j++) { var pe = s.palaceEvents[j]; if (pe.done) continue; var po = FL.Events.options(pe).filter(o => o.ok); evCount[pe.event] = (evCount[pe.event]||0)+1; if (po.length) FL.Events.choose(pe, po[0].index); }
       // 微服出宫：随机去一两处地点，攀谈、做当地的事、处理奇遇

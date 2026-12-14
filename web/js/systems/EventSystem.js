@@ -98,7 +98,13 @@ FL.Events = (function () {
     },
     /** 生成本回合的朝议与宫中事务 */
     buildAgenda: function () {
-      var s = S(), g = FL.Data.config.game, max = g.maxAgendaPerTurn, agenda = [], palace = [], used = {};
+      var s = S(), g = FL.Data.config.game, max = Math.min(g.maxAgendaPerTurn, FL.Rng.int(3, 4)), agenda = [], palace = [], used = {};   // 每次上朝只呈几件，逐季轮换
+      // 每次上朝由不同的大臣上前呈报：本季的「奏事官」两三人，其余人沉默
+      (function pickPresenters() {
+        var pool = FL.Npc.list(function (n) { return n.office && n.office !== 'governor' && n.status === 'active'; });
+        var cnt = Math.min(pool.length, FL.Rng.int(2, 3));
+        s.presenters = FL.Rng.shuffle(pool).slice(0, cnt).map(function (n) { return n.id; });
+      })();
       var cap = { policy: g.maxPolicyPerTurn || 2, memorial: g.maxMemorialPerTurn || 2 };
       function countKind(k) { return agenda.filter(function (it) { return it.kind === k; }).length; }
       function push(ev, binds, vars) {

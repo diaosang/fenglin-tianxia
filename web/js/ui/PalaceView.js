@@ -108,9 +108,9 @@ FL.Palace = (function () {
           (rep ? '<div class="say">' + UI.esc(rep.text) + '</div>' + (rep.extra ? '<div class="extra">' + UI.esc(rep.extra) + '</div>' : '') + UI.chips(rep.chips)
             : '<div class="say muted">' + (court ? '上朝中。退朝之后，再召' + UI.esc(n.name) + '说话。' : UI.esc(api.mindLine(n))) + '</div>') + '</div>' +
           '<div class="pl-actions">' + FL.Dialogue.available(n).map(function (a) {
-            var info = FL.Dialogue.ACTIONS[a], err = FL.Dialogue.canDo(n, a);
+            var info = FL.Dialogue.ACTIONS[a], err = FL.Dialogue.canDo(n, a);   // 只标花费，不预告效果
             var cls = a === 'bed' ? ' gold' : (a === 'flirt' ? ' rose' : (a === 'scold' || a === 'investigate' ? ' paper' : ''));
-            return '<button class="btn' + cls + '" data-a="' + a + '"' + (err ? ' disabled' : '') + ' data-tip="' + UI.esc(TIPS[a] + (err ? '\n（' + err + '）' : '') + '\n消耗精力 ' + info.ap) + '">' + info.name + '</button>';
+            return '<button class="btn' + cls + '" data-a="' + a + '"' + (err ? ' disabled' : '') + ' data-tip="' + UI.esc('消耗精力 ' + info.ap + (err ? '\n（' + err + '）' : '')) + '">' + info.name + '</button>';
           }).join('') + '</div></div>' +
           '<div class="pl-info paper frame"><h3>' + UI.esc(n.name) + (n.courtesy ? '<small> 字' + UI.esc(n.courtesy) + '</small>' : '') + '</h3><div class="muted sub">' + UI.esc(FL.Npc.title(n)) + ' · ' + n.age + '岁 · ' + UI.factionName(n.faction) + '</div>' +
           UI.statRow('好感', Math.max(0, n.affinity), 100, 'red') + UI.statRow('忠诚', n.loyalty, 100, 'jade') + UI.statRow('心意', n.romance || 0, 100, 'rose') +
@@ -124,7 +124,7 @@ FL.Palace = (function () {
       html += '</div>';
       el.innerHTML = html;
       UI.$$('[data-tab]', el).forEach(function (b) { b.onclick = function () { tab = b.getAttribute('data-tab'); sel = null; api.render(); }; });
-      UI.$$('.pcard[data-id]', el).forEach(function (c) { c.onclick = function () { sel = c.getAttribute('data-id'); api.render(); }; });
+      UI.$$('.scard[data-id], .pcard[data-id]', el).forEach(function (c) { c.onclick = function () { sel = c.getAttribute('data-id'); replies = {}; api.render(); }; });
       UI.$$('[data-a]', el).forEach(function (b) {
         b.onclick = function () {
           var act = b.getAttribute('data-a');

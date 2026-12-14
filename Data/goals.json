@@ -1,5 +1,135 @@
 [
  {
+  "id": "g_authority1",
+  "title": "第一幕 · 垂帘",
+  "hint": "王权分够了还不够：要在朝上当殿驳斥一位跋扈的权臣（朝议右下「当殿发难」）。",
+  "done": [
+   {
+    "q": "authority.stage",
+    "op": ">=",
+    "v": 1
+   }
+  ],
+  "reward": [
+   {
+    "do": "stat",
+    "key": "prestige",
+    "add": 4
+   }
+  ],
+  "order": 0,
+  "type": 1
+ },
+ {
+  "id": "g_authority2",
+  "title": "第二幕 · 亲政",
+  "hint": "王权够格后，须以自己的人替换一位三品以上大员（吏部任免），才算亲政。",
+  "done": [
+   {
+    "q": "authority.stage",
+    "op": ">=",
+    "v": 2
+   }
+  ],
+  "reward": [
+   {
+    "do": "stat",
+    "key": "stability",
+    "add": 4
+   }
+  ],
+  "order": 1,
+  "type": 1
+ },
+ {
+  "id": "g_authority3",
+  "title": "第三幕 · 掌兵",
+  "hint": "须削夺边将兵权（圣旨「削夺兵权」），或打一场胜仗，兵才真正归陛下。",
+  "done": [
+   {
+    "q": "authority.stage",
+    "op": ">=",
+    "v": 3
+   }
+  ],
+  "reward": [
+   {
+    "do": "stat",
+    "key": "prestige",
+    "add": 5
+   }
+  ],
+  "order": 2,
+  "type": 1
+ },
+ {
+  "id": "g_authority4",
+  "title": "第四幕 · 独断",
+  "hint": "须连下三道圣旨而无人敢驳（下旨成功三次），才配「独断」。",
+  "done": [
+   {
+    "q": "authority.stage",
+    "op": ">=",
+    "v": 4
+   }
+  ],
+  "reward": [
+   {
+    "do": "stat",
+    "key": "prestige",
+    "add": 6
+   }
+  ],
+  "order": 3,
+  "type": 1
+ },
+ {
+  "id": "g_authority5",
+  "title": "第五幕 · 临朝",
+  "hint": "须令一国外邦称臣纳贡（礼部「索取朝贡」），方为「临朝」。",
+  "done": [
+   {
+    "q": "authority.stage",
+    "op": ">=",
+    "v": 5
+   }
+  ],
+  "reward": [
+   {
+    "do": "stat",
+    "key": "prestige",
+    "add": 8
+   }
+  ],
+  "order": 4,
+  "type": 1
+ },
+ {
+  "id": "g_authority6",
+  "title": "终幕 · 天命",
+  "hint": "须在危机中保住国祚（危机恶化后仍解除，或累计化解五桩），才配「天命」。",
+  "done": [
+   {
+    "q": "authority.stage",
+    "op": ">=",
+    "v": 6
+   }
+  ],
+  "reward": [
+   {
+    "do": "stat",
+    "key": "prestige",
+    "add": 10
+   },
+   {
+    "do": "flag",
+    "set": "true_empress"
+   }
+  ],
+  "order": 5,
+  "type": 1
+ },
+ {
   "id": "g_queen",
   "title": "册立君后",
   "hint": "选秀之后，朝会上会议立后之事；叶家盼着叶锦。",
@@ -17,7 +147,7 @@
     "add": 4
    }
   ],
-  "order": 1
+  "order": 7
  },
  {
   "id": "g_first",
@@ -37,7 +167,7 @@
     "add": 4
    }
   ],
-  "order": 2
+  "order": 8
  },
  {
   "id": "g_treasury",
@@ -57,7 +187,8 @@
     "add": 3
    }
   ],
-  "order": 3
+  "order": 9,
+  "type": 2
  },
  {
   "id": "g_loyal",
@@ -82,7 +213,8 @@
     "add": 5
    }
   ],
-  "order": 4
+  "order": 10,
+  "type": 2
  },
  {
   "id": "g_develop",
@@ -102,7 +234,8 @@
     "add": 3
    }
   ],
-  "order": 5
+  "order": 11,
+  "type": 2
  },
  {
   "id": "g_rule",
@@ -120,7 +253,8 @@
     "add": 6
    }
   ],
-  "order": 6
+  "order": 12,
+  "type": 2
  },
  {
   "id": "g_yunzhou",
@@ -145,7 +279,8 @@
     "add": 15
    }
   ],
-  "order": 7
+  "order": 13,
+  "type": 2
  },
  {
   "id": "g_heir",
@@ -165,7 +300,8 @@
     "add": 8
    }
   ],
-  "order": 8
+  "order": 14,
+  "type": 2
  },
  {
   "id": "g_stable",
@@ -179,6 +315,7 @@
    }
   ],
   "reward": [],
-  "order": 9
+  "order": 15,
+  "type": 2
  }
 ]

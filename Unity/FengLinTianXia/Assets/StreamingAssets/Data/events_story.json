@@ -1,0 +1,3678 @@
+{
+ "_doc": "宫斗细节、权臣试探、世家人情、民间奇事、朝堂制度、外邦与日常小故事。本质是故事模拟器：事件多、随机、有后果。",
+ "events": [
+  {
+   "id": "story_sachet",
+   "title": "香囊里的字",
+   "art": "evt_intrigue",
+   "auto": true,
+   "cooldown": 6,
+   "category": "palace",
+   "weight": 14,
+   "trigger": {
+    "chance": 0.45,
+    "cond": [
+     {
+      "q": "count.consorts",
+      "op": ">=",
+      "v": 2
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "role": [
+      "consort"
+     ],
+     "pick": "random"
+    },
+    "target": {
+     "type": "npc",
+     "role": [
+      "consort"
+     ],
+     "pick": "random"
+    }
+   },
+   "presenter": "actor",
+   "text": [
+    "{actor.name}绣了一只香囊，托人送到御前。针脚细密，里面却没有香料，只有一张字条：“臣夜夜数着更漏。”{target.name}恰好也在殿里，看见那张字条，指甲掐进了掌心。",
+    "御花园的梅树下捡到一只香囊，绣着并蒂莲，里头塞着一张字条，落款是{actor.name}。捡到的是{target.name}的宫女。"
+   ],
+   "options": [
+    {
+     "text": "把香囊收进袖里",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 8
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "romance",
+       "add": 3
+      },
+      {
+       "do": "mood",
+       "who": "target",
+       "add": -20,
+       "reason": "看见那只香囊"
+      }
+     ],
+     "result": "{target.name}行礼退下，步子比来时快。"
+    },
+    {
+     "text": "问{target.name}：你怎么看",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "target",
+       "key": "affinity",
+       "add": 6
+      },
+      {
+       "do": "npc",
+       "who": "target",
+       "key": "romance",
+       "add": 2
+      },
+      {
+       "do": "relation",
+       "a": "actor",
+       "b": "target",
+       "add": -10
+      }
+     ],
+     "result": "{target.name}低声道：“针脚是南边的绣法。臣猜，绣了不止一只。”"
+    },
+    {
+     "text": "叫人把香囊烧了",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -6
+      },
+      {
+       "do": "mood",
+       "who": "actor",
+       "add": -20,
+       "reason": "香囊被烧了"
+      }
+     ],
+     "result": "火盆里腾起一股焦味。宫里的人最会看风向——这一季，没人敢再送针线。"
+    }
+   ]
+  },
+  {
+   "id": "story_rain_cloak",
+   "title": "雨夜送伞",
+   "art": "evt_romance",
+   "auto": true,
+   "cooldown": 8,
+   "category": "palace",
+   "weight": 12,
+   "trigger": {
+    "chance": 0.4,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 2
+     },
+     {
+      "q": "count.consorts",
+      "op": ">=",
+      "v": 1
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "role": [
+      "consort"
+     ],
+     "where": [
+      {
+       "q": "self.status",
+       "op": "==",
+       "v": "active"
+      }
+     ],
+     "pick": "random"
+    }
+   },
+   "presenter": "actor",
+   "text": "夜里一场急雨。{actor.name}撑着伞站在御书房外的廊下，衣角都湿透了，说是不放心陛下独自批折子。宫人说，他已经在雨里站了小半个时辰。",
+   "options": [
+    {
+     "text": "让他进来，一起避雨（精力1）",
+     "effects": [
+      {
+       "do": "ap",
+       "add": -1
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 12
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "romance",
+       "add": 5
+      },
+      {
+       "do": "mood",
+       "who": "actor",
+       "add": 20,
+       "reason": "陛下让他进了御书房"
+      }
+     ],
+     "result": "两人隔着满案奏折坐着，说了半宿的闲话。雨停时，他说：“臣该走了。”可谁也没先动。",
+     "cond": [
+      {
+       "q": "ap",
+       "op": ">=",
+       "v": 1
+      }
+     ]
+    },
+    {
+     "text": "让人送他回去",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 4
+      }
+     ],
+     "result": "伞撑在雨里，一步步走远。他回头看了两次。"
+    },
+    {
+     "text": "批完折子再见他",
+     "effects": [
+      {
+       "do": "mood",
+       "who": "actor",
+       "add": -10,
+       "reason": "等到半夜也没见到陛下"
+      }
+     ],
+     "result": "折子批到天亮。廊下的人已经不在了，只剩一把湿透的伞。"
+    }
+   ]
+  },
+  {
+   "id": "story_ink",
+   "title": "墨迹",
+   "art": "evt_intrigue",
+   "auto": true,
+   "cooldown": 8,
+   "category": "palace",
+   "weight": 12,
+   "trigger": {
+    "chance": 0.4,
+    "cond": [
+     {
+      "q": "count.consorts",
+      "op": ">=",
+      "v": 2
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "role": [
+      "consort"
+     ],
+     "pick": "random"
+    },
+    "target": {
+     "type": "npc",
+     "role": [
+      "consort"
+     ],
+     "pick": "random"
+    }
+   },
+   "presenter": "actor",
+   "text": "{actor.name}的贴身宫女来报：主子的妆奁里多了一封信，字迹极像陛下。信里写着“三日后，西角门见”。{actor.name}捧着信，手一直在抖。",
+   "options": [
+    {
+     "text": "认下这封信",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 15
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "romance",
+       "add": 4
+      },
+      {
+       "do": "flag",
+       "set": "fake_letter"
+      }
+     ],
+     "result": "“是朕写的。”陛下说。{actor.name}愣住了，随即红了眼眶：“那臣……一定去。”宫女的脸色却白了。"
+    },
+    {
+     "text": "说不是朕写的，查",
+     "effects": [
+      {
+       "do": "investigate",
+       "who": "target",
+       "add": 20
+      },
+      {
+       "do": "flag",
+       "set": "fake_letter"
+      }
+     ],
+     "result": "查到最后，是{target.name}宫里的人仿的字。宫里从此多了一条规矩：御前笔墨，不得出殿。"
+    },
+    {
+     "text": "把信收了，不提",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -8
+      },
+      {
+       "do": "mood",
+       "who": "actor",
+       "add": -25,
+       "reason": "陛下否认了那封信"
+      }
+     ],
+     "result": "{actor.name}把信叠好，收回妆奁。那天之后，他再没问过陛下什么。"
+    }
+   ]
+  },
+  {
+   "id": "story_incense",
+   "title": "一炉沉香",
+   "art": "evt_intrigue",
+   "auto": true,
+   "cooldown": 10,
+   "category": "palace",
+   "weight": 10,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 3
+     },
+     {
+      "q": "count.consorts",
+      "op": ">=",
+      "v": 2
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "role": [
+      "consort"
+     ],
+     "pick": "random"
+    },
+    "target": {
+     "type": "npc",
+     "role": [
+      "consort"
+     ],
+     "pick": "random"
+    }
+   },
+   "presenter": "actor",
+   "text": "{actor.name}宫里点了一炉沉香，陛下过去坐了半炷香，回来便觉得心口发闷。太医查了香灰，里头掺了东西——不多，一次两次伤不了人，日子久了，却会坏了底子。",
+   "options": [
+    {
+     "text": "彻查",
+     "effects": [
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.45,
+         "effects": [
+          {
+           "do": "consortRank",
+           "who": "actor",
+           "add": 1
+          },
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "affinity",
+           "add": -20
+          },
+          {
+           "do": "stat",
+           "key": "stability",
+           "add": -1
+          }
+         ],
+         "result": "查出来是{actor.name}自己宫里的人。他说不知情，跪了一夜，膝盖都烂了。"
+        },
+        {
+         "w": 0.35,
+         "effects": [
+          {
+           "do": "investigate",
+           "who": "target",
+           "add": 25
+          },
+          {
+           "do": "relation",
+           "a": "actor",
+           "b": "target",
+           "add": -30
+          }
+         ],
+         "result": "香是{target.name}送来的“安神香”。他说是府上老人配的方子，不知有诈。"
+        },
+        {
+         "w": 0.2,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "affinity",
+           "add": -8
+          },
+          {
+           "do": "mood",
+           "who": "actor",
+           "add": -20,
+           "reason": "被疑心下毒"
+          }
+         ],
+         "result": "线索断在香料铺子。掌柜的三天前就搬走了。"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "罚{actor.name}禁足，此事不查",
+     "effects": [
+      {
+       "do": "mood",
+       "who": "actor",
+       "add": -40,
+       "reason": "被禁足"
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -15
+      }
+     ],
+     "result": "{actor.name}接旨时没有辩解。他把那炉香倒进了水缸，看着它一点点沉下去。"
+    },
+    {
+     "text": "当作没发生，只让人把香换了",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 4
+      }
+     ],
+     "result": "新换的香清淡无味，像什么都没发生过。宫人们心里却都记了一笔。"
+    }
+   ]
+  },
+  {
+   "id": "story_pregnancy_rumor",
+   "title": "喜脉",
+   "art": "evt_intrigue",
+   "auto": true,
+   "cooldown": 8,
+   "category": "palace",
+   "weight": 12,
+   "trigger": {
+    "chance": 0.5,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 6
+     },
+     {
+      "q": "count.consorts",
+      "op": ">=",
+      "v": 2
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "role": [
+      "consort"
+     ],
+     "pick": "random"
+    },
+    "target": {
+     "type": "npc",
+     "role": [
+      "consort"
+     ],
+     "pick": "random"
+    }
+   },
+   "presenter": "actor",
+   "text": [
+    "太医来报：{actor.name}有了喜脉。消息还没出宫，{target.name}宫里就传出了另一句话——说那孩子日子对不上。",
+    "宫里传开了：{actor.name}有孕。第二日，{target.name}就送了一匣子补品过去，匣底压着一张脉案抄本，上头用朱笔圈了个日子。"
+   ],
+   "options": [
+    {
+     "text": "护住{actor.name}，严查流言",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 15
+      },
+      {
+       "do": "mood",
+       "who": "actor",
+       "add": 20,
+       "reason": "陛下护着他"
+      },
+      {
+       "do": "investigate",
+       "who": "target",
+       "add": 25
+      },
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": -1
+      }
+     ],
+     "result": "{actor.name}搬进了最里头的宫室，门口加了两班侍卫。他在里头绣小衣裳，说自己不怕。"
+    },
+    {
+     "text": "问{actor.name}：日子对得上吗",
+     "effects": [
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.7,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "affinity",
+           "add": -10
+          },
+          {
+           "do": "mood",
+           "who": "actor",
+           "add": -30,
+           "reason": "陛下问他孩子的事"
+          }
+         ],
+         "result": "{actor.name}的脸色一点点白了：“陛下……也信这个？”"
+        },
+        {
+         "w": 0.3,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "affinity",
+           "add": 6
+          }
+         ],
+         "result": "“对得上。”他答得很快，眼睛却没看陛下。"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "不理会，宫里的舌头堵不住",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -6
+      }
+     ],
+     "result": "流言传了一个月，自己散了。{actor.name}这一个月，瘦了一圈。"
+    }
+   ]
+  },
+  {
+   "id": "story_clothes",
+   "title": "一样的衣裳",
+   "art": "evt_intrigue",
+   "auto": true,
+   "cooldown": 8,
+   "category": "palace",
+   "weight": 10,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "count.consorts",
+      "op": ">=",
+      "v": 2
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "role": [
+      "consort"
+     ],
+     "pick": "random"
+    },
+    "target": {
+     "type": "npc",
+     "role": [
+      "consort"
+     ],
+     "pick": "random"
+    }
+   },
+   "presenter": "actor",
+   "text": "宫宴上，{target.name}穿了与陛下今日同色的衣裳，站在灯下，远远看去竟有几分相似。{actor.name}看见了，端着酒杯的手停在半空。满殿的人都在看陛下的脸色。",
+   "options": [
+    {
+     "text": "当众夸{target.name}穿得好看",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "target",
+       "key": "affinity",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "target",
+       "key": "romance",
+       "add": 3
+      },
+      {
+       "do": "mood",
+       "who": "actor",
+       "add": -25,
+       "reason": "被迫看着那件衣裳"
+      }
+     ],
+     "result": "{target.name}一笑，眼睛弯得很深。{actor.name}那一晚没再说话。"
+    },
+    {
+     "text": "让{target.name}去换一身",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "target",
+       "key": "affinity",
+       "add": -10
+      },
+      {
+       "do": "mood",
+       "who": "target",
+       "add": -25,
+       "reason": "被叫去换衣裳"
+      }
+     ],
+     "result": "{target.name}换了衣裳回来，颜色素净，反倒显得清冷。"
+    },
+    {
+     "text": "什么也不说",
+     "effects": [
+      {
+       "do": "relation",
+       "a": "actor",
+       "b": "target",
+       "add": -8
+      }
+     ],
+     "result": "散宴之后，{actor.name}在廊下拦住{target.name}，说了句什么。两人谁也没笑。"
+    }
+   ]
+  },
+  {
+   "id": "story_favorite_cat",
+   "title": "御前那只猫",
+   "art": "evt_cat",
+   "auto": true,
+   "cooldown": 10,
+   "category": "palace",
+   "weight": 8,
+   "trigger": {
+    "chance": 0.3,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 2
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "role": [
+      "consort",
+      "palace"
+     ],
+     "pick": "random"
+    }
+   },
+   "presenter": "actor",
+   "text": "谢无咎养的那只白猫溜进了{actor.name}宫里，抓坏了一幅御赐的画。{actor.name}的宫人拿扫帚赶它，被{actor.name}拦下了。他抱着猫站在院子里，等陛下过来。",
+   "options": [
+    {
+     "text": "笑一笑：一只猫罢了",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "xie_wujiu",
+       "key": "affinity",
+       "add": 5
+      }
+     ],
+     "result": "{actor.name}松了口气，把猫递过来：“它认人。它认陛下。”"
+    },
+    {
+     "text": "让{actor.name}自己看着办",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 4
+      }
+     ],
+     "result": "{actor.name}亲手把画裱了回去，虽看得出补痕。他说：“臣不会跟一只猫计较。”"
+    },
+    {
+     "text": "罚{actor.name}照价赔",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -8
+      },
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": 2
+      }
+     ],
+     "result": "银子收进了内库。那只猫从此不再往那一带去。"
+    }
+   ]
+  },
+  {
+   "id": "story_sick_visit",
+   "title": "病中",
+   "art": "evt_plague",
+   "auto": true,
+   "cooldown": 8,
+   "category": "palace",
+   "weight": 10,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "count.consorts",
+      "op": ">=",
+      "v": 1
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "role": [
+      "consort"
+     ],
+     "where": [
+      {
+       "q": "self.status",
+       "op": "==",
+       "v": "active"
+      }
+     ],
+     "pick": "random"
+    }
+   },
+   "presenter": "actor",
+   "text": "{actor.name}病了，烧了三天。太医说是风寒，可谁都看得出来，是心病——上一回陛下路过他门口，没有停。",
+   "options": [
+    {
+     "text": "亲自过去守一夜（精力1）",
+     "effects": [
+      {
+       "do": "ap",
+       "add": -1
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 15
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "romance",
+       "add": 5
+      },
+      {
+       "do": "mood",
+       "who": "actor",
+       "add": 30,
+       "reason": "陛下守了他一夜"
+      }
+     ],
+     "result": "天亮时{actor.name}退了烧。他抓着陛下的袖子不放，睡着了也抓着。",
+     "cond": [
+      {
+       "q": "ap",
+       "op": ">=",
+       "v": 1
+      }
+     ]
+    },
+    {
+     "text": "派太医送药",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 3
+      }
+     ],
+     "result": "药送去了。{actor.name}喝了，说药很苦，可还是喝完了。"
+    },
+    {
+     "text": "让他自己养着",
+     "effects": [
+      {
+       "do": "mood",
+       "who": "actor",
+       "add": -15,
+       "reason": "病中陛下也没来"
+      }
+     ],
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "story_bribe",
+   "title": "宫里的人情",
+   "art": "evt_intrigue",
+   "auto": true,
+   "cooldown": 10,
+   "category": "palace",
+   "weight": 10,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "count.consorts",
+      "op": ">=",
+      "v": 1
+     },
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 4
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "role": [
+      "consort"
+     ],
+     "pick": "random"
+    },
+    "target": {
+     "type": "npc",
+     "role": [
+      "consort"
+     ],
+     "pick": "random"
+    }
+   },
+   "presenter": "actor",
+   "text": "尚宫局查出一件事：{actor.name}宫里的管事，收了外朝一个官员的银子，替他在陛下面前递话。银子不多，话递得很巧——巧得像练过许多遍。",
+   "options": [
+    {
+     "text": "查清是谁递话",
+     "effects": [
+      {
+       "do": "investigate",
+       "who": "target",
+       "add": 30
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -6
+      },
+      {
+       "do": "flag",
+       "set": "harem_bribe"
+      }
+     ],
+     "result": "递话的人是{target.name}府上的旧仆。{target.name}连夜进宫，跪在殿外，说：“臣只想让陛下多看一眼。”"
+    },
+    {
+     "text": "只办管事，不问主子",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 6
+      },
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": 1
+      }
+     ],
+     "result": "管事被打了板子，撵出宫去。{actor.name}送他到宫门口，塞了一包银子。"
+    },
+    {
+     "text": "一并降位",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -18
+      },
+      {
+       "do": "mood",
+       "who": "actor",
+       "add": -35,
+       "reason": "被降了位份"
+      }
+     ],
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "story_lantern",
+   "title": "上元灯",
+   "art": "evt_festival",
+   "auto": true,
+   "cooldown": 12,
+   "category": "palace",
+   "weight": 8,
+   "trigger": {
+    "chance": 0.3,
+    "cond": [
+     {
+      "q": "count.consorts",
+      "op": ">=",
+      "v": 1
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "role": [
+      "consort"
+     ],
+     "where": [
+      {
+       "q": "self.status",
+       "op": "==",
+       "v": "active"
+      }
+     ],
+     "pick": "random"
+    }
+   },
+   "presenter": "actor",
+   "text": "上元夜，宫里挂了满廊的灯。{actor.name}写了一只灯谜，谜底是陛下的名讳，挂在自己宫门口。宫人们围了一圈，没人敢猜。",
+   "options": [
+    {
+     "text": "当众猜出来",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 15
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "romance",
+       "add": 4
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 1
+      }
+     ],
+     "result": "陛下说破谜底时，{actor.name}笑得眼睛都红了：“臣就知道，陛下会懂。”"
+    },
+    {
+     "text": "让人把灯摘了",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -8
+      },
+      {
+       "do": "mood",
+       "who": "actor",
+       "add": -20,
+       "reason": "灯被摘了"
+      }
+     ],
+     "result": "灯摘下来的时候，烛还亮着。"
+    },
+    {
+     "text": "另写一只挂回去",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "romance",
+       "add": 2
+      }
+     ],
+     "result": "第二只灯上写着：“灯下有人，候君归。”"
+    }
+   ]
+  },
+  {
+   "id": "story_servant_swap",
+   "title": "换宫人",
+   "art": "evt_intrigue",
+   "auto": true,
+   "cooldown": 10,
+   "category": "palace",
+   "weight": 8,
+   "trigger": {
+    "chance": 0.3,
+    "cond": [
+     {
+      "q": "count.consorts",
+      "op": ">=",
+      "v": 2
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "role": [
+      "consort"
+     ],
+     "pick": "random"
+    },
+    "target": {
+     "type": "npc",
+     "role": [
+      "consort"
+     ],
+     "pick": "random"
+    }
+   },
+   "presenter": "actor",
+   "text": "{actor.name}身边的两个老人被内务府调走了，换来一批生面孔，都是{target.name}府上举荐的。{actor.name}什么也没说，只是从那天起，他房里的话，都说得更小声了。",
+   "options": [
+    {
+     "text": "把人换回来",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 12
+      },
+      {
+       "do": "npc",
+       "who": "target",
+       "key": "affinity",
+       "add": -6
+      },
+      {
+       "do": "npc",
+       "who": "target",
+       "key": "awe",
+       "add": 8
+      }
+     ],
+     "result": "{actor.name}什么都没问，只在陛下走的时候，轻轻说了一句：“臣知道了。”"
+    },
+    {
+     "text": "就让他们换",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -6
+      },
+      {
+       "do": "investigate",
+       "who": "target",
+       "add": 15
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "日后查一查这些人的来历",
+     "effects": [
+      {
+       "do": "investigate",
+       "who": "target",
+       "add": 25
+      }
+     ],
+     "result": "查出来，其中两个是宫里挂了号的眼线。"
+    }
+   ]
+  },
+  {
+   "id": "story_tyrant_test",
+   "title": "垂拱",
+   "art": "evt_court",
+   "auto": true,
+   "cooldown": 8,
+   "weight": 16,
+   "trigger": {
+    "chance": 0.5,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 4
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "role": [
+      "official",
+      "noble",
+      "general"
+     ],
+     "where": [
+      {
+       "q": "self.office",
+       "op": "!=",
+       "v": null
+      }
+     ],
+     "pick": "max:ambition"
+    }
+   },
+   "presenter": "actor",
+   "text": "{actor.name}上了一道折子，请陛下“垂拱而治”，说军国大事，臣等自会替陛下分忧。折子写得很恭敬，可字里行间，没有一句是问句。",
+   "options": [
+    {
+     "text": "当殿问：这是谁的意思？",
+     "effects": [
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.55,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "awe",
+           "add": 15
+          },
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "loyalty",
+           "add": 6
+          },
+          {
+           "do": "stat",
+           "key": "prestige",
+           "add": 3
+          }
+         ],
+         "result": "殿上静了很久。{actor.name}缓缓跪下：“是臣失言。”"
+        },
+        {
+         "w": 0.45,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "affinity",
+           "add": -10
+          },
+          {
+           "do": "stat",
+           "key": "stability",
+           "add": -3
+          },
+          {
+           "do": "mood",
+           "who": "actor",
+           "add": -10,
+           "reason": "被当众下了面子"
+          }
+         ],
+         "result": "{actor.name}不慌不忙：“臣的一片忠心，陛下竟疑心么？”殿上一半的人，跟着他叹了口气。"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "朱批：准",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": -4
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "awe",
+       "add": 5
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "loyalty",
+       "add": -6
+      },
+      {
+       "do": "flag",
+       "set": "regency_slide"
+      }
+     ],
+     "result": "{actor.name}捧着折子退下，脚步比来时轻。"
+    },
+    {
+     "text": "留中不发",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -10
+      }
+     ],
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "story_impeach_tyrant",
+   "title": "参一本",
+   "art": "evt_court",
+   "auto": true,
+   "cooldown": 6,
+   "weight": 14,
+   "trigger": {
+    "chance": 0.4,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 3
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "role": [
+      "official"
+     ],
+     "where": [
+      {
+       "q": "self.office",
+       "op": "!=",
+       "v": null
+      }
+     ],
+     "pick": "max:de"
+    },
+    "target": {
+     "type": "npc",
+     "role": [
+      "official",
+      "noble"
+     ],
+     "where": [
+      {
+       "q": "self.office",
+       "op": "!=",
+       "v": null
+      }
+     ],
+     "pick": "max:ambition"
+    }
+   },
+   "presenter": "actor",
+   "text": "{actor.name}递了弹章，参{target.name}结党营私、收受外藩馈赠。折子写得极狠，可递到一半，被中书的同僚“失手”掉进了墨缸里。{actor.name}重新抄了一遍，这回连印章都按上了。",
+   "options": [
+    {
+     "text": "准，交三法司会审",
+     "effects": [
+      {
+       "do": "investigate",
+       "who": "target",
+       "add": 40
+      },
+      {
+       "do": "relation",
+       "a": "actor",
+       "b": "target",
+       "add": -30
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 8
+      },
+      {
+       "do": "npc",
+       "who": "target",
+       "key": "awe",
+       "add": 10
+      }
+     ],
+     "result": "{target.name}被传去问话那天，朝房里的椅子空了一半。"
+    },
+    {
+     "text": "压下来，息事宁人",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -30
+      },
+      {
+       "do": "npc",
+       "who": "target",
+       "key": "affinity",
+       "add": 8
+      },
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": 1
+      }
+     ],
+     "result": "{actor.name}把弹章收了回去，说：“臣明白了。”他什么都明白。"
+    },
+    {
+     "text": "把弹章给{target.name}看",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "target",
+       "key": "affinity",
+       "add": -15
+      },
+      {
+       "do": "relation",
+       "a": "actor",
+       "b": "target",
+       "add": -40
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "awe",
+       "add": 8
+      }
+     ],
+     "result": "第二天，{actor.name}的车轿在街上被人泼了泔水。"
+    }
+   ]
+  },
+  {
+   "id": "story_court_rumor",
+   "title": "朝房闲话",
+   "art": "evt_court",
+   "auto": true,
+   "cooldown": 6,
+   "weight": 10,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 2
+     }
+    ]
+   },
+   "presenter": "actor",
+   "text": "朝房里有人咬着耳朵说话，见陛下进来，话头一下子断了。散朝后，小黄门吞吞吐吐地学：他们在说，“咱们这位陛下，怕是要被‘请’回后宫去了”。",
+   "options": [
+    {
+     "text": "把小黄门的话当众说出来",
+     "effects": [
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.6,
+         "effects": [
+          {
+           "do": "stat",
+           "key": "prestige",
+           "add": 4
+          },
+          {
+           "do": "npc",
+           "who": "mostAmbitious",
+           "key": "awe",
+           "add": 10
+          }
+         ],
+         "result": "殿上没人敢接话。那天之后再没人敢在朝房里嚼舌头。"
+        },
+        {
+         "w": 0.4,
+         "effects": [
+          {
+           "do": "stat",
+           "key": "stability",
+           "add": -2
+          },
+          {
+           "do": "npc",
+           "who": "mostAmbitious",
+           "key": "conspiracy",
+           "add": 6
+          }
+         ],
+         "result": "有人笑了一声。那一声笑，比骂还难听。"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "不理会，记在心里",
+     "effects": [
+      {
+       "do": "investigate",
+       "who": "mostAmbitious",
+       "add": 15
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "赏小黄门，让他继续说",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -1
+      },
+      {
+       "do": "npc",
+       "who": "chang_an",
+       "key": "affinity",
+       "add": 6
+      },
+      {
+       "do": "investigate",
+       "who": "mostAmbitious",
+       "add": 10
+      }
+     ],
+     "result": "小黄门捧着赏银，头都不敢抬。"
+    }
+   ]
+  },
+  {
+   "id": "story_petition",
+   "title": "拦驾",
+   "art": "evt_rebel",
+   "auto": true,
+   "cooldown": 8,
+   "weight": 8,
+   "trigger": {
+    "chance": 0.3,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 3
+     }
+    ]
+   },
+   "presenter": "actor",
+   "text": "陛下出宫进香，半路被一个老百姓拦了驾。他捧着状纸，说有冤要诉。侍卫的刀已经出鞘半寸，他却一步不退。",
+   "options": [
+    {
+     "text": "接状纸",
+     "effects": [
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.6,
+         "effects": [
+          {
+           "do": "flag",
+           "set": "petition_heard"
+          },
+          {
+           "do": "stat",
+           "key": "prestige",
+           "add": 3
+          },
+          {
+           "do": "province",
+           "who": "jingzhou",
+           "key": "support",
+           "add": 3
+          }
+         ],
+         "result": "状纸告的是本县豪绅强占水渠。案子后来办得很快。百姓们说：陛下接了状纸。"
+        },
+        {
+         "w": 0.4,
+         "effects": [
+          {
+           "do": "investigate",
+           "who": "mostCorrupt",
+           "add": 25
+          },
+          {
+           "do": "stat",
+           "key": "prestige",
+           "add": 2
+          }
+         ],
+         "result": "状纸字迹潦草，可里头密密麻麻，全是同一个名字。"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "让随行的人去办",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": 1
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "把人拿下，惊了圣驾",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": -3
+      },
+      {
+       "do": "flag",
+       "set": "petition_ignored"
+      }
+     ],
+     "result": "那人被拖下去时，还在喊：“陛下！陛下——”"
+    }
+   ]
+  },
+  {
+   "id": "story_bride_price",
+   "title": "聘礼",
+   "art": "evt_wedding",
+   "auto": true,
+   "cooldown": 10,
+   "category": "palace",
+   "weight": 8,
+   "trigger": {
+    "chance": 0.3,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 5
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "role": [
+      "noble"
+     ],
+     "pick": "random"
+    },
+    "target": {
+     "type": "npc",
+     "role": [
+      "noble"
+     ],
+     "pick": "random"
+    }
+   },
+   "presenter": "actor",
+   "text": "{actor.name}府上要办喜事，说的是{target.name}家的庶女。两家议了三个月，聘礼加到第三回，还在谈。请陛下“赐句话”。",
+   "options": [
+    {
+     "text": "赐婚，添一份妆奁",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -4
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "target",
+       "key": "affinity",
+       "add": 8
+      },
+      {
+       "do": "relation",
+       "a": "actor",
+       "b": "target",
+       "add": 25
+      }
+     ],
+     "result": "两家都谢了恩。喜宴的帖子同时送到了宫里和内阁。"
+    },
+    {
+     "text": "只看聘礼单子",
+     "effects": [
+      {
+       "do": "investigate",
+       "who": "actor",
+       "add": 10
+      },
+      {
+       "do": "investigate",
+       "who": "target",
+       "add": 10
+      }
+     ],
+     "result": "单子上写着田三百亩、铺面十二间。户部的老吏看完，摇了一夜的头。"
+    },
+    {
+     "text": "这是人家的事",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -8
+      }
+     ],
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "story_old_debt",
+   "title": "旧账",
+   "art": "evt_night_memo",
+   "auto": true,
+   "cooldown": 10,
+   "category": "palace",
+   "weight": 8,
+   "trigger": {
+    "chance": 0.3,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 6
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "role": [
+      "noble",
+      "official"
+     ],
+     "pick": "random"
+    },
+    "target": {
+     "type": "npc",
+     "role": [
+      "noble",
+      "merchant"
+     ],
+     "pick": "random"
+    }
+   },
+   "presenter": "actor",
+   "text": "{actor.name}夜里求见，捧着一本旧账：“这是臣父当年替{target.name}家垫的银子，利滚利，滚了二十年。臣今日来，不是讨债，是想请陛下做个中人。”",
+   "options": [
+    {
+     "text": "做这个中人",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 12
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "owe",
+       "add": 8
+      },
+      {
+       "do": "npc",
+       "who": "target",
+       "key": "affinity",
+       "add": -6
+      },
+      {
+       "do": "relation",
+       "a": "actor",
+       "b": "target",
+       "add": -10
+      }
+     ],
+     "result": "两家在宫里对了一夜的账。天亮时，{target.name}认了七成。"
+    },
+    {
+     "text": "劝他算了",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": -8
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -20
+      }
+     ],
+     "result": "{actor.name}把账本收进怀里，说：“臣不是要银子。臣是要一句公道。”"
+    },
+    {
+     "text": "买下这本账",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -6
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 6
+      },
+      {
+       "do": "investigate",
+       "who": "target",
+       "add": 15
+      }
+     ],
+     "result": "账本进了内库。后来御史台查{target.name}家的时候，这本账正好用得上。"
+    }
+   ]
+  },
+  {
+   "id": "story_teahouse",
+   "title": "茶馆里的评书",
+   "art": "evt_festival",
+   "auto": true,
+   "cooldown": 8,
+   "weight": 8,
+   "trigger": {
+    "chance": 0.35,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 2
+     }
+    ]
+   },
+   "presenter": "actor",
+   "text": "微服出宫，在茶馆里听见说书人说“女帝本纪”。说到“九公主登基”那一段，一拍醒木：“列位，一个十九岁的女娃，凭什么是她？”满堂哄笑。",
+   "options": [
+    {
+     "text": "坐着听完",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 1
+      },
+      {
+       "do": "health",
+       "add": 1
+      }
+     ],
+     "result": "说书人后来把这段改了词：“凭她敢坐那把椅子。”堂下叫好。"
+    },
+    {
+     "text": "赏他十两银子，让他接着讲",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -1
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 2
+      },
+      {
+       "do": "npc",
+       "who": "liu_xiaoman",
+       "key": "affinity",
+       "add": 8
+      }
+     ],
+     "result": "说书人捧着银子，愣了一下。他大概一辈子也想不到，赏钱的是谁。"
+    },
+    {
+     "text": "起身走了",
+     "effects": [],
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "story_refugee_family",
+   "title": "城门口的母女",
+   "art": "evt_drought",
+   "auto": true,
+   "cooldown": 10,
+   "weight": 6,
+   "trigger": {
+    "chance": 0.3,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 2
+     }
+    ]
+   },
+   "presenter": "actor",
+   "text": "回宫路上，城门口蹲着一对母女，衣裳褴褛。小女孩盯着陛下的马车看，她娘把她按下去磕头。宫人低声说，是南边逃荒来的。",
+   "options": [
+    {
+     "text": "停车，把随身的银子给她们",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -2
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 2
+      },
+      {
+       "do": "flag",
+       "set": "kind_empress"
+      }
+     ],
+     "result": "马车走了很远，那对母女还跪在原地。第二天，城门口多了两车粮。"
+    },
+    {
+     "text": "吩咐顺天府安置",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": 1
+      },
+      {
+       "do": "province",
+       "who": "jingji",
+       "key": "support",
+       "add": 2
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "宫门重地，驱散",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": -2
+      }
+     ],
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "story_bandit",
+   "title": "山道",
+   "art": "evt_war",
+   "auto": true,
+   "cooldown": 10,
+   "weight": 8,
+   "trigger": {
+    "chance": 0.25,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 4
+     }
+    ]
+   },
+   "presenter": "actor",
+   "text": "出宫那日，山道上冲出一伙强人，为首的是个独眼汉子。侍卫拔了刀，他却把刀往地上一扔：“我等只抢贪官，不抢好人。今日看走了眼。”",
+   "options": [
+    {
+     "text": "问他为什么落草",
+     "effects": [
+      {
+       "do": "flag",
+       "set": "bandit_story"
+      },
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.6,
+         "effects": [
+          {
+           "do": "province",
+           "who": "xiangzhou",
+           "key": "support",
+           "add": 2
+          },
+          {
+           "do": "stat",
+           "key": "prestige",
+           "add": 1
+          }
+         ],
+         "result": "他说，县里加派了三回捐，他家的地卖了，娘饿死了。“陛下，我不是天生的贼。”"
+        },
+        {
+         "w": 0.4,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "mostCorrupt",
+           "key": "corruption",
+           "add": 5
+          }
+         ],
+         "result": "他说了一个名字。是当地的一个粮官。"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "放他们走",
+     "effects": [
+      {
+       "do": "flag",
+       "set": "bandit_freed"
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": -1
+      }
+     ],
+     "result": "独眼汉子抱了抱拳，带人退进了林子。"
+    },
+    {
+     "text": "拿下，交官府",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": 2
+      },
+      {
+       "do": "flag",
+       "set": "bandit_caught"
+      }
+     ],
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "story_meteor",
+   "title": "陨星",
+   "art": "evt_omen",
+   "auto": true,
+   "cooldown": 12,
+   "weight": 8,
+   "trigger": {
+    "chance": 0.3,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 2
+     }
+    ]
+   },
+   "presenter": "actor",
+   "text": "夜里一颗星坠在城南，砸出一丈深的坑。钦天监连夜上奏：“荧惑犯帝座。”第二天，城里就有人传，说这是上天不许女子坐龙庭。",
+   "options": [
+    {
+     "text": "命钦天监当众解释",
+     "effects": [
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.55,
+         "effects": [
+          {
+           "do": "stat",
+           "key": "prestige",
+           "add": 3
+          },
+          {
+           "do": "investigate",
+           "who": "mostAmbitious",
+           "add": 10
+          }
+         ],
+         "result": "钦天监正说：“星坠于南，主兵戈。兵戈所指，是边关。”这话比“女主乱政”更让人安心。"
+        },
+        {
+         "w": 0.45,
+         "effects": [
+          {
+           "do": "stat",
+           "key": "prestige",
+           "add": -3
+          },
+          {
+           "do": "stat",
+           "key": "stability",
+           "add": -2
+          }
+         ],
+         "result": "钦天监的人支支吾吾，当着满朝的面，说不出个所以然。"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "祭天",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -6
+      },
+      {
+       "do": "flag",
+       "set": "sky_rite"
+      },
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.6,
+         "effects": [
+          {
+           "do": "stat",
+           "key": "stability",
+           "add": 3
+          }
+         ],
+         "result": "祭天大典办了三日。城里的人说，陛下的心是诚的。"
+        },
+        {
+         "w": 0.4,
+         "effects": [
+          {
+           "do": "stat",
+           "key": "stability",
+           "add": -1
+          }
+         ],
+         "result": "祭天的烟，被一夜北风吹散了。"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "不理",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": -2
+      }
+     ],
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "story_double_rainbow",
+   "title": "双虹",
+   "art": "evt_harvest",
+   "auto": true,
+   "cooldown": 14,
+   "weight": 5,
+   "trigger": {
+    "chance": 0.2,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 3
+     }
+    ]
+   },
+   "presenter": "actor",
+   "text": "春分那日，雨后出双虹，横跨宫城。礼部说是祥瑞，户部说该减税。老百姓在城门口议论：这到底是吉是凶？",
+   "options": [
+    {
+     "text": "下诏：减赋两成",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -12
+      },
+      {
+       "do": "province",
+       "who": "jingji",
+       "key": "support",
+       "add": 4
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 4
+      },
+      {
+       "do": "flag",
+       "set": "rainbow_tax"
+      }
+     ],
+     "result": "减赋的诏书贴满各州县。那年夏天，很多人把这两道虹画在了门上。"
+    },
+    {
+     "text": "只当作祥瑞，祭天",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -4
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 2
+      },
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": 2
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "当作没看见",
+     "effects": [],
+     "result": "虹散了。"
+    }
+   ]
+  },
+  {
+   "id": "story_eunuch_power",
+   "title": "内廷的手",
+   "art": "evt_night_memo",
+   "auto": true,
+   "cooldown": 10,
+   "weight": 8,
+   "trigger": {
+    "chance": 0.3,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 3
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "lu_jinyan"
+    }
+   },
+   "presenter": "actor",
+   "text": "卢谨言递上内廷的月报：这个月，司礼监替陛下“代批”了三十七道折子。他把账本放在案上，退了一步：“老奴只是算了算。”",
+   "options": [
+    {
+     "text": "收回批红之权",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 3
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "awe",
+       "add": 12
+      },
+      {
+       "do": "flag",
+       "set": "eunuch_checked"
+      },
+      {
+       "do": "faction",
+       "id": "neige",
+       "add": 3
+      }
+     ],
+     "result": "从那天起，折子又堆回了御案。御书房里的灯，亮到更晚。"
+    },
+    {
+     "text": "夸他忠心",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 10
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "conspiracy",
+       "add": 4
+      }
+     ],
+     "result": "卢谨言谢了恩，笑得比平时更周全。"
+    },
+    {
+     "text": "问他：这三十七道，都批得对吗",
+     "effects": [
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "stat",
+           "key": "prestige",
+           "add": 2
+          },
+          {
+           "do": "investigate",
+           "who": "actor",
+           "add": 15
+          }
+         ],
+         "result": "“三十四道对，三道……是老奴自作主张。”他说得很坦然，好像这是天经地义。"
+        },
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "loyalty",
+           "add": 8
+          }
+         ],
+         "result": "他把三十七道折子从头到尾背了一遍，一道没错。"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "story_historical_record",
+   "title": "史官的笔",
+   "art": "evt_scholar",
+   "auto": true,
+   "cooldown": 12,
+   "weight": 6,
+   "trigger": {
+    "chance": 0.25,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 3
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "jiang_wenqu"
+    }
+   },
+   "presenter": "actor",
+   "text": "起居注送到御前。陛下翻到今日这一页，上头写着：“上与辅臣争，声闻于外。”陛下提笔想改，江问渠按住笔杆：“陛下，史官的笔，不能改。”",
+   "options": [
+    {
+     "text": "放下笔",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 3
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 10
+      },
+      {
+       "do": "flag",
+       "set": "history_honest"
+      }
+     ],
+     "result": "江问渠叩首退下。多年以后，这一页被原样抄进了正史。"
+    },
+    {
+     "text": "改一个字",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": -2
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "awe",
+       "add": 10
+      }
+     ],
+     "result": "“争”改成了“议”。改完以后，陛下看了很久那一个字。"
+    },
+    {
+     "text": "把起居注封存十年",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "mood",
+       "add": -20
+      },
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": 1
+      }
+     ],
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "story_exam_leak",
+   "title": "科场泄题",
+   "art": "evt_scholar",
+   "auto": true,
+   "cooldown": 10,
+   "weight": 6,
+   "trigger": {
+    "chance": 0.25,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 4
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "role": [
+      "official"
+     ],
+     "where": [
+      {
+       "q": "self.office",
+       "op": "!=",
+       "v": null
+      }
+     ],
+     "pick": "max:corruption"
+    }
+   },
+   "presenter": "office:li_bu",
+   "text": "秋闱之前，坊间流出一份“必中题单”，一字不差。主考官是{actor.name}的门生。御史台的人已经在宫门外候着了。",
+   "options": [
+    {
+     "text": "彻查科场",
+     "effects": [
+      {
+       "do": "investigate",
+       "who": "actor",
+       "add": 35
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 3
+      },
+      {
+       "do": "faction",
+       "id": "neige",
+       "add": 3
+      }
+     ],
+     "result": "查出来七个考生，都是各家塞进来的子弟。名单送进宫里那天，几家府上的灯都亮到天明。"
+    },
+    {
+     "text": "重考一场",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -4
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 2
+      },
+      {
+       "do": "flag",
+       "set": "exam_retake"
+      }
+     ],
+     "result": "重考的榜单出来，寒门占了六成。那一年，京城里的书铺卖断了好几回纸。"
+    },
+    {
+     "text": "压下这桩事",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 6
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": -3
+      }
+     ],
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "story_army_brawl",
+   "title": "校场斗殴",
+   "art": "evt_war",
+   "auto": true,
+   "cooldown": 10,
+   "weight": 6,
+   "trigger": {
+    "chance": 0.25,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 3
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "role": [
+      "general"
+     ],
+     "pick": "random"
+    }
+   },
+   "presenter": "office:bing_bu",
+   "text": "京营与卫戍营在校场为了争水源打了一架，伤了十几个人。两边的主将互相参了一本。{actor.name}站在中间，谁也不帮。",
+   "options": [
+    {
+     "text": "各打五十大板，两营换防",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": 2
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "awe",
+       "add": 8
+      },
+      {
+       "do": "flag",
+       "set": "army_brawl_fixed"
+      }
+     ],
+     "result": "换防那天，两个营的兵隔着队伍对看了一眼，谁也没说话。"
+    },
+    {
+     "text": "偏袒{actor.name}",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 8
+      },
+      {
+       "do": "faction",
+       "id": "junzheng",
+       "add": 2
+      },
+      {
+       "do": "flag",
+       "set": "army_brawl_favored"
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "让兵部自己处置",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": -1
+      }
+     ],
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "story_foreign_prince",
+   "title": "质子学棋",
+   "art": "evt_envoy",
+   "auto": true,
+   "cooldown": 10,
+   "category": "palace",
+   "weight": 6,
+   "trigger": {
+    "chance": 0.3,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 4
+     }
+    ]
+   },
+   "bind": {
+    "actor": {
+     "type": "npc",
+     "id": "shen_zhaolin"
+    }
+   },
+   "presenter": "actor",
+   "text": "沈照临在御花园里摆了一局棋，等陛下。他说：“臣在大梁住了十年，学会了一件事：在这座宫里，落子之前，要先想想对手想让你落在哪里。”",
+   "options": [
+    {
+     "text": "陪他下完这一局",
+     "effects": [
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "affinity",
+           "add": 10
+          },
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "loyalty",
+           "add": 8
+          }
+         ],
+         "result": "一局棋下到日落。最后他认输，却说：“臣输得心服。”其实棋盘上，是他让了三子。"
+        },
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "actor",
+           "key": "affinity",
+           "add": 6
+          },
+          {
+           "do": "nation",
+           "who": "nanyue",
+           "add": 5
+          }
+         ],
+         "result": "陛下赢了半目。他收起棋子：“陛下这步棋，南诏上下都会高兴。”"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "问他：南诏想要什么",
+     "effects": [
+      {
+       "do": "nation",
+       "who": "nanyue",
+       "add": 6
+      },
+      {
+       "do": "npc",
+       "who": "actor",
+       "key": "affinity",
+       "add": 6
+      }
+     ],
+     "result": "“一个不用再送质子的南诏。”他说这话时，眼睛看着棋盘。"
+    }
+   ]
+  },
+  {
+   "id": "story_tribute_envoys",
+   "title": "四国来朝",
+   "art": "evt_envoy",
+   "auto": true,
+   "cooldown": 12,
+   "weight": 8,
+   "trigger": {
+    "chance": 0.3,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 6
+     }
+    ]
+   },
+   "presenter": "actor",
+   "text": "岁末，北朔、东越、南诏、海贸邦的使臣同时到京。四份贺礼摆在大殿上，谁先递、谁后递，礼部为这个排了三天。",
+   "options": [
+    {
+     "text": "按国力排序",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 3
+      },
+      {
+       "do": "nation",
+       "who": "shuomo",
+       "add": -3
+      },
+      {
+       "do": "nation",
+       "who": "haidong",
+       "add": 3
+      }
+     ],
+     "result": "北朔使臣的脸黑了一路，东越使臣倒是一直在笑。"
+    },
+    {
+     "text": "按到京先后",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": 1
+      },
+      {
+       "do": "nation",
+       "who": "nanyue",
+       "add": 3
+      },
+      {
+       "do": "nation",
+       "who": "haimao",
+       "add": 3
+      }
+     ],
+     "result": "四家都很满意。礼部尚书松了一口气。"
+    },
+    {
+     "text": "谁的礼厚，谁先",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": 10
+      },
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": -2
+      }
+     ],
+     "result": "海贸邦的箱子抬进来时，殿上的人齐齐吸了一口气。"
+    }
+   ]
+  },
+  {
+   "id": "story_small_1",
+   "title": "深夜的一碗粥",
+   "art": "evt_night_memo",
+   "auto": true,
+   "once": true,
+   "weight": 6,
+   "trigger": {
+    "chance": 0.25,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 1
+     }
+    ]
+   },
+   "presenter": "reporter",
+   "text": "批折子到半夜，御膳房端来一碗粥，底下压着一张字条：“陛下，早些歇息。”没署名。",
+   "options": [
+    {
+     "text": "问是谁送的",
+     "effects": [
+      {
+       "do": "investigate",
+       "who": "qing_he",
+       "add": 8
+      }
+     ],
+     "result": "宫人支支吾吾，最后说是新来的小太监。可那字迹，不像。"
+    },
+    {
+     "text": "喝了，接着批",
+     "effects": [
+      {
+       "do": "health",
+       "add": 1
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "赏御膳房",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -1
+      }
+     ],
+     "result": ""
+    }
+   ],
+   "category": "palace"
+  },
+  {
+   "id": "story_small_2",
+   "title": "廊下的燕子",
+   "art": "evt_family",
+   "auto": true,
+   "once": true,
+   "weight": 6,
+   "trigger": {
+    "chance": 0.25,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 1
+     }
+    ]
+   },
+   "presenter": "reporter",
+   "text": "宫人来报，御书房廊下有一窝燕子，孵出四只小的。按旧例，宫里不养这些。",
+   "options": [
+    {
+     "text": "留着",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": 1
+      },
+      {
+       "do": "flag",
+       "set": "swallow_nest"
+      }
+     ],
+     "result": "从那年起，每年春天，燕子都回来。"
+    },
+    {
+     "text": "移走",
+     "effects": [],
+     "result": ""
+    },
+    {
+     "text": "让人好生照看",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "xie_wujiu",
+       "key": "affinity",
+       "add": 4
+      }
+     ],
+     "result": "谢无咎每天去看一眼，什么也不说。"
+    }
+   ],
+   "category": "palace"
+  },
+  {
+   "id": "story_small_3",
+   "title": "旧衣",
+   "art": "evt_family",
+   "auto": true,
+   "once": true,
+   "weight": 6,
+   "trigger": {
+    "chance": 0.25,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 1
+     }
+    ]
+   },
+   "presenter": "reporter",
+   "text": "内务府来问：先帝留下的旧衣，是烧是留。",
+   "options": [
+    {
+     "text": "留着",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": 1
+      },
+      {
+       "do": "flag",
+       "set": "kept_old_clothes"
+      }
+     ],
+     "result": "库房最里头多了一只樟木箱。"
+    },
+    {
+     "text": "烧了",
+     "effects": [],
+     "result": ""
+    },
+    {
+     "text": "分给宫人",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "qing_he",
+       "key": "affinity",
+       "add": 5
+      }
+     ],
+     "result": ""
+    }
+   ],
+   "category": "palace"
+  },
+  {
+   "id": "story_small_4",
+   "title": "一只鞋",
+   "art": "evt_family",
+   "auto": true,
+   "once": true,
+   "weight": 6,
+   "trigger": {
+    "chance": 0.25,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 1
+     }
+    ]
+   },
+   "presenter": "reporter",
+   "text": "早朝前，陛下的一只朝靴不知被谁藏了。满宫翻遍了，最后在御案底下找到。",
+   "options": [
+    {
+     "text": "不追查",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": 1
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "查",
+     "effects": [
+      {
+       "do": "investigate",
+       "who": "qing_he",
+       "add": 10
+      }
+     ],
+     "result": "查到最后，是个小太监赌气。"
+    },
+    {
+     "text": "罚当值宫人",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "chang_an",
+       "key": "affinity",
+       "add": -4
+      }
+     ],
+     "result": ""
+    }
+   ],
+   "category": "palace"
+  },
+  {
+   "id": "story_small_5",
+   "title": "墙上的字",
+   "art": "evt_omen",
+   "auto": true,
+   "once": true,
+   "weight": 6,
+   "trigger": {
+    "chance": 0.25,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 1
+     }
+    ]
+   },
+   "presenter": "reporter",
+   "text": "有人在宫墙上用炭写了一行字：“女帝无道。”字写得很丑，力气却很大，像是咬牙切齿写的。",
+   "options": [
+    {
+     "text": "让人擦掉",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": -1
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "不擦，看看有没有人添字",
+     "effects": [
+      {
+       "do": "investigate",
+       "who": "mostAmbitious",
+       "add": 15
+      }
+     ],
+     "result": "三天后，字还在，旁边多了一行小字：“字丑。”"
+    },
+    {
+     "text": "查",
+     "effects": [
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "mostAmbitious",
+           "key": "awe",
+           "add": 8
+          }
+         ],
+         "result": "是一个被贬官的旧部，喝醉了写的。"
+        },
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "stat",
+           "key": "stability",
+           "add": -2
+          }
+         ],
+         "result": "什么也没查到。"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "story_small_6",
+   "title": "御猫",
+   "art": "evt_cat",
+   "auto": true,
+   "once": true,
+   "weight": 6,
+   "trigger": {
+    "chance": 0.25,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 1
+     }
+    ]
+   },
+   "presenter": "reporter",
+   "text": "御猫这几天不吃东西，缩在龙椅底下不肯出来。太医说它是老了。",
+   "options": [
+    {
+     "text": "抱它出来",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "xie_wujiu",
+       "key": "affinity",
+       "add": 6
+      }
+     ],
+     "result": "谢无咎接过猫，摸了摸它的头。他说，这只猫陪了他六年。"
+    },
+    {
+     "text": "随它去吧",
+     "effects": [],
+     "result": ""
+    },
+    {
+     "text": "让太医好生看",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -1
+      }
+     ],
+     "result": ""
+    }
+   ],
+   "category": "palace"
+  },
+  {
+   "id": "story_small_7",
+   "title": "宫女的针线",
+   "art": "evt_family",
+   "auto": true,
+   "once": true,
+   "weight": 6,
+   "trigger": {
+    "chance": 0.25,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 1
+     }
+    ]
+   },
+   "presenter": "reporter",
+   "text": "一个宫女在御前绣花，针脚细得看不见。她说，她娘教她绣了十年，嫁妆要自己绣。",
+   "options": [
+    {
+     "text": "赏她",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -1
+      },
+      {
+       "do": "npc",
+       "who": "liu_hanzhang",
+       "key": "affinity",
+       "add": 6
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "问问她家里的事",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "liu_hanzhang",
+       "key": "affinity",
+       "add": 10
+      }
+     ],
+     "result": "她说，她娘还在湘州，等她的银子赎身。"
+    },
+    {
+     "text": "让她回尚衣局",
+     "effects": [],
+     "result": ""
+    }
+   ],
+   "category": "palace"
+  },
+  {
+   "id": "story_small_8",
+   "title": "旧折子",
+   "art": "evt_night_memo",
+   "auto": true,
+   "once": true,
+   "weight": 6,
+   "trigger": {
+    "chance": 0.25,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 1
+     }
+    ]
+   },
+   "presenter": "reporter",
+   "text": "翻旧档时，翻到先帝晚年的一本折子，朱批只有两个字：“知道了。”折子上报的，是一场死了三万人的大疫。",
+   "options": [
+    {
+     "text": "合上",
+     "effects": [],
+     "result": ""
+    },
+    {
+     "text": "抄一份收着",
+     "effects": [
+      {
+       "do": "flag",
+       "set": "old_memorial"
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "问谢无咎知不知道",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "xie_wujiu",
+       "key": "affinity",
+       "add": 4
+      }
+     ],
+     "result": "谢无咎沉默了很久：“奴才知道。”"
+    }
+   ],
+   "category": "palace"
+  },
+  {
+   "id": "story_small_9",
+   "title": "井水",
+   "art": "evt_plague",
+   "auto": true,
+   "once": true,
+   "weight": 6,
+   "trigger": {
+    "chance": 0.25,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 1
+     }
+    ]
+   },
+   "presenter": "reporter",
+   "text": "宫里的一口老井，水忽然浑了。宫人们不敢喝，宁可多走半个时辰去打水。",
+   "options": [
+    {
+     "text": "修井",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -3
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "封了这口井",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": 1
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "让人验水",
+     "effects": [
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "npc",
+           "who": "zhuo_qingluo",
+           "key": "affinity",
+           "add": 6
+          }
+         ],
+         "result": "水里有毒。井是夜里被人下的。"
+        },
+        {
+         "w": 0.5,
+         "effects": [],
+         "result": "只是淤泥翻了。"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "story_small_10",
+   "title": "铜钱",
+   "art": "evt_harvest",
+   "auto": true,
+   "once": true,
+   "weight": 6,
+   "trigger": {
+    "chance": 0.25,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 1
+     }
+    ]
+   },
+   "presenter": "reporter",
+   "text": "户部报：市面上铜钱短缺，百姓拿布匹换东西。户部尚书说，该铸新钱了。",
+   "options": [
+    {
+     "text": "铸新钱",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -8
+      },
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": 2
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "让户部自己想办法",
+     "effects": [],
+     "result": ""
+    },
+    {
+     "text": "暂缓",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": -1
+      }
+     ],
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "story_small_11",
+   "title": "乞巧",
+   "art": "evt_festival",
+   "auto": true,
+   "once": true,
+   "weight": 6,
+   "trigger": {
+    "chance": 0.25,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 1
+     }
+    ]
+   },
+   "presenter": "reporter",
+   "text": "七夕，宫女们在廊下穿针乞巧。有人悄悄问：陛下这样的女子，还会不会想嫁人？",
+   "options": [
+    {
+     "text": "听见了，笑一笑",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 1
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "让人把话传回去：朕嫁的是江山",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "prestige",
+       "add": 2
+      },
+      {
+       "do": "faction",
+       "id": "jiang",
+       "add": -2
+      }
+     ],
+     "result": "这话传得很快。第二天的朝房，安静了不少。"
+    },
+    {
+     "text": "装作没听见",
+     "effects": [],
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "story_small_12",
+   "title": "旧友的信",
+   "art": "evt_family",
+   "auto": true,
+   "once": true,
+   "weight": 6,
+   "trigger": {
+    "chance": 0.25,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 1
+     }
+    ]
+   },
+   "presenter": "reporter",
+   "text": "一封没有署名的信送到宫里，信里只有一句话：“还记得上书房后头那棵槐树吗？”字迹很生疏，像很久没写过字。",
+   "options": [
+    {
+     "text": "让谢无咎去查",
+     "effects": [
+      {
+       "do": "random",
+       "branches": [
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "flag",
+           "set": "old_friend"
+          },
+          {
+           "do": "stat",
+           "key": "stability",
+           "add": 1
+          }
+         ],
+         "result": "是一个早年被逐出京的伴读。他现在在乡下教书。"
+        },
+        {
+         "w": 0.5,
+         "effects": [
+          {
+           "do": "investigate",
+           "who": "mostAmbitious",
+           "add": 10
+          }
+         ],
+         "result": "信是从外藩的驿站转来的。"
+        }
+       ]
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "回一句：记得",
+     "effects": [
+      {
+       "do": "flag",
+       "set": "old_friend"
+      },
+      {
+       "do": "health",
+       "add": 2
+      }
+     ],
+     "result": "信送回去了。没有回音，可陛下那天睡得比平时早些。"
+    },
+    {
+     "text": "烧了",
+     "effects": [],
+     "result": ""
+    }
+   ],
+   "category": "palace"
+  },
+  {
+   "id": "story_small_13",
+   "title": "尚宫的辞呈",
+   "art": "evt_family",
+   "auto": true,
+   "once": true,
+   "weight": 6,
+   "trigger": {
+    "chance": 0.25,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 1
+     }
+    ]
+   },
+   "presenter": "reporter",
+   "text": "尚宫局掌事素问递了辞呈，说家里老母病重。她做事最严，宫里的宫人怕她，却也服她。",
+   "options": [
+    {
+     "text": "准，赐银放归",
+     "effects": [
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -3
+      },
+      {
+       "do": "npc",
+       "who": "su_wen",
+       "key": "affinity",
+       "add": 12
+      },
+      {
+       "do": "flag",
+       "set": "suwen_left"
+      }
+     ],
+     "result": "素问走的那天，浣衣局的小宫女们送到宫门口。她说：“宫规第十七条，没人敢废。”"
+    },
+    {
+     "text": "留她，接她母亲进京养病",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "su_wen",
+       "key": "affinity",
+       "add": 15
+      },
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -5
+      }
+     ],
+     "result": "素问在殿外跪了很久，才说出一个“谢”字。"
+    },
+    {
+     "text": "不准",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "su_wen",
+       "key": "affinity",
+       "add": -8
+      }
+     ],
+     "result": ""
+    }
+   ],
+   "category": "palace"
+  },
+  {
+   "id": "story_small_14",
+   "title": "灯下抄经",
+   "art": "evt_family",
+   "auto": true,
+   "once": true,
+   "weight": 6,
+   "trigger": {
+    "chance": 0.25,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 1
+     }
+    ]
+   },
+   "presenter": "reporter",
+   "text": "太妃托人送来一卷手抄的《心经》，说是为先帝祈福，也为陛下。字迹极工整，落款只有一个“沈”字。",
+   "options": [
+    {
+     "text": "收下",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "shen_yaohua",
+       "key": "affinity",
+       "add": 8
+      },
+      {
+       "do": "stat",
+       "key": "stability",
+       "add": 1
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "回赠一串沉香珠",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "shen_yaohua",
+       "key": "affinity",
+       "add": 12
+      },
+      {
+       "do": "stat",
+       "key": "treasury",
+       "add": -2
+      }
+     ],
+     "result": ""
+    },
+    {
+     "text": "放在一边",
+     "effects": [],
+     "result": ""
+    }
+   ],
+   "category": "palace"
+  },
+  {
+   "id": "story_small_15",
+   "title": "宫里的雪",
+   "art": "evt_family",
+   "auto": true,
+   "once": true,
+   "weight": 6,
+   "trigger": {
+    "chance": 0.25,
+    "cond": [
+     {
+      "q": "turn",
+      "op": ">=",
+      "v": 1
+     }
+    ]
+   },
+   "presenter": "reporter",
+   "text": "京城下了今年第一场雪。宫人们扫出一条路来，只有御书房前的那一片，陛下没让人扫。",
+   "options": [
+    {
+     "text": "在雪里站一会儿",
+     "effects": [
+      {
+       "do": "health",
+       "add": 1
+      }
+     ],
+     "result": "雪落在肩上，很快就化了。"
+    },
+    {
+     "text": "让人扫了",
+     "effects": [],
+     "result": ""
+    },
+    {
+     "text": "叫人来一起看雪",
+     "effects": [
+      {
+       "do": "npc",
+       "who": "ye_jin",
+       "key": "affinity",
+       "add": 6
+      }
+     ],
+     "result": "叶锦站在雪里，不知道该说什么，最后只说了一句：“臣去给陛下拿斗篷。”"
+    }
+   ],
+   "category": "palace"
+  }
+ ]
+}

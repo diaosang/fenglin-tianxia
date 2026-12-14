@@ -110,6 +110,7 @@ FL.Map = (function () {
     canRecruit: function (pid) {
       var p = S().provinces[pid];
       if (p.owner !== FL.K.player) return '非我疆土';
+      if (FL.Authority && !FL.Authority.has('army')) return '兵权不在陛下手中（王权到「掌兵」才可调兵募兵）';
       if (api.acted(pid, 'recruit')) return '本季已募兵';
       if (p.pop < 10) return '人丁不足';
       if (S().nation.treasury < api.recruitCost()) return '国库不足';
@@ -142,6 +143,7 @@ FL.Map = (function () {
       FL.Bus.emit('changed'); return true;
     },
     canMove: function (from, to, amount) {
+      if (FL.Authority && !FL.Authority.has('army')) return '兵权不在陛下手中（王权到「掌兵」才可调兵）';
       var s = S(), a = s.provinces[from], b = s.provinces[to];
       if (!a || !b) return '请选择目标州郡';
       if (a.owner !== FL.K.player || b.owner !== FL.K.player) return '只能在本国州郡间调动';

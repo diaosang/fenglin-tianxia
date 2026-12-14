@@ -31,7 +31,7 @@ FL.App = (function () {
       UI.showScreen('game');
       api.view = FL.state.phase === 'court' ? 'court' : 'palace';
       api.refresh();
-      if (fresh) setTimeout(function () { UI.toast('新君首次临朝。先看右侧的议策与奏报吧。'); }, 300);
+      if (fresh) setTimeout(function () { if (!FL.state.tutorialDone) FL.Onboarding.start(); }, 400);
       api.popPending();
     },
     show: function (v) {
@@ -56,7 +56,7 @@ FL.App = (function () {
       FL.HUD.render();
       if (!hudOnly) api.renderView();
     },
-    afterAction: function () { api.refresh(); api.popPending(); },
+    afterAction: function () { api.refresh(); api.popPending(true); },
     /** 依次弹出：继位、选秀、宫中事件、退朝后新增的即时事件、终局 */
     popPending: function () {
       var s = FL.state; if (!s || UI.hasModal()) return;

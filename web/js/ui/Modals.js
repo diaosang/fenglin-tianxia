@@ -14,7 +14,8 @@ FL.Modals = (function () {
       function optHtml(o) {
         var ex = o.exec ? '<div class="exec">督办：' + UI.esc(o.exec.officeName) + (o.exec.npc ? ' ' + UI.esc(o.exec.npc.name) + '（' + { wen: '文', wu: '武', de: '德', mei: '魅' }[o.exec.attr] + o.exec.value + '·忠' + o.exec.loyalty + '）· 成效 <b>×' + o.exec.mul + '</b>' +
           (o.exec.risk > 0 ? ' · <span class="bad">' + (o.exec.opposed ? '其派系反对，' : '') + '恐阳奉阴违 ' + Math.round(o.exec.risk * 100) + '%</span>' : '') : ' <span class="bad">空缺 · 成效 ×' + o.exec.mul + '</span>') + '</div>' : '';
-        return '<button class="ev-opt" data-i="' + o.index + '"' + (o.ok ? '' : ' disabled') + '><span class="ot">' + UI.esc(o.text) + '</span>' + (o.ok ? '' : ' <span class="chip b">条件不足</span>') + UI.stance(o.stance) + UI.chips(o.chips) + ex + '</button>';
+        // 不打「效果预告」：不显示会加/减好感、损耗多少——只用一句话描述这件事的性质
+        return '<button class="ev-opt" data-i="' + o.index + '"' + (o.ok ? '' : ' disabled') + '><span class="ot">' + UI.esc(o.text) + '</span>' + (o.ok ? '' : ' <span class="chip b">条件不足</span>') + '</button>';
       }
       var html = '<div class="ev-modal"><div><div class="ev-art" style="background-image:url(' + art + ')"></div>' +
         (who ? '<div class="ev-who">' + UI.portrait(who, 0) + '<div><b>' + UI.esc(who.name) + '</b><small>' + UI.esc(FL.Npc.title(who)) + ' · ' + UI.factionName(who.faction) + '</small>' + (FL.Npc.stage(who) ? '<small>' + UI.hearts(who) + ' ' + FL.Npc.stageName(who) + '</small>' : '') + '</div></div>' : '') +
@@ -34,6 +35,7 @@ FL.Modals = (function () {
       });
       return m;
     },
+    crisis: function () { return FL.CrisisUI.open(); },
     /** 季报 */
     report: function (rep, onClose) {
       var b = rep.budget, bf = rep.before, af = rep.after;

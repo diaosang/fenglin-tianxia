@@ -519,3 +519,35 @@ table.t tr:hover td { background: rgba(255, 255, 255, .4); }
 .np-p small { font-size: 11px; color: var(--muted); line-height: 1.3; }
 .np-acts { display: flex; flex-wrap: wrap; gap: 6px; }
 .np-news { margin: 0; padding-left: 16px; font-size: 13px; line-height: 1.6; }
+
+/* 王权 / 危机 / 引导 */
+#hud .auth { position: relative; height: 6px; width: 120px; margin-top: 3px; background: rgba(212,173,87,.22); border-radius: 3px; }
+#hud .auth i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg,#8a6a2a,#ffd75e); }
+#hud .auth em { position: absolute; left: 128px; top: -7px; font-style: normal; font-size: 11px; color: var(--gold2); letter-spacing: 2px; white-space: nowrap; }
+#hud .crisis-chip { margin-left: 168px; margin-top: -2px; border: 1px solid #b0302c; background: rgba(140,20,24,.75); color: #ffe7c8; border-radius: 4px; font-size: 11px; padding: 1px 6px; cursor: pointer; white-space: nowrap; }
+#hud .crisis-chip b { color: #fff; }
+.tut { width: 620px; }
+.tut-head { display: flex; gap: 12px; align-items: baseline; border-bottom: 1px solid rgba(138,28,36,.25); padding-bottom: 8px; margin-bottom: 10px; }
+.tut-head span { font-family: var(--sans); font-size: 12px; color: var(--muted); }
+.tut-head b { font-size: 22px; letter-spacing: 3px; color: var(--crimson); }
+.tut-text { font-size: 15px; line-height: 1.9; min-height: 70px; }
+.tut-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
+.tut-focus { outline: 3px solid #ffd75e; outline-offset: 3px; animation: tutPulse 1.2s ease-in-out infinite; border-radius: 6px; }
+@keyframes tutPulse { 50% { outline-color: rgba(255,215,94,.35); } }
+.crisis-modal { width: 640px; }
+.cr-head { display: flex; justify-content: space-between; align-items: center; padding: 0 0 8px; border-bottom: 2px solid var(--cc); margin-bottom: 8px; }
+.cr-head b { font-size: 22px; letter-spacing: 3px; color: var(--cc); }
+.cr-head span { font-family: var(--sans); font-size: 13px; color: var(--crimson); }
+.cr-art { height: 180px; border-radius: 6px; background-size: cover; background-position: center; margin-bottom: 10px; }
+.cr-text { font-size: 15px; line-height: 1.9; }
+.cr-fix { margin: 10px 0; padding: 8px 10px; background: rgba(212,173,87,.14); border-left: 3px solid var(--gold); font-size: 14px; line-height: 1.7; }
+.cr-opts { display: flex; flex-wrap: wrap; gap: 10px; }
+.cr-opts .btn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 14px; }
+.cr-opts .btn small { font-family: var(--sans); font-size: 11px; opacity: .8; }
+
+/* 上朝精简：轮值奏事、危机条 */
+.official.present .plate { box-shadow: 0 0 0 2px rgba(255,215,94,.55), 0 2px 6px rgba(0,0,0,.4); }
+.official .bubble.quiet { background: rgba(20,12,10,.7); color: #d8c49a; font-size: 11px; }
+.court-crisis { position: absolute; right: 0; top: 0; width: 100%; z-index: 8; margin: 0 0 6px; text-align: left; padding: 7px 12px; border: 0; border-left: 4px solid #b0302c; background: rgba(140,20,24,.88); color: #ffe7c8; font-size: 14px; letter-spacing: 1px; cursor: pointer; }
+.court-crisis span { float: right; font-size: 12px; opacity: .85; }
+.agenda { top: 44px !important; }

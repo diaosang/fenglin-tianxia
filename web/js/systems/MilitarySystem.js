@@ -48,7 +48,8 @@ FL.Military = (function () {
       };
     },
     /** 进攻前校验 */
-    canAttack: function (from, to, troops, gid) {
+    canAttack: function (from, to, troops, gid, opts) {
+      if (FL.Authority && !FL.Authority.has('army') && !(opts && opts.defense)) return '兵权不在陛下手中（王权到「掌兵」才可出征）';
       var s = S(), a = s.provinces[from], b = s.provinces[to];
       if (!a || !b) return '无效州郡';
       if (a.owner !== FL.K.player) return '出发地须为本国州郡';
@@ -63,7 +64,7 @@ FL.Military = (function () {
     /** 出征（对外国或叛军州郡） */
     attack: function (from, to, troops, gid, opts) {
       opts = opts || {};
-      var err = api.canAttack(from, to, troops, gid); if (err) return { error: err };
+      var err = api.canAttack(from, to, troops, gid, opts); if (err) return { error: err };
       FL.Turn.useCP(1);
       var s = S(), a = s.provinces[from], b = s.provinces[to], owner = b.owner, general = gid && s.npcs[gid];
       if (owner !== FL.K.rebel) {
@@ -79,6 +80,7 @@ FL.Military = (function () {
       var rep = { from: from, to: to, ownerName: FL.Map.ownerName(to), troops: troops, defTroops: defTroops, atkLoss: atkLoss, defLoss: defLoss,
         win: r.win, ratio: U.r1(r.ratio), general: general ? general.name : null, suppress: !!opts.suppress };
       if (r.win) {
+        if (FL.Authority && (opts.defense || !opts.suppress)) FL.Authority.deed('curb');
         var leaderId = b.rebelLeader;
         var wasOurs = !!FL.Data.province[to].homeland || owner === FL.K.rebel;
         FL.Map.setOwner(to, FL.K.player);

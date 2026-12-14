@@ -21,7 +21,13 @@ FL.HUD = (function () {
       for (var j = 0; j < cpMax; j++) cdots += '<i class="' + (s.phase === 'court' && j < (s.cp || 0) ? '' : 'off') + '"></i>';
       var R = {}; cfg.resources.forEach(function (x) { R[x.id] = x; });
       var lowSup = FL.Nation.ownedIds().filter(function (p) { return s.provinces[p].support < cfg.rebellion.threshold; }).length;
-      hud.innerHTML = '<div class="date"><b>' + UI.esc(U.dateText(s.turn)) + '</b><span>' + UI.esc(s.dynasty.name) + ' · ' + UI.esc(r.name) + ' ' + r.age + '岁' + (FL.Dynasty.isRegency() ? ' · 辅政' : '') + '</span></div>' +
+      var auth = FL.Authority.stage(), anext = FL.Authority.next(), asco = FL.Authority.score();
+      var crs = FL.Crisis.active(), worst = crs.slice().sort(function (x, y) { return x.deadline - y.deadline; })[0];
+      var authTip = '王权 ' + asco + ' · ' + auth.name + '\n' + auth.desc + (anext ? '\n距「' + anext.name + '」还需 ' + Math.max(0, anext.at - asco) + ' 点：威望、稳定、民心上涨，积怨与权臣跋扈下降。' : '');
+      hud.innerHTML = '<div class="date"><b>' + UI.esc(U.dateText(s.turn)) + '</b><span>' + UI.esc(s.dynasty.name) + ' · ' + UI.esc(r.name) + ' ' + r.age + '岁' + (FL.Dynasty.isRegency() ? ' · 辅政' : '') + '</span>' +
+        '<div class="auth" data-tip="' + UI.esc(authTip) + '"><i style="width:' + asco + '%"></i><em>' + auth.name + '</em></div>' +
+        (worst ? '<button class="crisis-chip" data-act="crisis" data-tip="' + UI.esc('危机：' + FL.Crisis.KINDS[worst.kind].name + '\n' + FL.Crisis.KINDS[worst.kind].fix + '\n剩余 ' + FL.Crisis.left(worst) + ' 季') + '">⚑ ' + FL.Crisis.KINDS[worst.kind].name + ' <b>' + FL.Crisis.left(worst) + '</b></button>' : '') +
+        '</div>' +
         '<div class="res">' +
         res(R.treasury, Math.round(n.treasury), Math.round(b.net), n.treasury < 10) +
         res(R.grain, Math.round(n.grain), Math.round(b.grainNet), n.grain + b.grainNet < 0) +
@@ -36,7 +42,7 @@ FL.HUD = (function () {
         (s.nextInvasion && s.nextInvasion - s.turn <= 1 ? stat('war', '边警', '<span style="color:#ff9b8a">' + (s.nextInvasion - s.turn <= 0 ? '犯境' : '下季') + '</span>', true) : '') +
         '</div><div class="right"><div class="pools"><div class="ap cp" data-tip="朝政点：上朝时处理前朝政务——营建、募兵、调兵、出征、外交、国策、任免、召对问策、下圣旨。退朝后作废。">朝政 ' + cdots + '</div>' +
         '<div class="ap" data-tip="精力：退朝后用于宫廷互动（闲谈、关心、赏赐、试探、暧昧、侍寝）与微服出宫。部分奏报的选项也要耗精力。">精力 ' + dots + '</div></div>' +
-        '<button class="btn ghost small" data-act="factions">朝局</button><button class="btn ghost small" data-act="log">起居注</button><button class="btn ghost small" data-act="menu">≡</button>' +
+        '<button class="btn ghost small" data-act="menu" title="朝局 · 起居注 · 本纪 · 设置">≡</button>' +
         '<button class="btn gold" data-act="end">结束本季</button></div>';
       var ec = cfg.economy;
       var tips = {
@@ -55,8 +61,7 @@ FL.HUD = (function () {
       };
       UI.$$('.rs, .hs', hud).forEach(function (h) { var k = h.getAttribute('data-k'); if (tips[k]) UI.tip(h, tips[k]); });
       hud.querySelector('[data-act=end]').onclick = FL.App.endTurn;
-      hud.querySelector('[data-act=log]').onclick = FL.Modals.log;
-      hud.querySelector('[data-act=factions]').onclick = FL.Modals.factions;
+      var cc = hud.querySelector('[data-act=crisis]'); if (cc) cc.onclick = FL.Modals.crisis;
       hud.querySelector('[data-act=menu]').onclick = api.menu;
       api.renderNav(); api.renderGoals();
     },
@@ -74,18 +79,21 @@ FL.HUD = (function () {
       el.className = goalsOpen ? '' : 'compact';
       el.innerHTML = '<div class="gt"><span>当务之急</span><span style="font-size:12px">' + (goalsOpen ? '收起 ▴' : '全部 ▾') + '</span></div>' +
         (nx ? '<div class="next"><b>' + UI.esc(nx.title) + '</b><br>' + UI.esc(nx.hint) + '</div>' : '<div class="next">诸事已定，陛下可放手经营，培养储君，传承大统。</div>') +
-        '<ul>' + st.map(function (g) { return '<li class="' + (g.done ? 'done' : g.failed ? 'fail' : '') + '">' + (g.done ? '✓ ' : g.failed ? '✗ ' : '○ ') + UI.esc(g.title) + '</li>'; }).join('') + '</ul>';
+        '<ul>' + st.slice(0, goalsOpen ? 99 : 0).map(function (g) { return '<li class="' + (g.done ? 'done' : g.failed ? 'fail' : '') + '">' + (g.done ? '✓ ' : g.failed ? '✗ ' : '○ ') + UI.esc(g.title) + '</li>'; }).join('') + '</ul>';
       el.querySelector('.gt').onclick = function () { goalsOpen = !goalsOpen; api.renderGoals(); };
       el.style.display = (FL.App.view === 'court' || FL.App.view === 'map') ? '' : 'none';
     },
     menu: function () {
       var m = UI.modal('<div style="width:360px;text-align:center"><div class="title-bar" style="justify-content:center">菜单</div>' +
-        '<div style="display:flex;flex-direction:column;gap:10px;margin-top:8px"><button class="btn" data-m="save">保存进度</button><button class="btn paper" data-m="dress">更衣 · 御容</button><button class="btn paper" data-m="help">玩法说明</button>' +
+        '<div style="display:flex;flex-direction:column;gap:10px;margin-top:8px"><button class="btn" data-m="save">保存进度</button><button class="btn paper" data-m="dress">更衣 · 御容</button><button class="btn paper" data-m="factions">朝局</button><button class="btn paper" data-m="log">起居注</button><button class="btn paper" data-m="monarchs">帝王本纪</button><button class="btn paper" data-m="help">玩法说明</button>' +
         '<button class="btn paper" data-m="title">返回标题</button><button class="btn paper" data-m="new">重开新朝</button></div><p class="muted" style="font-size:12px;margin-top:10px">每季结束时自动存档（浏览器本地）。</p></div>');
       m.el.querySelector('[data-m=save]').onclick = function () { FL.Save.save(); UI.toast('已保存'); m.close(); };
       m.el.querySelector('[data-m=help]').onclick = function () { m.close(); FL.Screens.help(); };
       m.el.querySelector('[data-m=dress]').onclick = function () { m.close(); FL.Screens.dress(); };
       m.el.querySelector('[data-m=dress]').onclick = function () { m.close(); FL.Screens.dress(); };
+      m.el.querySelector('[data-m=factions]').onclick = function () { m.close(); FL.Modals.factions(); };
+      m.el.querySelector('[data-m=log]').onclick = function () { m.close(); FL.Modals.log(); };
+      m.el.querySelector('[data-m=monarchs]').onclick = function () { m.close(); FL.Modals.monarchs(); };
       m.el.querySelector('[data-m=title]').onclick = function () { FL.Save.save(); m.close(); FL.App.toTitle(); };
       m.el.querySelector('[data-m=new]').onclick = function () { m.close(); UI.confirm('当前进度将被覆盖，确定重开？', function () { FL.Save.clear(); FL.Screens.create(); }); };
     }

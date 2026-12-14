@@ -6,7 +6,7 @@
 FL.Goals = {
   status: function () {
     var s = FL.state;
-    return FL.Data.goals.map(function (g) {
+    return FL.Data.goals.filter(function (g) { return !g.type || g.type === s.monarchy || (g.done && s.goalsDone[g.id]); }).map(function (g) {
       var done = !!s.goalsDone[g.id];
       var failed = !done && !!(g.failFlag && s.flags[g.failFlag]);
       return { id: g.id, title: g.title, hint: g.hint, done: done, failed: failed };
@@ -16,6 +16,7 @@ FL.Goals = {
     var s = FL.state;
     FL.Data.goals.forEach(function (g) {
       if (s.goalsDone[g.id]) return;
+      if (g.type && g.type !== s.monarchy) return;
       if (FL.Cond.test(g.done, { binds: {} })) {
         s.goalsDone[g.id] = s.turn;
         FL.Effects.run(g.reward, { binds: {}, vars: {}, out: [] });
@@ -45,7 +46,9 @@ FL.Turn = {
       nation: { treasury: c.start.treasury, grain: c.start.grain, wood: c.start.wood, ore: c.start.ore, prestige: c.start.prestige, stability: c.start.stability, debt: c.start.debt, debtDue: c.start.debtDueTurn },
       flags: {}, cooldowns: {}, firedOnce: {}, queue: [], agenda: [], palaceEvents: [], policies: [], log: [],
       usedGenerals: {}, goalsDone: {}, ap: c.game.actionPoints, cp: c.game.courtPoints, nextInvasion: null, invasionCount: 0, famine: false, gameOver: null,
-      pendingSelection: true, pendingSuccession: null, lastReport: null
+      pendingSelection: true, pendingSuccession: null, lastReport: null,
+      crises: [], nextCrisis: 2, challengeTurn: 0, tutorialStep: 0, meta: {},
+      monarchs: [], monarchy: 1, chronicle: []
     };
     var s = FL.state;
     FL.Map.init(s);
@@ -67,6 +70,7 @@ FL.Turn = {
     var s = FL.state;
     s.phase = 'court';
     s.ap = FL.Dynasty.apMax(); s.cp = FL.Dynasty.cpMax();
+    FL.Crisis.tick(null);
     FL.Military.checkInvasion();
     FL.Events.buildAgenda();
     FL.Bus.emit('turnBegin', s.turn);
@@ -98,6 +102,8 @@ FL.Turn = {
     FL.Outing.applyTurn(report);
     FL.Dynasty.applyTurn(report);
     if (s.corruptionThisTurn > 0.5) report.lines.push({ t: '本季约有 ' + FL.U.r1(s.corruptionThisTurn) + ' 万两公帑被贪墨（可让御史台、刑部查办）。', bad: true });
+    FL.Authority.tick();
+    FL.Crisis.tick(report);
     FL.Goals.check(report);
     // 京师失守：重罚，两季内未能收复则王朝覆灭
     var cap = FL.K.capital, dn = FL.Data.config.game.dynastyName;
@@ -107,6 +113,7 @@ FL.Turn = {
     } else if (s.flags.capital_lost) { delete s.flags.capital_lost; report.lines.push({ t: '王师收复京畿，宗庙重光！', bad: false }); }
     report.after = snap();
     s.lastReport = report;
+    FL.Dynasty.recordMonarch && FL.Dynasty.recordMonarch(s.turn);
     if (!s.gameOver) { s.turn++; FL.Turn.beginTurn(); }
     FL.Save.save();
     return report;

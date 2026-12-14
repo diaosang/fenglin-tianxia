@@ -54,7 +54,7 @@ FL.Diplomacy = (function () {
       if (n.treaty !== 'war') list.push({ id: 'trade', name: n.trade ? '关闭互市' : '开放互市', desc: n.trade ? '停止边市' : '每季获互市收入，好感须 ≥ 10',
         err: done ? '本季已交涉' : (!n.trade && n.attitude < 10 ? '好感不足' : null) });
       if (n.treaty === 'war') list.push({ id: 'peace', name: '遣使议和', desc: '花银 10 万两，成功率看好感与战局', err: done ? '本季已交涉' : (s.nation.treasury < 10 ? '国库不足' : null) });
-      if (!d.offMap && n.treaty !== 'war') list.push({ id: 'war', name: '宣战', desc: n.treaty === 'alliance' || n.treaty === 'truce' ? '背约宣战，威望 -8' : '撕破脸，可出兵夺地', err: null });
+      if (!d.offMap && n.treaty !== 'war') list.push({ id: 'war', name: '宣战', desc: n.treaty === 'alliance' || n.treaty === 'truce' ? '背约宣战，威望 -8' : '撕破脸，可出兵夺地', err: FL.Authority && !FL.Authority.has('foreign') ? '兵权未掌（王权到「临朝」才可主动宣战）' : null });
       if (n.treaty !== 'tributary' && n.treaty !== 'war') list.push({ id: 'tribute', name: '索取朝贡', desc: '我军须远强于对方，威望 ≥ 60', err: done ? '本季已交涉' : (s.nation.prestige < 60 ? '威望不足' : null) });
       if (n.treaty === 'payTribute') list.push({ id: 'stopPay', name: '停止纳币', desc: '不再送银，对方好感大降', err: null });
       return list;
@@ -77,7 +77,7 @@ FL.Diplomacy = (function () {
       else if (act === 'war') { api.declareWar(nid, false); out = cfg().game.dynastyName + '对' + d.name + '宣战！'; }
       else if (act === 'tribute') {
         var strong = FL.Nation.derived().army > api.strength(nid) * 1.5;
-        if (strong && FL.Rng.chance(0.4 + n.attitude / 200)) { api.setTreaty(nid, 'tributary'); s.nation.prestige = U.clamp(s.nation.prestige + 5, 0, 100); out = d.name + '慑于' + cfg().game.dynastyName + '兵威，称臣纳贡。'; }
+        if (strong && FL.Rng.chance(0.4 + n.attitude / 200)) { api.setTreaty(nid, 'tributary'); if (FL.Authority) FL.Authority.deed('tribute'); s.nation.prestige = U.clamp(s.nation.prestige + 5, 0, 100); out = d.name + '慑于' + cfg().game.dynastyName + '兵威，称臣纳贡。'; }
         else { api.changeAttitude(nid, -20); out = d.name + '怒斥来使，说' + cfg().game.dynastyName + '欺人太甚。'; }
       }
       else if (act === 'stopPay') { api.setTreaty(nid, 'peace'); api.changeAttitude(nid, -30); out = '不再向' + d.name + '纳币。'; }

@@ -178,10 +178,20 @@ FL.Dynasty = (function () {
       if (!heir) { s.gameOver = { reason: '无嗣', text: '君主驾崩，膝下无子，宗室凋零。' + cfg().game.dynastyName + '国祚，至此而绝。' }; return; }
       api.succeed(heir, '驾崩');
     },
+    /** 记入帝王本纪（一代一代玩下去：每位君主一行） */
+    recordMonarch: function (untilTurn) {
+      var s = S(), d = s.dynasty, r = api.ruler(); s.monarchs = s.monarchs || [];
+      if (s.monarchs.length && s.monarchs[s.monarchs.length - 1].id === r.id) return;
+      s.monarchs.push({ id: r.id, name: r.name, gen: d.generation, start: d.rulers.length ? (d.rulers[d.rulers.length - 1].start || 1) : 1, end: untilTurn,
+        authority: (s.meta && s.meta.peakAuthority) || 0, note: (s.meta && s.meta.lastDeeds) || '' });
+      if (s.monarchs.length > 40) s.monarchs.shift();
+    },
     /** 新君即位：继续同一个王朝 */
     succeed: function (heirId, why) {
       var s = S(), d = s.dynasty, old = api.ruler(), h = s.npcs[heirId];
       s.succeeding = true;
+      s.monarchy = 2;   // 第一代：夺权（傀儡→天命）；第二代起：守成与扩张
+      api.recordMonarch(s.turn);
       d.rulers[d.rulers.length - 1].end = s.turn;
       // 先帝后宫退居
       FL.Npc.list(function (n) { return n.role === 'consort'; }).forEach(function (n) { n.role = 'former_consort'; n.consortRank = null; n.status = 'retired'; });

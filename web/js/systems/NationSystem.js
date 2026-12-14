@@ -191,9 +191,14 @@ FL.Nation = (function () {
     decree: function (id) {
       var d = FL.Data.decree[id], s = FL.state, err = api.canDecree(id);
       if (err) return { error: err };
+      if (FL.Authority && FL.Authority.vetoChance() && FL.Rng.chance(FL.Authority.vetoChance())) {
+        FL.Turn.useCP(d.cp || 1);
+        return { ok: true, vetoed: true, text: '圣旨送到内阁，辅臣不肯副署，只说「容臣再议」——旨意留中不发。王权到「独断」之后，便不必再看人脸色。' };
+      }
       FL.Turn.useCP(d.cp || 1);
       var ctx = { binds: {}, vars: {}, out: [] };
       FL.Effects.run(d.effects, ctx);
+      if (FL.Authority) { FL.Authority.deed('decree'); if (id === 'curb_general' || /curb|兵权/.test(id)) FL.Authority.deed('curb'); }
       if (d.cooldown) s.cooldowns['decree_' + id] = s.turn + d.cooldown;
       U.log('下旨「' + d.name + '」。' + (d.result || ''), 'policy');
       FL.Bus.emit('changed');

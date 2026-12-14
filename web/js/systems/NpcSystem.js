@@ -307,8 +307,14 @@ FL.Npc = (function () {
         return true;
       }).sort(function (a, b) { return b.attrs[o.attr] - a.attrs[o.attr]; });
     },
+    appointErr: function (oid) {
+      var o = FL.Data.office[oid]; if (!o || !FL.Authority) return null;
+      if (o.rank <= 2 && !FL.Authority.has('appoint')) return '王权不足：三品以上任免须到「亲政」（王权 25）';
+      return null;
+    },
     appoint: function (npcId, oid, pid) {
       var s = S(), n = s.npcs[npcId]; if (!n) return false;
+      if (api.appointErr(oid)) return false;
       var o = FL.Data.office[oid];
       if (n.office) api.removeOffice(n, true);
       if (oid === 'governor') {
@@ -318,6 +324,7 @@ FL.Npc = (function () {
       } else {
         var prev = api.officeHolder(oid); if (prev) api.removeOffice(prev, false);
         s.offices[oid] = n.id;
+        if (FL.Authority && o.rank <= 2) FL.Authority.deed('replace');   // 换下一位三品以上大员
       }
       n.office = oid;
       if (['general', 'royal', 'palace'].indexOf(n.role) < 0) n.role = 'official';

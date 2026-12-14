@@ -25,6 +25,8 @@
         case 'faction': return Query.field({ type: 'faction', id: rest[0] }, rest.slice(1));
         case 'nationRel': return Query.field({ type: 'nation', id: rest[0] }, rest.slice(1));
         case 'province': return Query.field({ type: 'province', id: rest[0] }, rest.slice(1));
+        case 'authority': return Query.field({ type: 'authority' }, rest);
+        case 'crisis': return Query.field({ type: 'crisis' }, rest);
         case 'npc': return Query.field({ type: 'npc', id: rest[0] }, rest.slice(1));
         case 'policy': return FL.Nation.hasPolicy(rest[0]) ? 1 : 0;
         case 'flag': return s.flags[rest[0]] ? 1 : 0;
@@ -50,6 +52,8 @@
         case 'consorts': return FL.Npc.list(function (x) { return x.role === 'consort'; }).length;
         case 'children': return FL.Npc.list(function (x) { return x.isRulerChild; }).length;
         case 'atWar': for (k in s.nations) if (s.nations[k].treaty === 'war') n++; return n;
+        case 'crises': return (s.crises || []).filter(function (c) { return c.state === 'active'; }).length;
+        case 'puppetCrisis': return (s.crises || []).filter(function (c) { return c.kind === 'puppet' && c.state === 'active'; }).length;
       }
       return 0;
     },
@@ -57,6 +61,8 @@
     field: function (ref, rest) {
       var s = FL.state, key = rest[0];
       if (!ref) return undefined;
+      if (ref.type === 'authority') { var au = FL.Authority ? { score: FL.Authority.score(), stage: FL.Authority.stageIdx(), veto: FL.Authority.vetoChance() } : {}; return key === undefined ? au : au[key]; }
+      if (ref.type === 'crisis') { var cs = (FL.state.crises || []).filter(function (c) { return c.state === 'active'; }); var cur = cs.sort(function (a, b) { return a.deadline - b.deadline; })[0]; var cx = { count: cs.length, left: cur ? cur.deadline - FL.state.turn + 1 : 99, kind: cur ? cur.kind : '', worsened: cur ? cur.level : 0 }; return key === undefined ? cx : cx[key]; }
       if (ref.type === 'npc') {
         var n = s.npcs[ref.id]; if (!n) return undefined;
         if (key === undefined) return n.id;

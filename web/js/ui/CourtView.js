@@ -36,10 +36,12 @@ FL.Court = (function () {
       var agW = Math.max(340, Math.min(470, el.clientWidth * 0.3)), hallW = el.clientWidth - agW - 24, hallH = el.clientHeight;
       var pres = presenterIds();
       var html = '<div class="court-hall"><div class="throne">' + UI.portrait(r, 0) + '<div class="rn">' + UI.esc(r.name) + '</div></div>';
+      var PRES = s.presenters || [];
       function token(oid, pos) {
         var o = FL.Data.office[oid], h = FL.Npc.officeHolder(oid), sp = h && pres[h.id];
-        return '<div class="official' + (h ? '' : ' vacant') + (sp ? ' speaking' : '') + '" data-o="' + oid + '" style="left:' + pos.x + 'px;top:' + pos.y + 'px">' +
-          (sp ? '<div class="bubble">' + (FL.Data.event[sp.event].kind === 'policy' ? '臣有一议' : '臣有本奏') + '</div>' : '') + UI.portrait(h, pos.w) +
+        var on = h && PRES.indexOf(h.id) >= 0 && !sp;
+        return '<div class="official' + (h ? '' : ' vacant') + (sp ? ' speaking' : '') + (on ? ' present' : '') + '" data-o="' + oid + '" style="left:' + pos.x + 'px;top:' + pos.y + 'px">' +
+          (sp ? '<div class="bubble">' + (FL.Data.event[sp.event].kind === 'policy' ? '臣有一议' : '臣有本奏') + '</div>' : (on ? '<div class="bubble quiet">臣有事奏</div>' : '')) + UI.portrait(h, pos.w) +
           '<div class="plate">' + (h && h.faction ? '<i class="fdot" style="background:' + UI.factionColor(h.faction) + '"></i>' : '') + (h ? UI.esc(h.name) : '（空缺）') + '<small>' + o.name + '</small></div></div>';
       }
       var lefts = FL.Data.offices.filter(function (o) { return o.column === 'left'; }), rights = FL.Data.offices.filter(function (o) { return o.column === 'right'; });
@@ -55,16 +57,31 @@ FL.Court = (function () {
         return '<div class="ag-item' + (it.done ? ' done' : '') + '" data-uid="' + it.uid + '">' + UI.portrait(p, 0) + '<div><b><span class="kind' + (isP ? '' : ' m') + '">' + (isP ? '策' : '奏') + '</span>' + UI.esc(FL.Events.title(it)) + '</b><small>' +
           (p ? UI.esc(FL.Npc.title(p) + ' ' + p.name) : '') + (it.done ? (it.choice < 0 ? ' · 留中不发' : ' · 已批') : ' · 待批') + '</small></div></div>';
       }
+      var crs = FL.Crisis.active(), crc = crs.sort(function (x, y) { return x.deadline - y.deadline; })[0];
+      if (crc) html += '<button class="court-crisis" data-crisis="' + crc.id + '">⚑ ' + FL.Crisis.KINDS[crc.kind].name + ' · 剩 ' + FL.Crisis.left(crc) + ' 季　<span>速处置</span></button>';
       html += '<div class="agenda paper frame"><div class="title-bar">' + (s.phase === 'court' ? '今日朝议' : '本季朝议') + '<span class="muted">' + items.filter(function (a) { return a.done; }).length + '/' + items.length + '</span></div><div class="list">' +
         (items.length ? '<div class="ag-sec">议策<small>政务难题 · 两种方案 · 各派立场</small></div>' + (pol.length ? pol.map(itemHtml).join('') : '<p class="muted" style="font-size:12px;margin:2px 0 6px">本季无大议。</p>') +
           '<div class="ag-sec">奏报<small>私事 · 家族 · 隐情</small></div>' + (mem.length ? mem.map(itemHtml).join('') : '<p class="muted" style="font-size:12px;margin:2px 0">本季无人上奏。</p>')
           : '<p class="muted" style="font-size:13px;line-height:1.8">今日无本奏报。<br>可点殿上的大臣，听他们汇报各部情形。</p>') + '</div>' +
+        (s.phase === 'court' && FL.Authority && !FL.Authority.has('appoint') ? '<button class="btn big paper" data-challenge style="width:100%;margin-bottom:6px" data-tip="' + UI.esc('当殿驳斥跋扈的权臣：成功则王权大涨，失败则威望受损。本季一次，耗朝政 1。') + '">当殿发难</button>' : '') +
         (s.phase === 'court' ? '<button class="btn big" data-retire style="width:100%">退 朝</button>' : '<div class="muted" style="font-size:12px;line-height:1.7;text-align:center">已退朝。可去「天下」调度州郡，<br>去「宫廷」召见人物，最后「结束本季」。</div>') + '</div>';
       el.innerHTML = html;
       speech = null;
       UI.$$('.official', el).forEach(function (t) { t.onclick = function (e) { e.stopPropagation(); api.audience(t.getAttribute('data-o'), t); }; });
       UI.$$('.ag-item', el).forEach(function (a) { a.onclick = function () { var it = s.agenda.find(function (x) { return x.uid === a.getAttribute('data-uid'); }); if (it && !it.done) FL.Modals.event(it); }; });
       UI.$$('.plaque', el).forEach(function (p) { p.onclick = function () { FL.Offices.open(p.getAttribute('data-p')); }; });
+      var cb2 = el.querySelector('[data-crisis]'); if (cb2) cb2.onclick = function () { FL.CrisisUI.open(cb2.getAttribute('data-crisis')); };
+      var chb = el.querySelector('[data-challenge]');
+      if (chb) chb.onclick = function () {
+        var t = FL.Authority.tyrant(), err = FL.Authority.canChallenge();
+        if (err) return UI.toast(err);
+        UI.confirm('当殿驳斥' + (t ? t.name : '权臣') + '？', function () {
+          var r = FL.Authority.challenge(t.id);
+          if (r.error) return UI.toast(r.error);
+          UI.toast(r.win ? '陛下当殿驳斥' + r.name + '，王权大涨！' : r.name + '寸步不让，殿上一片寂静。');
+          FL.App.refresh(true); api.render();
+        }, '发难');
+      };
       var rb = el.querySelector('[data-retire]');
       if (rb) rb.onclick = function () {
         var left = s.agenda.filter(function (a) { return !a.done; }).length;

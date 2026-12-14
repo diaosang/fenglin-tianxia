@@ -18,12 +18,12 @@
   ],
   "turnsPerYear": 4,
   "startRulerAge": 19,
-  "actionPoints": 5,
-  "regencyActionPoints": 3,
+  "actionPoints": 15,
+  "regencyActionPoints": 9,
   "maxPolicyPerTurn": 2,
   "maxMemorialPerTurn": 3,
-  "maxAgendaPerTurn": 5,
-  "maxPalacePerTurn": 3,
+  "maxAgendaPerTurn": 4,
+  "maxPalacePerTurn": 4,
   "courtPoints": 4,
   "regencyCourtPoints": 2
  },
@@ -387,5 +387,48 @@
   "rebelPenalty": 4,
   "warPenalty": 3,
   "drift": 0.2
+ },
+ "crisis": {
+  "_doc": "危机：每 crisisEvery 回合必生一桩，带倒计时与解除条件；到期未解除按 level 加重，二次到期 gameOver",
+  "crisisEvery": 4,
+  "turnsMin": 3,
+  "turnsMax": 4,
+  "warnAt": 1,
+  "buffDesc": "每桩危机是一道倒计时：在限定季数内按条件解除（或花银子、调兵、下旨），否则恶化；恶化后仍不解除，则国祚断绝。"
+ },
+ "tutorial": {
+  "_doc": "开局引导：按步骤解锁；step 为当前步骤索引，步骤含标题、正文、要点（高亮元素选择器）",
+  "steps": [
+   {
+    "title": "你是大梁的女帝",
+    "text": "先帝骤崩，十九岁的第九公主在姜、叶两家的推动下登基。名分在手，权柄未稳——如今你只是姜家与叶家手里的一枚棋子。",
+    "focus": ""
+   },
+   {
+    "title": "王权：从傀儡到天命",
+    "text": "顶栏日期下的那条是「王权」。王权由威望、稳定、民心撑起，被积怨与权臣跋扈拖住。王权越高，能做的事越多：\n傀儡 → 垂帘 → 亲政 → 掌兵 → 独断 → 临朝 → 天命。",
+    "focus": ".auth"
+   },
+   {
+    "title": "朝上三件事",
+    "text": "每次上朝，只有几件呈报。点殿上的大臣听他们说话，点右侧的呈报决断。每季会轮换不同的人上前——人不对，事就不一样。",
+    "focus": ".agenda"
+   },
+   {
+    "title": "危机：每三季必生",
+    "text": "外敌入寇、瘟疫、民变、天灾、权臣逼宫……每桩危机都有倒计时。到期不化解，局势恶化；再拖下去，国祚断绝。顶栏的「⚑」是最近的一桩。",
+    "focus": ".crisis-chip"
+   },
+   {
+    "title": "下朝后十五点精力",
+    "text": "退朝后有 15 点精力：召见臣子、试探、赏赐、暧昧、微服出宫、经营产业。关系不只靠一次对话——人心是一点一点暖起来的。",
+    "focus": ".ap"
+   },
+   {
+    "title": "夺权，而不是治国",
+    "text": "第一幕的目标不是当个好皇帝，而是真正坐上那把椅子。当殿驳斥跋扈之臣、把实事办成、让各派少生怨气，王权就会涨。\n到「亲政」能任免百官，到「掌兵」能调兵，到「独断」圣旨不必再经人副署。",
+    "focus": "#goals"
+   }
+  ]
  }
 }
